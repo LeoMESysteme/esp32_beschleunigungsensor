@@ -1,0 +1,1980 @@
+{
+  "head_series_ohm": 82,
+  "sweep": {
+    "33": {
+      "SCK_nom": {
+        "overshoot_V": 0.706,
+        "undershoot_after_V": 0.188,
+        "t50_ns": 2.573,
+        "t_vih_ns": 2.833,
+        "t_vil_ns": 2.291,
+        "ringback_margin_V": 0.802,
+        "rise_10_90_ns": 1.25
+      },
+      "SCK_fast": {
+        "overshoot_V": 1.298,
+        "undershoot_after_V": 0.429,
+        "t50_ns": 2.419,
+        "t_vih_ns": 2.578,
+        "t_vil_ns": 2.262,
+        "ringback_margin_V": 0.561,
+        "rise_10_90_ns": 0.712
+      },
+      "MOSI_nom": {
+        "overshoot_V": 0.705,
+        "undershoot_after_V": 0.238,
+        "t50_ns": 2.619,
+        "t_vih_ns": 2.901,
+        "t_vil_ns": 2.331,
+        "ringback_margin_V": 0.752,
+        "rise_10_90_ns": 1.338
+      },
+      "MOSI_fast": {
+        "overshoot_V": 1.307,
+        "undershoot_after_V": 0.446,
+        "t50_ns": 2.456,
+        "t_vih_ns": 2.644,
+        "t_vil_ns": 2.272,
+        "ringback_margin_V": 0.544,
+        "rise_10_90_ns": 0.814
+      },
+      "CS1_nom": {
+        "overshoot_V": 0.741,
+        "undershoot_after_V": 0.185,
+        "t50_ns": 2.495,
+        "t_vih_ns": 2.733,
+        "t_vil_ns": 2.231,
+        "ringback_margin_V": 0.805,
+        "rise_10_90_ns": 1.13
+      },
+      "CS1_fast": {
+        "overshoot_V": 1.348,
+        "undershoot_after_V": 0.574,
+        "t50_ns": 2.375,
+        "t_vih_ns": 2.526,
+        "t_vil_ns": 2.227,
+        "ringback_margin_V": 0.416,
+        "rise_10_90_ns": 0.678
+      }
+    },
+    "68": {
+      "SCK_nom": {
+        "overshoot_V": 0.065,
+        "undershoot_after_V": 0.051,
+        "t50_ns": 2.749,
+        "t_vih_ns": 3.139,
+        "t_vil_ns": 2.417,
+        "ringback_margin_V": 0.939,
+        "rise_10_90_ns": 1.908
+      },
+      "SCK_fast": {
+        "overshoot_V": 0.418,
+        "undershoot_after_V": 0.239,
+        "t50_ns": 2.532,
+        "t_vih_ns": 2.764,
+        "t_vil_ns": 2.33,
+        "ringback_margin_V": 0.751,
+        "rise_10_90_ns": 1.032
+      },
+      "MOSI_nom": {
+        "overshoot_V": 0.096,
+        "undershoot_after_V": 0.082,
+        "t50_ns": 2.819,
+        "t_vih_ns": 3.249,
+        "t_vil_ns": 2.469,
+        "ringback_margin_V": 0.908,
+        "rise_10_90_ns": 1.998
+      },
+      "MOSI_fast": {
+        "overshoot_V": 0.422,
+        "undershoot_after_V": 0.356,
+        "t50_ns": 2.602,
+        "t_vih_ns": 2.874,
+        "t_vil_ns": 2.351,
+        "ringback_margin_V": 0.634,
+        "rise_10_90_ns": 1.142
+      },
+      "CS1_nom": {
+        "overshoot_V": 0.089,
+        "undershoot_after_V": 0.102,
+        "t50_ns": 2.649,
+        "t_vih_ns": 2.981,
+        "t_vil_ns": 2.337,
+        "ringback_margin_V": 0.888,
+        "rise_10_90_ns": 1.69
+      },
+      "CS1_fast": {
+        "overshoot_V": 0.455,
+        "undershoot_after_V": 0.344,
+        "t50_ns": 2.468,
+        "t_vih_ns": 2.683,
+        "t_vil_ns": 2.286,
+        "ringback_margin_V": 0.646,
+        "rise_10_90_ns": 0.976
+      }
+    },
+    "82": {
+      "SCK_nom": {
+        "overshoot_V": 0.042,
+        "undershoot_after_V": 0.081,
+        "t50_ns": 2.821,
+        "t_vih_ns": 3.291,
+        "t_vil_ns": 2.465,
+        "ringback_margin_V": 0.909,
+        "rise_10_90_ns": 2.544
+      },
+      "SCK_fast": {
+        "overshoot_V": 0.153,
+        "undershoot_after_V": 0.456,
+        "t50_ns": 2.578,
+        "t_vih_ns": 2.858,
+        "t_vil_ns": 2.356,
+        "ringback_margin_V": 0.534,
+        "rise_10_90_ns": 1.266
+      },
+      "MOSI_nom": {
+        "overshoot_V": 0.063,
+        "undershoot_after_V": 0.117,
+        "t50_ns": 2.905,
+        "t_vih_ns": 3.403,
+        "t_vil_ns": 2.519,
+        "ringback_margin_V": 0.873,
+        "rise_10_90_ns": 2.586
+      },
+      "MOSI_fast": {
+        "overshoot_V": 0.166,
+        "undershoot_after_V": 0.109,
+        "t50_ns": 2.664,
+        "t_vih_ns": 2.977,
+        "t_vil_ns": 2.383,
+        "ringback_margin_V": 0.881,
+        "rise_10_90_ns": 1.37
+      },
+      "CS1_nom": {
+        "overshoot_V": 0.063,
+        "undershoot_after_V": 0.156,
+        "t50_ns": 2.711,
+        "t_vih_ns": 3.107,
+        "t_vil_ns": 2.379,
+        "ringback_margin_V": 0.834,
+        "rise_10_90_ns": 2.388
+      },
+      "CS1_fast": {
+        "overshoot_V": 0.205,
+        "undershoot_after_V": 0.182,
+        "t50_ns": 2.508,
+        "t_vih_ns": 2.761,
+        "t_vil_ns": 2.308,
+        "ringback_margin_V": 0.808,
+        "rise_10_90_ns": 1.204
+      }
+    }
+  },
+  "cable": {
+    "length_mm": 300,
+    "z0_ohm": 100,
+    "delay_ps_mm": 5,
+    "sd_input_pF": 5,
+    "connector_pF": 1,
+    "esd_pF": 0.5,
+    "head_output_series_ohm": 33
+  },
+  "paths": [
+    {
+      "board": "carrier",
+      "net": "SCK",
+      "label": "('U1', '9') to ('R29', '1')",
+      "length": 14.73,
+      "per_layer": {
+        "F.Cu": 7.19,
+        "In2.Cu": 5.05,
+        "B.Cu": 2.5
+      },
+      "vias": [
+        {
+          "at": [
+            35.0,
+            24.5
+          ],
+          "gnd_mm": 0.92,
+          "L_return_nH": 0.76,
+          "cavity_mV": 20.1
+        },
+        {
+          "at": [
+            29.3,
+            27.4
+          ],
+          "gnd_mm": 0.78,
+          "L_return_nH": 0.69,
+          "cavity_mV": 18.3
+        },
+        {
+          "at": [
+            31.3,
+            26.2
+          ],
+          "gnd_mm": 1.33,
+          "L_return_nH": 0.91,
+          "cavity_mV": 24.2
+        },
+        {
+          "at": [
+            34.8,
+            22.6
+          ],
+          "gnd_mm": 0.81,
+          "L_return_nH": 0.7,
+          "cavity_mV": 18.6
+        }
+      ],
+      "ref": {
+        "solid": 6.57,
+        "antipad": 3.53,
+        "in2": 4.03,
+        "edge": 0.3,
+        "far": 0.3
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            30.72,
+            26.78
+          ],
+          "end": [
+            30.89,
+            26.61
+          ],
+          "mm": 0.3
+        }
+      ],
+      "delay_ps": 89.4,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "SENSOR_3",
+      "label": "('R29', '2') to ('P4', '3')",
+      "length": 32.56,
+      "per_layer": {
+        "F.Cu": 10.02,
+        "B.Cu": 22.54
+      },
+      "vias": [
+        {
+          "at": [
+            29.3,
+            26.6
+          ],
+          "gnd_mm": 0.99,
+          "L_return_nH": 0.78,
+          "cavity_mV": 20.9
+        },
+        {
+          "at": [
+            10.2,
+            20.7
+          ],
+          "gnd_mm": 0.92,
+          "L_return_nH": 0.76,
+          "cavity_mV": 20.1
+        }
+      ],
+      "ref": {
+        "edge": 6.23,
+        "solid": 18.88,
+        "antipad": 2.95,
+        "far": 4.5
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            20.48,
+            25.6
+          ],
+          "end": [
+            16.14,
+            25.34
+          ],
+          "mm": 4.499999999999992
+        }
+      ],
+      "delay_ps": 190.8,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "SCK",
+      "label": "('U1', '9') to ('R23', '1')",
+      "length": 5.42,
+      "per_layer": {
+        "F.Cu": 4.92,
+        "B.Cu": 0.5
+      },
+      "vias": [
+        {
+          "at": [
+            35.0,
+            24.5
+          ],
+          "gnd_mm": 0.92,
+          "L_return_nH": 0.76,
+          "cavity_mV": 20.1
+        }
+      ],
+      "ref": {
+        "solid": 4.42,
+        "antipad": 1.0
+      },
+      "gap_stretches": [],
+      "delay_ps": 32.0,
+      "Z_range": [
+        69.3,
+        69.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "SD_SCK",
+      "label": "('R23', '2') to ('U7', '3')",
+      "length": 6.89,
+      "per_layer": {
+        "B.Cu": 6.89
+      },
+      "vias": [],
+      "ref": {
+        "edge": 3.64,
+        "solid": 2.62,
+        "far": 0.64
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            33.42,
+            24.42
+          ],
+          "end": [
+            33.2,
+            23.92
+          ],
+          "mm": 0.65
+        }
+      ],
+      "delay_ps": 40.5,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "MOSI",
+      "label": "('U1', '11') to ('R30', '1')",
+      "length": 16.21,
+      "per_layer": {
+        "F.Cu": 2.94,
+        "In2.Cu": 2.1,
+        "B.Cu": 11.17
+      },
+      "vias": [
+        {
+          "at": [
+            42.8,
+            21.0
+          ],
+          "gnd_mm": 1.2,
+          "L_return_nH": 0.87,
+          "cavity_mV": 23.0
+        },
+        {
+          "at": [
+            35.5,
+            28.2
+          ],
+          "gnd_mm": 1.55,
+          "L_return_nH": 0.97,
+          "cavity_mV": 25.9
+        },
+        {
+          "at": [
+            41.2,
+            19.8
+          ],
+          "gnd_mm": 0.9,
+          "L_return_nH": 0.75,
+          "cavity_mV": 19.8
+        }
+      ],
+      "ref": {
+        "solid": 8.35,
+        "antipad": 2.96,
+        "in2": 1.05,
+        "far": 1.72,
+        "edge": 2.12
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            37.82,
+            25.88
+          ],
+          "end": [
+            38.03,
+            25.67
+          ],
+          "mm": 0.35
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            37.33,
+            25.9
+          ],
+          "end": [
+            37.78,
+            25.9
+          ],
+          "mm": 0.49999999999999994
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            37.12,
+            26.08
+          ],
+          "end": [
+            37.28,
+            25.92
+          ],
+          "mm": 0.3
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            36.93,
+            26.1
+          ],
+          "end": [
+            37.07,
+            26.1
+          ],
+          "mm": 0.2
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            36.64,
+            26.36
+          ],
+          "end": [
+            36.88,
+            26.12
+          ],
+          "mm": 0.39999999999999997
+        }
+      ],
+      "delay_ps": 96.2,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "SENSOR_1",
+      "label": "('R30', '2') to ('P4', '1')",
+      "length": 27.71,
+      "per_layer": {
+        "F.Cu": 6.46,
+        "B.Cu": 21.26
+      },
+      "vias": [
+        {
+          "at": [
+            35.5,
+            26.8
+          ],
+          "gnd_mm": 1.8,
+          "L_return_nH": 1.03,
+          "cavity_mV": 27.5
+        },
+        {
+          "at": [
+            20.5,
+            20.3
+          ],
+          "gnd_mm": 0.8,
+          "L_return_nH": 0.7,
+          "cavity_mV": 18.5
+        }
+      ],
+      "ref": {
+        "edge": 10.8,
+        "antipad": 3.63,
+        "solid": 7.53,
+        "far": 5.61,
+        "none": 0.15
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            32.58,
+            25.3
+          ],
+          "end": [
+            31.84,
+            25.3
+          ],
+          "mm": 0.8000000000000002
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            30.7,
+            25.3
+          ],
+          "end": [
+            29.9,
+            25.3
+          ],
+          "mm": 0.8500000000000002
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            27.12,
+            25.3
+          ],
+          "end": [
+            25.46,
+            26.94
+          ],
+          "mm": 2.3999999999999995
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            21.91,
+            23.71
+          ],
+          "end": [
+            21.57,
+            23.37
+          ],
+          "mm": 0.5499999999999999
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            20.5,
+            22.27
+          ],
+          "end": [
+            20.5,
+            21.12
+          ],
+          "mm": 1.2000000000000004
+        }
+      ],
+      "delay_ps": 161.8,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "MOSI",
+      "label": "('U1', '11') to ('R24', '1')",
+      "length": 15.66,
+      "per_layer": {
+        "F.Cu": 2.24,
+        "In2.Cu": 12.85,
+        "B.Cu": 0.57
+      },
+      "vias": [
+        {
+          "at": [
+            42.8,
+            21.0
+          ],
+          "gnd_mm": 1.2,
+          "L_return_nH": 0.87,
+          "cavity_mV": 23.0
+        },
+        {
+          "at": [
+            32.1,
+            17.5
+          ],
+          "gnd_mm": 2.41,
+          "L_return_nH": 1.15,
+          "cavity_mV": 30.7
+        }
+      ],
+      "ref": {
+        "solid": 1.84,
+        "antipad": 2.67,
+        "in2": 10.87,
+        "far": 0.28
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            31.42,
+            17.88
+          ],
+          "end": [
+            31.58,
+            17.72
+          ],
+          "mm": 0.3
+        }
+      ],
+      "delay_ps": 98.7,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "SD_DI",
+      "label": "('R24', '2') to ('U7', '5')",
+      "length": 2.52,
+      "per_layer": {
+        "B.Cu": 2.52
+      },
+      "vias": [],
+      "ref": {
+        "far": 1.68,
+        "edge": 0.85
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            31.52,
+            16.78
+          ],
+          "end": [
+            31.75,
+            16.55
+          ],
+          "mm": 0.39999999999999997
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            32.62,
+            16.5
+          ],
+          "end": [
+            33.88,
+            16.5
+          ],
+          "mm": 1.3000000000000005
+        }
+      ],
+      "delay_ps": 14.4,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "HEAD_CS",
+      "label": "('U1', '4') to ('R15', '1')",
+      "length": 36.02,
+      "per_layer": {
+        "F.Cu": 28.18,
+        "B.Cu": 7.84
+      },
+      "vias": [
+        {
+          "at": [
+            38.8,
+            8.6
+          ],
+          "gnd_mm": 1.46,
+          "L_return_nH": 0.95,
+          "cavity_mV": 25.2
+        },
+        {
+          "at": [
+            32.2,
+            5.6
+          ],
+          "gnd_mm": 0.9,
+          "L_return_nH": 0.75,
+          "cavity_mV": 19.8
+        }
+      ],
+      "ref": {
+        "solid": 31.99,
+        "antipad": 1.99,
+        "edge": 2.04
+      },
+      "gap_stretches": [],
+      "delay_ps": 212.6,
+      "Z_range": [
+        69.3,
+        69.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "SENSOR_2",
+      "label": "('R15', '2') to ('P4', '2')",
+      "length": 19.52,
+      "per_layer": {
+        "F.Cu": 11.95,
+        "B.Cu": 7.57
+      },
+      "vias": [
+        {
+          "at": [
+            8.2,
+            15.5
+          ],
+          "gnd_mm": 1.43,
+          "L_return_nH": 0.94,
+          "cavity_mV": 25.0
+        }
+      ],
+      "ref": {
+        "solid": 8.1,
+        "edge": 6.66,
+        "antipad": 1.99,
+        "far": 2.77
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            8.75,
+            15.55
+          ],
+          "end": [
+            10.15,
+            16.95
+          ],
+          "mm": 2.0500000000000007
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            12.55,
+            17.6
+          ],
+          "end": [
+            13.25,
+            17.6
+          ],
+          "mm": 0.7500000000000001
+        }
+      ],
+      "delay_ps": 114.4,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "MISO",
+      "label": "('U1', '10') to ('R14', '1')",
+      "length": 34.8,
+      "per_layer": {
+        "F.Cu": 8.69,
+        "In2.Cu": 16.83,
+        "B.Cu": 9.28
+      },
+      "vias": [
+        {
+          "at": [
+            14.7,
+            25.6
+          ],
+          "gnd_mm": 0.9,
+          "L_return_nH": 0.75,
+          "cavity_mV": 19.8
+        },
+        {
+          "at": [
+            35.8,
+            20.3
+          ],
+          "gnd_mm": 1.63,
+          "L_return_nH": 0.99,
+          "cavity_mV": 26.4
+        },
+        {
+          "at": [
+            25.0,
+            20.3
+          ],
+          "gnd_mm": 0.99,
+          "L_return_nH": 0.78,
+          "cavity_mV": 20.9
+        },
+        {
+          "at": [
+            32.9,
+            17.4
+          ],
+          "gnd_mm": 2.38,
+          "L_return_nH": 1.15,
+          "cavity_mV": 30.6
+        }
+      ],
+      "ref": {
+        "solid": 10.76,
+        "antipad": 3.93,
+        "in2": 14.84,
+        "edge": 3.4,
+        "far": 1.88
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            31.77,
+            18.83
+          ],
+          "end": [
+            32.12,
+            18.48
+          ],
+          "mm": 0.5499999999999999
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            30.25,
+            19.2
+          ],
+          "end": [
+            30.74,
+            19.2
+          ],
+          "mm": 0.5499999999999999
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            28.42,
+            19.78
+          ],
+          "end": [
+            28.49,
+            19.71
+          ],
+          "mm": 0.15000000000000002
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            27.79,
+            19.8
+          ],
+          "end": [
+            28.38,
+            19.8
+          ],
+          "mm": 0.65
+        }
+      ],
+      "delay_ps": 213.2,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "SENSOR_5",
+      "label": "('R14', '2') to ('P4', '5')",
+      "length": 15.0,
+      "per_layer": {
+        "F.Cu": 10.33,
+        "In2.Cu": 4.67
+      },
+      "vias": [
+        {
+          "at": [
+            13.3,
+            21.3
+          ],
+          "gnd_mm": 0.9,
+          "L_return_nH": 0.75,
+          "cavity_mV": 19.8
+        },
+        {
+          "at": [
+            10.0,
+            18.0
+          ],
+          "gnd_mm": 1.33,
+          "L_return_nH": 0.91,
+          "cavity_mV": 24.2
+        }
+      ],
+      "ref": {
+        "solid": 8.4,
+        "antipad": 2.92,
+        "in2": 3.67
+      },
+      "gap_stretches": [],
+      "delay_ps": 90.8,
+      "Z_range": [
+        69.3,
+        107.7
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "MISO",
+      "label": "('U1', '10') to ('R25', '2')",
+      "length": 13.38,
+      "per_layer": {
+        "F.Cu": 6.85,
+        "In2.Cu": 4.1,
+        "B.Cu": 2.42
+      },
+      "vias": [
+        {
+          "at": [
+            35.8,
+            20.3
+          ],
+          "gnd_mm": 1.63,
+          "L_return_nH": 0.99,
+          "cavity_mV": 26.4
+        },
+        {
+          "at": [
+            32.9,
+            17.4
+          ],
+          "gnd_mm": 2.38,
+          "L_return_nH": 1.15,
+          "cavity_mV": 30.6
+        }
+      ],
+      "ref": {
+        "solid": 6.9,
+        "antipad": 1.91,
+        "in2": 3.11,
+        "edge": 0.9,
+        "far": 0.55
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            31.77,
+            18.83
+          ],
+          "end": [
+            32.12,
+            18.48
+          ],
+          "mm": 0.5499999999999999
+        }
+      ],
+      "delay_ps": 80.8,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    },
+    {
+      "board": "carrier",
+      "net": "SD_DO",
+      "label": "('R25', '1') to ('U7', '6')",
+      "length": 5.09,
+      "per_layer": {
+        "B.Cu": 5.09
+      },
+      "vias": [],
+      "ref": {
+        "solid": 2.6,
+        "far": 1.65,
+        "edge": 0.85
+      },
+      "gap_stretches": [
+        {
+          "layer": "B.Cu",
+          "start": [
+            32.32,
+            19.38
+          ],
+          "end": [
+            32.68,
+            19.02
+          ],
+          "mm": 0.5499999999999999
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            33.42,
+            18.28
+          ],
+          "end": [
+            33.77,
+            17.93
+          ],
+          "mm": 0.5499999999999999
+        },
+        {
+          "layer": "B.Cu",
+          "start": [
+            34.83,
+            16.87
+          ],
+          "end": [
+            35.18,
+            16.52
+          ],
+          "mm": 0.5499999999999999
+        }
+      ],
+      "delay_ps": 29.5,
+      "Z_range": [
+        69.3,
+        127.3
+      ]
+    }
+  ],
+  "transient": {
+    "SCK_nom": {
+      "signal": "SCK",
+      "drive": "nom",
+      "wio": false,
+      "tr_ns": 1.0,
+      "r_src": 33.0,
+      "nodes": 260,
+      "probes": {
+        "ESP32-S3 pin": {
+          "overshoot_V": 0.006,
+          "undershoot_after_V": 0.014,
+          "t50_ns": 0.457,
+          "t_vih_ns": 1.227,
+          "t_vil_ns": -0.007,
+          "ringback_margin_V": 0.811,
+          "rise_10_90_ns": 5.68
+        },
+        "P4": {
+          "overshoot_V": 0.023,
+          "undershoot_after_V": 0.049,
+          "t50_ns": 4.267,
+          "t_vih_ns": 4.937,
+          "t_vil_ns": 0.977,
+          "ringback_margin_V": 0.941,
+          "rise_10_90_ns": 5.74
+        },
+        "IIS3DWB pin": {
+          "overshoot_V": 0.042,
+          "undershoot_after_V": 0.081,
+          "t50_ns": 2.821,
+          "t_vih_ns": 3.291,
+          "t_vil_ns": 2.465,
+          "ringback_margin_V": 0.909,
+          "rise_10_90_ns": 2.544
+        }
+      }
+    },
+    "SCK_fast": {
+      "signal": "SCK",
+      "drive": "fast",
+      "wio": false,
+      "tr_ns": 0.5,
+      "r_src": 16.5,
+      "nodes": 260,
+      "probes": {
+        "ESP32-S3 pin": {
+          "overshoot_V": 0.033,
+          "undershoot_after_V": 0.047,
+          "t50_ns": 0.147,
+          "t_vih_ns": 0.697,
+          "t_vil_ns": -0.083,
+          "ringback_margin_V": 0.778,
+          "rise_10_90_ns": 1.442
+        },
+        "P4": {
+          "overshoot_V": 0.168,
+          "undershoot_after_V": 0.257,
+          "t50_ns": 1.195,
+          "t_vih_ns": 4.602,
+          "t_vil_ns": 0.711,
+          "ringback_margin_V": 0.733,
+          "rise_10_90_ns": 4.72
+        },
+        "IIS3DWB pin": {
+          "overshoot_V": 0.153,
+          "undershoot_after_V": 0.456,
+          "t50_ns": 2.578,
+          "t_vih_ns": 2.858,
+          "t_vil_ns": 2.356,
+          "ringback_margin_V": 0.534,
+          "rise_10_90_ns": 1.266
+        }
+      }
+    },
+    "MOSI_nom": {
+      "signal": "MOSI",
+      "drive": "nom",
+      "wio": false,
+      "tr_ns": 1.0,
+      "r_src": 33.0,
+      "nodes": 289,
+      "probes": {
+        "ESP32-S3 pin": {
+          "overshoot_V": 0.01,
+          "undershoot_after_V": 0.019,
+          "t50_ns": 0.491,
+          "t_vih_ns": 1.373,
+          "t_vil_ns": -0.027,
+          "ringback_margin_V": 0.806,
+          "rise_10_90_ns": 5.852
+        },
+        "P4": {
+          "overshoot_V": 0.039,
+          "undershoot_after_V": 0.068,
+          "t50_ns": 4.327,
+          "t_vih_ns": 5.095,
+          "t_vil_ns": 1.045,
+          "ringback_margin_V": 0.922,
+          "rise_10_90_ns": 5.946
+        },
+        "IIS3DWB pin": {
+          "overshoot_V": 0.063,
+          "undershoot_after_V": 0.117,
+          "t50_ns": 2.905,
+          "t_vih_ns": 3.403,
+          "t_vil_ns": 2.519,
+          "ringback_margin_V": 0.873,
+          "rise_10_90_ns": 2.586
+        }
+      }
+    },
+    "MOSI_fast": {
+      "signal": "MOSI",
+      "drive": "fast",
+      "wio": false,
+      "tr_ns": 0.5,
+      "r_src": 16.5,
+      "nodes": 289,
+      "probes": {
+        "ESP32-S3 pin": {
+          "overshoot_V": 0.022,
+          "undershoot_after_V": 0.054,
+          "t50_ns": 0.139,
+          "t_vih_ns": 0.819,
+          "t_vil_ns": -0.08,
+          "ringback_margin_V": 0.771,
+          "rise_10_90_ns": 1.548
+        },
+        "P4": {
+          "overshoot_V": 0.137,
+          "undershoot_after_V": 0.301,
+          "t50_ns": 1.427,
+          "t_vih_ns": 4.743,
+          "t_vil_ns": 0.754,
+          "ringback_margin_V": 0.689,
+          "rise_10_90_ns": 4.946
+        },
+        "IIS3DWB pin": {
+          "overshoot_V": 0.166,
+          "undershoot_after_V": 0.109,
+          "t50_ns": 2.664,
+          "t_vih_ns": 2.977,
+          "t_vil_ns": 2.383,
+          "ringback_margin_V": 0.881,
+          "rise_10_90_ns": 1.37
+        }
+      }
+    },
+    "CS1_nom": {
+      "signal": "CS1",
+      "drive": "nom",
+      "wio": false,
+      "tr_ns": 1.0,
+      "r_src": 33.0,
+      "nodes": 285,
+      "probes": {
+        "ESP32-S3 pin": {
+          "overshoot_V": 0.011,
+          "undershoot_after_V": 0.034,
+          "t50_ns": 0.339,
+          "t_vih_ns": 0.915,
+          "t_vil_ns": -0.077,
+          "ringback_margin_V": 0.791,
+          "rise_10_90_ns": 5.494
+        },
+        "P4": {
+          "overshoot_V": 0.036,
+          "undershoot_after_V": 0.109,
+          "t50_ns": 4.265,
+          "t_vih_ns": 4.819,
+          "t_vil_ns": 0.865,
+          "ringback_margin_V": 0.881,
+          "rise_10_90_ns": 5.442
+        },
+        "IIS3DWB pin": {
+          "overshoot_V": 0.063,
+          "undershoot_after_V": 0.156,
+          "t50_ns": 2.711,
+          "t_vih_ns": 3.107,
+          "t_vil_ns": 2.379,
+          "ringback_margin_V": 0.834,
+          "rise_10_90_ns": 2.388
+        }
+      }
+    },
+    "CS1_fast": {
+      "signal": "CS1",
+      "drive": "fast",
+      "wio": false,
+      "tr_ns": 0.5,
+      "r_src": 16.5,
+      "nodes": 285,
+      "probes": {
+        "ESP32-S3 pin": {
+          "overshoot_V": 0.05,
+          "undershoot_after_V": 0.067,
+          "t50_ns": 0.123,
+          "t_vih_ns": 0.321,
+          "t_vil_ns": -0.083,
+          "ringback_margin_V": 0.758,
+          "rise_10_90_ns": 1.208
+        },
+        "P4": {
+          "overshoot_V": 0.207,
+          "undershoot_after_V": 0.373,
+          "t50_ns": 1.005,
+          "t_vih_ns": 4.568,
+          "t_vil_ns": 0.66,
+          "ringback_margin_V": 0.617,
+          "rise_10_90_ns": 4.61
+        },
+        "IIS3DWB pin": {
+          "overshoot_V": 0.205,
+          "undershoot_after_V": 0.182,
+          "t50_ns": 2.508,
+          "t_vih_ns": 2.761,
+          "t_vil_ns": 2.308,
+          "ringback_margin_V": 0.808,
+          "rise_10_90_ns": 1.204
+        }
+      }
+    },
+    "MISO": {
+      "signal": "MISO",
+      "drive": "nom",
+      "wio": false,
+      "tr_ns": 2.0,
+      "r_src": 50.0,
+      "nodes": 253,
+      "probes": {
+        "ESP32-S3 pin": {
+          "overshoot_V": 0.055,
+          "undershoot_after_V": 0.014,
+          "t50_ns": 3.028,
+          "t_vih_ns": 3.912,
+          "t_vil_ns": 2.174,
+          "ringback_margin_V": 0.811,
+          "rise_10_90_ns": 3.336
+        },
+        "P4": {
+          "overshoot_V": 0.049,
+          "undershoot_after_V": 0.014,
+          "t50_ns": 2.972,
+          "t_vih_ns": 3.924,
+          "t_vil_ns": 2.286,
+          "ringback_margin_V": 0.976,
+          "rise_10_90_ns": 4.012
+        },
+        "Remote line": {
+          "overshoot_V": 0.032,
+          "undershoot_after_V": 0.008,
+          "t50_ns": 1.216,
+          "t_vih_ns": 5.642,
+          "t_vil_ns": 0.3,
+          "ringback_margin_V": 0.982,
+          "rise_10_90_ns": 7.78
+        }
+      }
+    }
+  },
+  "timing": {
+    "master_read": [
+      {
+        "f_MHz": 1,
+        "case": "best",
+        "half_period_ns": 500.0,
+        "sck_out": 0,
+        "sck_flight": 3.29,
+        "tv_so": 50,
+        "miso_flight": 3.91,
+        "esp_in": 0,
+        "esp_setup": 0,
+        "used_ns": 57.2,
+        "margin_ns": 442.8
+      },
+      {
+        "f_MHz": 1,
+        "case": "worst",
+        "half_period_ns": 500.0,
+        "sck_out": 5,
+        "sck_flight": 3.29,
+        "tv_so": 50,
+        "miso_flight": 3.91,
+        "esp_in": 25,
+        "esp_setup": 5,
+        "used_ns": 92.2,
+        "margin_ns": 407.8
+      },
+      {
+        "f_MHz": 5,
+        "case": "best",
+        "half_period_ns": 100.0,
+        "sck_out": 0,
+        "sck_flight": 3.29,
+        "tv_so": 50,
+        "miso_flight": 3.91,
+        "esp_in": 0,
+        "esp_setup": 0,
+        "used_ns": 57.2,
+        "margin_ns": 42.8
+      },
+      {
+        "f_MHz": 5,
+        "case": "worst",
+        "half_period_ns": 100.0,
+        "sck_out": 5,
+        "sck_flight": 3.29,
+        "tv_so": 50,
+        "miso_flight": 3.91,
+        "esp_in": 25,
+        "esp_setup": 5,
+        "used_ns": 92.2,
+        "margin_ns": 7.8
+      },
+      {
+        "f_MHz": 8,
+        "case": "best",
+        "half_period_ns": 62.5,
+        "sck_out": 0,
+        "sck_flight": 3.29,
+        "tv_so": 50,
+        "miso_flight": 3.91,
+        "esp_in": 0,
+        "esp_setup": 0,
+        "used_ns": 57.2,
+        "margin_ns": 5.3
+      },
+      {
+        "f_MHz": 8,
+        "case": "worst",
+        "half_period_ns": 62.5,
+        "sck_out": 5,
+        "sck_flight": 3.29,
+        "tv_so": 50,
+        "miso_flight": 3.91,
+        "esp_in": 25,
+        "esp_setup": 5,
+        "used_ns": 92.2,
+        "margin_ns": -29.7
+      },
+      {
+        "f_MHz": 10,
+        "case": "best",
+        "half_period_ns": 50.0,
+        "sck_out": 0,
+        "sck_flight": 3.29,
+        "tv_so": 50,
+        "miso_flight": 3.91,
+        "esp_in": 0,
+        "esp_setup": 0,
+        "used_ns": 57.2,
+        "margin_ns": -7.2
+      },
+      {
+        "f_MHz": 10,
+        "case": "worst",
+        "half_period_ns": 50.0,
+        "sck_out": 5,
+        "sck_flight": 3.29,
+        "tv_so": 50,
+        "miso_flight": 3.91,
+        "esp_in": 25,
+        "esp_setup": 5,
+        "used_ns": 92.2,
+        "margin_ns": -42.2
+      }
+    ],
+    "slave_input": [
+      {
+        "f_MHz": 5,
+        "sdi_setup_margin": 94.9,
+        "sdi_hold_margin": 84.9,
+        "skew_mosi_ns": 0.08,
+        "skew_cs_ns": -0.11
+      },
+      {
+        "f_MHz": 10,
+        "sdi_setup_margin": 44.9,
+        "sdi_hold_margin": 34.9,
+        "skew_mosi_ns": 0.08,
+        "skew_cs_ns": -0.11
+      }
+    ],
+    "fmax_MHz": {
+      "best": 8.74,
+      "worst": 5.42
+    },
+    "sck_flight_ns": 3.29,
+    "sck_flight_min_ns": 2.36,
+    "miso_flight_ns": 3.91
+  },
+  "copper_25C": {
+    "BAT_IN": {
+      "length": 4.29,
+      "r_trace_mohm": 7.2,
+      "vias": 0,
+      "r_via_mohm": 0.0,
+      "widths": [
+        0.3
+      ]
+    },
+    "BAT_RECT": {
+      "length": 5.67,
+      "r_trace_mohm": 9.5,
+      "vias": 0,
+      "r_via_mohm": 0.0,
+      "widths": [
+        0.3
+      ]
+    },
+    "BAT_PROT": {
+      "length": 49.01,
+      "r_trace_mohm": 81.9,
+      "vias": 2,
+      "r_via_mohm": 2.38,
+      "widths": [
+        0.3
+      ]
+    },
+    "VBUCK": {
+      "length": 10.49,
+      "r_trace_mohm": 17.5,
+      "vias": 1,
+      "r_via_mohm": 1.19,
+      "widths": [
+        0.3
+      ]
+    },
+    "V3": {
+      "length": 3.93,
+      "r_trace_mohm": 9.8,
+      "vias": 1,
+      "r_via_mohm": 1.19,
+      "widths": [
+        0.2
+      ]
+    }
+  },
+  "coupling_1ns": [
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "SENSOR_1",
+      "b": "SENSOR_2",
+      "len": 7.98,
+      "gap_min": 0.002,
+      "gap_med": 0.218,
+      "Kb": 0.289,
+      "Kf": 0.0842,
+      "td_ps": 54.4,
+      "next_pct": 3.14,
+      "fext_pct": 0.46,
+      "Cm_pF": 0.339,
+      "roles": [
+        "fast",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "ENC_3V3",
+      "b": "V3",
+      "len": 10.23,
+      "gap_min": 0.0,
+      "gap_med": 0.4,
+      "Kb": 0.235,
+      "Kf": 0.0659,
+      "td_ps": 65.2,
+      "next_pct": 3.06,
+      "fext_pct": 0.43,
+      "Cm_pF": 0.311,
+      "roles": [
+        "supply",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "MISO",
+      "b": "SENSOR_3",
+      "len": 6.1,
+      "gap_min": 0.0,
+      "gap_med": 0.0,
+      "Kb": 0.332,
+      "Kf": 0.0997,
+      "td_ps": 44.8,
+      "next_pct": 2.98,
+      "fext_pct": 0.45,
+      "Cm_pF": 0.346,
+      "roles": [
+        "fast",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "REFN",
+      "b": "V3",
+      "len": 6.34,
+      "gap_min": 0.012,
+      "gap_med": 0.141,
+      "Kb": 0.304,
+      "Kf": 0.0897,
+      "td_ps": 44.4,
+      "next_pct": 2.7,
+      "fext_pct": 0.4,
+      "Cm_pF": 0.301,
+      "roles": [
+        "other",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "IN_B",
+      "b": "SENSOR_6",
+      "len": 6.05,
+      "gap_min": 0.0,
+      "gap_med": 0.139,
+      "Kb": 0.305,
+      "Kf": 0.0898,
+      "td_ps": 42.4,
+      "next_pct": 2.58,
+      "fext_pct": 0.38,
+      "Cm_pF": 0.288,
+      "roles": [
+        "other",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "EN_HEAD",
+      "b": "PULSE_B",
+      "len": 5.18,
+      "gap_min": 0.0,
+      "gap_med": 0.091,
+      "Kb": 0.314,
+      "Kf": 0.0932,
+      "td_ps": 36.9,
+      "next_pct": 2.32,
+      "fext_pct": 0.34,
+      "Cm_pF": 0.263,
+      "roles": [
+        "other",
+        "analog"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "SENSOR_1",
+      "b": "V3",
+      "len": 5.19,
+      "gap_min": 0.008,
+      "gap_med": 0.283,
+      "Kb": 0.272,
+      "Kf": 0.0784,
+      "td_ps": 34.5,
+      "next_pct": 1.88,
+      "fext_pct": 0.27,
+      "Cm_pF": 0.198,
+      "roles": [
+        "fast",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "EN_E",
+      "b": "PULSE_B",
+      "len": 5.04,
+      "gap_min": 0.005,
+      "gap_med": 0.283,
+      "Kb": 0.272,
+      "Kf": 0.0784,
+      "td_ps": 33.5,
+      "next_pct": 1.82,
+      "fext_pct": 0.26,
+      "Cm_pF": 0.192,
+      "roles": [
+        "slow",
+        "analog"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "MOSI",
+      "b": "VBUCK",
+      "len": 4.42,
+      "gap_min": 0.017,
+      "gap_med": 0.246,
+      "Kb": 0.283,
+      "Kf": 0.0822,
+      "td_ps": 29.8,
+      "next_pct": 1.69,
+      "fext_pct": 0.24,
+      "Cm_pF": 0.179,
+      "roles": [
+        "fast",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "F.Cu",
+      "a": "SCL",
+      "b": "SDA",
+      "len": 12.94,
+      "gap_min": 0.204,
+      "gap_med": 0.222,
+      "Kb": 0.086,
+      "Kf": -0.0416,
+      "td_ps": 77.0,
+      "next_pct": 1.33,
+      "fext_pct": 0.32,
+      "Cm_pF": 0.151,
+      "roles": [
+        "slow",
+        "slow"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "RX",
+      "b": "SD_DI",
+      "len": 3.35,
+      "gap_min": 0.009,
+      "gap_med": 0.301,
+      "Kb": 0.266,
+      "Kf": 0.0765,
+      "td_ps": 22.2,
+      "next_pct": 1.18,
+      "fext_pct": 0.17,
+      "Cm_pF": 0.124,
+      "roles": [
+        "fast",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "MOSI",
+      "b": "SD_3V3",
+      "len": 3.17,
+      "gap_min": 0.012,
+      "gap_med": 0.293,
+      "Kb": 0.269,
+      "Kf": 0.0773,
+      "td_ps": 21.0,
+      "next_pct": 1.13,
+      "fext_pct": 0.16,
+      "Cm_pF": 0.119,
+      "roles": [
+        "fast",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "OC_5V",
+      "b": "SENSOR_2",
+      "len": 3.72,
+      "gap_min": 0.005,
+      "gap_med": 0.4,
+      "Kb": 0.235,
+      "Kf": 0.0659,
+      "td_ps": 23.7,
+      "next_pct": 1.11,
+      "fext_pct": 0.16,
+      "Cm_pF": 0.113,
+      "roles": [
+        "other",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "F.Cu",
+      "a": "AINN",
+      "b": "EXC_EN",
+      "len": 9.75,
+      "gap_min": 0.15,
+      "gap_med": 0.204,
+      "Kb": 0.094,
+      "Kf": -0.0425,
+      "td_ps": 58.1,
+      "next_pct": 1.09,
+      "fext_pct": 0.25,
+      "Cm_pF": 0.126,
+      "roles": [
+        "other",
+        "other"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "F.Cu",
+      "a": "ADC_DOUT",
+      "b": "ADC_SCLK",
+      "len": 6.9,
+      "gap_min": 0.15,
+      "gap_med": 0.15,
+      "Kb": 0.12,
+      "Kf": -0.045,
+      "td_ps": 41.4,
+      "next_pct": 1.0,
+      "fext_pct": 0.19,
+      "Cm_pF": 0.123,
+      "roles": [
+        "fast",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "SD_3V3",
+      "b": "VBUCK",
+      "len": 2.61,
+      "gap_min": 0.2,
+      "gap_med": 0.245,
+      "Kb": 0.283,
+      "Kf": 0.0823,
+      "td_ps": 17.6,
+      "next_pct": 1.0,
+      "fext_pct": 0.14,
+      "Cm_pF": 0.106,
+      "roles": [
+        "supply",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "MOSI",
+      "b": "SD_DI",
+      "len": 2.32,
+      "gap_min": 0.1,
+      "gap_med": 0.125,
+      "Kb": 0.307,
+      "Kf": 0.0908,
+      "td_ps": 16.3,
+      "next_pct": 1.0,
+      "fext_pct": 0.15,
+      "Cm_pF": 0.113,
+      "roles": [
+        "fast",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "BAT_PROT",
+      "b": "VBUCK",
+      "len": 2.78,
+      "gap_min": 0.003,
+      "gap_med": 0.3,
+      "Kb": 0.267,
+      "Kf": 0.0766,
+      "td_ps": 18.4,
+      "next_pct": 0.98,
+      "fext_pct": 0.14,
+      "Cm_pF": 0.103,
+      "roles": [
+        "supply",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "PU_A",
+      "b": "SENSOR_5",
+      "len": 2.81,
+      "gap_min": 0.015,
+      "gap_med": 0.354,
+      "Kb": 0.249,
+      "Kf": 0.0708,
+      "td_ps": 18.2,
+      "next_pct": 0.91,
+      "fext_pct": 0.13,
+      "Cm_pF": 0.094,
+      "roles": [
+        "analog",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "PU_B",
+      "b": "SENSOR_2",
+      "len": 2.98,
+      "gap_min": 0.009,
+      "gap_med": 0.419,
+      "Kb": 0.229,
+      "Kf": 0.0639,
+      "td_ps": 18.9,
+      "next_pct": 0.86,
+      "fext_pct": 0.12,
+      "Cm_pF": 0.087,
+      "roles": [
+        "analog",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "PULSE_A",
+      "b": "SENSOR_5",
+      "len": 2.38,
+      "gap_min": 0.015,
+      "gap_med": 0.283,
+      "Kb": 0.272,
+      "Kf": 0.0784,
+      "td_ps": 15.8,
+      "next_pct": 0.86,
+      "fext_pct": 0.12,
+      "Cm_pF": 0.091,
+      "roles": [
+        "analog",
+        "fast"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "REFP",
+      "b": "V3",
+      "len": 2.55,
+      "gap_min": 0.018,
+      "gap_med": 0.442,
+      "Kb": 0.221,
+      "Kf": 0.0614,
+      "td_ps": 16.0,
+      "next_pct": 0.71,
+      "fext_pct": 0.1,
+      "Cm_pF": 0.07,
+      "roles": [
+        "other",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "RX",
+      "b": "SD_3V3",
+      "len": 1.8,
+      "gap_min": 0.012,
+      "gap_med": 0.238,
+      "Kb": 0.285,
+      "Kf": 0.0828,
+      "td_ps": 12.2,
+      "next_pct": 0.69,
+      "fext_pct": 0.1,
+      "Cm_pF": 0.074,
+      "roles": [
+        "fast",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2.Cu",
+      "a": "SENSOR_6",
+      "b": "V3",
+      "len": 2.74,
+      "gap_min": 0.461,
+      "gap_med": 0.461,
+      "Kb": 0.178,
+      "Kf": 0.0259,
+      "td_ps": 19.0,
+      "next_pct": 0.68,
+      "fext_pct": 0.05,
+      "Cm_pF": 0.074,
+      "roles": [
+        "supply",
+        "supply"
+      ]
+    },
+    {
+      "board": "carrier",
+      "layer": "In2/B broadside",
+      "a": "EN_HEAD",
+      "b": "VBUS",
+      "len": 1.91,
+      "gap_min": 0.025,
+      "gap_med": 0.303,
+      "Kb": 0.266,
+      "Kf": 0.0762,
+      "td_ps": 12.6,
+      "next_pct": 0.67,
+      "fext_pct": 0.1,
+      "Cm_pF": 0.07,
+      "roles": [
+        "other",
+        "supply"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+variant,reference_condition,cycle_condition,same,dataset,fault_type,n,valid,found,alone,wrong,missed,false,quiet,invalid,rate_pct,ci_low,ci_high
+(ii) rise only [final step 1],profile A,profile A,True,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile A,True,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile A,True,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile A,True,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile A,True,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile B,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile B,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile B,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile B,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile B,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile C,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile C,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile C,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile C,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile C,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile D,False,Ottawa,ball,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile D,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile D,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile A,profile D,False,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile A,profile D,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile B,profile A,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile B,profile A,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile A,False,Ottawa,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile A,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile A,False,Ottawa,outer,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile B,profile B,True,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile B,profile B,True,Ottawa,combined,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile B,True,Ottawa,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile B,True,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile B,True,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile B,profile C,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile B,profile C,False,Ottawa,combined,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile C,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile B,profile C,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile C,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile B,profile D,False,Ottawa,ball,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile D,False,Ottawa,combined,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile D,False,Ottawa,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile D,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile B,profile D,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile A,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile A,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile A,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile A,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile A,False,Ottawa,outer,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile B,False,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile B,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile B,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile B,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile B,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile C,True,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile C,True,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile C,True,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile C,True,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile C,True,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile D,False,Ottawa,ball,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile D,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile D,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(ii) rise only [final step 1],profile C,profile D,False,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile C,profile D,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile D,profile A,False,Ottawa,ball,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile A,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile A,False,Ottawa,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile A,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile A,False,Ottawa,outer,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile D,profile B,False,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile D,profile B,False,Ottawa,combined,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile B,False,Ottawa,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile B,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile B,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile D,profile C,False,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile D,profile C,False,Ottawa,combined,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile C,False,Ottawa,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile C,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile C,False,Ottawa,outer,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(ii) rise only [final step 1],profile D,profile D,True,Ottawa,ball,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile D,True,Ottawa,combined,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile D,True,Ottawa,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile D,True,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(ii) rise only [final step 1],profile D,profile D,True,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile A,True,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile A,True,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile A,profile A,True,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile A,True,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile A,profile A,True,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile B,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile B,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile A,profile B,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile B,False,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile A,profile B,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile C,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile C,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile A,profile C,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile C,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile A,profile C,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile D,False,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile D,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile A,profile D,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile A,profile D,False,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile A,profile D,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile A,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile A,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile B,profile A,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile A,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile B,profile A,False,Ottawa,outer,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile B,True,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile B,True,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile B,profile B,True,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile B,True,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile B,profile B,True,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile C,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile C,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile B,profile C,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile C,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile B,profile C,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile D,False,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile D,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile B,profile D,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile B,profile D,False,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile B,profile D,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile A,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile A,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile C,profile A,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile A,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile C,profile A,False,Ottawa,outer,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile B,False,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile B,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile C,profile B,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile B,False,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile C,profile B,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile C,True,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile C,True,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile C,profile C,True,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile C,True,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile C,profile C,True,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile D,False,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile D,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile C,profile D,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile C,profile D,False,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile C,profile D,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile A,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile A,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile D,profile A,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile A,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile D,profile A,False,Ottawa,outer,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile B,False,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile B,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile D,profile B,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile B,False,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile D,profile B,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile C,False,Ottawa,ball,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile C,False,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile D,profile C,False,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile C,False,Ottawa,inner,1,1,1,0,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile D,profile C,False,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile D,True,Ottawa,ball,1,1,0,0,1,0,0,0,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile D,True,Ottawa,combined,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile D,profile D,True,Ottawa,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+(iii) rise and pattern [final step 2],profile D,profile D,True,Ottawa,inner,1,1,1,1,0,0,0,0,0,100.0,20.7,100
+(iii) rise and pattern [final step 2],profile D,profile D,True,Ottawa,outer,1,1,0,0,0,1,0,0,0,0.0,0,79.3

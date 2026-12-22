@@ -1,0 +1,40 @@
+(footprint "Assembly_Sensor" (version 20240108) (generator "assign_models")
+		(layer "F.Cu")
+		(uuid "d6b87f67-b8e0-592a-87c7-ec9226c0878f")
+		(property "Reference" "A1" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "b42b32f7-c4fc-556a-9e01-d2a0e19a14d4") (effects (font (size 0.5 0.5) (thickness 0.1))))
+		(property "Value" "Vibration daughterboard" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "f4e3261a-effa-59d0-b7bd-a10ec37bb0dc") (effects (font (size 0.5 0.5) (thickness 0.1))))
+		(attr board_only exclude_from_pos_files exclude_from_bom)
+		(model "${KIPRJMOD}/../vibration/vibration.step"
+			(offset
+				(xyz 0 0 1.5)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/spacer_m25_hex5.step"
+			(offset
+				(xyz 9.75 -4.75 0)
+			)
+			(scale
+				(xyz 1 1 1.5)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/spacer_m25_hex5.step"
+			(offset
+				(xyz 9.75 -24.75 0)
+			)
+			(scale
+				(xyz 1 1 1.5)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)

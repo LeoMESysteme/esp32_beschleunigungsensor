@@ -1,0 +1,836 @@
+{
+ "note": "chosen on the tune parts of Paderborn (CC BY-NC), Ottawa and UORED only",
+ "main": {
+  "rise/score_db/db": {
+   "spec": {
+    "rule": "rise",
+    "feature": "score_db",
+    "mode": "db",
+    "threshold": 8.0
+   },
+   "j": 0.5568,
+   "tied": 1
+  },
+  "rise/score_db/z": {
+   "spec": {
+    "rule": "rise",
+    "feature": "score_db",
+    "mode": "z",
+    "threshold": 2.5,
+    "spread_floor": 2.0
+   },
+   "j": 0.5717,
+   "tied": 1
+  },
+  "rise/line_db/db": {
+   "spec": {
+    "rule": "rise",
+    "feature": "line_db",
+    "mode": "db",
+    "threshold": 8.0
+   },
+   "j": 0.785,
+   "tied": 1
+  },
+  "rise/line_db/z": {
+   "spec": {
+    "rule": "rise",
+    "feature": "line_db",
+    "mode": "z",
+    "threshold": 2.5,
+    "spread_floor": 2.0
+   },
+   "j": 0.8343,
+   "tied": 1
+  },
+  "rise_and_pattern/score_db/db": {
+   "spec": {
+    "rule": "rise_and_pattern",
+    "feature": "score_db",
+    "mode": "db",
+    "threshold": 5.0
+   },
+   "j": 0.6006,
+   "tied": 1
+  },
+  "rise_and_pattern/score_db/z": {
+   "spec": {
+    "rule": "rise_and_pattern",
+    "feature": "score_db",
+    "mode": "z",
+    "threshold": 2.0,
+    "spread_floor": 2.0
+   },
+   "j": 0.6006,
+   "tied": 2
+  },
+  "rise_and_pattern/line_db/db": {
+   "spec": {
+    "rule": "rise_and_pattern",
+    "feature": "line_db",
+    "mode": "db",
+    "threshold": 7.0
+   },
+   "j": 0.6075,
+   "tied": 1
+  },
+  "rise_and_pattern/line_db/z": {
+   "spec": {
+    "rule": "rise_and_pattern",
+    "feature": "line_db",
+    "mode": "z",
+    "threshold": 3.0,
+    "spread_floor": 2.0
+   },
+   "j": 0.6075,
+   "tied": 5
+  },
+  "rise_no_owner/score_db/db": {
+   "spec": {
+    "rule": "rise_no_owner",
+    "feature": "score_db",
+    "mode": "db",
+    "threshold": 8.0
+   },
+   "j": 0.5533,
+   "tied": 1
+  },
+  "rise_no_owner/score_db/z": {
+   "spec": {
+    "rule": "rise_no_owner",
+    "feature": "score_db",
+    "mode": "z",
+    "threshold": 2.5,
+    "spread_floor": 2.0
+   },
+   "j": 0.5682,
+   "tied": 1
+  },
+  "rise_no_owner/line_db/db": {
+   "spec": {
+    "rule": "rise_no_owner",
+    "feature": "line_db",
+    "mode": "db",
+    "threshold": 8.0
+   },
+   "j": 0.7642,
+   "tied": 1
+  },
+  "rise_no_owner/line_db/z": {
+   "spec": {
+    "rule": "rise_no_owner",
+    "feature": "line_db",
+    "mode": "z",
+    "threshold": 2.5,
+    "spread_floor": 2.0
+   },
+   "j": 0.8135,
+   "tied": 1
+  },
+  "rise_or_absolute/score_db/db": {
+   "spec": {
+    "rule": "rise_or_absolute",
+    "feature": "score_db",
+    "mode": "db",
+    "threshold": 5.0,
+    "high_absolute_db": 32.0
+   },
+   "j": 0.6006,
+   "tied": 2
+  },
+  "level_and_pattern": {
+   "spec": {
+    "rule": "level_and_pattern",
+    "level_threshold": 2.0
+   },
+   "j": 0.5242,
+   "tied": 3
+  },
+  "any_rise_and_pattern/score_db/db": {
+   "spec": {
+    "rule": "any_rise_and_pattern",
+    "feature": "score_db",
+    "mode": "db",
+    "threshold": 7.0,
+    "level_threshold": 3.0
+   },
+   "j": 0.6075,
+   "tied": 35
+  }
+ },
+ "lodo": {
+  "Paderborn": {
+   "fitted_on": [
+    "Ottawa",
+    "UORED own"
+   ],
+   "best": {
+    "rise/score_db/db": {
+     "spec": {
+      "rule": "rise",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.3351,
+     "tied": 1
+    },
+    "rise/score_db/z": {
+     "spec": {
+      "rule": "rise",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 5.0,
+      "spread_floor": 1.0
+     },
+     "j": 0.3732,
+     "tied": 1
+    },
+    "rise/line_db/db": {
+     "spec": {
+      "rule": "rise",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.6837,
+     "tied": 1
+    },
+    "rise/line_db/z": {
+     "spec": {
+      "rule": "rise",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 2.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.7514,
+     "tied": 1
+    },
+    "rise_and_pattern/score_db/db": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 5.0
+     },
+     "j": 0.4009,
+     "tied": 1
+    },
+    "rise_and_pattern/score_db/z": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.4009,
+     "tied": 2
+    },
+    "rise_and_pattern/line_db/db": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 12.0
+     },
+     "j": 0.4113,
+     "tied": 11
+    },
+    "rise_and_pattern/line_db/z": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 6.5,
+      "spread_floor": 1.5
+     },
+     "j": 0.4113,
+     "tied": 35
+    },
+    "rise_no_owner/score_db/db": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.3299,
+     "tied": 1
+    },
+    "rise_no_owner/score_db/z": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 5.0,
+      "spread_floor": 1.0
+     },
+     "j": 0.3732,
+     "tied": 1
+    },
+    "rise_no_owner/line_db/db": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.6525,
+     "tied": 1
+    },
+    "rise_no_owner/line_db/z": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 2.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.7202,
+     "tied": 1
+    },
+    "rise_or_absolute/score_db/db": {
+     "spec": {
+      "rule": "rise_or_absolute",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 5.0,
+      "high_absolute_db": 32.0
+     },
+     "j": 0.4009,
+     "tied": 2
+    },
+    "level_and_pattern": {
+     "spec": {
+      "rule": "level_and_pattern",
+      "level_threshold": 2.5
+     },
+     "j": 0.4113,
+     "tied": 5
+    },
+    "any_rise_and_pattern/score_db/db": {
+     "spec": {
+      "rule": "any_rise_and_pattern",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 8.0,
+      "level_threshold": 3.0
+     },
+     "j": 0.4113,
+     "tied": 102
+    }
+   }
+  },
+  "Ottawa": {
+   "fitted_on": [
+    "Paderborn",
+    "UORED own"
+   ],
+   "best": {
+    "rise/score_db/db": {
+     "spec": {
+      "rule": "rise",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 9.0
+     },
+     "j": 0.5938,
+     "tied": 2
+    },
+    "rise/score_db/z": {
+     "spec": {
+      "rule": "rise",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.6354,
+     "tied": 2
+    },
+    "rise/line_db/db": {
+     "spec": {
+      "rule": "rise",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.8844,
+     "tied": 1
+    },
+    "rise/line_db/z": {
+     "spec": {
+      "rule": "rise",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 2.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.974,
+     "tied": 2
+    },
+    "rise_and_pattern/score_db/db": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 3.0
+     },
+     "j": 0.6302,
+     "tied": 1
+    },
+    "rise_and_pattern/score_db/z": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 1.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.6302,
+     "tied": 3
+    },
+    "rise_and_pattern/line_db/db": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 5.0
+     },
+     "j": 0.6354,
+     "tied": 5
+    },
+    "rise_and_pattern/line_db/z": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 1.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.6354,
+     "tied": 16
+    },
+    "rise_no_owner/score_db/db": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 9.0
+     },
+     "j": 0.5885,
+     "tied": 2
+    },
+    "rise_no_owner/score_db/z": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.6198,
+     "tied": 2
+    },
+    "rise_no_owner/line_db/db": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.8531,
+     "tied": 1
+    },
+    "rise_no_owner/line_db/z": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 2.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.9427,
+     "tied": 2
+    },
+    "rise_or_absolute/score_db/db": {
+     "spec": {
+      "rule": "rise_or_absolute",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 3.0,
+      "high_absolute_db": 32.0
+     },
+     "j": 0.6302,
+     "tied": 2
+    },
+    "level_and_pattern": {
+     "spec": {
+      "rule": "level_and_pattern",
+      "level_threshold": 2.0
+     },
+     "j": 0.5104,
+     "tied": 4
+    },
+    "any_rise_and_pattern/score_db/db": {
+     "spec": {
+      "rule": "any_rise_and_pattern",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 3.0,
+      "level_threshold": 3.0
+     },
+     "j": 0.6354,
+     "tied": 56
+    }
+   }
+  },
+  "UORED own": {
+   "fitted_on": [
+    "Paderborn",
+    "Ottawa"
+   ],
+   "best": {
+    "rise/score_db/db": {
+     "spec": {
+      "rule": "rise",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 7.0
+     },
+     "j": 0.7586,
+     "tied": 1
+    },
+    "rise/score_db/z": {
+     "spec": {
+      "rule": "rise",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.7586,
+     "tied": 1
+    },
+    "rise/line_db/db": {
+     "spec": {
+      "rule": "rise",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.7869,
+     "tied": 1
+    },
+    "rise/line_db/z": {
+     "spec": {
+      "rule": "rise",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 3.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.7931,
+     "tied": 3
+    },
+    "rise_and_pattern/score_db/db": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 6.0
+     },
+     "j": 0.7759,
+     "tied": 2
+    },
+    "rise_and_pattern/score_db/z": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.7759,
+     "tied": 4
+    },
+    "rise_and_pattern/line_db/db": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 7.0
+     },
+     "j": 0.7759,
+     "tied": 1
+    },
+    "rise_and_pattern/line_db/z": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 3.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.7759,
+     "tied": 5
+    },
+    "rise_no_owner/score_db/db": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 7.0
+     },
+     "j": 0.7586,
+     "tied": 1
+    },
+    "rise_no_owner/score_db/z": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.7586,
+     "tied": 1
+    },
+    "rise_no_owner/line_db/db": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.7869,
+     "tied": 1
+    },
+    "rise_no_owner/line_db/z": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 3.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.7931,
+     "tied": 3
+    },
+    "rise_or_absolute/score_db/db": {
+     "spec": {
+      "rule": "rise_or_absolute",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 5.0,
+      "high_absolute_db": 28.0
+     },
+     "j": 0.7759,
+     "tied": 8
+    },
+    "level_and_pattern": {
+     "spec": {
+      "rule": "level_and_pattern",
+      "level_threshold": 2.0
+     },
+     "j": 0.6509,
+     "tied": 3
+    },
+    "any_rise_and_pattern/score_db/db": {
+     "spec": {
+      "rule": "any_rise_and_pattern",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 7.0,
+      "level_threshold": 3.0
+     },
+     "j": 0.7759,
+     "tied": 35
+    }
+   }
+  },
+  "CWRU": {
+   "fitted_on": [
+    "Paderborn",
+    "Ottawa",
+    "UORED own"
+   ],
+   "best": {
+    "rise/score_db/db": {
+     "spec": {
+      "rule": "rise",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.5568,
+     "tied": 1
+    },
+    "rise/score_db/z": {
+     "spec": {
+      "rule": "rise",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.5717,
+     "tied": 1
+    },
+    "rise/line_db/db": {
+     "spec": {
+      "rule": "rise",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.785,
+     "tied": 1
+    },
+    "rise/line_db/z": {
+     "spec": {
+      "rule": "rise",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 2.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.8343,
+     "tied": 1
+    },
+    "rise_and_pattern/score_db/db": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 5.0
+     },
+     "j": 0.6006,
+     "tied": 1
+    },
+    "rise_and_pattern/score_db/z": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.6006,
+     "tied": 2
+    },
+    "rise_and_pattern/line_db/db": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 7.0
+     },
+     "j": 0.6075,
+     "tied": 1
+    },
+    "rise_and_pattern/line_db/z": {
+     "spec": {
+      "rule": "rise_and_pattern",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 3.0,
+      "spread_floor": 2.0
+     },
+     "j": 0.6075,
+     "tied": 5
+    },
+    "rise_no_owner/score_db/db": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.5533,
+     "tied": 1
+    },
+    "rise_no_owner/score_db/z": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "score_db",
+      "mode": "z",
+      "threshold": 2.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.5682,
+     "tied": 1
+    },
+    "rise_no_owner/line_db/db": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "line_db",
+      "mode": "db",
+      "threshold": 8.0
+     },
+     "j": 0.7642,
+     "tied": 1
+    },
+    "rise_no_owner/line_db/z": {
+     "spec": {
+      "rule": "rise_no_owner",
+      "feature": "line_db",
+      "mode": "z",
+      "threshold": 2.5,
+      "spread_floor": 2.0
+     },
+     "j": 0.8135,
+     "tied": 1
+    },
+    "rise_or_absolute/score_db/db": {
+     "spec": {
+      "rule": "rise_or_absolute",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 5.0,
+      "high_absolute_db": 32.0
+     },
+     "j": 0.6006,
+     "tied": 2
+    },
+    "level_and_pattern": {
+     "spec": {
+      "rule": "level_and_pattern",
+      "level_threshold": 2.0
+     },
+     "j": 0.5242,
+     "tied": 3
+    },
+    "any_rise_and_pattern/score_db/db": {
+     "spec": {
+      "rule": "any_rise_and_pattern",
+      "feature": "score_db",
+      "mode": "db",
+      "threshold": 7.0,
+      "level_threshold": 3.0
+     },
+     "j": 0.6075,
+     "tied": 35
+    }
+   }
+  }
+ },
+ "final": {
+  "changed": {
+   "rule": "rise",
+   "feature": "line_db",
+   "mode": "z",
+   "threshold": 2.5,
+   "spread_floor": 2.0
+  },
+  "part": {
+   "rule": "rise_and_pattern",
+   "feature": "line_db",
+   "mode": "z",
+   "threshold": 2.5,
+   "spread_floor": 2.0
+  }
+ }
+}

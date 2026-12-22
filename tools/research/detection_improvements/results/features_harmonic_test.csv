@@ -1,0 +1,125 @@
+variant,split,dataset,fault_type,n,valid,found,alone,wrong,missed,false,rate_pct,ci_low,ci_high,ref_found,ref_alone,ref_false
+harmonic sum as a second way in,tune,Ottawa,ball,8,7,0,0,4,3,0,0.0,0,35.4,0,0,0
+harmonic sum as a second way in,tune,Ottawa,combined,8,8,8,8,0,0,0,100.0,67.6,100,8,8,0
+harmonic sum as a second way in,tune,Ottawa,healthy,8,8,0,0,0,0,1,12.5,2.2,47.1,0,0,1
+harmonic sum as a second way in,tune,Ottawa,inner,8,8,8,0,0,0,0,100.0,67.6,100,8,5,0
+harmonic sum as a second way in,tune,Ottawa,outer,8,6,0,0,6,0,0,0.0,0,39.0,0,0,0
+harmonic sum as a second way in,tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0.0,0,8.8,0,0,0
+harmonic sum as a second way in,tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,40,0,0,0,100.0,91.2,100,40,40,0
+harmonic sum as a second way in,tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,100.0,91.2,100,40,40,0
+harmonic sum as a second way in,tune,UORED,ball,6,6,6,0,0,0,0,100.0,61.0,100.0,5,1,0
+harmonic sum as a second way in,tune,UORED,cage,6,6,0,0,3,3,0,0.0,0,39.0,0,0,0
+harmonic sum as a second way in,tune,UORED,healthy,12,12,0,0,0,0,11,91.7,64.6,98.5,0,0,11
+harmonic sum as a second way in,tune,UORED,inner,6,6,6,0,0,0,0,100.0,61.0,100.0,6,0,0
+harmonic sum as a second way in,tune,UORED,outer,6,6,3,2,0,3,0,50.0,18.8,81.2,3,2,0
+harmonic sum as a second way in,test,CWRU,ball,2,2,2,0,0,0,0,100.0,34.2,100,1,0,0
+harmonic sum as a second way in,test,CWRU,healthy,1,1,0,0,0,0,1,100.0,20.7,100,0,0,1
+harmonic sum as a second way in,test,CWRU,inner,2,2,2,0,0,0,0,100.0,34.2,100,2,0,0
+harmonic sum as a second way in,test,CWRU,outer,3,3,3,0,0,0,0,100.0,43.8,100,3,0,0
+harmonic sum as a second way in,test,Ottawa,ball,4,4,0,0,3,1,0,0.0,0,49.0,0,0,0
+harmonic sum as a second way in,test,Ottawa,combined,4,4,4,4,0,0,0,100.0,51.0,100,4,4,0
+harmonic sum as a second way in,test,Ottawa,healthy,4,4,0,0,0,0,1,25.0,4.6,69.9,0,0,0
+harmonic sum as a second way in,test,Ottawa,inner,4,4,4,0,0,0,0,100.0,51.0,100,4,2,0
+harmonic sum as a second way in,test,Ottawa,outer,4,4,0,0,4,0,0,0.0,0,49.0,0,0,0
+harmonic sum as a second way in,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0.0,0,8.8,0,0,0
+harmonic sum as a second way in,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,37,37,2,1,0,92.5,80.1,97.4,35,35,0
+harmonic sum as a second way in,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,97.5,87.1,99.6,39,39,0
+harmonic sum as a second way in,test,UORED,ball,4,4,2,0,2,0,0,50.0,15.0,85.0,2,1,0
+harmonic sum as a second way in,test,UORED,cage,4,4,0,0,3,1,0,0.0,0,49.0,0,0,0
+harmonic sum as a second way in,test,UORED,healthy,8,8,0,0,0,0,8,100.0,67.6,100,0,0,8
+harmonic sum as a second way in,test,UORED,inner,4,4,4,0,0,0,0,100.0,51.0,100,4,0,0
+harmonic sum as a second way in,test,UORED,outer,4,4,4,0,0,0,0,100.0,51.0,100,4,0,0
+harmonic sum required for rolling element and cage,tune,Ottawa,ball,8,7,0,0,1,6,0,0.0,0,35.4,0,0,0
+harmonic sum required for rolling element and cage,tune,Ottawa,combined,8,8,8,8,0,0,0,100.0,67.6,100,8,8,0
+harmonic sum required for rolling element and cage,tune,Ottawa,healthy,8,8,0,0,0,0,1,12.5,2.2,47.1,0,0,1
+harmonic sum required for rolling element and cage,tune,Ottawa,inner,8,8,8,5,0,0,0,100.0,67.6,100,8,5,0
+harmonic sum required for rolling element and cage,tune,Ottawa,outer,8,6,0,0,6,0,0,0.0,0,39.0,0,0,0
+harmonic sum required for rolling element and cage,tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0.0,0,8.8,0,0,0
+harmonic sum required for rolling element and cage,tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,0,1,0,97.5,87.1,99.6,40,40,0
+harmonic sum required for rolling element and cage,tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,100.0,91.2,100,40,40,0
+harmonic sum required for rolling element and cage,tune,UORED,ball,6,6,5,1,1,0,0,83.3,43.6,97.0,5,1,0
+harmonic sum required for rolling element and cage,tune,UORED,cage,6,6,0,0,1,5,0,0.0,0,39.0,0,0,0
+harmonic sum required for rolling element and cage,tune,UORED,healthy,12,12,0,0,0,0,9,75.0,46.8,91.1,0,0,11
+harmonic sum required for rolling element and cage,tune,UORED,inner,6,6,6,0,0,0,0,100.0,61.0,100.0,6,0,0
+harmonic sum required for rolling element and cage,tune,UORED,outer,6,6,3,2,0,3,0,50.0,18.8,81.2,3,2,0
+harmonic sum required for rolling element and cage,test,CWRU,ball,2,2,1,0,1,0,0,50.0,9.5,90.5,1,0,0
+harmonic sum required for rolling element and cage,test,CWRU,healthy,1,1,0,0,0,0,1,100.0,20.7,100,0,0,1
+harmonic sum required for rolling element and cage,test,CWRU,inner,2,2,2,0,0,0,0,100.0,34.2,100,2,0,0
+harmonic sum required for rolling element and cage,test,CWRU,outer,3,3,3,0,0,0,0,100.0,43.8,100,3,0,0
+harmonic sum required for rolling element and cage,test,Ottawa,ball,4,4,0,0,2,2,0,0.0,0,49.0,0,0,0
+harmonic sum required for rolling element and cage,test,Ottawa,combined,4,4,4,4,0,0,0,100.0,51.0,100,4,4,0
+harmonic sum required for rolling element and cage,test,Ottawa,healthy,4,4,0,0,0,0,0,0.0,0,49.0,0,0,0
+harmonic sum required for rolling element and cage,test,Ottawa,inner,4,4,4,3,0,0,0,100.0,51.0,100,4,2,0
+harmonic sum required for rolling element and cage,test,Ottawa,outer,4,4,0,0,4,0,0,0.0,0,49.0,0,0,0
+harmonic sum required for rolling element and cage,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0.0,0,8.8,0,0,0
+harmonic sum required for rolling element and cage,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,33,33,1,6,0,82.5,68.0,91.3,35,35,0
+harmonic sum required for rolling element and cage,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,97.5,87.1,99.6,39,39,0
+harmonic sum required for rolling element and cage,test,UORED,ball,4,4,2,1,1,1,0,50.0,15.0,85.0,2,1,0
+harmonic sum required for rolling element and cage,test,UORED,cage,4,4,0,0,2,2,0,0.0,0,49.0,0,0,0
+harmonic sum required for rolling element and cage,test,UORED,healthy,8,8,0,0,0,0,8,100.0,67.6,100,0,0,8
+harmonic sum required for rolling element and cage,test,UORED,inner,4,4,4,0,0,0,0,100.0,51.0,100,4,0,0
+harmonic sum required for rolling element and cage,test,UORED,outer,4,4,4,0,0,0,0,100.0,51.0,100,4,0,0
+harmonic sum required for every component,tune,Ottawa,ball,8,7,0,0,0,7,0,0.0,0,35.4,0,0,0
+harmonic sum required for every component,tune,Ottawa,combined,8,8,8,8,0,0,0,100.0,67.6,100,8,8,0
+harmonic sum required for every component,tune,Ottawa,healthy,8,8,0,0,0,0,1,12.5,2.2,47.1,0,0,1
+harmonic sum required for every component,tune,Ottawa,inner,8,8,8,5,0,0,0,100.0,67.6,100,8,5,0
+harmonic sum required for every component,tune,Ottawa,outer,8,6,0,0,4,2,0,0.0,0,39.0,0,0,0
+harmonic sum required for every component,tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0.0,0,8.8,0,0,0
+harmonic sum required for every component,tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,0,1,0,97.5,87.1,99.6,40,40,0
+harmonic sum required for every component,tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,100.0,91.2,100,40,40,0
+harmonic sum required for every component,tune,UORED,ball,6,6,5,1,0,1,0,83.3,43.6,97.0,5,1,0
+harmonic sum required for every component,tune,UORED,cage,6,6,0,0,1,5,0,0.0,0,39.0,0,0,0
+harmonic sum required for every component,tune,UORED,healthy,12,12,0,0,0,0,9,75.0,46.8,91.1,0,0,11
+harmonic sum required for every component,tune,UORED,inner,6,6,6,0,0,0,0,100.0,61.0,100.0,6,0,0
+harmonic sum required for every component,tune,UORED,outer,6,6,2,2,1,3,0,33.3,9.7,70.0,3,2,0
+harmonic sum required for every component,test,CWRU,ball,2,2,1,0,1,0,0,50.0,9.5,90.5,1,0,0
+harmonic sum required for every component,test,CWRU,healthy,1,1,0,0,0,0,1,100.0,20.7,100,0,0,1
+harmonic sum required for every component,test,CWRU,inner,2,2,2,0,0,0,0,100.0,34.2,100,2,0,0
+harmonic sum required for every component,test,CWRU,outer,3,3,3,0,0,0,0,100.0,43.8,100,3,0,0
+harmonic sum required for every component,test,Ottawa,ball,4,4,0,0,2,2,0,0.0,0,49.0,0,0,0
+harmonic sum required for every component,test,Ottawa,combined,4,4,4,4,0,0,0,100.0,51.0,100,4,4,0
+harmonic sum required for every component,test,Ottawa,healthy,4,4,0,0,0,0,0,0.0,0,49.0,0,0,0
+harmonic sum required for every component,test,Ottawa,inner,4,4,4,3,0,0,0,100.0,51.0,100,4,2,0
+harmonic sum required for every component,test,Ottawa,outer,4,4,0,0,2,2,0,0.0,0,49.0,0,0,0
+harmonic sum required for every component,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0.0,0,8.8,0,0,0
+harmonic sum required for every component,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,33,33,1,6,0,82.5,68.0,91.3,35,35,0
+harmonic sum required for every component,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,97.5,87.1,99.6,39,39,0
+harmonic sum required for every component,test,UORED,ball,4,4,2,1,1,1,0,50.0,15.0,85.0,2,1,0
+harmonic sum required for every component,test,UORED,cage,4,4,0,0,2,2,0,0.0,0,49.0,0,0,0
+harmonic sum required for every component,test,UORED,healthy,8,8,0,0,0,0,8,100.0,67.6,100,0,0,8
+harmonic sum required for every component,test,UORED,inner,4,4,4,0,0,0,0,100.0,51.0,100,4,0,0
+harmonic sum required for every component,test,UORED,outer,4,4,4,0,0,0,0,100.0,51.0,100,4,0,0
+leave-one-out or: or all sidebands mean>=13,test,CWRU,ball,2,2,2,0,0,0,0,100.0,34.2,100,,,
+leave-one-out or: or all sidebands mean>=13,test,CWRU,healthy,1,1,0,0,0,0,1,100.0,20.7,100,,,
+leave-one-out or: or all sidebands mean>=13,test,CWRU,inner,2,2,2,0,0,0,0,100.0,34.2,100,,,
+leave-one-out or: or all sidebands mean>=13,test,CWRU,outer,3,3,3,0,0,0,0,100.0,43.8,100,,,
+leave-one-out or: or all sidebands mean>=13,test,Ottawa,ball,4,4,0,0,3,1,0,0.0,0,49.0,,,
+leave-one-out or: or all sidebands mean>=13,test,Ottawa,combined,4,4,4,4,0,0,0,100.0,51.0,100,,,
+leave-one-out or: or all sidebands mean>=13,test,Ottawa,healthy,4,4,0,0,0,0,1,25.0,4.6,69.9,,,
+leave-one-out or: or all sidebands mean>=13,test,Ottawa,inner,4,4,4,0,0,0,0,100.0,51.0,100,,,
+leave-one-out or: or all sidebands mean>=13,test,Ottawa,outer,4,4,0,0,4,0,0,0.0,0,49.0,,,
+leave-one-out or: or all sidebands mean>=13,test,UORED,ball,4,4,2,0,2,0,0,50.0,15.0,85.0,,,
+leave-one-out or: or all sidebands mean>=13,test,UORED,cage,4,4,0,0,3,1,0,0.0,0,49.0,,,
+leave-one-out or: or all sidebands mean>=13,test,UORED,healthy,8,8,0,0,0,0,8,100.0,67.6,100,,,
+leave-one-out or: or all sidebands mean>=13,test,UORED,inner,4,4,4,0,0,0,0,100.0,51.0,100,,,
+leave-one-out or: or all sidebands mean>=13,test,UORED,outer,4,4,4,0,0,0,0,100.0,51.0,100,,,
+leave-one-out or: or all sidebands mean>=13,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0.0,0,8.8,,,
+leave-one-out or: or all sidebands mean>=13,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,37,37,2,1,0,92.5,80.1,97.4,,,
+leave-one-out or: or all sidebands mean>=13,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,97.5,87.1,99.6,,,
+leave-one-out and: and all sidebands power>=14,test,CWRU,ball,2,2,1,0,1,0,0,50.0,9.5,90.5,,,
+leave-one-out and: and all sidebands power>=14,test,CWRU,healthy,1,1,0,0,0,0,1,100.0,20.7,100,,,
+leave-one-out and: and all sidebands power>=14,test,CWRU,inner,2,2,2,0,0,0,0,100.0,34.2,100,,,
+leave-one-out and: and all sidebands power>=14,test,CWRU,outer,3,3,3,0,0,0,0,100.0,43.8,100,,,
+leave-one-out and: and all sidebands power>=14,test,Ottawa,ball,4,4,0,0,2,2,0,0.0,0,49.0,,,
+leave-one-out and: and all sidebands power>=14,test,Ottawa,combined,4,4,4,4,0,0,0,100.0,51.0,100,,,
+leave-one-out and: and all sidebands power>=14,test,Ottawa,healthy,4,4,0,0,0,0,0,0.0,0,49.0,,,
+leave-one-out and: and all sidebands power>=14,test,Ottawa,inner,4,4,4,3,0,0,0,100.0,51.0,100,,,
+leave-one-out and: and all sidebands power>=14,test,Ottawa,outer,4,4,0,0,2,2,0,0.0,0,49.0,,,
+leave-one-out and: and all sidebands mean>=6,test,UORED,ball,4,4,2,1,1,1,0,50.0,15.0,85.0,,,
+leave-one-out and: and all sidebands mean>=6,test,UORED,cage,4,4,0,0,2,2,0,0.0,0,49.0,,,
+leave-one-out and: and all sidebands mean>=6,test,UORED,healthy,8,8,0,0,0,0,8,100.0,67.6,100,,,
+leave-one-out and: and all sidebands mean>=6,test,UORED,inner,4,4,4,0,0,0,0,100.0,51.0,100,,,
+leave-one-out and: and all sidebands mean>=6,test,UORED,outer,4,4,4,0,0,0,0,100.0,51.0,100,,,
+leave-one-out and: and all plain power>=24,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0.0,0,8.8,,,
+leave-one-out and: and all plain power>=24,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,27,27,2,11,0,67.5,52.0,79.9,,,
+leave-one-out and: and all plain power>=24,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,2,2,0,38,0,5.0,1.4,16.5,,,

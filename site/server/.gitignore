@@ -1,0 +1,3 @@
+# Key and address of the server stay local
+/.env
+/deploy_key*

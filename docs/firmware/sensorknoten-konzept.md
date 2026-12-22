@@ -4,6 +4,25 @@
 
 Status: **draft for discussion**, started 2026-12-02. It describes how the XIAO ESP32S3 with the IIS3DWB becomes a vibration sensor node that processes data on the device and feeds the CAN Edge gateway. Stages 1 to 3 are implemented, and the stage 3 baseline has been replaced by [baseline v2](baseline-v2-design.md) stage A. Sections marked *implemented* describe what was built; the rest is still a proposal. [Section 11](#11-stages) shows the state of every stage.
 
+> [!NOTE]
+> **In short**
+>
+> - **Goal.** The node processes the vibration itself and sends compact results to the **CAN Edge gateway** (Raspberry Pi → InfluxDB), the way CAN Edge processes the MCC 172 data on the Pi today.
+> - **Signal chain.** A polyphase filter turns the fixed 26.667 kHz sensor rate into exactly 10 kHz (ratio 3/8). 0 to 4.5 kHz stays alias-free.
+> - **On the device.** 1 s window statistics with the CAN Edge definitions, Welch spectra with 4096-point segments (2.44 Hz), a learned baseline with triggers, and events with pre-trigger raw data.
+> - **Transport.** Frames in the GSV-32 envelope. Like the GSV-32, the node is a TCP server on port 5001; the same frames run over USB.
+> - **State.** Stages 1 to 3 are done and the stage 3 baseline is replaced by baseline v2 stage A. Section 9 holds the measured load, memory and latency.
+
+![Block diagram from the IIS3DWB over capture, processing and monitor on the XIAO to USB and Wi-Fi, and on to PC tools and the CAN Edge gateway. Interval mode and LoRa are planned.](../assets/system-overview.svg)
+
+| Sections | Content |
+| --- | --- |
+| [1](#1-decisions-so-far)–[3](#3-data-flow) | Decisions, reference systems (MCC 172, CAN Edge, GSV-32) and the data flow |
+| [4](#4-signal-chain-26667-khz-to-10-khz)–[5](#5-on-device-processing) | Resampling, statistics, spectra, baseline, triggers and event recording |
+| [6](#6-frame-format)–[8](#8-configuration) | Frame format, transport and loss protection, configuration |
+| [9](#9-resource-estimate) | Estimated and measured CPU load, memory and latency |
+| [10](#10-gateway-side-can-edge)–[12](#12-open-points) | Gateway side, stages and open points |
+
 ## 1. Decisions so far
 
 | Topic | Decision |
@@ -369,3 +388,12 @@ The projected gains and a suggested order of the optimisations are shown in [Res
 - Interval operation with sleep, a speed and load input and on-node bearing diagnosis, agreed as the target application on 2026-12-18. Continuous measurement stays for bench setups and training runs. [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Power consumption and sleep](energiesparmodus-und-sleep.md) (concept, nothing implemented)
 - Several ESP nodes on one gateway: device identity in `INFO`, such as MAC or serial number, as with `instance.id`
 - Wi-Fi provisioning and security of port 5001 on the network
+
+## Related pages
+
+- [Data path and processing](datenpfad-und-verarbeitung.md): how the implemented firmware moves and processes a block
+- [Event detection](ereigniserkennung.md) and [baseline v2 design](baseline-v2-design.md): the detection that replaced the stage 3 baseline
+- [USB interfaces](../usb-schnittstellen.md) and [Wi-Fi and TCP](../wifi-tcp.md): the implemented frame format, ports and commands
+- [Resources and optimisation](ressourcen-und-optimierung.md) and [optimisation catalogue](optimierungen.md): measured load and memory, open optimisations
+- [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md): the target application agreed on 2026-12-18
+- [Detection architecture](detection-architecture.md): how node, gateway and server share the detection

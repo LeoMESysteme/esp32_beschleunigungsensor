@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="584" viewBox="0 0 1240 584" font-family="Segoe UI, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20.0" y="26.0" font-size="15" text-anchor="start" fill="#333" font-weight="bold">External IIS3DWB head on the machine and the carrier connector block (sketch, not to one scale)</text>
+<text x="30.0" y="56.0" font-size="12" text-anchor="start" fill="#333" font-weight="bold">Case, top view (scale 9 px/mm)</text>
+<rect x="133.5" y="83.5" width="535.5" height="310.5" fill="#d9d9d9" stroke="#7a7a7a" />
+<rect x="153.4" y="103.4" width="495.7" height="270.7" fill="white" stroke="#7a7a7a" />
+<rect x="219.0" y="106.0" width="427.5" height="265.5" fill="#d8ecd2" stroke="#3b7a2a" fill-opacity="0.6"/>
+<rect x="57.0" y="202.8" width="76.5" height="72.0" fill="#b0b0b0" stroke="#555" />
+<rect x="115.5" y="187.0" width="17.9" height="103.5" fill="#8d8d8d" stroke="#444" />
+<rect x="153.4" y="202.8" width="29.6" height="72.0" fill="#b0b0b0" stroke="#555" />
+<rect x="153.4" y="187.0" width="22.4" height="103.5" fill="none" stroke="#444" stroke-dasharray="2 2"/>
+<text x="97.5" y="168.8" font-size="10" text-anchor="middle" fill="#333" font-weight="normal">M8 6-pin flange socket</text>
+<text x="97.5" y="181.8" font-size="9.5" text-anchor="middle" fill="#333" font-weight="normal">Binder 76 6018 0111 00006-0200</text>
+<text x="187.5" y="174.0" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">left board tab removed (x &lt; 7)</text>
+<rect x="232.5" y="187.0" width="50.4" height="115.6" fill="#fff3cd" stroke="#9a7b12" />
+<text x="287.6" y="245.5" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">P4 PicoBlade 6-pin (53398-0671) or 6 solder pads</text>
+<path d="M183.0,216.2 C203.0,216.2 212.5,196.0 232.5,196.0" stroke="#8d6e63" fill="none" stroke-width="1.2"/>
+<path d="M183.0,225.2 C203.0,225.2 212.5,214.0 232.5,214.0" stroke="#bbb" fill="none" stroke-width="1.2"/>
+<path d="M183.0,234.2 C203.0,234.2 212.5,232.0 232.5,232.0" stroke="#1565c0" fill="none" stroke-width="1.2"/>
+<path d="M183.0,243.2 C203.0,243.2 212.5,250.0 232.5,250.0" stroke="#222" fill="none" stroke-width="1.2"/>
+<path d="M183.0,252.2 C203.0,252.2 212.5,268.0 232.5,268.0" stroke="#9e9e9e" fill="none" stroke-width="1.2"/>
+<path d="M183.0,261.2 C203.0,261.2 212.5,286.0 232.5,286.0" stroke="#f48fb1" fill="none" stroke-width="1.2"/>
+<circle cx="243.8" cy="148.8" r="21.5" fill="#eee" stroke="#777"/>
+<circle cx="243.8" cy="328.8" r="21.5" fill="#eee" stroke="#777"/>
+<circle cx="558.8" cy="148.8" r="21.5" fill="#eee" stroke="#777"/>
+<circle cx="558.8" cy="328.8" r="21.5" fill="#eee" stroke="#777"/>
+<rect x="221.2" y="83.5" width="44.1" height="19.9" fill="white" stroke="#333"/>
+<text x="243.3" y="78.5" font-size="9.5" text-anchor="middle" fill="#333" font-weight="normal">hole 1: speed</text>
+<rect x="326.6" y="83.5" width="44.1" height="19.9" fill="white" stroke="#333"/>
+<text x="348.6" y="78.5" font-size="9.5" text-anchor="middle" fill="#333" font-weight="normal">hole 2: battery</text>
+<rect x="431.9" y="83.5" width="44.1" height="19.9" fill="white" stroke="#333"/>
+<text x="453.9" y="78.5" font-size="9.5" text-anchor="middle" fill="#333" font-weight="normal">hole 3: load J2</text>
+<rect x="537.1" y="83.5" width="44.1" height="19.9" fill="white" stroke="#c62828"/>
+<text x="559.2" y="78.5" font-size="9.5" text-anchor="middle" fill="#c62828" font-weight="normal">hole 4: vent / plug</text>
+<rect x="459.6" y="158.7" width="188.6" height="160.0" fill="#cfe0f5" stroke="#2b5d9c" />
+<text x="552.0" y="242.8" font-size="10" text-anchor="middle" fill="#2b5d9c" font-weight="normal">XIAO (at the wall)</text>
+<text x="718.0" y="56.0" font-size="12" text-anchor="start" fill="#333" font-weight="bold">Sensor head (scale 6 px/mm)</text>
+<rect x="758.0" y="114.0" width="120.0" height="96.0" fill="#cfd8dc" stroke="#455a64" rx="4"/>
+<rect x="800.0" y="210.0" width="36.0" height="48.0" fill="#90a4ae" stroke="#455a64"/>
+<text x="842.0" y="240.0" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">M6 stud (or 1/4-28), into a spot-faced tapped hole</text>
+<rect x="776.0" y="186.0" width="84.0" height="6.0" fill="#d8ecd2" stroke="#3b7a2a"/>
+<rect x="810.5" y="181.0" width="15.0" height="5.0" fill="#333"/>
+<text x="885.0" y="186.0" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">PCB dia 14 x 1.0, IIS3DWB centred on the stud axis</text>
+<rect x="764.0" y="123.0" width="108.0" height="63.0" fill="#f5f5dc" fill-opacity="0.6" stroke="none"/>
+<text x="818.0" y="150.0" font-size="9.5" text-anchor="middle" fill="#333" font-weight="normal">rigid epoxy potting</text>
+<rect x="878.0" y="144.0" width="96.0" height="24.0" fill="#424242" stroke="#000"/>
+<text x="926.0" y="138.0" font-size="9.5" text-anchor="middle" fill="#333" font-weight="normal">cable, radial exit, strain relief</text>
+<text x="758.0" y="106.0" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">Aluminium or 316L puck dia 20-22 x 16, hex 19</text>
+<line x1="734.0" y1="212.0" x2="998.0" y2="212.0" stroke="#444" stroke-width="3"/>
+<text x="998.0" y="226.0" font-size="9.5" text-anchor="end" fill="#444" font-weight="normal">machine surface (bearing housing)</text>
+<text x="718.0" y="280.0" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">Head PCB: IIS3DWB (LGA-14, 2.5 x 3 x 0.83), 100 nF on VDD and VDD_IO, 10 uF, 22 R or ferrite in VDD,</text>
+<text x="718.0" y="295.0" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">33-100 R in SCK/SDIO/CS (100 R shared with GSV-6pico costs ~10 ns at 5 MHz), 10 k pull-up on CS,</text>
+<text x="718.0" y="310.0" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">TVS array TPD4E05U06 (0.5 pF) at the wire pads; cable soldered and potted (no connector at the head).</text>
+<text x="718.0" y="325.0" font-size="9.5" text-anchor="start" fill="#333" font-weight="normal">Mounting: stud &gt; 6 kHz usable; thin rigid adhesive 2.5-5 kHz; magnet about 2 kHz (trials only).</text>
+<text x="20.0" y="452.0" font-size="12" text-anchor="start" fill="#333" font-weight="bold">Link options (30 cm max.)</text>
+<text x="20.0" y="472.0" font-size="10.5" text-anchor="start" fill="#333" font-weight="bold">M8 6-pin + 6 x 0.25 mm2 shielded (recommended, reuses GSV-pico parts)</text>
+<text x="30.0" y="488.0" font-size="10" text-anchor="start" fill="#333" font-weight="normal">4-wire SPI, no firmware change. M8: 1 MOSI, 2 CS, 3 SCK, 4 GND, 5 MISO, 6 VDD (pairs SCK-GND, MISO-VDD, MOSI-CS); shield on the plug housing, bond the socket housing to GND.</text>
+<text x="20.0" y="506.0" font-size="10.5" text-anchor="start" fill="#333" font-weight="bold">Alternative: PicoBlade 5-pin + Tensility 30-01129 (5 x AWG30, shielded) through a Ø4.9 hole with a gland (needs a free hole or a fifth one)</text>
+<text x="30.0" y="522.0" font-size="10" text-anchor="start" fill="#333" font-weight="normal">3-wire SPI (SIM bit): 1 VDD, 2 SCK, 3 GND, 4 SDIO, 5 CS; shield to a GND pad at the node only. Firmware: SPI_DEVICE_3WIRE | HALFDUPLEX, write CTRL3_C SIM first.</text>
+<text x="20.0" y="540.0" font-size="10.5" text-anchor="start" fill="#333" font-weight="bold">Clock</text>
+<text x="30.0" y="556.0" font-size="10" text-anchor="start" fill="#333" font-weight="normal">5 MHz: read-timing margin about +26 ns (+11 pessimistic) with 33 R; 4 MHz with the 100 R of the GSV-6pico. 8 MHz fails. Duty 30 % at 5 MHz.</text>
+</svg>

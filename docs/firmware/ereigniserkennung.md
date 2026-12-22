@@ -4,13 +4,22 @@
 
 This page explains how the node decides that something unusual happened. It describes the firmware as of baseline v2 stage A with saved settings (2026-12-11). The [baseline v2 design](baseline-v2-design.md) is the specification, [monitor.cpp](../../main/monitor.cpp) the implementation and [`scripts/events.py`](../../scripts/events.py) the reference model.
 
-**In short:**
+> [!NOTE]
+> **In short**
+>
+> - The node watches **nine channels**: RMS, peak and kurtosis of each axis, one value per 1 s window.
+> - It **learns a band** per channel from these window values: a center, a spread and a normal range from `lo` to `hi`.
+> - A window value **above the trigger** or **below the drop trigger** starts an **event**. The event sends raw data at 10 kHz, including up to 10 s before the trigger.
+> - The band keeps learning in the default `continuous` mode and stays frozen in `fixed` mode. During an event it is held.
+> - Settings and the learned band are **saved in flash**, so a restarted node is armed again at once.
 
-- The node watches **nine channels**: RMS, peak and kurtosis of each axis, one value per 1 s window.
-- It **learns a band** per channel from these window values: a center, a spread and a normal range from `lo` to `hi`.
-- A window value **above the trigger** or **below the drop trigger** starts an **event**. The event sends raw data at 10 kHz, including up to 10 s before the trigger.
-- The band keeps learning in the default `continuous` mode and stays frozen in `fixed` mode. During an event it is held.
-- Settings and the learned band are **saved in flash**, so a restarted node is armed again at once.
+| Section | Read it to … |
+| --- | --- |
+| [1. The nine channels](#1-the-nine-channels) | Know what RMS, peak and kurtosis show |
+| [2. Phases](#2-phases) and [4. Learning modes](#4-learning-modes) | Know when the node learns and when it triggers |
+| [3. The band and its thresholds](#3-the-band-and-its-thresholds) | Understand the four threshold lines |
+| [5. Events](#5-events) and [6. After a restart](#6-after-a-restart) | Know what an event sends and what survives a restart |
+| [7. Check a recording](#7-check-a-recording-against-the-reference-model) | Replay a recording through the reference model |
 
 ## 1. The nine channels
 
@@ -167,3 +176,4 @@ On the data port:
 - [Baseline v2 design](baseline-v2-design.md): the specification, the frame layouts and the planned stages B and C
 - [Improving fault detection](fehlererkennung-verbessern.md): what the detection research found, which faults the band can miss and what the project adopts next
 - [Detection architecture](detection-architecture.md): open question how node, gateway and server share baselines, triggers and raw data without flooding the server
+- [Impact threshold study](impact-threshold-study.md) ([explained](impact-threshold-explained.md)): the rule for recurring impacts of varying strength, decided on 2026-12-18 as option B and not yet in the firmware

@@ -1,0 +1,109 @@
+split,variant,dataset,fault_type,n,valid,found,alone,wrong,missed,false,quiet,invalid,rate_pct,ci_low,ci_high
+test,Paderborn 1 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,16,24,0,40.0,26.3,55.4
+test,Paderborn 1 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,36,31,1,3,0,0,0,90.0,76.9,96.0
+test,Paderborn 1 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6
+test,Paderborn 2 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,20,20,0,0,0,0,4,16,0,20.0,8.1,41.6
+test,Paderborn 2 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),inner,20,20,14,14,1,5,0,0,0,70.0,48.1,85.5
+test,Paderborn 2 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),outer,20,20,19,19,0,1,0,0,0,95.0,76.4,99.1
+test,Paderborn 4 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1
+test,Paderborn 4 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),inner,8,8,6,6,0,2,0,0,0,75.0,40.9,92.9
+test,Paderborn 4 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),outer,8,8,7,7,0,1,0,0,0,87.5,52.9,97.8
+test,one half,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,one half,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,one half,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,one half,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,one half,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,one half,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,one half,Ottawa,healthy,4,4,0,0,0,0,1,3,0,25.0,4.6,69.9
+test,one half,Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,one half,Ottawa,outer,4,4,0,0,3,1,0,0,0,0.0,0,49.0
+test,one half,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,2,38,0,5.0,1.4,16.5
+test,one half,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,30,30,1,9,0,0,0,75.0,59.8,85.8
+test,one half,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,36,36,0,4,0,0,0,90.0,76.9,96.0
+test,one half,UORED,ball,4,4,1,0,0,3,0,0,0,25.0,4.6,69.9
+test,one half,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,one half,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,one half,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,one half,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,two halves accumulated,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,two halves accumulated,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+test,two halves accumulated,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,two halves accumulated,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,two halves accumulated,Ottawa,ball,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,two halves accumulated,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,two halves accumulated,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,two halves accumulated,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100
+test,two halves accumulated,Ottawa,outer,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,two halves accumulated,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8
+test,two halves accumulated,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,29,29,1,10,0,0,0,72.5,57.2,83.9
+test,two halves accumulated,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,34,34,0,6,0,0,0,85.0,70.9,92.9
+test,two halves accumulated,UORED,ball,4,4,0,0,0,4,0,0,0,0.0,0,49.0
+test,two halves accumulated,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,two halves accumulated,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,two halves accumulated,UORED,inner,4,4,3,1,1,0,0,0,0,75.0,30.1,95.4
+test,two halves accumulated,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"whole, coherent",CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,"whole, coherent",CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,"whole, coherent",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"whole, coherent",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"whole, coherent",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"whole, coherent",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"whole, coherent",Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,"whole, coherent",Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100
+test,"whole, coherent",Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0
+test,"whole, coherent",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,16,24,0,40.0,26.3,55.4
+test,"whole, coherent",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,35,30,0,5,0,0,0,87.5,73.9,94.5
+test,"whole, coherent",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6
+test,"whole, coherent",UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0
+test,"whole, coherent",UORED,cage,4,4,1,0,0,3,0,0,0,25.0,4.6,69.9
+test,"whole, coherent",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"whole, coherent",UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"whole, coherent",UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+tune,Paderborn 1 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,21,19,0,52.5,37.5,67.1
+tune,Paderborn 1 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,31,0,1,0,0,0,97.5,87.1,99.6
+tune,Paderborn 1 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100
+tune,Paderborn 2 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,20,20,0,0,0,0,9,11,0,45.0,25.8,65.8
+tune,Paderborn 2 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),inner,20,20,18,17,0,2,0,0,0,90.0,69.9,97.2
+tune,Paderborn 2 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),outer,20,20,20,20,0,0,0,0,0,100.0,83.9,100
+tune,Paderborn 4 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,8,8,0,0,0,0,3,5,0,37.5,13.7,69.4
+tune,Paderborn 4 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),inner,8,8,6,6,0,2,0,0,0,75.0,40.9,92.9
+tune,Paderborn 4 cycles,Paderborn (CC BY-NC; clarify with KAt before product use),outer,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,one half,Ottawa,ball,8,8,0,0,1,7,0,0,0,0.0,0,32.4
+tune,one half,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,one half,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+tune,one half,Ottawa,inner,8,8,8,7,0,0,0,0,0,100.0,67.6,100
+tune,one half,Ottawa,outer,8,8,0,0,6,2,0,0,0,0.0,0,32.4
+tune,one half,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,5,35,0,12.5,5.5,26.1
+tune,one half,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,31,31,0,9,0,0,0,77.5,62.5,87.7
+tune,one half,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,37,37,0,3,0,0,0,92.5,80.1,97.4
+tune,one half,UORED,ball,6,6,3,1,1,2,0,0,0,50.0,18.8,81.2
+tune,one half,UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0
+tune,one half,UORED,healthy,12,12,0,0,0,0,8,4,0,66.7,39.1,86.2
+tune,one half,UORED,inner,6,6,5,0,1,0,0,0,0,83.3,43.6,97.0
+tune,one half,UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0
+tune,two halves accumulated,Ottawa,ball,8,8,0,0,1,7,0,0,0,0.0,0,32.4
+tune,two halves accumulated,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,two halves accumulated,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+tune,two halves accumulated,Ottawa,inner,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,two halves accumulated,Ottawa,outer,8,8,0,0,4,4,0,0,0,0.0,0,32.4
+tune,two halves accumulated,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,1,39,0,2.5,0.4,12.9
+tune,two halves accumulated,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,29,29,1,10,0,0,0,72.5,57.2,83.9
+tune,two halves accumulated,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,33,33,0,7,0,0,0,82.5,68.0,91.3
+tune,two halves accumulated,UORED,ball,6,6,1,0,2,3,0,0,0,16.7,3.0,56.4
+tune,two halves accumulated,UORED,cage,6,6,0,0,1,5,0,0,0,0.0,0,39.0
+tune,two halves accumulated,UORED,healthy,12,12,0,0,0,0,7,5,0,58.3,32.0,80.7
+tune,two halves accumulated,UORED,inner,6,6,5,0,1,0,0,0,0,83.3,43.6,97.0
+tune,two halves accumulated,UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0
+tune,"whole, coherent",Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4
+tune,"whole, coherent",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"whole, coherent",Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1
+tune,"whole, coherent",Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100
+tune,"whole, coherent",Ottawa,outer,8,7,0,0,7,0,0,0,1,0.0,0,35.4
+tune,"whole, coherent",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,21,19,0,52.5,37.5,67.1
+tune,"whole, coherent",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,32,0,0,0,0,0,100.0,91.2,100
+tune,"whole, coherent",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100
+tune,"whole, coherent",UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0
+tune,"whole, coherent",UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0
+tune,"whole, coherent",UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5
+tune,"whole, coherent",UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0
+tune,"whole, coherent",UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2

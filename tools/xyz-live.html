@@ -1116,7 +1116,8 @@ function onBandHeader(b, p, index) {
   const d = S.dev;
   if (b[p + 3] !== 1) return;
   if (d.bandGroup) { d.groupsAbandoned++; d.bandGroup = null; }
-  if (d.band && index <= d.band.index) return;
+  // A group belongs to the window of the last STATS; a header without it is not drawn.
+  if (d.stats.at(-1)?.index !== index || (d.band && index <= d.band.index)) return;
   const view = new DataView(b.buffer, b.byteOffset + p, BAND_HEADER_BODY), state = b[p + 2];
   d.bandGroup = {
     v2: true, index, phase: b[p + 1], state, holding: !!(state & BAND_HOLDING), fixed: !!(state & BAND_FIXED),

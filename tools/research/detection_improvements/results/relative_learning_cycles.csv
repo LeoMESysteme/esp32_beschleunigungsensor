@@ -1,0 +1,61 @@
+dataset,part,variant,learning_cycles,draws,fault_type,n,what,mean,min,max,mean_rate_pct,worst_rate_pct,mean_alone
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],1,10,healthy,40,false,6.1,1,16,15.2,40.0,0.0
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],1,10,inner,40,found,36.9,30,40,92.2,75.0,3.1
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],1,10,outer,40,found,37.9,30,40,94.8,75.0,10.7
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],1,10,healthy,40,false,0.0,0,0,0.0,0.0,0.0
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],1,10,inner,40,found,32.6,29,34,81.5,72.5,28.6
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],1,10,outer,40,found,37.8,30,39,94.5,75.0,37.8
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",1,10,healthy,40,false,2.9,0,8,7.2,20.0,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",1,10,inner,40,found,38.5,34,40,96.2,85.0,5.6
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",1,10,outer,40,found,36.8,30,39,92.0,75.0,31.3
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",1,10,healthy,40,false,4.8,1,15,12.0,37.5,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",1,10,inner,40,found,35.2,30,40,88.0,75.0,3.8
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",1,10,outer,40,found,36.7,30,40,91.8,75.0,12.7
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],2,20,healthy,40,false,2.7,0,8,6.8,20.0,0.0
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],2,20,inner,40,found,38.45,33,40,96.1,82.5,2.15
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],2,20,outer,40,found,36.1,30,39,90.2,75.0,11.7
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],2,20,healthy,40,false,0.0,0,0,0.0,0.0,0.0
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],2,20,inner,40,found,33.4,32,34,83.5,80.0,29.9
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],2,20,outer,40,found,36.1,30,39,90.2,75.0,36.1
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",2,20,healthy,40,false,1.7,0,5,4.2,12.5,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",2,20,inner,40,found,39.2,35,40,98.0,87.5,3.05
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",2,20,outer,40,found,38.25,30,39,95.6,75.0,33.95
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",2,20,healthy,40,false,3.95,1,10,9.9,25.0,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",2,20,inner,40,found,36.05,30,40,90.1,75.0,3.7
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",2,20,outer,40,found,38.15,30,39,95.4,75.0,15.1
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],3,20,healthy,40,false,0.7,0,2,1.8,5.0,0.0
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],3,20,inner,40,found,38.85,32,40,97.1,80.0,1.2
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],3,20,outer,40,found,38.4,33,40,96.0,82.5,13.55
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],3,20,healthy,40,false,0.0,0,0,0.0,0.0,0.0
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],3,20,inner,40,found,33.5,31,34,83.8,77.5,29.5
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],3,20,outer,40,found,38.2,33,39,95.5,82.5,38.2
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",3,20,healthy,40,false,1.2,0,4,3.0,10.0,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",3,20,inner,40,found,39.6,35,40,99.0,87.5,2.4
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",3,20,outer,40,found,38.4,36,39,96.0,90.0,36.05
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",3,20,healthy,40,false,4.15,0,7,10.4,17.5,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",3,20,inner,40,found,35.65,30,40,89.1,75.0,3.9
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",3,20,outer,40,found,37.55,34,39,93.9,85.0,13.8
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],5,20,healthy,40,false,0.9,0,4,2.2,10.0,0.0
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],5,20,inner,40,found,40.0,40,40,100.0,100.0,0.4
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],5,20,outer,40,found,38.8,37,39,97.0,92.5,12.9
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],5,20,healthy,40,false,0.0,0,0,0.0,0.0,0.0
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],5,20,inner,40,found,34.0,34,34,85.0,85.0,30.0
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],5,20,outer,40,found,38.8,37,39,97.0,92.5,38.8
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",5,20,healthy,40,false,1.15,0,2,2.9,5.0,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",5,20,inner,40,found,39.75,38,40,99.4,95.0,2.45
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",5,20,outer,40,found,38.5,34,39,96.2,85.0,36.15
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",5,20,healthy,40,false,3.6,0,7,9.0,17.5,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",5,20,inner,40,found,35.8,31,40,89.5,77.5,4.1
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",5,20,outer,40,found,38.45,33,39,96.1,82.5,15.1
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],10,1,healthy,40,false,0.0,0,0,0.0,0.0,0.0
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],10,1,inner,40,found,40.0,40,40,100.0,100.0,0.0
+Paderborn (CC BY-NC),test,(ii) rise only [final step 1],10,1,outer,40,found,39.0,39,39,97.5,97.5,13.0
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],10,1,healthy,40,false,0.0,0,0,0.0,0.0,0.0
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],10,1,inner,40,found,34.0,34,34,85.0,85.0,30.0
+Paderborn (CC BY-NC),test,(iii) rise and pattern [final step 2],10,1,outer,40,found,39.0,39,39,97.5,97.5,39.0
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",10,1,healthy,40,false,1.0,1,1,2.5,2.5,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",10,1,inner,40,found,40.0,40,40,100.0,100.0,1.0
+Paderborn (CC BY-NC),test,"(ii) rise only, score_db dB",10,1,outer,40,found,39.0,39,39,97.5,97.5,37.0
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",10,1,healthy,40,false,3.0,3,3,7.5,7.5,0.0
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",10,1,inner,40,found,36.0,36,36,90.0,90.0,4.0
+Paderborn (CC BY-NC),test,"(ii) rise only, line_db dB",10,1,outer,40,found,39.0,39,39,97.5,97.5,16.0

@@ -1,0 +1,9 @@
+rpm,impact_model,windows,valid,hit_outer,hit_inner,hit_ball,wrong_extra
+1500,abrupt,60,60,20,20,20,0
+1500,band_limited,60,60,20,20,20,0
+2000,abrupt,60,60,20,20,20,14
+2000,band_limited,60,60,20,20,20,0
+2400,abrupt,60,60,20,20,20,21
+2400,band_limited,60,60,20,20,20,0
+3000,abrupt,60,60,20,20,20,26
+3000,band_limited,60,60,20,20,20,0

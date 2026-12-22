@@ -6,20 +6,30 @@
 
 The planned application measures in intervals and sleeps in between. The node gets a speed, load and torque input and diagnoses bearing faults itself. Continuous measurement stays for bench setups and training runs.
 
-**In short:**
+> [!NOTE]
+> **In short**
+>
+> - **One firmware, several operating modes.** Only the sequence differs: when to measure, send and sleep. All modes compute with the same code.
+> - **The cycle result is the common contract.** Every mode produces it with the same function. Learning and trends use only cycle results.
+> - **Measuring is cheap, connecting is expensive.** A longer measurement window costs little energy; waiting for a Wi-Fi connection costs most.
+> - **No real-time limit in interval mode.** The node records into PSRAM first and computes afterwards, so heavier methods such as envelope analysis and order tracking fit on the node.
+> - **The ESP computes, CAN Edge keeps the rest:** storage, dashboards, alarms, long-term trends and comparisons between nodes.
 
-- **One firmware, several operating modes.** Only the sequence differs: when to measure, send and sleep. All modes compute with the same code.
-- **The cycle result is the common contract.** Every mode produces it with the same function. Learning and trends use only cycle results.
-- **Measuring is cheap, connecting is expensive.** A longer measurement window costs little energy; waiting for a Wi-Fi connection costs most.
-- **No real-time limit in interval mode.** The node records into PSRAM first and computes afterwards, so heavier methods such as envelope analysis and order tracking fit on the node.
-- **The ESP computes, CAN Edge keeps the rest:** storage, dashboards, alarms, long-term trends and comparisons between nodes.
+| Section | Content |
+| --- | --- |
+| [1](#1-requirements)–[3](#3-the-measurement-cycle) | Requirements, operating modes and the measurement cycle |
+| [4](#4-avoiding-drift-between-the-modes)–[5](#5-learning) | One code path for all modes, and learning |
+| [6](#6-data-tiers-and-transmission)–[7](#7-energy-low-battery-and-remaining-time) | Data tiers, radio and battery life |
+| [8](#8-configuration)–[9](#9-web-interface-from-the-node-consideration) | Configuration and a web interface from the node |
+| [10](#10-order)–[11](#11-open-points) | Implementation order and open points |
 
 ## 1. Requirements
 
 | Requirement | Consequence |
 | --- | --- |
 | Measure every 10 min, 30 min, 1 h or longer, sleep in between | Deep sleep with timer wake, interval as a setting |
-| Battery operation, possibly charged by solar | Separate enclosure variant. The first carrier board has no battery ([board review](../todo/modular-sensor-pcb-review.md)) |
+| Battery operation with about 7 Ah, possibly charged by solar | Separate enclosure variant. The first carrier board is USB powered and has no battery ([board review](../todo/modular-sensor-pcb-review.md), [V1 CAD draft](../../hardware/v1/README.md)) |
+| Node on the stationary bearing housing of a machine shaft, speed sensor elsewhere on a cable with a 5-pin connector | Vibration, speed and load on the same node at the same time. The speed sensor is not available yet; the carrier's J3 keeps every contact configurable |
 | Speed, load and torque input | Bearing diagnosis on the node: fault frequencies from speed, baseline per operating state |
 | Send over USB, Wi-Fi or LoRa | Data in tiers, see [section 6](#6-data-tiers-and-transmission) |
 | Continuous measurement stays | For bench setups without waiting hours, and for training runs such as rides on a train to collect data |
@@ -40,6 +50,16 @@ The planned application measures in intervals and sleeps in between. The node ge
 **Recovery.** After a power-on or reset the node stays awake for some minutes, so it can always be configured over USB ([power page, section 5](energiesparmodus-und-sleep.md#5-how-deep-sleep-could-work)).
 
 ## 3. The measurement cycle
+
+```mermaid
+flowchart LR
+    W[Wake] --> C{Operating state OK?}
+    C -- yes --> M[Measure into PSRAM]
+    C -- no --> R[Retry later or mark the cycle]
+    M --> P[Compute] --> T[Send the cycle result] --> S[Sleep]
+    R --> S
+    S -. timer .-> W
+```
 
 1. **Wake** by timer. Deep sleep ends with a firmware restart.
 2. **Check the operating state:** machine running, speed steady, load in range. Otherwise retry later or mark the cycle.
@@ -104,6 +124,12 @@ The planned application measures in intervals and sleeps in between. The node ge
 | 1 h | about 0.35 mA |
 | 1 h, 35 s waiting for CAN Edge to connect | about 1.3 mA |
 
+With the planned 7 Ah battery this gives roughly 5 months at 10 min and over 2 years at 1 h, before self-discharge, cold and raw clips (*estimate*). The speed sensor's supply is not included: many industrial sensors need 10–30 V and some mA, so it must be off between measurements.
+
+![Runtime on 7 Ah from 5 to 120 min. At 10, 30 and 60 min: tuned LoRa SF7 406, 908 and 1332 days; tuned Wi-Fi 219, 552 and 897; baseline LoRa SF7 155, 410 and 698; baseline Wi-Fi 126, 339 and 592; baseline Wi-Fi with a 32 s wait 33, 97 and 186 days.](figures/interval-energy/runtime-vs-interval.svg)
+
+*Battery life against the interval from the later [interval energy budget](interval-energy-budget.md) of 2026-12-18, which refines the estimate above with self-discharge and the usable share of the cell: a direct port of today's firmware with Wi-Fi lasts about 4 months at 10 min and 15–19 months at 1 h. [Explained with figures](interval-energy-explained.md)*
+
 - **Low battery behaviour is configurable:** thresholds, a longer interval, no raw data, and a last message before pausing until the battery is charged. Example defaults: below 30 % longer interval and no clips, below 15 % last message and pause.
 - **Remaining time.** The node reports the state of charge and the energy per cycle with every status. CAN Edge forecasts from the trend and the solar yield of the last days when the node will stop. Whether the node also sends its own estimate is open.
 - **Silent failure.** CAN Edge flags a low battery and a missing expected report.
@@ -163,10 +189,19 @@ Steps 1 to 4 pay off even without a battery: they make training data usable and 
 
 ## 11. Open points
 
-- Answers from Herr Kabelitz: machines, speed and torque signals, runtime, mounting, radio infrastructure, expected results. The user keeps the question list.
+- Answers from Herr Kabelitz: speed sensor datasheet, torque and load signals, runtime, fixing to the bearing housing, radio infrastructure, expected results. The user keeps the question list.
 - The basis for operating LoRa without a duty-cycle limit.
 - Who computes the remaining-time forecast: CAN Edge alone or also the node.
 - Receiving side for LoRa (gateway, network server, reassembly of fragments) and its link to CAN Edge.
 - V1 carrier ([draft](../../hardware/v1/README.md)): the J3 contact assignment, the speed sensor supply voltage and the sensor type (push-pull or open collector) wait for the speed sensor datasheet. Which load front end sits on J2 and its I²C address are open.
 - Speed input polarity: inverting stage in V1, possibly a Schmitt-trigger buffer in V1.1. Decide before the capture code fixes a default.
 - Ambient temperature at the bearing housing: above 65 °C the node needs PSRAM ECC and smaller buffers, which limits the window length.
+
+## Related pages
+
+- [Interval energy budget](interval-energy-budget.md) ([explained](interval-energy-explained.md)): the measured CPU times and datasheet currents behind battery life
+- [Order analysis and bearing diagnosis](order-analysis-design.md) ([explained](order-analysis-explained.md)): the method the cycle uses to name a damaged bearing part
+- [Diagnosis demo](../diagnosis-demo.md): a 3D bearing that shows cycle results
+- [Power consumption and sleep](energiesparmodus-und-sleep.md): sleep modes and how deep sleep could work
+- [Detection architecture](detection-architecture.md): which tier keeps baselines, history and raw data
+- [V1 sensor node PCB](../../hardware/v1/README.md): the carrier with speed input, load port and LoRa radio

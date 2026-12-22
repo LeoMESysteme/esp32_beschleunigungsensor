@@ -1,0 +1,35 @@
+dataset,fault_type,run,n,found_alone,found_extra,wrong,missed,false,quiet,invalid
+CWRU,outer,package R,3,0,3,0,0,0,0,0
+CWRU,outer,whole orders removed,3,0,3,0,0,0,0,0
+CWRU,inner,package R,2,0,2,0,0,0,0,0
+CWRU,inner,whole orders removed,2,0,2,0,0,0,0,0
+CWRU,ball,package R,2,0,1,1,0,0,0,0
+CWRU,ball,whole orders removed,2,0,1,1,0,0,0,0
+CWRU,healthy,package R,1,0,0,0,0,1,0,0
+CWRU,healthy,whole orders removed,1,0,0,0,0,1,0,0
+Ottawa,outer,package R,4,0,0,4,0,0,0,0
+Ottawa,outer,whole orders removed,4,0,0,4,0,0,0,0
+Ottawa,inner,package R,4,2,2,0,0,0,0,0
+Ottawa,inner,whole orders removed,4,2,2,0,0,0,0,0
+Ottawa,ball,package R,4,0,0,2,2,0,0,0
+Ottawa,ball,whole orders removed,4,0,0,2,2,0,0,0
+Ottawa,combined,package R,4,4,0,0,0,0,0,0
+Ottawa,combined,whole orders removed,4,4,0,0,0,0,0,0
+Ottawa,healthy,package R,4,0,0,0,0,0,4,0
+Ottawa,healthy,whole orders removed,4,0,0,0,0,0,4,0
+UORED,outer,package R,4,0,4,0,0,0,0,0
+UORED,outer,whole orders removed,4,0,4,0,0,0,0,0
+UORED,inner,package R,4,0,4,0,0,0,0,0
+UORED,inner,whole orders removed,4,0,4,0,0,0,0,0
+UORED,ball,package R,4,1,1,1,1,0,0,0
+UORED,ball,whole orders removed,4,1,1,1,1,0,0,0
+UORED,cage,package R,4,0,0,1,3,0,0,0
+UORED,cage,whole orders removed,4,0,0,2,2,0,0,0
+UORED,healthy,package R,8,0,0,0,0,8,0,0
+UORED,healthy,whole orders removed,8,0,0,0,0,8,0,0
+Paderborn,outer,package R,40,39,0,0,1,0,0,0
+Paderborn,outer,whole orders removed,40,39,0,0,1,0,0,0
+Paderborn,inner,package R,40,30,4,1,5,0,0,0
+Paderborn,inner,whole orders removed,40,35,0,1,4,0,0,0
+Paderborn,healthy,package R,40,0,0,0,0,18,22,0
+Paderborn,healthy,whole orders removed,40,0,0,0,0,0,40,0

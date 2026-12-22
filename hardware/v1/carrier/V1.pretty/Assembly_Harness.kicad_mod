@@ -1,0 +1,73 @@
+(footprint "Assembly_Harness" (version 20240108) (generator "assign_models")
+		(layer "F.Cu")
+		(uuid "be6a46d1-9a62-5b09-93bc-d1d61ca4010d")
+		(property "Reference" "A1" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "1b319968-fbd2-54d0-b37b-8b3d0133f733") (effects (font (size 0.5 0.5) (thickness 0.1))))
+		(property "Value" "M8 socket, harnesses, antenna and screws" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "6d61e252-748f-56e4-959e-9588893b2d09") (effects (font (size 0.5 0.5) (thickness 0.1))))
+		(attr board_only exclude_from_pos_files exclude_from_bom dnp)
+		(model "${KIPRJMOD}/../3d/accessories/m8-socket.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/accessories/p4-harness.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/accessories/p1-harness.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/accessories/p2-harness.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/accessories/antenna.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/accessories/screws.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)

@@ -1,0 +1,73 @@
+variant,set,geometry,warning,valid,wrong,missed,healthy_valid,healthy_false
+package R,confirm,12 balls at 15 deg,True,702,71,60,90,0
+package R,confirm,13 balls at 25 deg,True,702,1,59,90,0
+package R,confirm,13 balls at 40 deg,False,702,1,43,90,0
+package R,confirm,6203-like,True,702,29,81,90,0
+package R,confirm,6205-like,False,702,2,43,90,0
+package R,confirm,6309-like,True,702,49,86,90,0
+package R,confirm,default,False,414,0,38,90,0
+package R,confirm,inner = outer + 1,True,522,11,9,90,0
+package R,confirm,inner = outer + 2,True,522,2,9,90,0
+package R,fresh,12 balls at 15 deg,True,702,75,70,90,0
+package R,fresh,13 balls at 25 deg,True,702,0,57,90,0
+package R,fresh,13 balls at 40 deg,False,702,1,51,90,0
+package R,fresh,6203-like,True,702,42,79,90,0
+package R,fresh,6205-like,False,702,2,45,90,0
+package R,fresh,6309-like,True,702,42,84,90,0
+package R,fresh,default,False,414,0,38,90,0
+package R,fresh,inner = outer + 1,True,522,8,7,90,0
+package R,fresh,inner = outer + 2,True,522,3,12,90,0
+notch,confirm,12 balls at 15 deg,True,702,0,60,90,0
+notch,confirm,13 balls at 25 deg,True,702,5,60,90,0
+notch,confirm,13 balls at 40 deg,False,702,1,43,90,0
+notch,confirm,6203-like,True,702,6,83,90,0
+notch,confirm,6205-like,False,702,2,43,90,0
+notch,confirm,6309-like,True,702,11,94,90,0
+notch,confirm,default,False,414,0,38,90,0
+notch,confirm,inner = outer + 1,True,522,11,9,90,0
+notch,confirm,inner = outer + 2,True,522,2,9,90,0
+notch,fresh,12 balls at 15 deg,True,702,12,82,90,0
+notch,fresh,13 balls at 25 deg,True,702,0,56,90,0
+notch,fresh,13 balls at 40 deg,False,702,1,51,90,0
+notch,fresh,6203-like,True,702,8,91,90,0
+notch,fresh,6205-like,False,702,2,45,90,0
+notch,fresh,6309-like,True,702,14,84,90,0
+notch,fresh,default,False,414,0,38,90,0
+notch,fresh,inner = outer + 1,True,522,12,7,90,0
+notch,fresh,inner = outer + 2,True,522,2,12,90,0
+envelope mean removed,confirm,12 balls at 15 deg,True,702,0,60,90,0
+envelope mean removed,confirm,13 balls at 25 deg,True,702,7,60,90,0
+envelope mean removed,confirm,13 balls at 40 deg,False,702,2,43,90,0
+envelope mean removed,confirm,6203-like,True,702,5,77,90,0
+envelope mean removed,confirm,6205-like,False,702,2,43,90,0
+envelope mean removed,confirm,6309-like,True,702,6,70,90,0
+envelope mean removed,confirm,default,False,414,0,36,90,0
+envelope mean removed,confirm,inner = outer + 1,True,522,11,9,90,0
+envelope mean removed,confirm,inner = outer + 2,True,522,1,7,90,0
+envelope mean removed,fresh,12 balls at 15 deg,True,702,5,71,90,0
+envelope mean removed,fresh,13 balls at 25 deg,True,702,7,56,90,0
+envelope mean removed,fresh,13 balls at 40 deg,False,702,2,50,90,0
+envelope mean removed,fresh,6203-like,True,702,5,82,90,0
+envelope mean removed,fresh,6205-like,False,702,3,45,90,0
+envelope mean removed,fresh,6309-like,True,702,7,66,90,0
+envelope mean removed,fresh,default,False,414,0,38,90,0
+envelope mean removed,fresh,inner = outer + 1,True,522,8,7,90,0
+envelope mean removed,fresh,inner = outer + 2,True,522,4,8,90,0
+both,confirm,12 balls at 15 deg,True,702,0,60,90,0
+both,confirm,13 balls at 25 deg,True,702,7,60,90,0
+both,confirm,13 balls at 40 deg,False,702,2,43,90,0
+both,confirm,6203-like,True,702,5,77,90,0
+both,confirm,6205-like,False,702,2,43,90,0
+both,confirm,6309-like,True,702,6,70,90,0
+both,confirm,default,False,414,0,36,90,0
+both,confirm,inner = outer + 1,True,522,11,9,90,0
+both,confirm,inner = outer + 2,True,522,1,7,90,0
+both,fresh,12 balls at 15 deg,True,702,5,71,90,0
+both,fresh,13 balls at 25 deg,True,702,7,56,90,0
+both,fresh,13 balls at 40 deg,False,702,2,50,90,0
+both,fresh,6203-like,True,702,5,82,90,0
+both,fresh,6205-like,False,702,3,45,90,0
+both,fresh,6309-like,True,702,7,66,90,0
+both,fresh,default,False,414,0,38,90,0
+both,fresh,inner = outer + 1,True,522,8,7,90,0
+both,fresh,inner = outer + 2,True,522,4,8,90,0

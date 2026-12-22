@@ -4,6 +4,14 @@
 
 This page walks you from the wired hardware to a verified vibration recording. It assumes the [setup](setup.md) is done.
 
+> [!NOTE]
+> **In short**
+>
+> - Wire six signals at 3.3 V, then build and flash the firmware.
+> - The running firmware shows two COM ports: the **data port** (`MI_00`) and the **shell port** (`MI_02`).
+> - Check `status` on the shell: the sensor ID must be `0x7B`.
+> - Record 10 seconds with `capture_xyz.py` and verify the file. Each step below ends with its expected result.
+
 ```mermaid
 flowchart TD
     A["1. Wire the boards"] --> B["2. Build the firmware"]
@@ -30,6 +38,8 @@ Follow the [complete wiring diagram](hardware/anschlussbilder.md). These six sig
 
 > [!WARNING]
 > Use **3.3 V only**. Never connect `VBUS` (5 V) to the sensor. Wire everything while the USB cable is unplugged.
+
+[![Wiring diagram showing the sensor board, ribbon cable, adapter, and XIAO jumpers](assets/iis3dwb-xiao-wiring.svg)](hardware/anschlussbilder.md)
 
 **Expected result:** every jumper sits on the pad named in the table. Check the [electrical checklist](hardware/verdrahtung.md) if this is your first build.
 

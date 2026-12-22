@@ -1,0 +1,1461 @@
+id,dataset,split,fault_type,condition,variant,suspects,outcome
+CWRU__106__1772-rpm__1,CWRU,test,inner,1772 rpm,baseline,BPFI BSF,found_extra
+CWRU__106__1772-rpm__1,CWRU,test,inner,1772 rpm,mains1,BPFI BSF,found_extra
+CWRU__106__1772-rpm__1,CWRU,test,inner,1772 rpm,mains2,BPFI BSF,found_extra
+CWRU__106__1772-rpm__1,CWRU,test,inner,1772 rpm,notch,BPFI BSF,found_extra
+CWRU__131__1773-rpm__1,CWRU,test,outer,1773 rpm,baseline,BPFO BPFI FTF,found_extra
+CWRU__131__1773-rpm__1,CWRU,test,outer,1773 rpm,mains1,BPFO BPFI FTF,found_extra
+CWRU__131__1773-rpm__1,CWRU,test,outer,1773 rpm,mains2,BPFO BPFI FTF,found_extra
+CWRU__131__1773-rpm__1,CWRU,test,outer,1773 rpm,notch,BPFO BPFI FTF,found_extra
+CWRU__145__1774-rpm__1,CWRU,test,outer,1774 rpm,baseline,BPFO BPFI FTF,found_extra
+CWRU__145__1774-rpm__1,CWRU,test,outer,1774 rpm,mains1,BPFO BPFI FTF,found_extra
+CWRU__145__1774-rpm__1,CWRU,test,outer,1774 rpm,mains2,BPFO BPFI FTF,found_extra
+CWRU__145__1774-rpm__1,CWRU,test,outer,1774 rpm,notch,BPFO BPFI FTF,found_extra
+CWRU__210__1774-rpm__1,CWRU,test,inner,1774 rpm,baseline,BPFI BSF FTF,found_extra
+CWRU__210__1774-rpm__1,CWRU,test,inner,1774 rpm,mains1,BPFI BSF FTF,found_extra
+CWRU__210__1774-rpm__1,CWRU,test,inner,1774 rpm,mains2,BPFI BSF FTF,found_extra
+CWRU__210__1774-rpm__1,CWRU,test,inner,1774 rpm,notch,BPFI BSF FTF,found_extra
+CWRU__223__1774-rpm__1,CWRU,test,ball,1774 rpm,baseline,BPFI,wrong
+CWRU__223__1774-rpm__1,CWRU,test,ball,1774 rpm,mains1,BPFI,wrong
+CWRU__223__1774-rpm__1,CWRU,test,ball,1774 rpm,mains2,BPFI,wrong
+CWRU__223__1774-rpm__1,CWRU,test,ball,1774 rpm,notch,BPFI,wrong
+CWRU__235__1771-rpm__1,CWRU,test,outer,1771 rpm,baseline,BPFO FTF,found_extra
+CWRU__235__1771-rpm__1,CWRU,test,outer,1771 rpm,mains1,BPFO FTF,found_extra
+CWRU__235__1771-rpm__1,CWRU,test,outer,1771 rpm,mains2,BPFO FTF,found_extra
+CWRU__235__1771-rpm__1,CWRU,test,outer,1771 rpm,notch,BPFO FTF,found_extra
+CWRU__3007__1750-rpm__1,CWRU,test,ball,1750 rpm,baseline,BPFO BSF,found_extra
+CWRU__3007__1750-rpm__1,CWRU,test,ball,1750 rpm,mains1,BPFO BSF,found_extra
+CWRU__3007__1750-rpm__1,CWRU,test,ball,1750 rpm,mains2,BPFO BSF,found_extra
+CWRU__3007__1750-rpm__1,CWRU,test,ball,1750 rpm,notch,BPFO BSF,found_extra
+CWRU__98__1772-rpm__1,CWRU,test,healthy,1772 rpm,baseline,BPFI,false
+CWRU__98__1772-rpm__1,CWRU,test,healthy,1772 rpm,mains1,BPFI,false
+CWRU__98__1772-rpm__1,CWRU,test,healthy,1772 rpm,mains2,BPFI,false
+CWRU__98__1772-rpm__1,CWRU,test,healthy,1772 rpm,notch,BPFI,false
+Ottawa__B__profile-A__1,Ottawa,tune,ball,profile A,baseline,,missed
+Ottawa__B__profile-A__1,Ottawa,tune,ball,profile A,mains1,,missed
+Ottawa__B__profile-A__1,Ottawa,tune,ball,profile A,mains2,,missed
+Ottawa__B__profile-A__1,Ottawa,tune,ball,profile A,notch,,missed
+Ottawa__B__profile-A__2,Ottawa,tune,ball,profile A,baseline,BPFO,wrong
+Ottawa__B__profile-A__2,Ottawa,tune,ball,profile A,mains1,BPFO,wrong
+Ottawa__B__profile-A__2,Ottawa,tune,ball,profile A,mains2,BPFO,wrong
+Ottawa__B__profile-A__2,Ottawa,tune,ball,profile A,notch,BPFO,wrong
+Ottawa__B__profile-A__3,Ottawa,test,ball,profile A,baseline,,missed
+Ottawa__B__profile-A__3,Ottawa,test,ball,profile A,mains1,,missed
+Ottawa__B__profile-A__3,Ottawa,test,ball,profile A,mains2,,missed
+Ottawa__B__profile-A__3,Ottawa,test,ball,profile A,notch,,missed
+Ottawa__B__profile-B__1,Ottawa,tune,ball,profile B,baseline,,missed
+Ottawa__B__profile-B__1,Ottawa,tune,ball,profile B,mains1,,missed
+Ottawa__B__profile-B__1,Ottawa,tune,ball,profile B,mains2,,missed
+Ottawa__B__profile-B__1,Ottawa,tune,ball,profile B,notch,,missed
+Ottawa__B__profile-B__3,Ottawa,test,ball,profile B,baseline,BPFO,wrong
+Ottawa__B__profile-B__3,Ottawa,test,ball,profile B,mains1,BPFO,wrong
+Ottawa__B__profile-B__3,Ottawa,test,ball,profile B,mains2,BPFO,wrong
+Ottawa__B__profile-B__3,Ottawa,test,ball,profile B,notch,BPFO,wrong
+Ottawa__B__profile-C__1,Ottawa,tune,ball,profile C,baseline,,missed
+Ottawa__B__profile-C__1,Ottawa,tune,ball,profile C,mains1,,missed
+Ottawa__B__profile-C__1,Ottawa,tune,ball,profile C,mains2,,missed
+Ottawa__B__profile-C__1,Ottawa,tune,ball,profile C,notch,,missed
+Ottawa__B__profile-C__2,Ottawa,tune,ball,profile C,baseline,,missed
+Ottawa__B__profile-C__2,Ottawa,tune,ball,profile C,mains1,,missed
+Ottawa__B__profile-C__2,Ottawa,tune,ball,profile C,mains2,,missed
+Ottawa__B__profile-C__2,Ottawa,tune,ball,profile C,notch,,missed
+Ottawa__B__profile-C__3,Ottawa,test,ball,profile C,baseline,,missed
+Ottawa__B__profile-C__3,Ottawa,test,ball,profile C,mains1,,missed
+Ottawa__B__profile-C__3,Ottawa,test,ball,profile C,mains2,,missed
+Ottawa__B__profile-C__3,Ottawa,test,ball,profile C,notch,,missed
+Ottawa__B__profile-D__1,Ottawa,tune,ball,profile D,baseline,,missed
+Ottawa__B__profile-D__1,Ottawa,tune,ball,profile D,mains1,,missed
+Ottawa__B__profile-D__1,Ottawa,tune,ball,profile D,mains2,,missed
+Ottawa__B__profile-D__1,Ottawa,tune,ball,profile D,notch,,missed
+Ottawa__B__profile-D__2,Ottawa,tune,ball,profile D,baseline,,missed
+Ottawa__B__profile-D__2,Ottawa,tune,ball,profile D,mains1,,missed
+Ottawa__B__profile-D__2,Ottawa,tune,ball,profile D,mains2,,missed
+Ottawa__B__profile-D__2,Ottawa,tune,ball,profile D,notch,,missed
+Ottawa__B__profile-D__3,Ottawa,test,ball,profile D,baseline,FTF,wrong
+Ottawa__B__profile-D__3,Ottawa,test,ball,profile D,mains1,FTF,wrong
+Ottawa__B__profile-D__3,Ottawa,test,ball,profile D,mains2,FTF,wrong
+Ottawa__B__profile-D__3,Ottawa,test,ball,profile D,notch,FTF,wrong
+Ottawa__C__profile-A__1,Ottawa,tune,combined,profile A,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-A__1,Ottawa,tune,combined,profile A,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-A__1,Ottawa,tune,combined,profile A,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-A__1,Ottawa,tune,combined,profile A,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-A__2,Ottawa,tune,combined,profile A,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-A__2,Ottawa,tune,combined,profile A,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-A__2,Ottawa,tune,combined,profile A,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-A__2,Ottawa,tune,combined,profile A,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-A__3,Ottawa,test,combined,profile A,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-A__3,Ottawa,test,combined,profile A,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-A__3,Ottawa,test,combined,profile A,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-A__3,Ottawa,test,combined,profile A,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-B__1,Ottawa,tune,combined,profile B,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-B__1,Ottawa,tune,combined,profile B,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-B__1,Ottawa,tune,combined,profile B,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-B__1,Ottawa,tune,combined,profile B,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-B__2,Ottawa,tune,combined,profile B,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-B__2,Ottawa,tune,combined,profile B,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-B__2,Ottawa,tune,combined,profile B,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-B__2,Ottawa,tune,combined,profile B,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-B__3,Ottawa,test,combined,profile B,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-B__3,Ottawa,test,combined,profile B,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-B__3,Ottawa,test,combined,profile B,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-B__3,Ottawa,test,combined,profile B,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-C__1,Ottawa,tune,combined,profile C,baseline,BPFI,found_alone
+Ottawa__C__profile-C__1,Ottawa,tune,combined,profile C,mains1,BPFI,found_alone
+Ottawa__C__profile-C__1,Ottawa,tune,combined,profile C,mains2,BPFI,found_alone
+Ottawa__C__profile-C__1,Ottawa,tune,combined,profile C,notch,BPFI,found_alone
+Ottawa__C__profile-C__2,Ottawa,tune,combined,profile C,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-C__2,Ottawa,tune,combined,profile C,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-C__2,Ottawa,tune,combined,profile C,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-C__2,Ottawa,tune,combined,profile C,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-C__3,Ottawa,test,combined,profile C,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-C__3,Ottawa,test,combined,profile C,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-C__3,Ottawa,test,combined,profile C,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-C__3,Ottawa,test,combined,profile C,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-D__1,Ottawa,tune,combined,profile D,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-D__1,Ottawa,tune,combined,profile D,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-D__1,Ottawa,tune,combined,profile D,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-D__1,Ottawa,tune,combined,profile D,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-D__2,Ottawa,tune,combined,profile D,baseline,BPFO BPFI,found_alone
+Ottawa__C__profile-D__2,Ottawa,tune,combined,profile D,mains1,BPFO BPFI,found_alone
+Ottawa__C__profile-D__2,Ottawa,tune,combined,profile D,mains2,BPFO BPFI,found_alone
+Ottawa__C__profile-D__2,Ottawa,tune,combined,profile D,notch,BPFO BPFI,found_alone
+Ottawa__C__profile-D__3,Ottawa,test,combined,profile D,baseline,BPFI,found_alone
+Ottawa__C__profile-D__3,Ottawa,test,combined,profile D,mains1,BPFI,found_alone
+Ottawa__C__profile-D__3,Ottawa,test,combined,profile D,mains2,BPFI,found_alone
+Ottawa__C__profile-D__3,Ottawa,test,combined,profile D,notch,BPFI,found_alone
+Ottawa__H__profile-A__1,Ottawa,tune,healthy,profile A,baseline,,quiet
+Ottawa__H__profile-A__1,Ottawa,tune,healthy,profile A,mains1,,quiet
+Ottawa__H__profile-A__1,Ottawa,tune,healthy,profile A,mains2,,quiet
+Ottawa__H__profile-A__1,Ottawa,tune,healthy,profile A,notch,,quiet
+Ottawa__H__profile-A__2,Ottawa,tune,healthy,profile A,baseline,BPFO BPFI,false
+Ottawa__H__profile-A__2,Ottawa,tune,healthy,profile A,mains1,BPFO BPFI,false
+Ottawa__H__profile-A__2,Ottawa,tune,healthy,profile A,mains2,BPFO BPFI,false
+Ottawa__H__profile-A__2,Ottawa,tune,healthy,profile A,notch,BPFO BPFI,false
+Ottawa__H__profile-A__3,Ottawa,test,healthy,profile A,baseline,,quiet
+Ottawa__H__profile-A__3,Ottawa,test,healthy,profile A,mains1,,quiet
+Ottawa__H__profile-A__3,Ottawa,test,healthy,profile A,mains2,,quiet
+Ottawa__H__profile-A__3,Ottawa,test,healthy,profile A,notch,,quiet
+Ottawa__H__profile-B__1,Ottawa,tune,healthy,profile B,baseline,,quiet
+Ottawa__H__profile-B__1,Ottawa,tune,healthy,profile B,mains1,,quiet
+Ottawa__H__profile-B__1,Ottawa,tune,healthy,profile B,mains2,,quiet
+Ottawa__H__profile-B__1,Ottawa,tune,healthy,profile B,notch,,quiet
+Ottawa__H__profile-B__2,Ottawa,tune,healthy,profile B,baseline,,quiet
+Ottawa__H__profile-B__2,Ottawa,tune,healthy,profile B,mains1,,quiet
+Ottawa__H__profile-B__2,Ottawa,tune,healthy,profile B,mains2,,quiet
+Ottawa__H__profile-B__2,Ottawa,tune,healthy,profile B,notch,,quiet
+Ottawa__H__profile-B__3,Ottawa,test,healthy,profile B,baseline,,quiet
+Ottawa__H__profile-B__3,Ottawa,test,healthy,profile B,mains1,,quiet
+Ottawa__H__profile-B__3,Ottawa,test,healthy,profile B,mains2,,quiet
+Ottawa__H__profile-B__3,Ottawa,test,healthy,profile B,notch,,quiet
+Ottawa__H__profile-C__1,Ottawa,tune,healthy,profile C,baseline,,quiet
+Ottawa__H__profile-C__1,Ottawa,tune,healthy,profile C,mains1,,quiet
+Ottawa__H__profile-C__1,Ottawa,tune,healthy,profile C,mains2,,quiet
+Ottawa__H__profile-C__1,Ottawa,tune,healthy,profile C,notch,,quiet
+Ottawa__H__profile-C__2,Ottawa,tune,healthy,profile C,baseline,,quiet
+Ottawa__H__profile-C__2,Ottawa,tune,healthy,profile C,mains1,,quiet
+Ottawa__H__profile-C__2,Ottawa,tune,healthy,profile C,mains2,,quiet
+Ottawa__H__profile-C__2,Ottawa,tune,healthy,profile C,notch,,quiet
+Ottawa__H__profile-C__3,Ottawa,test,healthy,profile C,baseline,,quiet
+Ottawa__H__profile-C__3,Ottawa,test,healthy,profile C,mains1,,quiet
+Ottawa__H__profile-C__3,Ottawa,test,healthy,profile C,mains2,,quiet
+Ottawa__H__profile-C__3,Ottawa,test,healthy,profile C,notch,,quiet
+Ottawa__H__profile-D__1,Ottawa,tune,healthy,profile D,baseline,,quiet
+Ottawa__H__profile-D__1,Ottawa,tune,healthy,profile D,mains1,,quiet
+Ottawa__H__profile-D__1,Ottawa,tune,healthy,profile D,mains2,,quiet
+Ottawa__H__profile-D__1,Ottawa,tune,healthy,profile D,notch,,quiet
+Ottawa__H__profile-D__2,Ottawa,tune,healthy,profile D,baseline,,quiet
+Ottawa__H__profile-D__2,Ottawa,tune,healthy,profile D,mains1,,quiet
+Ottawa__H__profile-D__2,Ottawa,tune,healthy,profile D,mains2,,quiet
+Ottawa__H__profile-D__2,Ottawa,tune,healthy,profile D,notch,,quiet
+Ottawa__H__profile-D__3,Ottawa,test,healthy,profile D,baseline,,quiet
+Ottawa__H__profile-D__3,Ottawa,test,healthy,profile D,mains1,,quiet
+Ottawa__H__profile-D__3,Ottawa,test,healthy,profile D,mains2,,quiet
+Ottawa__H__profile-D__3,Ottawa,test,healthy,profile D,notch,,quiet
+Ottawa__I__profile-A__1,Ottawa,tune,inner,profile A,baseline,BPFO BPFI BSF,found_extra
+Ottawa__I__profile-A__1,Ottawa,tune,inner,profile A,mains1,BPFO BPFI BSF,found_extra
+Ottawa__I__profile-A__1,Ottawa,tune,inner,profile A,mains2,BPFO BPFI BSF,found_extra
+Ottawa__I__profile-A__1,Ottawa,tune,inner,profile A,notch,BPFO BPFI BSF,found_extra
+Ottawa__I__profile-A__2,Ottawa,tune,inner,profile A,baseline,BPFI BSF,found_extra
+Ottawa__I__profile-A__2,Ottawa,tune,inner,profile A,mains1,BPFI BSF,found_extra
+Ottawa__I__profile-A__2,Ottawa,tune,inner,profile A,mains2,BPFI BSF,found_extra
+Ottawa__I__profile-A__2,Ottawa,tune,inner,profile A,notch,BPFI BSF,found_extra
+Ottawa__I__profile-A__3,Ottawa,test,inner,profile A,baseline,BPFI BSF,found_extra
+Ottawa__I__profile-A__3,Ottawa,test,inner,profile A,mains1,BPFI BSF,found_extra
+Ottawa__I__profile-A__3,Ottawa,test,inner,profile A,mains2,BPFI BSF,found_extra
+Ottawa__I__profile-A__3,Ottawa,test,inner,profile A,notch,BPFI BSF,found_extra
+Ottawa__I__profile-B__1,Ottawa,tune,inner,profile B,baseline,BPFI BSF,found_extra
+Ottawa__I__profile-B__1,Ottawa,tune,inner,profile B,mains1,BPFI BSF,found_extra
+Ottawa__I__profile-B__1,Ottawa,tune,inner,profile B,mains2,BPFI BSF,found_extra
+Ottawa__I__profile-B__1,Ottawa,tune,inner,profile B,notch,BPFI BSF,found_extra
+Ottawa__I__profile-B__2,Ottawa,tune,inner,profile B,baseline,BPFI,found_alone
+Ottawa__I__profile-B__2,Ottawa,tune,inner,profile B,mains1,BPFI,found_alone
+Ottawa__I__profile-B__2,Ottawa,tune,inner,profile B,mains2,BPFI,found_alone
+Ottawa__I__profile-B__2,Ottawa,tune,inner,profile B,notch,BPFI,found_alone
+Ottawa__I__profile-B__3,Ottawa,test,inner,profile B,baseline,BPFI,found_alone
+Ottawa__I__profile-B__3,Ottawa,test,inner,profile B,mains1,BPFI,found_alone
+Ottawa__I__profile-B__3,Ottawa,test,inner,profile B,mains2,BPFI,found_alone
+Ottawa__I__profile-B__3,Ottawa,test,inner,profile B,notch,BPFI,found_alone
+Ottawa__I__profile-C__1,Ottawa,tune,inner,profile C,baseline,BPFI,found_alone
+Ottawa__I__profile-C__1,Ottawa,tune,inner,profile C,mains1,BPFI,found_alone
+Ottawa__I__profile-C__1,Ottawa,tune,inner,profile C,mains2,BPFI,found_alone
+Ottawa__I__profile-C__1,Ottawa,tune,inner,profile C,notch,BPFI,found_alone
+Ottawa__I__profile-C__2,Ottawa,tune,inner,profile C,baseline,BPFI,found_alone
+Ottawa__I__profile-C__2,Ottawa,tune,inner,profile C,mains1,BPFI,found_alone
+Ottawa__I__profile-C__2,Ottawa,tune,inner,profile C,mains2,BPFI,found_alone
+Ottawa__I__profile-C__2,Ottawa,tune,inner,profile C,notch,BPFI,found_alone
+Ottawa__I__profile-C__3,Ottawa,test,inner,profile C,baseline,BPFI BSF,found_extra
+Ottawa__I__profile-C__3,Ottawa,test,inner,profile C,mains1,BPFI BSF,found_extra
+Ottawa__I__profile-C__3,Ottawa,test,inner,profile C,mains2,BPFI BSF,found_extra
+Ottawa__I__profile-C__3,Ottawa,test,inner,profile C,notch,BPFI BSF,found_extra
+Ottawa__I__profile-D__1,Ottawa,tune,inner,profile D,baseline,BPFI,found_alone
+Ottawa__I__profile-D__1,Ottawa,tune,inner,profile D,mains1,BPFI,found_alone
+Ottawa__I__profile-D__1,Ottawa,tune,inner,profile D,mains2,BPFI,found_alone
+Ottawa__I__profile-D__1,Ottawa,tune,inner,profile D,notch,BPFI,found_alone
+Ottawa__I__profile-D__2,Ottawa,tune,inner,profile D,baseline,BPFI,found_alone
+Ottawa__I__profile-D__2,Ottawa,tune,inner,profile D,mains1,BPFI,found_alone
+Ottawa__I__profile-D__2,Ottawa,tune,inner,profile D,mains2,BPFI,found_alone
+Ottawa__I__profile-D__2,Ottawa,tune,inner,profile D,notch,BPFI,found_alone
+Ottawa__I__profile-D__3,Ottawa,test,inner,profile D,baseline,BPFI,found_alone
+Ottawa__I__profile-D__3,Ottawa,test,inner,profile D,mains1,BPFI,found_alone
+Ottawa__I__profile-D__3,Ottawa,test,inner,profile D,mains2,BPFI,found_alone
+Ottawa__I__profile-D__3,Ottawa,test,inner,profile D,notch,BPFI,found_alone
+Ottawa__O__profile-A__1,Ottawa,tune,outer,profile A,baseline,BPFI BSF,wrong
+Ottawa__O__profile-A__1,Ottawa,tune,outer,profile A,mains1,BPFI BSF,wrong
+Ottawa__O__profile-A__1,Ottawa,tune,outer,profile A,mains2,BPFI BSF,wrong
+Ottawa__O__profile-A__1,Ottawa,tune,outer,profile A,notch,BPFI BSF,wrong
+Ottawa__O__profile-A__2,Ottawa,tune,outer,profile A,baseline,BPFI,wrong
+Ottawa__O__profile-A__2,Ottawa,tune,outer,profile A,mains1,BPFI,wrong
+Ottawa__O__profile-A__2,Ottawa,tune,outer,profile A,mains2,BPFI,wrong
+Ottawa__O__profile-A__2,Ottawa,tune,outer,profile A,notch,BPFI,wrong
+Ottawa__O__profile-A__3,Ottawa,test,outer,profile A,baseline,BPFI BSF,wrong
+Ottawa__O__profile-A__3,Ottawa,test,outer,profile A,mains1,BPFI BSF,wrong
+Ottawa__O__profile-A__3,Ottawa,test,outer,profile A,mains2,BPFI BSF,wrong
+Ottawa__O__profile-A__3,Ottawa,test,outer,profile A,notch,BPFI BSF,wrong
+Ottawa__O__profile-B__3,Ottawa,test,outer,profile B,baseline,BPFI,wrong
+Ottawa__O__profile-B__3,Ottawa,test,outer,profile B,mains1,BPFI,wrong
+Ottawa__O__profile-B__3,Ottawa,test,outer,profile B,mains2,BPFI,wrong
+Ottawa__O__profile-B__3,Ottawa,test,outer,profile B,notch,BPFI,wrong
+Ottawa__O__profile-C__1,Ottawa,tune,outer,profile C,baseline,BPFI,wrong
+Ottawa__O__profile-C__1,Ottawa,tune,outer,profile C,mains1,BPFI,wrong
+Ottawa__O__profile-C__1,Ottawa,tune,outer,profile C,mains2,BPFI,wrong
+Ottawa__O__profile-C__1,Ottawa,tune,outer,profile C,notch,BPFI,wrong
+Ottawa__O__profile-C__2,Ottawa,tune,outer,profile C,baseline,BPFI,wrong
+Ottawa__O__profile-C__2,Ottawa,tune,outer,profile C,mains1,BPFI,wrong
+Ottawa__O__profile-C__2,Ottawa,tune,outer,profile C,mains2,BPFI,wrong
+Ottawa__O__profile-C__2,Ottawa,tune,outer,profile C,notch,BPFI,wrong
+Ottawa__O__profile-C__3,Ottawa,test,outer,profile C,baseline,BPFI,wrong
+Ottawa__O__profile-C__3,Ottawa,test,outer,profile C,mains1,BPFI,wrong
+Ottawa__O__profile-C__3,Ottawa,test,outer,profile C,mains2,BPFI,wrong
+Ottawa__O__profile-C__3,Ottawa,test,outer,profile C,notch,BPFI,wrong
+Ottawa__O__profile-D__1,Ottawa,tune,outer,profile D,baseline,BPFI,wrong
+Ottawa__O__profile-D__1,Ottawa,tune,outer,profile D,mains1,BPFI,wrong
+Ottawa__O__profile-D__1,Ottawa,tune,outer,profile D,mains2,BPFI,wrong
+Ottawa__O__profile-D__1,Ottawa,tune,outer,profile D,notch,BPFI,wrong
+Ottawa__O__profile-D__2,Ottawa,tune,outer,profile D,baseline,BPFI,wrong
+Ottawa__O__profile-D__2,Ottawa,tune,outer,profile D,mains1,BPFI,wrong
+Ottawa__O__profile-D__2,Ottawa,tune,outer,profile D,mains2,BPFI,wrong
+Ottawa__O__profile-D__2,Ottawa,tune,outer,profile D,notch,BPFI,wrong
+Ottawa__O__profile-D__3,Ottawa,test,outer,profile D,baseline,BPFI,wrong
+Ottawa__O__profile-D__3,Ottawa,test,outer,profile D,mains1,BPFI,wrong
+Ottawa__O__profile-D__3,Ottawa,test,outer,profile D,mains2,BPFI,wrong
+Ottawa__O__profile-D__3,Ottawa,test,outer,profile D,notch,BPFI,wrong
+Paderborn__K001__N09_M07_F10__1,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__1,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__1,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__1,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__10,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__10,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__10,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__10,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__11,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__11,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__11,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__11,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__12,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__12,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__12,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__12,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__13,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__13,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__13,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__13,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__14,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__14,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__14,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__14,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__15,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__15,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__15,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__15,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__16,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__16,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__16,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__16,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__17,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__17,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__17,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__17,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__18,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__18,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__18,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__18,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__19,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__19,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__19,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__19,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__2,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__2,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__2,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__2,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__20,Paderborn,test,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__20,Paderborn,test,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__20,Paderborn,test,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__20,Paderborn,test,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__3,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__3,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__3,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__3,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__4,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__4,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__4,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__4,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__5,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__5,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__5,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__5,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__6,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__6,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__6,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__6,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__7,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__7,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__7,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__7,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__8,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__8,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__8,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__8,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N09_M07_F10__9,Paderborn,tune,healthy,N09_M07_F10,baseline,,quiet
+Paderborn__K001__N09_M07_F10__9,Paderborn,tune,healthy,N09_M07_F10,mains1,,quiet
+Paderborn__K001__N09_M07_F10__9,Paderborn,tune,healthy,N09_M07_F10,mains2,,quiet
+Paderborn__K001__N09_M07_F10__9,Paderborn,tune,healthy,N09_M07_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__1,Paderborn,tune,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__1,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__1,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__1,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__10,Paderborn,tune,healthy,N15_M01_F10,baseline,,quiet
+Paderborn__K001__N15_M01_F10__10,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__10,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__10,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__11,Paderborn,test,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__11,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__11,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__11,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__12,Paderborn,test,healthy,N15_M01_F10,baseline,,quiet
+Paderborn__K001__N15_M01_F10__12,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__12,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__12,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__13,Paderborn,test,healthy,N15_M01_F10,baseline,,quiet
+Paderborn__K001__N15_M01_F10__13,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__13,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__13,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__14,Paderborn,test,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__14,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__14,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__14,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__15,Paderborn,test,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__15,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__15,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__15,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__16,Paderborn,test,healthy,N15_M01_F10,baseline,,quiet
+Paderborn__K001__N15_M01_F10__16,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__16,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__16,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__17,Paderborn,test,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__17,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__17,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__17,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__18,Paderborn,test,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__18,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__18,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__18,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__19,Paderborn,test,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__19,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__19,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__19,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__2,Paderborn,tune,healthy,N15_M01_F10,baseline,,quiet
+Paderborn__K001__N15_M01_F10__2,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__2,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__2,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__20,Paderborn,test,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__20,Paderborn,test,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__20,Paderborn,test,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__20,Paderborn,test,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__3,Paderborn,tune,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__3,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__3,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__3,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__4,Paderborn,tune,healthy,N15_M01_F10,baseline,,quiet
+Paderborn__K001__N15_M01_F10__4,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__4,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__4,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__5,Paderborn,tune,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__5,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__5,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__5,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__6,Paderborn,tune,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__6,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__6,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__6,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__7,Paderborn,tune,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__7,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__7,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__7,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__8,Paderborn,tune,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__8,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__8,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__8,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M01_F10__9,Paderborn,tune,healthy,N15_M01_F10,baseline,BSF,false
+Paderborn__K001__N15_M01_F10__9,Paderborn,tune,healthy,N15_M01_F10,mains1,,quiet
+Paderborn__K001__N15_M01_F10__9,Paderborn,tune,healthy,N15_M01_F10,mains2,,quiet
+Paderborn__K001__N15_M01_F10__9,Paderborn,tune,healthy,N15_M01_F10,notch,,quiet
+Paderborn__K001__N15_M07_F04__1,Paderborn,tune,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__1,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__1,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__1,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__10,Paderborn,tune,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__10,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__10,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__10,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__11,Paderborn,test,healthy,N15_M07_F04,baseline,,quiet
+Paderborn__K001__N15_M07_F04__11,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__11,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__11,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__12,Paderborn,test,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__12,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__12,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__12,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__13,Paderborn,test,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__13,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__13,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__13,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__14,Paderborn,test,healthy,N15_M07_F04,baseline,,quiet
+Paderborn__K001__N15_M07_F04__14,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__14,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__14,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__15,Paderborn,test,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__15,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__15,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__15,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__16,Paderborn,test,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__16,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__16,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__16,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__17,Paderborn,test,healthy,N15_M07_F04,baseline,,quiet
+Paderborn__K001__N15_M07_F04__17,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__17,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__17,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__18,Paderborn,test,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__18,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__18,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__18,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__19,Paderborn,test,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__19,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__19,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__19,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__2,Paderborn,tune,healthy,N15_M07_F04,baseline,,quiet
+Paderborn__K001__N15_M07_F04__2,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__2,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__2,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__20,Paderborn,test,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__20,Paderborn,test,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__20,Paderborn,test,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__20,Paderborn,test,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__3,Paderborn,tune,healthy,N15_M07_F04,baseline,,quiet
+Paderborn__K001__N15_M07_F04__3,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__3,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__3,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__4,Paderborn,tune,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__4,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__4,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__4,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__5,Paderborn,tune,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__5,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__5,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__5,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__6,Paderborn,tune,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__6,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__6,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__6,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__7,Paderborn,tune,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__7,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__7,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__7,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__8,Paderborn,tune,healthy,N15_M07_F04,baseline,BSF,false
+Paderborn__K001__N15_M07_F04__8,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__8,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__8,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F04__9,Paderborn,tune,healthy,N15_M07_F04,baseline,,quiet
+Paderborn__K001__N15_M07_F04__9,Paderborn,tune,healthy,N15_M07_F04,mains1,,quiet
+Paderborn__K001__N15_M07_F04__9,Paderborn,tune,healthy,N15_M07_F04,mains2,,quiet
+Paderborn__K001__N15_M07_F04__9,Paderborn,tune,healthy,N15_M07_F04,notch,,quiet
+Paderborn__K001__N15_M07_F10__1,Paderborn,tune,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__1,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__1,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__1,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__10,Paderborn,tune,healthy,N15_M07_F10,baseline,,quiet
+Paderborn__K001__N15_M07_F10__10,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__10,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__10,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__11,Paderborn,test,healthy,N15_M07_F10,baseline,,quiet
+Paderborn__K001__N15_M07_F10__11,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__11,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__11,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__12,Paderborn,test,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__12,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__12,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__12,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__13,Paderborn,test,healthy,N15_M07_F10,baseline,,quiet
+Paderborn__K001__N15_M07_F10__13,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__13,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__13,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__14,Paderborn,test,healthy,N15_M07_F10,baseline,,quiet
+Paderborn__K001__N15_M07_F10__14,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__14,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__14,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__15,Paderborn,test,healthy,N15_M07_F10,baseline,,quiet
+Paderborn__K001__N15_M07_F10__15,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__15,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__15,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__16,Paderborn,test,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__16,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__16,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__16,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__17,Paderborn,test,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__17,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__17,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__17,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__18,Paderborn,test,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__18,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__18,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__18,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__19,Paderborn,test,healthy,N15_M07_F10,baseline,,quiet
+Paderborn__K001__N15_M07_F10__19,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__19,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__19,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__2,Paderborn,tune,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__2,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__2,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__2,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__20,Paderborn,test,healthy,N15_M07_F10,baseline,,quiet
+Paderborn__K001__N15_M07_F10__20,Paderborn,test,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__20,Paderborn,test,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__20,Paderborn,test,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__3,Paderborn,tune,healthy,N15_M07_F10,baseline,,quiet
+Paderborn__K001__N15_M07_F10__3,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__3,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__3,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__4,Paderborn,tune,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__4,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__4,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__4,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__5,Paderborn,tune,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__5,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__5,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__5,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__6,Paderborn,tune,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__6,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__6,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__6,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__7,Paderborn,tune,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__7,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__7,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__7,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__8,Paderborn,tune,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__8,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__8,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__8,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__K001__N15_M07_F10__9,Paderborn,tune,healthy,N15_M07_F10,baseline,BSF,false
+Paderborn__K001__N15_M07_F10__9,Paderborn,tune,healthy,N15_M07_F10,mains1,,quiet
+Paderborn__K001__N15_M07_F10__9,Paderborn,tune,healthy,N15_M07_F10,mains2,,quiet
+Paderborn__K001__N15_M07_F10__9,Paderborn,tune,healthy,N15_M07_F10,notch,,quiet
+Paderborn__KA04__N09_M07_F10__1,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__1,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__1,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__1,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__10,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__10,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__10,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__10,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__11,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__11,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__11,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__11,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__12,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__12,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__12,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__12,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__13,Paderborn,test,outer,N09_M07_F10,baseline,,missed
+Paderborn__KA04__N09_M07_F10__13,Paderborn,test,outer,N09_M07_F10,mains1,,missed
+Paderborn__KA04__N09_M07_F10__13,Paderborn,test,outer,N09_M07_F10,mains2,,missed
+Paderborn__KA04__N09_M07_F10__13,Paderborn,test,outer,N09_M07_F10,notch,,missed
+Paderborn__KA04__N09_M07_F10__14,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__14,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__14,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__14,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__15,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__15,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__15,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__15,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__16,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__16,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__16,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__16,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__17,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__17,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__17,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__17,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__18,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__18,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__18,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__18,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__19,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__19,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__19,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__19,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__2,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__2,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__2,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__2,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__20,Paderborn,test,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__20,Paderborn,test,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__20,Paderborn,test,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__20,Paderborn,test,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__3,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__3,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__3,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__3,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__4,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__4,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__4,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__4,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__5,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__5,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__5,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__5,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__6,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__6,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__6,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__6,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__7,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__7,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__7,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__7,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__8,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__8,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__8,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__8,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__9,Paderborn,tune,outer,N09_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__9,Paderborn,tune,outer,N09_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__9,Paderborn,tune,outer,N09_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N09_M07_F10__9,Paderborn,tune,outer,N09_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__1,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__1,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__1,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__1,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__10,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__10,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__10,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__10,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__11,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__11,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__11,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__11,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__12,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__12,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__12,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__12,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__13,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__13,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__13,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__13,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__14,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__14,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__14,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__14,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__15,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__15,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__15,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__15,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__16,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__16,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__16,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__16,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__17,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__17,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__17,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__17,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__18,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__18,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__18,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__18,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__19,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__19,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__19,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__19,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__2,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__2,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__2,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__2,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__20,Paderborn,test,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__20,Paderborn,test,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__20,Paderborn,test,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__20,Paderborn,test,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__3,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__3,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__3,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__3,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__4,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__4,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__4,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__4,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__5,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__5,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__5,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__5,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__6,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__6,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__6,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__6,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__7,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__7,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__7,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__7,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__8,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__8,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__8,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__8,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__9,Paderborn,tune,outer,N15_M01_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__9,Paderborn,tune,outer,N15_M01_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__9,Paderborn,tune,outer,N15_M01_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M01_F10__9,Paderborn,tune,outer,N15_M01_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__1,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__1,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__1,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__1,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__10,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__10,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__10,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__10,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__11,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__11,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__11,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__11,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__12,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__12,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__12,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__12,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__13,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__13,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__13,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__13,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__14,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__14,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__14,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__14,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__15,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__15,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__15,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__15,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__16,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__16,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__16,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__16,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__17,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__17,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__17,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__17,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__18,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__18,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__18,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__18,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__19,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__19,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__19,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__19,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__2,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__2,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__2,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__2,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__20,Paderborn,test,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__20,Paderborn,test,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__20,Paderborn,test,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__20,Paderborn,test,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__3,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__3,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__3,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__3,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__4,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__4,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__4,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__4,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__5,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__5,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__5,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__5,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__6,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__6,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__6,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__6,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__7,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__7,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__7,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__7,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__8,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__8,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__8,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__8,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__9,Paderborn,tune,outer,N15_M07_F04,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__9,Paderborn,tune,outer,N15_M07_F04,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__9,Paderborn,tune,outer,N15_M07_F04,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F04__9,Paderborn,tune,outer,N15_M07_F04,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__1,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__1,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__1,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__1,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__10,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__10,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__10,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__10,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__11,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__11,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__11,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__11,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__12,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__12,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__12,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__12,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__13,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__13,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__13,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__13,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__14,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__14,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__14,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__14,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__15,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__15,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__15,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__15,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__16,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__16,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__16,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__16,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__17,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__17,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__17,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__17,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__18,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__18,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__18,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__18,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__19,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__19,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__19,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__19,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__2,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__2,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__2,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__2,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__20,Paderborn,test,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__20,Paderborn,test,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__20,Paderborn,test,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__20,Paderborn,test,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__3,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__3,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__3,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__3,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__4,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__4,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__4,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__4,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__5,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__5,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__5,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__5,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__6,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__6,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__6,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__6,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__7,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__7,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__7,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__7,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__8,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__8,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__8,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__8,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__9,Paderborn,tune,outer,N15_M07_F10,baseline,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__9,Paderborn,tune,outer,N15_M07_F10,mains1,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__9,Paderborn,tune,outer,N15_M07_F10,mains2,BPFO,found_alone
+Paderborn__KA04__N15_M07_F10__9,Paderborn,tune,outer,N15_M07_F10,notch,BPFO,found_alone
+Paderborn__KI18__N09_M07_F10__1,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__1,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__1,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__1,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__10,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__10,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__10,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__10,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__11,Paderborn,test,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__11,Paderborn,test,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__11,Paderborn,test,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__11,Paderborn,test,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__12,Paderborn,test,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__12,Paderborn,test,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__12,Paderborn,test,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__12,Paderborn,test,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__13,Paderborn,test,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__13,Paderborn,test,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__13,Paderborn,test,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__13,Paderborn,test,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__14,Paderborn,test,inner,N09_M07_F10,baseline,,missed
+Paderborn__KI18__N09_M07_F10__14,Paderborn,test,inner,N09_M07_F10,mains1,,missed
+Paderborn__KI18__N09_M07_F10__14,Paderborn,test,inner,N09_M07_F10,mains2,,missed
+Paderborn__KI18__N09_M07_F10__14,Paderborn,test,inner,N09_M07_F10,notch,,missed
+Paderborn__KI18__N09_M07_F10__15,Paderborn,test,inner,N09_M07_F10,baseline,,missed
+Paderborn__KI18__N09_M07_F10__15,Paderborn,test,inner,N09_M07_F10,mains1,,missed
+Paderborn__KI18__N09_M07_F10__15,Paderborn,test,inner,N09_M07_F10,mains2,,missed
+Paderborn__KI18__N09_M07_F10__15,Paderborn,test,inner,N09_M07_F10,notch,,missed
+Paderborn__KI18__N09_M07_F10__16,Paderborn,test,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__16,Paderborn,test,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__16,Paderborn,test,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__16,Paderborn,test,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__17,Paderborn,test,inner,N09_M07_F10,baseline,,missed
+Paderborn__KI18__N09_M07_F10__17,Paderborn,test,inner,N09_M07_F10,mains1,,missed
+Paderborn__KI18__N09_M07_F10__17,Paderborn,test,inner,N09_M07_F10,mains2,,missed
+Paderborn__KI18__N09_M07_F10__17,Paderborn,test,inner,N09_M07_F10,notch,,missed
+Paderborn__KI18__N09_M07_F10__18,Paderborn,test,inner,N09_M07_F10,baseline,,missed
+Paderborn__KI18__N09_M07_F10__18,Paderborn,test,inner,N09_M07_F10,mains1,,missed
+Paderborn__KI18__N09_M07_F10__18,Paderborn,test,inner,N09_M07_F10,mains2,,missed
+Paderborn__KI18__N09_M07_F10__18,Paderborn,test,inner,N09_M07_F10,notch,,missed
+Paderborn__KI18__N09_M07_F10__19,Paderborn,test,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__19,Paderborn,test,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__19,Paderborn,test,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__19,Paderborn,test,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__2,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__2,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__2,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__2,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__20,Paderborn,test,inner,N09_M07_F10,baseline,,missed
+Paderborn__KI18__N09_M07_F10__20,Paderborn,test,inner,N09_M07_F10,mains1,,missed
+Paderborn__KI18__N09_M07_F10__20,Paderborn,test,inner,N09_M07_F10,mains2,,missed
+Paderborn__KI18__N09_M07_F10__20,Paderborn,test,inner,N09_M07_F10,notch,,missed
+Paderborn__KI18__N09_M07_F10__3,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__3,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__3,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__3,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__4,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__4,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__4,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__4,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__5,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__5,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__5,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__5,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__6,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__6,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__6,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__6,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__7,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__7,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__7,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__7,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__8,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__8,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__8,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__8,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__9,Paderborn,tune,inner,N09_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__9,Paderborn,tune,inner,N09_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__9,Paderborn,tune,inner,N09_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N09_M07_F10__9,Paderborn,tune,inner,N09_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__1,Paderborn,tune,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__1,Paderborn,tune,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__1,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__1,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__10,Paderborn,tune,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__10,Paderborn,tune,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__10,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__10,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__11,Paderborn,test,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__11,Paderborn,test,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__11,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__11,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__12,Paderborn,test,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__12,Paderborn,test,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__12,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__12,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__13,Paderborn,test,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__13,Paderborn,test,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__13,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__13,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__14,Paderborn,test,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__14,Paderborn,test,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__14,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__14,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__15,Paderborn,test,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__15,Paderborn,test,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__15,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__15,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__16,Paderborn,test,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__16,Paderborn,test,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__16,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__16,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__17,Paderborn,test,inner,N15_M01_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__17,Paderborn,test,inner,N15_M01_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__17,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__17,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__18,Paderborn,test,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__18,Paderborn,test,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__18,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__18,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__19,Paderborn,test,inner,N15_M01_F10,baseline,BSF,wrong
+Paderborn__KI18__N15_M01_F10__19,Paderborn,test,inner,N15_M01_F10,mains1,BPFO BSF,wrong
+Paderborn__KI18__N15_M01_F10__19,Paderborn,test,inner,N15_M01_F10,mains2,BSF,wrong
+Paderborn__KI18__N15_M01_F10__19,Paderborn,test,inner,N15_M01_F10,notch,BSF,wrong
+Paderborn__KI18__N15_M01_F10__2,Paderborn,tune,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__2,Paderborn,tune,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__2,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__2,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__20,Paderborn,test,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__20,Paderborn,test,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__20,Paderborn,test,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__20,Paderborn,test,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__3,Paderborn,tune,inner,N15_M01_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__3,Paderborn,tune,inner,N15_M01_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__3,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__3,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__4,Paderborn,tune,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__4,Paderborn,tune,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__4,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__4,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__5,Paderborn,tune,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__5,Paderborn,tune,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__5,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__5,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__6,Paderborn,tune,inner,N15_M01_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__6,Paderborn,tune,inner,N15_M01_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__6,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__6,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__7,Paderborn,tune,inner,N15_M01_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__7,Paderborn,tune,inner,N15_M01_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__7,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__7,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__8,Paderborn,tune,inner,N15_M01_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__8,Paderborn,tune,inner,N15_M01_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__8,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__8,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__9,Paderborn,tune,inner,N15_M01_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__9,Paderborn,tune,inner,N15_M01_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M01_F10__9,Paderborn,tune,inner,N15_M01_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M01_F10__9,Paderborn,tune,inner,N15_M01_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__1,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__1,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__1,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__1,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__10,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__10,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__10,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__10,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__11,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__11,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__11,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__11,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__12,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__12,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__12,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__12,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__13,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__13,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__13,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__13,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__14,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__14,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__14,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__14,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__15,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__15,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__15,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__15,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__16,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__16,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__16,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__16,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__17,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__17,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__17,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__17,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__18,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__18,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__18,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__18,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__19,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__19,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__19,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__19,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__2,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__2,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__2,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__2,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__20,Paderborn,test,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__20,Paderborn,test,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__20,Paderborn,test,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__20,Paderborn,test,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__3,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__3,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__3,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__3,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__4,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__4,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__4,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__4,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__5,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__5,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__5,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__5,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__6,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__6,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__6,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__6,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__7,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__7,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__7,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__7,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__8,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__8,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__8,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__8,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__9,Paderborn,tune,inner,N15_M07_F04,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__9,Paderborn,tune,inner,N15_M07_F04,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__9,Paderborn,tune,inner,N15_M07_F04,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F04__9,Paderborn,tune,inner,N15_M07_F04,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__1,Paderborn,tune,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__1,Paderborn,tune,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__1,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__1,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__10,Paderborn,tune,inner,N15_M07_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__10,Paderborn,tune,inner,N15_M07_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__10,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__10,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__11,Paderborn,test,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__11,Paderborn,test,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__11,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__11,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__12,Paderborn,test,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__12,Paderborn,test,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__12,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__12,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__13,Paderborn,test,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__13,Paderborn,test,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__13,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__13,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__14,Paderborn,test,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__14,Paderborn,test,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__14,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__14,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__15,Paderborn,test,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__15,Paderborn,test,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__15,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__15,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__16,Paderborn,test,inner,N15_M07_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__16,Paderborn,test,inner,N15_M07_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__16,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__16,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__17,Paderborn,test,inner,N15_M07_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__17,Paderborn,test,inner,N15_M07_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__17,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__17,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__18,Paderborn,test,inner,N15_M07_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__18,Paderborn,test,inner,N15_M07_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__18,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__18,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__19,Paderborn,test,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__19,Paderborn,test,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__19,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__19,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__2,Paderborn,tune,inner,N15_M07_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__2,Paderborn,tune,inner,N15_M07_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__2,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__2,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__20,Paderborn,test,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__20,Paderborn,test,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__20,Paderborn,test,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__20,Paderborn,test,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__3,Paderborn,tune,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__3,Paderborn,tune,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__3,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__3,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__4,Paderborn,tune,inner,N15_M07_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__4,Paderborn,tune,inner,N15_M07_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__4,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__4,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__5,Paderborn,tune,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__5,Paderborn,tune,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__5,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__5,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__6,Paderborn,tune,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__6,Paderborn,tune,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__6,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__6,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__7,Paderborn,tune,inner,N15_M07_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__7,Paderborn,tune,inner,N15_M07_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__7,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__7,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__8,Paderborn,tune,inner,N15_M07_F10,baseline,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__8,Paderborn,tune,inner,N15_M07_F10,mains1,BPFO BPFI,found_extra
+Paderborn__KI18__N15_M07_F10__8,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__8,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__9,Paderborn,tune,inner,N15_M07_F10,baseline,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__9,Paderborn,tune,inner,N15_M07_F10,mains1,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__9,Paderborn,tune,inner,N15_M07_F10,mains2,BPFI,found_alone
+Paderborn__KI18__N15_M07_F10__9,Paderborn,tune,inner,N15_M07_F10,notch,BPFI,found_alone
+UORED__B_11__developing__1,UORED,tune,ball,developing,baseline,BPFO BPFI BSF,found_extra
+UORED__B_11__developing__1,UORED,tune,ball,developing,mains1,BPFO BPFI BSF,found_extra
+UORED__B_11__developing__1,UORED,tune,ball,developing,mains2,BPFO BPFI BSF,found_extra
+UORED__B_11__developing__1,UORED,tune,ball,developing,notch,BPFO BSF,found_extra
+UORED__B_11__faulty__2,UORED,tune,ball,faulty,baseline,BPFO BPFI BSF,found_extra
+UORED__B_11__faulty__2,UORED,tune,ball,faulty,mains1,BPFO BPFI BSF,found_extra
+UORED__B_11__faulty__2,UORED,tune,ball,faulty,mains2,BPFO BPFI BSF,found_extra
+UORED__B_11__faulty__2,UORED,tune,ball,faulty,notch,BPFO BPFI BSF,found_extra
+UORED__B_12__developing__1,UORED,tune,ball,developing,baseline,BPFI,wrong
+UORED__B_12__developing__1,UORED,tune,ball,developing,mains1,BPFI,wrong
+UORED__B_12__developing__1,UORED,tune,ball,developing,mains2,BPFI,wrong
+UORED__B_12__developing__1,UORED,tune,ball,developing,notch,BPFI,wrong
+UORED__B_12__faulty__2,UORED,tune,ball,faulty,baseline,BSF,found_alone
+UORED__B_12__faulty__2,UORED,tune,ball,faulty,mains1,BSF,found_alone
+UORED__B_12__faulty__2,UORED,tune,ball,faulty,mains2,BSF,found_alone
+UORED__B_12__faulty__2,UORED,tune,ball,faulty,notch,BSF,found_alone
+UORED__B_13__developing__1,UORED,tune,ball,developing,baseline,BPFO BSF,found_extra
+UORED__B_13__developing__1,UORED,tune,ball,developing,mains1,BPFO BSF,found_extra
+UORED__B_13__developing__1,UORED,tune,ball,developing,mains2,BPFO BSF,found_extra
+UORED__B_13__developing__1,UORED,tune,ball,developing,notch,BPFO BSF,found_extra
+UORED__B_13__faulty__2,UORED,tune,ball,faulty,baseline,BPFO BSF,found_extra
+UORED__B_13__faulty__2,UORED,tune,ball,faulty,mains1,BPFO BSF,found_extra
+UORED__B_13__faulty__2,UORED,tune,ball,faulty,mains2,BPFO BSF,found_extra
+UORED__B_13__faulty__2,UORED,tune,ball,faulty,notch,BPFO BSF,found_extra
+UORED__B_14__developing__1,UORED,test,ball,developing,baseline,BPFI BSF,found_extra
+UORED__B_14__developing__1,UORED,test,ball,developing,mains1,BPFI BSF,found_extra
+UORED__B_14__developing__1,UORED,test,ball,developing,mains2,BPFI BSF,found_extra
+UORED__B_14__developing__1,UORED,test,ball,developing,notch,BPFI BSF,found_extra
+UORED__B_14__faulty__2,UORED,test,ball,faulty,baseline,FTF,wrong
+UORED__B_14__faulty__2,UORED,test,ball,faulty,mains1,FTF,wrong
+UORED__B_14__faulty__2,UORED,test,ball,faulty,mains2,FTF,wrong
+UORED__B_14__faulty__2,UORED,test,ball,faulty,notch,FTF,wrong
+UORED__B_15__developing__1,UORED,test,ball,developing,baseline,BSF,found_alone
+UORED__B_15__developing__1,UORED,test,ball,developing,mains1,BSF,found_alone
+UORED__B_15__developing__1,UORED,test,ball,developing,mains2,BSF,found_alone
+UORED__B_15__developing__1,UORED,test,ball,developing,notch,BSF,found_alone
+UORED__B_15__faulty__2,UORED,test,ball,faulty,baseline,,missed
+UORED__B_15__faulty__2,UORED,test,ball,faulty,mains1,,missed
+UORED__B_15__faulty__2,UORED,test,ball,faulty,mains2,,missed
+UORED__B_15__faulty__2,UORED,test,ball,faulty,notch,,missed
+UORED__C_16__developing__1,UORED,tune,cage,developing,baseline,BSF,wrong
+UORED__C_16__developing__1,UORED,tune,cage,developing,mains1,BSF,wrong
+UORED__C_16__developing__1,UORED,tune,cage,developing,mains2,BSF,wrong
+UORED__C_16__developing__1,UORED,tune,cage,developing,notch,,missed
+UORED__C_16__faulty__2,UORED,tune,cage,faulty,baseline,,missed
+UORED__C_16__faulty__2,UORED,tune,cage,faulty,mains1,,missed
+UORED__C_16__faulty__2,UORED,tune,cage,faulty,mains2,,missed
+UORED__C_16__faulty__2,UORED,tune,cage,faulty,notch,,missed
+UORED__C_17__developing__1,UORED,tune,cage,developing,baseline,,missed
+UORED__C_17__developing__1,UORED,tune,cage,developing,mains1,,missed
+UORED__C_17__developing__1,UORED,tune,cage,developing,mains2,,missed
+UORED__C_17__developing__1,UORED,tune,cage,developing,notch,,missed
+UORED__C_17__faulty__2,UORED,tune,cage,faulty,baseline,,missed
+UORED__C_17__faulty__2,UORED,tune,cage,faulty,mains1,,missed
+UORED__C_17__faulty__2,UORED,tune,cage,faulty,mains2,,missed
+UORED__C_17__faulty__2,UORED,tune,cage,faulty,notch,,missed
+UORED__C_18__developing__1,UORED,tune,cage,developing,baseline,BSF,wrong
+UORED__C_18__developing__1,UORED,tune,cage,developing,mains1,BSF,wrong
+UORED__C_18__developing__1,UORED,tune,cage,developing,mains2,BSF,wrong
+UORED__C_18__developing__1,UORED,tune,cage,developing,notch,BSF,wrong
+UORED__C_18__faulty__2,UORED,tune,cage,faulty,baseline,BSF,wrong
+UORED__C_18__faulty__2,UORED,tune,cage,faulty,mains1,BSF,wrong
+UORED__C_18__faulty__2,UORED,tune,cage,faulty,mains2,BSF,wrong
+UORED__C_18__faulty__2,UORED,tune,cage,faulty,notch,BSF,wrong
+UORED__C_19__developing__1,UORED,test,cage,developing,baseline,,missed
+UORED__C_19__developing__1,UORED,test,cage,developing,mains1,,missed
+UORED__C_19__developing__1,UORED,test,cage,developing,mains2,,missed
+UORED__C_19__developing__1,UORED,test,cage,developing,notch,,missed
+UORED__C_19__faulty__2,UORED,test,cage,faulty,baseline,,missed
+UORED__C_19__faulty__2,UORED,test,cage,faulty,mains1,,missed
+UORED__C_19__faulty__2,UORED,test,cage,faulty,mains2,,missed
+UORED__C_19__faulty__2,UORED,test,cage,faulty,notch,,missed
+UORED__C_20__developing__1,UORED,test,cage,developing,baseline,BPFO BSF,wrong
+UORED__C_20__developing__1,UORED,test,cage,developing,mains1,BPFO BSF,wrong
+UORED__C_20__developing__1,UORED,test,cage,developing,mains2,BPFO BSF,wrong
+UORED__C_20__developing__1,UORED,test,cage,developing,notch,BPFO BSF,wrong
+UORED__C_20__faulty__2,UORED,test,cage,faulty,baseline,,missed
+UORED__C_20__faulty__2,UORED,test,cage,faulty,mains1,,missed
+UORED__C_20__faulty__2,UORED,test,cage,faulty,mains2,,missed
+UORED__C_20__faulty__2,UORED,test,cage,faulty,notch,BPFO,wrong
+UORED__H_10__healthy__0,UORED,test,healthy,healthy,baseline,BPFO BPFI BSF,false
+UORED__H_10__healthy__0,UORED,test,healthy,healthy,mains1,BPFO BPFI BSF,false
+UORED__H_10__healthy__0,UORED,test,healthy,healthy,mains2,BPFO BPFI BSF,false
+UORED__H_10__healthy__0,UORED,test,healthy,healthy,notch,BPFO BPFI BSF,false
+UORED__H_11__healthy__0,UORED,tune,healthy,healthy,baseline,BPFO,false
+UORED__H_11__healthy__0,UORED,tune,healthy,healthy,mains1,BPFO,false
+UORED__H_11__healthy__0,UORED,tune,healthy,healthy,mains2,BPFO,false
+UORED__H_11__healthy__0,UORED,tune,healthy,healthy,notch,BPFO,false
+UORED__H_12__healthy__0,UORED,tune,healthy,healthy,baseline,BPFO BPFI BSF,false
+UORED__H_12__healthy__0,UORED,tune,healthy,healthy,mains1,BPFO BPFI BSF,false
+UORED__H_12__healthy__0,UORED,tune,healthy,healthy,mains2,BPFO BPFI BSF,false
+UORED__H_12__healthy__0,UORED,tune,healthy,healthy,notch,BPFO BPFI BSF,false
+UORED__H_13__healthy__0,UORED,tune,healthy,healthy,baseline,BSF,false
+UORED__H_13__healthy__0,UORED,tune,healthy,healthy,mains1,BSF,false
+UORED__H_13__healthy__0,UORED,tune,healthy,healthy,mains2,BSF,false
+UORED__H_13__healthy__0,UORED,tune,healthy,healthy,notch,BSF,false
+UORED__H_14__healthy__0,UORED,test,healthy,healthy,baseline,BPFO,false
+UORED__H_14__healthy__0,UORED,test,healthy,healthy,mains1,BPFO,false
+UORED__H_14__healthy__0,UORED,test,healthy,healthy,mains2,BPFO,false
+UORED__H_14__healthy__0,UORED,test,healthy,healthy,notch,BPFO,false
+UORED__H_15__healthy__0,UORED,test,healthy,healthy,baseline,BPFO BPFI BSF,false
+UORED__H_15__healthy__0,UORED,test,healthy,healthy,mains1,BPFO BPFI BSF,false
+UORED__H_15__healthy__0,UORED,test,healthy,healthy,mains2,BPFO BPFI BSF,false
+UORED__H_15__healthy__0,UORED,test,healthy,healthy,notch,BPFO BPFI BSF,false
+UORED__H_16__healthy__0,UORED,tune,healthy,healthy,baseline,BSF,false
+UORED__H_16__healthy__0,UORED,tune,healthy,healthy,mains1,BSF,false
+UORED__H_16__healthy__0,UORED,tune,healthy,healthy,mains2,BSF,false
+UORED__H_16__healthy__0,UORED,tune,healthy,healthy,notch,BSF,false
+UORED__H_17__healthy__0,UORED,tune,healthy,healthy,baseline,BSF,false
+UORED__H_17__healthy__0,UORED,tune,healthy,healthy,mains1,BSF,false
+UORED__H_17__healthy__0,UORED,tune,healthy,healthy,mains2,BSF,false
+UORED__H_17__healthy__0,UORED,tune,healthy,healthy,notch,BSF,false
+UORED__H_18__healthy__0,UORED,tune,healthy,healthy,baseline,BSF,false
+UORED__H_18__healthy__0,UORED,tune,healthy,healthy,mains1,BSF,false
+UORED__H_18__healthy__0,UORED,tune,healthy,healthy,mains2,BSF,false
+UORED__H_18__healthy__0,UORED,tune,healthy,healthy,notch,BSF,false
+UORED__H_19__healthy__0,UORED,test,healthy,healthy,baseline,BSF,false
+UORED__H_19__healthy__0,UORED,test,healthy,healthy,mains1,,quiet
+UORED__H_19__healthy__0,UORED,test,healthy,healthy,mains2,,quiet
+UORED__H_19__healthy__0,UORED,test,healthy,healthy,notch,BSF,false
+UORED__H_1__healthy__0,UORED,tune,healthy,healthy,baseline,BPFO BSF,false
+UORED__H_1__healthy__0,UORED,tune,healthy,healthy,mains1,BPFO BSF,false
+UORED__H_1__healthy__0,UORED,tune,healthy,healthy,mains2,BPFO BSF,false
+UORED__H_1__healthy__0,UORED,tune,healthy,healthy,notch,BPFO BSF,false
+UORED__H_20__healthy__0,UORED,test,healthy,healthy,baseline,BPFO BPFI FTF,false
+UORED__H_20__healthy__0,UORED,test,healthy,healthy,mains1,BPFO BPFI FTF,false
+UORED__H_20__healthy__0,UORED,test,healthy,healthy,mains2,BPFO BPFI FTF,false
+UORED__H_20__healthy__0,UORED,test,healthy,healthy,notch,BPFO BPFI FTF,false
+UORED__H_2__healthy__0,UORED,tune,healthy,healthy,baseline,BPFO BPFI BSF,false
+UORED__H_2__healthy__0,UORED,tune,healthy,healthy,mains1,BPFO BPFI BSF,false
+UORED__H_2__healthy__0,UORED,tune,healthy,healthy,mains2,BPFO BPFI BSF,false
+UORED__H_2__healthy__0,UORED,tune,healthy,healthy,notch,BPFO BPFI BSF,false
+UORED__H_3__healthy__0,UORED,tune,healthy,healthy,baseline,BPFO BPFI BSF,false
+UORED__H_3__healthy__0,UORED,tune,healthy,healthy,mains1,BPFO BPFI BSF,false
+UORED__H_3__healthy__0,UORED,tune,healthy,healthy,mains2,BPFO BPFI BSF,false
+UORED__H_3__healthy__0,UORED,tune,healthy,healthy,notch,BPFO BPFI BSF,false
+UORED__H_4__healthy__0,UORED,test,healthy,healthy,baseline,BPFO BPFI BSF FTF,false
+UORED__H_4__healthy__0,UORED,test,healthy,healthy,mains1,BPFO BPFI BSF FTF,false
+UORED__H_4__healthy__0,UORED,test,healthy,healthy,mains2,BPFO BPFI BSF FTF,false
+UORED__H_4__healthy__0,UORED,test,healthy,healthy,notch,BPFO BPFI BSF,false
+UORED__H_5__healthy__0,UORED,test,healthy,healthy,baseline,BPFO BSF,false
+UORED__H_5__healthy__0,UORED,test,healthy,healthy,mains1,BPFO BSF,false
+UORED__H_5__healthy__0,UORED,test,healthy,healthy,mains2,BPFO BSF,false
+UORED__H_5__healthy__0,UORED,test,healthy,healthy,notch,BPFO BSF,false
+UORED__H_6__healthy__0,UORED,tune,healthy,healthy,baseline,BPFO BPFI BSF FTF,false
+UORED__H_6__healthy__0,UORED,tune,healthy,healthy,mains1,BPFO BPFI BSF FTF,false
+UORED__H_6__healthy__0,UORED,tune,healthy,healthy,mains2,BPFO BPFI BSF FTF,false
+UORED__H_6__healthy__0,UORED,tune,healthy,healthy,notch,BPFO BPFI BSF FTF,false
+UORED__H_7__healthy__0,UORED,tune,healthy,healthy,baseline,BPFI BSF,false
+UORED__H_7__healthy__0,UORED,tune,healthy,healthy,mains1,BPFI BSF,false
+UORED__H_7__healthy__0,UORED,tune,healthy,healthy,mains2,BPFI BSF,false
+UORED__H_7__healthy__0,UORED,tune,healthy,healthy,notch,BPFI BSF,false
+UORED__H_8__healthy__0,UORED,tune,healthy,healthy,baseline,,quiet
+UORED__H_8__healthy__0,UORED,tune,healthy,healthy,mains1,,quiet
+UORED__H_8__healthy__0,UORED,tune,healthy,healthy,mains2,,quiet
+UORED__H_8__healthy__0,UORED,tune,healthy,healthy,notch,,quiet
+UORED__H_9__healthy__0,UORED,test,healthy,healthy,baseline,BPFI BSF,false
+UORED__H_9__healthy__0,UORED,test,healthy,healthy,mains1,BPFI,false
+UORED__H_9__healthy__0,UORED,test,healthy,healthy,mains2,,quiet
+UORED__H_9__healthy__0,UORED,test,healthy,healthy,notch,BPFI,false
+UORED__I_1__developing__1,UORED,tune,inner,developing,baseline,BPFI BSF,found_extra
+UORED__I_1__developing__1,UORED,tune,inner,developing,mains1,BPFI BSF,found_extra
+UORED__I_1__developing__1,UORED,tune,inner,developing,mains2,BPFI BSF,found_extra
+UORED__I_1__developing__1,UORED,tune,inner,developing,notch,BPFI BSF,found_extra
+UORED__I_1__faulty__2,UORED,tune,inner,faulty,baseline,BPFI BSF,found_extra
+UORED__I_1__faulty__2,UORED,tune,inner,faulty,mains1,BPFI BSF,found_extra
+UORED__I_1__faulty__2,UORED,tune,inner,faulty,mains2,BPFI BSF,found_extra
+UORED__I_1__faulty__2,UORED,tune,inner,faulty,notch,BPFI BSF,found_extra
+UORED__I_2__developing__1,UORED,tune,inner,developing,baseline,BPFO BPFI BSF,found_extra
+UORED__I_2__developing__1,UORED,tune,inner,developing,mains1,BPFO BPFI BSF,found_extra
+UORED__I_2__developing__1,UORED,tune,inner,developing,mains2,BPFI BSF,found_extra
+UORED__I_2__developing__1,UORED,tune,inner,developing,notch,BPFO BPFI BSF,found_extra
+UORED__I_2__faulty__2,UORED,tune,inner,faulty,baseline,BPFI BSF,found_extra
+UORED__I_2__faulty__2,UORED,tune,inner,faulty,mains1,BPFI BSF,found_extra
+UORED__I_2__faulty__2,UORED,tune,inner,faulty,mains2,BPFI BSF,found_extra
+UORED__I_2__faulty__2,UORED,tune,inner,faulty,notch,BPFI BSF,found_extra
+UORED__I_3__developing__1,UORED,tune,inner,developing,baseline,BPFI BSF,found_extra
+UORED__I_3__developing__1,UORED,tune,inner,developing,mains1,BPFI BSF,found_extra
+UORED__I_3__developing__1,UORED,tune,inner,developing,mains2,BPFI BSF,found_extra
+UORED__I_3__developing__1,UORED,tune,inner,developing,notch,BPFI BSF,found_extra
+UORED__I_3__faulty__2,UORED,tune,inner,faulty,baseline,BPFI BSF,found_extra
+UORED__I_3__faulty__2,UORED,tune,inner,faulty,mains1,BPFI BSF,found_extra
+UORED__I_3__faulty__2,UORED,tune,inner,faulty,mains2,BPFI BSF,found_extra
+UORED__I_3__faulty__2,UORED,tune,inner,faulty,notch,BPFI BSF,found_extra
+UORED__I_4__developing__1,UORED,test,inner,developing,baseline,BPFO BPFI BSF,found_extra
+UORED__I_4__developing__1,UORED,test,inner,developing,mains1,BPFO BPFI BSF,found_extra
+UORED__I_4__developing__1,UORED,test,inner,developing,mains2,BPFO BPFI BSF,found_extra
+UORED__I_4__developing__1,UORED,test,inner,developing,notch,BPFO BPFI BSF,found_extra
+UORED__I_4__faulty__2,UORED,test,inner,faulty,baseline,BPFO BPFI BSF,found_extra
+UORED__I_4__faulty__2,UORED,test,inner,faulty,mains1,BPFO BPFI BSF,found_extra
+UORED__I_4__faulty__2,UORED,test,inner,faulty,mains2,BPFO BPFI BSF,found_extra
+UORED__I_4__faulty__2,UORED,test,inner,faulty,notch,BPFO BPFI BSF,found_extra
+UORED__I_5__developing__1,UORED,test,inner,developing,baseline,BPFI BSF,found_extra
+UORED__I_5__developing__1,UORED,test,inner,developing,mains1,BPFI BSF,found_extra
+UORED__I_5__developing__1,UORED,test,inner,developing,mains2,BPFI BSF,found_extra
+UORED__I_5__developing__1,UORED,test,inner,developing,notch,BPFI BSF,found_extra
+UORED__I_5__faulty__2,UORED,test,inner,faulty,baseline,BPFO BPFI BSF,found_extra
+UORED__I_5__faulty__2,UORED,test,inner,faulty,mains1,BPFO BPFI BSF,found_extra
+UORED__I_5__faulty__2,UORED,test,inner,faulty,mains2,BPFO BPFI BSF,found_extra
+UORED__I_5__faulty__2,UORED,test,inner,faulty,notch,BPFO BPFI BSF,found_extra
+UORED__O_10__developing__1,UORED,test,outer,developing,baseline,BPFO BPFI BSF,found_extra
+UORED__O_10__developing__1,UORED,test,outer,developing,mains1,BPFO BPFI BSF,found_extra
+UORED__O_10__developing__1,UORED,test,outer,developing,mains2,BPFO BPFI BSF,found_extra
+UORED__O_10__developing__1,UORED,test,outer,developing,notch,BPFO BPFI BSF,found_extra
+UORED__O_10__faulty__2,UORED,test,outer,faulty,baseline,BPFO BSF,found_extra
+UORED__O_10__faulty__2,UORED,test,outer,faulty,mains1,BPFO FTF,found_extra
+UORED__O_10__faulty__2,UORED,test,outer,faulty,mains2,BPFO FTF,found_extra
+UORED__O_10__faulty__2,UORED,test,outer,faulty,notch,BPFO BSF,found_extra
+UORED__O_6__developing__1,UORED,tune,outer,developing,baseline,BPFO,found_alone
+UORED__O_6__developing__1,UORED,tune,outer,developing,mains1,BPFO,found_alone
+UORED__O_6__developing__1,UORED,tune,outer,developing,mains2,BPFO,found_alone
+UORED__O_6__developing__1,UORED,tune,outer,developing,notch,BPFO,found_alone
+UORED__O_6__faulty__2,UORED,tune,outer,faulty,baseline,BPFO,found_alone
+UORED__O_6__faulty__2,UORED,tune,outer,faulty,mains1,BPFO,found_alone
+UORED__O_6__faulty__2,UORED,tune,outer,faulty,mains2,BPFO,found_alone
+UORED__O_6__faulty__2,UORED,tune,outer,faulty,notch,BPFO,found_alone
+UORED__O_7__developing__1,UORED,tune,outer,developing,baseline,,missed
+UORED__O_7__developing__1,UORED,tune,outer,developing,mains1,,missed
+UORED__O_7__developing__1,UORED,tune,outer,developing,mains2,,missed
+UORED__O_7__developing__1,UORED,tune,outer,developing,notch,,missed
+UORED__O_7__faulty__2,UORED,tune,outer,faulty,baseline,,missed
+UORED__O_7__faulty__2,UORED,tune,outer,faulty,mains1,,missed
+UORED__O_7__faulty__2,UORED,tune,outer,faulty,mains2,,missed
+UORED__O_7__faulty__2,UORED,tune,outer,faulty,notch,,missed
+UORED__O_8__developing__1,UORED,tune,outer,developing,baseline,BPFO BSF,found_extra
+UORED__O_8__developing__1,UORED,tune,outer,developing,mains1,BPFO BSF,found_extra
+UORED__O_8__developing__1,UORED,tune,outer,developing,mains2,BPFO BSF,found_extra
+UORED__O_8__developing__1,UORED,tune,outer,developing,notch,BPFO BSF,found_extra
+UORED__O_8__faulty__2,UORED,tune,outer,faulty,baseline,,missed
+UORED__O_8__faulty__2,UORED,tune,outer,faulty,mains1,,missed
+UORED__O_8__faulty__2,UORED,tune,outer,faulty,mains2,,missed
+UORED__O_8__faulty__2,UORED,tune,outer,faulty,notch,,missed
+UORED__O_9__developing__1,UORED,test,outer,developing,baseline,BPFO BPFI BSF FTF,found_extra
+UORED__O_9__developing__1,UORED,test,outer,developing,mains1,BPFO BPFI BSF FTF,found_extra
+UORED__O_9__developing__1,UORED,test,outer,developing,mains2,BPFO BPFI BSF FTF,found_extra
+UORED__O_9__developing__1,UORED,test,outer,developing,notch,BPFO BPFI BSF FTF,found_extra
+UORED__O_9__faulty__2,UORED,test,outer,faulty,baseline,BPFO BPFI BSF,found_extra
+UORED__O_9__faulty__2,UORED,test,outer,faulty,mains1,BPFO BPFI BSF,found_extra
+UORED__O_9__faulty__2,UORED,test,outer,faulty,mains2,BPFO BPFI BSF,found_extra
+UORED__O_9__faulty__2,UORED,test,outer,faulty,notch,BPFO BPFI BSF,found_extra

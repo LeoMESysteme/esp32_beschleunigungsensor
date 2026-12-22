@@ -1,0 +1,11 @@
+case,extra_cpu_ms,extra_ram_bytes,basis,tuned_lora_cycle_mah,tuned_lora_days_10min,tuned_lora_days_60min,baseline_wifi_cycle_mah,baseline_wifi_days_10min,baseline_wifi_days_60min
+"baseline, one axis, 10.65 s",0,,,0.0882,388,1296,0.3236,121,573
+usable_cycle on the raw samples,21.9,916,8 simple operations per raw sample at TAP_NS (assumed count); block maxima,0.0885,386,1294,0.324,121,572
+once_per_rev from the stored 2.5 kHz envelope,5.3,512,one phase interpolation and one add per stored envelope sample; 64 sums and counts,0.0883,387,1295,0.3237,121,572
+"trend quantities (line amplitude, band RMS)",1.0,20,one multiply-add per 10 kHz sample for the band RMS; lines are already computed,0.0882,388,1296,0.3236,121,573
+"shaft lines 1x, 2x, 3x",0.0,12,three look-ups in the raw order spectrum,0.0882,388,1296,0.3236,121,573
+accumulate two cycles (power average),0.3,12768,one multiply-add per kept spectrum line; the last spectrum up to order 12 in RTC/NVS,0.0882,388,1296,0.3236,121,573
+chain at 13.333 kHz instead of 10 kHz,242.2,0,resampler and envelope scale with the rate (assumed),0.0918,375,1270,0.3283,119,566
+chain at 26.667 kHz instead of 10 kHz,838.3,0,"no resampler, envelope scales with the rate (assumed)",0.1008,347,1212,0.3399,115,552
+three axes instead of one,1826,1236992,two more order analyses,0.1156,308,1126,0.3592,109,529
+all four ext_ checks together,28.3,,,0.0886,386,1293,0.3241,121,572

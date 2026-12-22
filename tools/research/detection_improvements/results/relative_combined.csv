@@ -1,0 +1,301 @@
+variant,part,dataset,fault_type,n,valid,found,alone,wrong,missed,false,quiet,invalid,rate_pct,ci_low,ci_high,better,worse,same
+A package R absolute,tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,12,8,0,60.0,38.7,78.1,0,0,100
+A package R absolute,tune,Paderborn (CC BY-NC),inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,100
+A package R absolute,tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,100
+A package R absolute,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40
+A package R absolute,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40
+A package R absolute,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40
+A package R absolute,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40
+A package R absolute,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40
+A package R absolute,tune,UORED own,ball,24,24,0,0,5,19,0,0,0,0.0,0,13.8,0,0,108
+A package R absolute,tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,0,0,108
+A package R absolute,tune,UORED own,healthy,12,12,0,0,0,0,6,6,0,50.0,25.4,74.6,0,0,108
+A package R absolute,tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,0,0,108
+A package R absolute,tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,0,0,108
+B notch absolute,tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,21,0,79
+B notch absolute,tune,Paderborn (CC BY-NC),inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+B notch absolute,tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+B notch absolute,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40
+B notch absolute,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40
+B notch absolute,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40
+B notch absolute,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40
+B notch absolute,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40
+B notch absolute,tune,UORED own,ball,24,24,0,0,4,20,0,0,0,0.0,0,13.8,1,0,107
+B notch absolute,tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,1,0,107
+B notch absolute,tune,UORED own,healthy,12,12,0,0,0,0,5,7,0,41.7,19.3,68.0,1,0,107
+B notch absolute,tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,1,0,107
+B notch absolute,tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,1,0,107
+C envelope mean removed absolute,tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,21,0,79
+C envelope mean removed absolute,tune,Paderborn (CC BY-NC),inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+C envelope mean removed absolute,tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+C envelope mean removed absolute,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40
+C envelope mean removed absolute,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40
+C envelope mean removed absolute,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40
+C envelope mean removed absolute,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40
+C envelope mean removed absolute,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40
+C envelope mean removed absolute,tune,UORED own,ball,24,24,0,0,4,20,0,0,0,0.0,0,13.8,1,0,107
+C envelope mean removed absolute,tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,1,0,107
+C envelope mean removed absolute,tune,UORED own,healthy,12,12,0,0,0,0,5,7,0,41.7,19.3,68.0,1,0,107
+C envelope mean removed absolute,tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,1,0,107
+C envelope mean removed absolute,tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,1,0,107
+D notch + rise and pattern,tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,21,0,79
+D notch + rise and pattern,tune,Paderborn (CC BY-NC),inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+D notch + rise and pattern,tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+D notch + rise and pattern,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,1,0,39
+D notch + rise and pattern,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,1,0,39
+D notch + rise and pattern,tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,1,0,39
+D notch + rise and pattern,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,1,0,39
+D notch + rise and pattern,tune,Ottawa,outer,8,6,0,0,1,5,0,0,2,0.0,0,39.0,1,0,39
+D notch + rise and pattern,tune,UORED own,ball,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+D notch + rise and pattern,tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+D notch + rise and pattern,tune,UORED own,healthy,12,12,0,0,0,0,0,12,0,0.0,0,24.3,6,0,102
+D notch + rise and pattern,tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,6,0,102
+D notch + rise and pattern,tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,6,0,102
+E envelope mean removed + rise and pattern,tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,21,0,79
+E envelope mean removed + rise and pattern,tune,Paderborn (CC BY-NC),inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+E envelope mean removed + rise and pattern,tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+E envelope mean removed + rise and pattern,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,1,0,39
+E envelope mean removed + rise and pattern,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,1,0,39
+E envelope mean removed + rise and pattern,tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,1,0,39
+E envelope mean removed + rise and pattern,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,1,0,39
+E envelope mean removed + rise and pattern,tune,Ottawa,outer,8,6,0,0,1,5,0,0,2,0.0,0,39.0,1,0,39
+E envelope mean removed + rise and pattern,tune,UORED own,ball,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+E envelope mean removed + rise and pattern,tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+E envelope mean removed + rise and pattern,tune,UORED own,healthy,12,12,0,0,0,0,0,12,0,0.0,0,24.3,6,0,102
+E envelope mean removed + rise and pattern,tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,6,0,102
+E envelope mean removed + rise and pattern,tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,6,0,102
+F notch + envelope mean removed + rise and pattern,tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,21,0,79
+F notch + envelope mean removed + rise and pattern,tune,Paderborn (CC BY-NC),inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+F notch + envelope mean removed + rise and pattern,tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+F notch + envelope mean removed + rise and pattern,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,1,0,39
+F notch + envelope mean removed + rise and pattern,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,1,0,39
+F notch + envelope mean removed + rise and pattern,tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,1,0,39
+F notch + envelope mean removed + rise and pattern,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,1,0,39
+F notch + envelope mean removed + rise and pattern,tune,Ottawa,outer,8,6,0,0,1,5,0,0,2,0.0,0,39.0,1,0,39
+F notch + envelope mean removed + rise and pattern,tune,UORED own,ball,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+F notch + envelope mean removed + rise and pattern,tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+F notch + envelope mean removed + rise and pattern,tune,UORED own,healthy,12,12,0,0,0,0,0,12,0,0.0,0,24.3,6,0,102
+F notch + envelope mean removed + rise and pattern,tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,6,0,102
+F notch + envelope mean removed + rise and pattern,tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,6,0,102
+G rejection + F,tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,21,0,79
+G rejection + F,tune,Paderborn (CC BY-NC),inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+G rejection + F,tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+G rejection + F,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,1,0,39
+G rejection + F,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,1,0,39
+G rejection + F,tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,1,0,39
+G rejection + F,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,1,0,39
+G rejection + F,tune,Ottawa,outer,8,6,0,0,1,5,0,0,2,0.0,0,39.0,1,0,39
+G rejection + F,tune,UORED own,ball,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+G rejection + F,tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+G rejection + F,tune,UORED own,healthy,12,12,0,0,0,0,0,12,0,0.0,0,24.3,6,0,102
+G rejection + F,tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,6,0,102
+G rejection + F,tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,6,0,102
+"(package R + rise and pattern, for comparison)",tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,12,0,88
+"(package R + rise and pattern, for comparison)",tune,Paderborn (CC BY-NC),inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,12,0,88
+"(package R + rise and pattern, for comparison)",tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,12,0,88
+"(package R + rise and pattern, for comparison)",tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,1,0,39
+"(package R + rise and pattern, for comparison)",tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,1,0,39
+"(package R + rise and pattern, for comparison)",tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,1,0,39
+"(package R + rise and pattern, for comparison)",tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,1,0,39
+"(package R + rise and pattern, for comparison)",tune,Ottawa,outer,8,6,0,0,1,5,0,0,2,0.0,0,39.0,1,0,39
+"(package R + rise and pattern, for comparison)",tune,UORED own,ball,24,24,0,0,5,19,0,0,0,0.0,0,13.8,6,0,102
+"(package R + rise and pattern, for comparison)",tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+"(package R + rise and pattern, for comparison)",tune,UORED own,healthy,12,12,0,0,0,0,0,12,0,0.0,0,24.3,6,0,102
+"(package R + rise and pattern, for comparison)",tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,6,0,102
+"(package R + rise and pattern, for comparison)",tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,6,0,102
+(mixed: notch cycles against a package R reference),tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,21,0,79
+(mixed: notch cycles against a package R reference),tune,Paderborn (CC BY-NC),inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+(mixed: notch cycles against a package R reference),tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+(mixed: notch cycles against a package R reference),tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,1,0,39
+(mixed: notch cycles against a package R reference),tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,1,0,39
+(mixed: notch cycles against a package R reference),tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,1,0,39
+(mixed: notch cycles against a package R reference),tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,1,0,39
+(mixed: notch cycles against a package R reference),tune,Ottawa,outer,8,6,0,0,1,5,0,0,2,0.0,0,39.0,1,0,39
+(mixed: notch cycles against a package R reference),tune,UORED own,ball,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+(mixed: notch cycles against a package R reference),tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+(mixed: notch cycles against a package R reference),tune,UORED own,healthy,12,12,0,0,0,0,0,12,0,0.0,0,24.3,6,0,102
+(mixed: notch cycles against a package R reference),tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,6,0,102
+(mixed: notch cycles against a package R reference),tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,6,0,102
+(mixed: envelope-mean-removed cycles against a package R reference),tune,Paderborn (CC BY-NC),healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1,21,0,79
+(mixed: envelope-mean-removed cycles against a package R reference),tune,Paderborn (CC BY-NC),inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+(mixed: envelope-mean-removed cycles against a package R reference),tune,Paderborn (CC BY-NC),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,79
+(mixed: envelope-mean-removed cycles against a package R reference),tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,1,0,39
+(mixed: envelope-mean-removed cycles against a package R reference),tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,1,0,39
+(mixed: envelope-mean-removed cycles against a package R reference),tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,1,0,39
+(mixed: envelope-mean-removed cycles against a package R reference),tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,1,0,39
+(mixed: envelope-mean-removed cycles against a package R reference),tune,Ottawa,outer,8,6,0,0,1,5,0,0,2,0.0,0,39.0,1,0,39
+(mixed: envelope-mean-removed cycles against a package R reference),tune,UORED own,ball,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+(mixed: envelope-mean-removed cycles against a package R reference),tune,UORED own,cage,24,24,0,0,4,20,0,0,0,0.0,0,13.8,6,0,102
+(mixed: envelope-mean-removed cycles against a package R reference),tune,UORED own,healthy,12,12,0,0,0,0,0,12,0,0.0,0,24.3,6,0,102
+(mixed: envelope-mean-removed cycles against a package R reference),tune,UORED own,inner,24,24,18,4,6,0,0,0,0,75.0,55.1,88.0,6,0,102
+(mixed: envelope-mean-removed cycles against a package R reference),tune,UORED own,outer,24,24,8,8,0,16,0,0,0,33.3,18.0,53.3,6,0,102
+A package R absolute,test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120
+A package R absolute,test,Paderborn (CC BY-NC),inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120
+A package R absolute,test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120
+A package R absolute,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+A package R absolute,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+A package R absolute,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+A package R absolute,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+A package R absolute,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20
+A package R absolute,test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,0,0,72
+A package R absolute,test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,0,0,72
+A package R absolute,test,UORED own,healthy,8,8,0,0,0,0,7,1,0,87.5,52.9,97.8,0,0,72
+A package R absolute,test,UORED own,inner,16,16,13,3,3,0,0,0,0,81.2,57.0,93.4,0,0,72
+A package R absolute,test,UORED own,outer,16,16,16,10,0,0,0,0,0,100.0,80.6,100,0,0,72
+A package R absolute,test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+A package R absolute,test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+A package R absolute,test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+A package R absolute,test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+B notch absolute,test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98
+B notch absolute,test,Paderborn (CC BY-NC),inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98
+B notch absolute,test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98
+B notch absolute,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+B notch absolute,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+B notch absolute,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+B notch absolute,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+B notch absolute,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20
+B notch absolute,test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,0,0,72
+B notch absolute,test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,0,0,72
+B notch absolute,test,UORED own,healthy,8,8,0,0,0,0,7,1,0,87.5,52.9,97.8,0,0,72
+B notch absolute,test,UORED own,inner,16,16,13,3,3,0,0,0,0,81.2,57.0,93.4,0,0,72
+B notch absolute,test,UORED own,outer,16,16,16,10,0,0,0,0,0,100.0,80.6,100,0,0,72
+B notch absolute,test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+B notch absolute,test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+B notch absolute,test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+B notch absolute,test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+C envelope mean removed absolute,test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,23,0,97
+C envelope mean removed absolute,test,Paderborn (CC BY-NC),inner,40,40,35,35,1,4,0,0,0,87.5,73.9,94.5,23,0,97
+C envelope mean removed absolute,test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,23,0,97
+C envelope mean removed absolute,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+C envelope mean removed absolute,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+C envelope mean removed absolute,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+C envelope mean removed absolute,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+C envelope mean removed absolute,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20
+C envelope mean removed absolute,test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,2,2,68
+C envelope mean removed absolute,test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,2,2,68
+C envelope mean removed absolute,test,UORED own,healthy,8,8,0,0,0,0,6,2,0,75.0,40.9,92.9,2,2,68
+C envelope mean removed absolute,test,UORED own,inner,16,16,13,4,3,0,0,0,0,81.2,57.0,93.4,2,2,68
+C envelope mean removed absolute,test,UORED own,outer,16,16,16,8,0,0,0,0,0,100.0,80.6,100,2,2,68
+C envelope mean removed absolute,test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+C envelope mean removed absolute,test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+C envelope mean removed absolute,test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+C envelope mean removed absolute,test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+D notch + rise and pattern,test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98
+D notch + rise and pattern,test,Paderborn (CC BY-NC),inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98
+D notch + rise and pattern,test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98
+D notch + rise and pattern,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+D notch + rise and pattern,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+D notch + rise and pattern,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+D notch + rise and pattern,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+D notch + rise and pattern,test,Ottawa,outer,4,4,0,0,0,4,0,0,0,0.0,0,49.0,0,0,20
+D notch + rise and pattern,test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,8,0,64
+D notch + rise and pattern,test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,8,0,64
+D notch + rise and pattern,test,UORED own,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,8,0,64
+D notch + rise and pattern,test,UORED own,inner,16,16,13,3,3,0,0,0,0,81.2,57.0,93.4,8,0,64
+D notch + rise and pattern,test,UORED own,outer,16,16,16,11,0,0,0,0,0,100.0,80.6,100,8,0,64
+D notch + rise and pattern,test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+D notch + rise and pattern,test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+D notch + rise and pattern,test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+D notch + rise and pattern,test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+E envelope mean removed + rise and pattern,test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,23,0,97
+E envelope mean removed + rise and pattern,test,Paderborn (CC BY-NC),inner,40,40,35,35,1,4,0,0,0,87.5,73.9,94.5,23,0,97
+E envelope mean removed + rise and pattern,test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,23,0,97
+E envelope mean removed + rise and pattern,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+E envelope mean removed + rise and pattern,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+E envelope mean removed + rise and pattern,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+E envelope mean removed + rise and pattern,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+E envelope mean removed + rise and pattern,test,Ottawa,outer,4,4,0,0,0,4,0,0,0,0.0,0,49.0,0,0,20
+E envelope mean removed + rise and pattern,test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,10,2,60
+E envelope mean removed + rise and pattern,test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,10,2,60
+E envelope mean removed + rise and pattern,test,UORED own,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,10,2,60
+E envelope mean removed + rise and pattern,test,UORED own,inner,16,16,13,4,3,0,0,0,0,81.2,57.0,93.4,10,2,60
+E envelope mean removed + rise and pattern,test,UORED own,outer,16,16,16,10,0,0,0,0,0,100.0,80.6,100,10,2,60
+E envelope mean removed + rise and pattern,test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+E envelope mean removed + rise and pattern,test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+E envelope mean removed + rise and pattern,test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+E envelope mean removed + rise and pattern,test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+F notch + envelope mean removed + rise and pattern,test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,23,0,97
+F notch + envelope mean removed + rise and pattern,test,Paderborn (CC BY-NC),inner,40,40,35,35,1,4,0,0,0,87.5,73.9,94.5,23,0,97
+F notch + envelope mean removed + rise and pattern,test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,23,0,97
+F notch + envelope mean removed + rise and pattern,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+F notch + envelope mean removed + rise and pattern,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+F notch + envelope mean removed + rise and pattern,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+F notch + envelope mean removed + rise and pattern,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+F notch + envelope mean removed + rise and pattern,test,Ottawa,outer,4,4,0,0,0,4,0,0,0,0.0,0,49.0,0,0,20
+F notch + envelope mean removed + rise and pattern,test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,10,2,60
+F notch + envelope mean removed + rise and pattern,test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,10,2,60
+F notch + envelope mean removed + rise and pattern,test,UORED own,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,10,2,60
+F notch + envelope mean removed + rise and pattern,test,UORED own,inner,16,16,13,4,3,0,0,0,0,81.2,57.0,93.4,10,2,60
+F notch + envelope mean removed + rise and pattern,test,UORED own,outer,16,16,16,10,0,0,0,0,0,100.0,80.6,100,10,2,60
+F notch + envelope mean removed + rise and pattern,test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+F notch + envelope mean removed + rise and pattern,test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+F notch + envelope mean removed + rise and pattern,test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+F notch + envelope mean removed + rise and pattern,test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+G rejection + F,test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,23,0,97
+G rejection + F,test,Paderborn (CC BY-NC),inner,40,40,35,35,1,4,0,0,0,87.5,73.9,94.5,23,0,97
+G rejection + F,test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,23,0,97
+G rejection + F,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+G rejection + F,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+G rejection + F,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+G rejection + F,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+G rejection + F,test,Ottawa,outer,4,4,0,0,0,4,0,0,0,0.0,0,49.0,0,0,20
+G rejection + F,test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,10,2,60
+G rejection + F,test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,10,2,60
+G rejection + F,test,UORED own,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,10,2,60
+G rejection + F,test,UORED own,inner,16,16,13,4,3,0,0,0,0,81.2,57.0,93.4,10,2,60
+G rejection + F,test,UORED own,outer,16,16,16,10,0,0,0,0,0,100.0,80.6,100,10,2,60
+G rejection + F,test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+G rejection + F,test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+G rejection + F,test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+G rejection + F,test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+"(package R + rise and pattern, for comparison)",test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,18,0,102
+"(package R + rise and pattern, for comparison)",test,Paderborn (CC BY-NC),inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,18,0,102
+"(package R + rise and pattern, for comparison)",test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,18,0,102
+"(package R + rise and pattern, for comparison)",test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+"(package R + rise and pattern, for comparison)",test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+"(package R + rise and pattern, for comparison)",test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+"(package R + rise and pattern, for comparison)",test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+"(package R + rise and pattern, for comparison)",test,Ottawa,outer,4,4,0,0,0,4,0,0,0,0.0,0,49.0,0,0,20
+"(package R + rise and pattern, for comparison)",test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,8,0,64
+"(package R + rise and pattern, for comparison)",test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,8,0,64
+"(package R + rise and pattern, for comparison)",test,UORED own,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,8,0,64
+"(package R + rise and pattern, for comparison)",test,UORED own,inner,16,16,13,3,3,0,0,0,0,81.2,57.0,93.4,8,0,64
+"(package R + rise and pattern, for comparison)",test,UORED own,outer,16,16,16,11,0,0,0,0,0,100.0,80.6,100,8,0,64
+"(package R + rise and pattern, for comparison)",test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+"(package R + rise and pattern, for comparison)",test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+"(package R + rise and pattern, for comparison)",test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+"(package R + rise and pattern, for comparison)",test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+(mixed: notch cycles against a package R reference),test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98
+(mixed: notch cycles against a package R reference),test,Paderborn (CC BY-NC),inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98
+(mixed: notch cycles against a package R reference),test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98
+(mixed: notch cycles against a package R reference),test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+(mixed: notch cycles against a package R reference),test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+(mixed: notch cycles against a package R reference),test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+(mixed: notch cycles against a package R reference),test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+(mixed: notch cycles against a package R reference),test,Ottawa,outer,4,4,0,0,0,4,0,0,0,0.0,0,49.0,0,0,20
+(mixed: notch cycles against a package R reference),test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,8,0,64
+(mixed: notch cycles against a package R reference),test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,8,0,64
+(mixed: notch cycles against a package R reference),test,UORED own,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,8,0,64
+(mixed: notch cycles against a package R reference),test,UORED own,inner,16,16,13,3,3,0,0,0,0,81.2,57.0,93.4,8,0,64
+(mixed: notch cycles against a package R reference),test,UORED own,outer,16,16,16,11,0,0,0,0,0,100.0,80.6,100,8,0,64
+(mixed: notch cycles against a package R reference),test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+(mixed: notch cycles against a package R reference),test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+(mixed: notch cycles against a package R reference),test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+(mixed: notch cycles against a package R reference),test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29
+(mixed: envelope-mean-removed cycles against a package R reference),test,Paderborn (CC BY-NC),healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,23,0,97
+(mixed: envelope-mean-removed cycles against a package R reference),test,Paderborn (CC BY-NC),inner,40,40,35,35,1,4,0,0,0,87.5,73.9,94.5,23,0,97
+(mixed: envelope-mean-removed cycles against a package R reference),test,Paderborn (CC BY-NC),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,23,0,97
+(mixed: envelope-mean-removed cycles against a package R reference),test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20
+(mixed: envelope-mean-removed cycles against a package R reference),test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20
+(mixed: envelope-mean-removed cycles against a package R reference),test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20
+(mixed: envelope-mean-removed cycles against a package R reference),test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20
+(mixed: envelope-mean-removed cycles against a package R reference),test,Ottawa,outer,4,4,0,0,0,4,0,0,0,0.0,0,49.0,0,0,20
+(mixed: envelope-mean-removed cycles against a package R reference),test,UORED own,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4,10,0,62
+(mixed: envelope-mean-removed cycles against a package R reference),test,UORED own,cage,16,16,3,2,1,12,0,0,0,18.8,6.6,43.0,10,0,62
+(mixed: envelope-mean-removed cycles against a package R reference),test,UORED own,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,10,0,62
+(mixed: envelope-mean-removed cycles against a package R reference),test,UORED own,inner,16,16,13,4,3,0,0,0,0,81.2,57.0,93.4,10,0,62
+(mixed: envelope-mean-removed cycles against a package R reference),test,UORED own,outer,16,16,16,12,0,0,0,0,0,100.0,80.6,100,10,0,62
+(mixed: envelope-mean-removed cycles against a package R reference),test,CWRU,ball,8,8,5,4,3,0,0,0,0,62.5,30.6,86.3,0,0,29
+(mixed: envelope-mean-removed cycles against a package R reference),test,CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3,0,0,29
+(mixed: envelope-mean-removed cycles against a package R reference),test,CWRU,inner,8,8,8,1,0,0,0,0,0,100.0,67.6,100,0,0,29
+(mixed: envelope-mean-removed cycles against a package R reference),test,CWRU,outer,12,12,12,0,0,0,0,0,0,100.0,75.7,100,0,0,29

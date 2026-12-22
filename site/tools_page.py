@@ -1,0 +1,22 @@
+"""Page with all interactive tools."""
+import html
+
+ITEMS = [
+    ("board.html", "board", "Board overview", "Connectors, contacts, wire colours, nets, parts and case of carrier Rev A.", "hardware/v1/README.md", "Carrier Rev A"),
+    ("energy.html", "energy", "Energy calculator", "Battery runtime and data volume in interval mode with the few settings that matter most.", "docs/firmware/interval-energy-budget.md", "Energy and compute budget"),
+    ("tools/energy-calculator.html", "energy-full", "Energy calculator, all inputs", "Every field of the energy model with its unit, the charge per phase and the constants.", "docs/firmware/interval-energy-budget.md", "Energy and compute budget"),
+    ("bearing.html", "bearing", "Bearing diagnosis", "The rhythm of a damaged part, fault frequencies for any bearing and the 3D demonstration.", "docs/bearing-diagnosis.md", "Bearing diagnosis at a glance"),
+    ("tools/firmware-tour.html", "tour", "Firmware tour", "Steps through boot, sensor setup, one block and the USB frame, with the source line for every wire.", "docs/firmware-tour.md", "About the tour"),
+    ("tools/xyz-live.html", "live", "Live view", "Shows the stream of a connected node: signal, spectrum and position. Chrome or Edge for the USB connection, with a simulator to try it.", "docs/live-view.md", "How to use it"),
+    ("hardware/v1/layout.html", "layers", "Copper layers", "Tracks, pads and planes of the carrier and the earlier vibration board. Every net can be followed through all layers.", "hardware/v1/README.md", "Carrier Rev A"),
+    ("tools/hybrid-lernset.html", "learned", "Learned set", "How the node keeps the newest hour exactly and older hours as histograms, and how wide their bins are.", "docs/research/hybrid-lernset.md", "Explanation"),
+]
+
+
+def render(here, doc):
+    rows = []
+    for url, shot, name, text, page, label in ITEMS:
+        rows.append(f'<li><a class="shot" href="{url}" tabindex="-1" aria-hidden="true"><img src="theme/shots/{shot}.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></a>'
+                    f'<div><h2><a href="{url}">{html.escape(name)}</a></h2><p>{html.escape(text)}</p><p><a href="{doc(page)}">{html.escape(label)}</a></p></div></li>')
+    return ('<main id="main" class="tools"><header class="page-head"><div><h1>Tools</h1><p>Interactive pages that run in the browser without a '
+            'connection to the internet.</p></div></header><ul class="tool-list">' + "".join(rows) + "</ul></main>")

@@ -1,0 +1,1105 @@
+id,dataset,split,fault_type,bearing,condition,measurement,outcome,suspects,variant,revolutions,expected_db,top_db
+CWRU__106__1772-rpm__1,CWRU,test,inner,106,1772 rpm,1,found_extra,BPFI BSF,one half,148,43.588,43.588
+CWRU__106__1772-rpm__1,CWRU,test,inner,106,1772 rpm,1,found_extra,BPFI BSF,two halves accumulated,148,43.055,43.055
+CWRU__106__1772-rpm__1,CWRU,test,inner,106,1772 rpm,1,found_extra,BPFI BSF,"whole, coherent",296,47.813,47.813
+CWRU__131__1773-rpm__1,CWRU,test,outer,131,1773 rpm,1,found_extra,BPFO BPFI FTF,one half,149,52.966,52.966
+CWRU__131__1773-rpm__1,CWRU,test,outer,131,1773 rpm,1,found_extra,BPFO BPFI FTF,two halves accumulated,149,52.228,52.228
+CWRU__131__1773-rpm__1,CWRU,test,outer,131,1773 rpm,1,found_extra,BPFO BPFI FTF,"whole, coherent",298,57.025,57.025
+CWRU__145__1774-rpm__1,CWRU,test,outer,145,1774 rpm,1,found_extra,BPFO BPFI FTF,one half,148,46.51,46.51
+CWRU__145__1774-rpm__1,CWRU,test,outer,145,1774 rpm,1,found_extra,BPFO BPFI FTF,two halves accumulated,148,46.486,46.486
+CWRU__145__1774-rpm__1,CWRU,test,outer,145,1774 rpm,1,found_extra,BPFO BPFI FTF,"whole, coherent",296,51.603,51.603
+CWRU__210__1774-rpm__1,CWRU,test,inner,210,1774 rpm,1,found_extra,BPFI BSF FTF,one half,148,40.562,40.562
+CWRU__210__1774-rpm__1,CWRU,test,inner,210,1774 rpm,1,found_extra,BPFI BSF,two halves accumulated,148,39.932,39.932
+CWRU__210__1774-rpm__1,CWRU,test,inner,210,1774 rpm,1,found_extra,BPFI BSF FTF,"whole, coherent",296,43.197,43.197
+CWRU__223__1774-rpm__1,CWRU,test,ball,223,1774 rpm,1,wrong,BPFI,one half,148,13.328,22.12
+CWRU__223__1774-rpm__1,CWRU,test,ball,223,1774 rpm,1,wrong,BPFI,two halves accumulated,148,15.302,18.878
+CWRU__223__1774-rpm__1,CWRU,test,ball,223,1774 rpm,1,wrong,BPFI,"whole, coherent",296,15.848,23.598
+CWRU__235__1771-rpm__1,CWRU,test,outer,235,1771 rpm,1,found_extra,BPFO FTF,one half,148,37.398,37.398
+CWRU__235__1771-rpm__1,CWRU,test,outer,235,1771 rpm,1,found_extra,BPFO FTF,two halves accumulated,148,37.043,37.043
+CWRU__235__1771-rpm__1,CWRU,test,outer,235,1771 rpm,1,found_extra,BPFO BSF,"whole, coherent",296,38.361,38.361
+CWRU__3007__1750-rpm__1,CWRU,test,ball,3007,1750 rpm,1,found_extra,BPFO BSF,one half,145,21.345,21.345
+CWRU__3007__1750-rpm__1,CWRU,test,ball,3007,1750 rpm,1,found_extra,BPFO BSF,two halves accumulated,145,20.567,20.567
+CWRU__3007__1750-rpm__1,CWRU,test,ball,3007,1750 rpm,1,found_extra,BPFO BSF,"whole, coherent",290,25.575,25.575
+CWRU__98__1772-rpm__1,CWRU,test,healthy,98,1772 rpm,1,false,BPFI,one half,147,,16.305
+CWRU__98__1772-rpm__1,CWRU,test,healthy,98,1772 rpm,1,quiet,,two halves accumulated,147,,14.955
+CWRU__98__1772-rpm__1,CWRU,test,healthy,98,1772 rpm,1,false,BPFI,"whole, coherent",294,,20.297
+Ottawa__B__profile-A__1,Ottawa,tune,ball,B,profile A,1,missed,,one half,95,8.978,10.58
+Ottawa__B__profile-A__1,Ottawa,tune,ball,B,profile A,1,missed,,two halves accumulated,95,5.042,12.621
+Ottawa__B__profile-A__1,Ottawa,tune,ball,B,profile A,1,missed,,"whole, coherent",190,9.719,15.226
+Ottawa__B__profile-A__2,Ottawa,tune,ball,B,profile A,2,missed,,one half,100,8.86,8.86
+Ottawa__B__profile-A__2,Ottawa,tune,ball,B,profile A,2,missed,,two halves accumulated,100,9.368,13.045
+Ottawa__B__profile-A__2,Ottawa,tune,ball,B,profile A,2,wrong,BPFO,"whole, coherent",200,10.141,17.008
+Ottawa__B__profile-A__3,Ottawa,test,ball,B,profile A,3,missed,,one half,98,6.922,10.348
+Ottawa__B__profile-A__3,Ottawa,test,ball,B,profile A,3,missed,,two halves accumulated,98,5.583,14.833
+Ottawa__B__profile-A__3,Ottawa,test,ball,B,profile A,3,missed,,"whole, coherent",196,9.823,15.633
+Ottawa__B__profile-B__1,Ottawa,tune,ball,B,profile B,1,missed,,one half,92,6.937,9.874
+Ottawa__B__profile-B__1,Ottawa,tune,ball,B,profile B,1,missed,,two halves accumulated,92,5.258,8.642
+Ottawa__B__profile-B__1,Ottawa,tune,ball,B,profile B,1,missed,,"whole, coherent",184,6.962,13.654
+Ottawa__B__profile-B__2,Ottawa,tune,ball,B,profile B,2,wrong,BPFO,one half,85,5.8,18.011
+Ottawa__B__profile-B__2,Ottawa,tune,ball,B,profile B,2,wrong,BPFO,two halves accumulated,85,5.826,17.098
+Ottawa__B__profile-B__2,Ottawa,tune,ball,B,profile B,2,invalid,,"whole, coherent",170,,
+Ottawa__B__profile-B__3,Ottawa,test,ball,B,profile B,3,wrong,BPFO,one half,110,7.921,17.229
+Ottawa__B__profile-B__3,Ottawa,test,ball,B,profile B,3,wrong,BPFO,two halves accumulated,110,6.212,16.608
+Ottawa__B__profile-B__3,Ottawa,test,ball,B,profile B,3,wrong,BPFO,"whole, coherent",220,8.748,20.396
+Ottawa__B__profile-C__1,Ottawa,tune,ball,B,profile C,1,missed,,one half,96,10.122,14.265
+Ottawa__B__profile-C__1,Ottawa,tune,ball,B,profile C,1,missed,,two halves accumulated,96,7.038,10.48
+Ottawa__B__profile-C__1,Ottawa,tune,ball,B,profile C,1,missed,,"whole, coherent",192,7.663,11.651
+Ottawa__B__profile-C__2,Ottawa,tune,ball,B,profile C,2,missed,,one half,95,6.352,10.495
+Ottawa__B__profile-C__2,Ottawa,tune,ball,B,profile C,2,missed,,two halves accumulated,95,5.345,12.586
+Ottawa__B__profile-C__2,Ottawa,tune,ball,B,profile C,2,missed,,"whole, coherent",190,10.88,13.78
+Ottawa__B__profile-C__3,Ottawa,test,ball,B,profile C,3,missed,,one half,90,8.414,12.147
+Ottawa__B__profile-C__3,Ottawa,test,ball,B,profile C,3,missed,,two halves accumulated,90,4.825,10.813
+Ottawa__B__profile-C__3,Ottawa,test,ball,B,profile C,3,missed,,"whole, coherent",180,6.395,12.971
+Ottawa__B__profile-D__1,Ottawa,tune,ball,B,profile D,1,missed,,one half,85,9.83,13.761
+Ottawa__B__profile-D__1,Ottawa,tune,ball,B,profile D,1,missed,,two halves accumulated,85,9.461,13.222
+Ottawa__B__profile-D__1,Ottawa,tune,ball,B,profile D,1,missed,,"whole, coherent",170,11.345,11.345
+Ottawa__B__profile-D__2,Ottawa,tune,ball,B,profile D,2,missed,,one half,90,7.797,15.153
+Ottawa__B__profile-D__2,Ottawa,tune,ball,B,profile D,2,missed,,two halves accumulated,90,4.463,11.066
+Ottawa__B__profile-D__2,Ottawa,tune,ball,B,profile D,2,missed,,"whole, coherent",180,7.532,10.465
+Ottawa__B__profile-D__3,Ottawa,test,ball,B,profile D,3,wrong,FTF,one half,100,12.045,16.736
+Ottawa__B__profile-D__3,Ottawa,test,ball,B,profile D,3,missed,,two halves accumulated,100,9.144,14.895
+Ottawa__B__profile-D__3,Ottawa,test,ball,B,profile D,3,wrong,FTF,"whole, coherent",200,12.607,18.604
+Ottawa__C__profile-A__1,Ottawa,tune,combined,C,profile A,1,found_alone,BPFO BPFI,one half,101,24.433,24.433
+Ottawa__C__profile-A__1,Ottawa,tune,combined,C,profile A,1,found_alone,BPFO BPFI,two halves accumulated,101,25.227,25.227
+Ottawa__C__profile-A__1,Ottawa,tune,combined,C,profile A,1,found_alone,BPFO BPFI,"whole, coherent",202,28.946,28.946
+Ottawa__C__profile-A__2,Ottawa,tune,combined,C,profile A,2,found_alone,BPFO BPFI,one half,100,22.752,22.752
+Ottawa__C__profile-A__2,Ottawa,tune,combined,C,profile A,2,found_alone,BPFO BPFI,two halves accumulated,100,25.807,25.807
+Ottawa__C__profile-A__2,Ottawa,tune,combined,C,profile A,2,found_alone,BPFO BPFI,"whole, coherent",200,28.636,28.636
+Ottawa__C__profile-A__3,Ottawa,test,combined,C,profile A,3,found_alone,BPFO BPFI,one half,102,22.967,22.967
+Ottawa__C__profile-A__3,Ottawa,test,combined,C,profile A,3,found_alone,BPFO BPFI,two halves accumulated,102,26.994,26.994
+Ottawa__C__profile-A__3,Ottawa,test,combined,C,profile A,3,found_alone,BPFO BPFI,"whole, coherent",204,28.874,28.874
+Ottawa__C__profile-B__1,Ottawa,tune,combined,C,profile B,1,found_alone,BPFO BPFI,one half,91,26.703,26.703
+Ottawa__C__profile-B__1,Ottawa,tune,combined,C,profile B,1,found_alone,BPFO BPFI,two halves accumulated,91,25.313,25.313
+Ottawa__C__profile-B__1,Ottawa,tune,combined,C,profile B,1,found_alone,BPFO BPFI,"whole, coherent",182,27.775,27.775
+Ottawa__C__profile-B__2,Ottawa,tune,combined,C,profile B,2,found_alone,BPFO BPFI,one half,94,25.418,25.418
+Ottawa__C__profile-B__2,Ottawa,tune,combined,C,profile B,2,found_alone,BPFO BPFI,two halves accumulated,94,24.466,24.466
+Ottawa__C__profile-B__2,Ottawa,tune,combined,C,profile B,2,found_alone,BPFO BPFI,"whole, coherent",188,28.213,28.213
+Ottawa__C__profile-B__3,Ottawa,test,combined,C,profile B,3,found_alone,BPFO BPFI,one half,97,25.542,25.542
+Ottawa__C__profile-B__3,Ottawa,test,combined,C,profile B,3,found_alone,BPFO BPFI,two halves accumulated,97,23.953,23.953
+Ottawa__C__profile-B__3,Ottawa,test,combined,C,profile B,3,found_alone,BPFO BPFI,"whole, coherent",194,27.721,27.721
+Ottawa__C__profile-C__1,Ottawa,tune,combined,C,profile C,1,found_alone,BPFO BPFI,one half,84,21.69,21.69
+Ottawa__C__profile-C__1,Ottawa,tune,combined,C,profile C,1,found_alone,BPFI,two halves accumulated,84,18.665,18.665
+Ottawa__C__profile-C__1,Ottawa,tune,combined,C,profile C,1,found_alone,BPFI,"whole, coherent",168,19.69,19.69
+Ottawa__C__profile-C__2,Ottawa,tune,combined,C,profile C,2,found_alone,BPFO BPFI,one half,86,22.62,22.62
+Ottawa__C__profile-C__2,Ottawa,tune,combined,C,profile C,2,found_alone,BPFO BPFI,two halves accumulated,86,19.664,19.664
+Ottawa__C__profile-C__2,Ottawa,tune,combined,C,profile C,2,found_alone,BPFO BPFI,"whole, coherent",172,20.211,20.211
+Ottawa__C__profile-C__3,Ottawa,test,combined,C,profile C,3,found_alone,BPFO BPFI,one half,92,23.676,23.676
+Ottawa__C__profile-C__3,Ottawa,test,combined,C,profile C,3,found_alone,BPFO BPFI,two halves accumulated,92,21.005,21.005
+Ottawa__C__profile-C__3,Ottawa,test,combined,C,profile C,3,found_alone,BPFO BPFI,"whole, coherent",184,21.143,21.143
+Ottawa__C__profile-D__1,Ottawa,tune,combined,C,profile D,1,found_alone,BPFO BPFI,one half,91,24.416,24.416
+Ottawa__C__profile-D__1,Ottawa,tune,combined,C,profile D,1,found_alone,BPFO BPFI,two halves accumulated,91,21.66,21.66
+Ottawa__C__profile-D__1,Ottawa,tune,combined,C,profile D,1,found_alone,BPFO BPFI,"whole, coherent",182,24.183,24.183
+Ottawa__C__profile-D__2,Ottawa,tune,combined,C,profile D,2,found_alone,BPFO BPFI,one half,93,25.729,25.729
+Ottawa__C__profile-D__2,Ottawa,tune,combined,C,profile D,2,found_alone,BPFO BPFI,two halves accumulated,93,21.85,21.85
+Ottawa__C__profile-D__2,Ottawa,tune,combined,C,profile D,2,found_alone,BPFO BPFI,"whole, coherent",186,23.503,23.503
+Ottawa__C__profile-D__3,Ottawa,test,combined,C,profile D,3,found_alone,BPFO BPFI,one half,95,23.826,23.826
+Ottawa__C__profile-D__3,Ottawa,test,combined,C,profile D,3,found_alone,BPFI,two halves accumulated,95,21.136,21.136
+Ottawa__C__profile-D__3,Ottawa,test,combined,C,profile D,3,found_alone,BPFI,"whole, coherent",190,22.351,22.351
+Ottawa__H__profile-A__1,Ottawa,tune,healthy,H,profile A,1,quiet,,one half,98,,13.593
+Ottawa__H__profile-A__1,Ottawa,tune,healthy,H,profile A,1,quiet,,two halves accumulated,98,,12.105
+Ottawa__H__profile-A__1,Ottawa,tune,healthy,H,profile A,1,quiet,,"whole, coherent",196,,15.163
+Ottawa__H__profile-A__2,Ottawa,tune,healthy,H,profile A,2,quiet,,one half,106,,14.103
+Ottawa__H__profile-A__2,Ottawa,tune,healthy,H,profile A,2,quiet,,two halves accumulated,106,,15.323
+Ottawa__H__profile-A__2,Ottawa,tune,healthy,H,profile A,2,false,BPFI,"whole, coherent",212,,16.466
+Ottawa__H__profile-A__3,Ottawa,test,healthy,H,profile A,3,quiet,,one half,105,,14.994
+Ottawa__H__profile-A__3,Ottawa,test,healthy,H,profile A,3,quiet,,two halves accumulated,105,,12.368
+Ottawa__H__profile-A__3,Ottawa,test,healthy,H,profile A,3,quiet,,"whole, coherent",210,,15.968
+Ottawa__H__profile-B__1,Ottawa,tune,healthy,H,profile B,1,quiet,,one half,105,,12.551
+Ottawa__H__profile-B__1,Ottawa,tune,healthy,H,profile B,1,quiet,,two halves accumulated,105,,11.797
+Ottawa__H__profile-B__1,Ottawa,tune,healthy,H,profile B,1,quiet,,"whole, coherent",210,,14.588
+Ottawa__H__profile-B__2,Ottawa,tune,healthy,H,profile B,2,quiet,,one half,91,,12.582
+Ottawa__H__profile-B__2,Ottawa,tune,healthy,H,profile B,2,quiet,,two halves accumulated,91,,11.444
+Ottawa__H__profile-B__2,Ottawa,tune,healthy,H,profile B,2,quiet,,"whole, coherent",182,,14.137
+Ottawa__H__profile-B__3,Ottawa,test,healthy,H,profile B,3,quiet,,one half,105,,13.917
+Ottawa__H__profile-B__3,Ottawa,test,healthy,H,profile B,3,quiet,,two halves accumulated,105,,12.879
+Ottawa__H__profile-B__3,Ottawa,test,healthy,H,profile B,3,quiet,,"whole, coherent",210,,15.555
+Ottawa__H__profile-C__1,Ottawa,tune,healthy,H,profile C,1,quiet,,one half,103,,11.963
+Ottawa__H__profile-C__1,Ottawa,tune,healthy,H,profile C,1,quiet,,two halves accumulated,103,,10.922
+Ottawa__H__profile-C__1,Ottawa,tune,healthy,H,profile C,1,quiet,,"whole, coherent",206,,14.357
+Ottawa__H__profile-C__2,Ottawa,tune,healthy,H,profile C,2,quiet,,one half,98,,11.359
+Ottawa__H__profile-C__2,Ottawa,tune,healthy,H,profile C,2,quiet,,two halves accumulated,98,,10.429
+Ottawa__H__profile-C__2,Ottawa,tune,healthy,H,profile C,2,quiet,,"whole, coherent",196,,13.885
+Ottawa__H__profile-C__3,Ottawa,test,healthy,H,profile C,3,quiet,,one half,102,,10.209
+Ottawa__H__profile-C__3,Ottawa,test,healthy,H,profile C,3,quiet,,two halves accumulated,102,,10.597
+Ottawa__H__profile-C__3,Ottawa,test,healthy,H,profile C,3,quiet,,"whole, coherent",204,,13.663
+Ottawa__H__profile-D__1,Ottawa,tune,healthy,H,profile D,1,quiet,,one half,92,,10.878
+Ottawa__H__profile-D__1,Ottawa,tune,healthy,H,profile D,1,quiet,,two halves accumulated,92,,8.726
+Ottawa__H__profile-D__1,Ottawa,tune,healthy,H,profile D,1,quiet,,"whole, coherent",184,,9.15
+Ottawa__H__profile-D__2,Ottawa,tune,healthy,H,profile D,2,quiet,,one half,90,,13.624
+Ottawa__H__profile-D__2,Ottawa,tune,healthy,H,profile D,2,quiet,,two halves accumulated,90,,12.224
+Ottawa__H__profile-D__2,Ottawa,tune,healthy,H,profile D,2,quiet,,"whole, coherent",180,,15.867
+Ottawa__H__profile-D__3,Ottawa,test,healthy,H,profile D,3,false,BPFO,one half,102,,16.036
+Ottawa__H__profile-D__3,Ottawa,test,healthy,H,profile D,3,quiet,,two halves accumulated,102,,13.193
+Ottawa__H__profile-D__3,Ottawa,test,healthy,H,profile D,3,quiet,,"whole, coherent",204,,14.338
+Ottawa__I__profile-A__1,Ottawa,tune,inner,I,profile A,1,found_alone,BPFI,one half,98,29.54,29.54
+Ottawa__I__profile-A__1,Ottawa,tune,inner,I,profile A,1,found_alone,BPFI,two halves accumulated,98,28.663,28.663
+Ottawa__I__profile-A__1,Ottawa,tune,inner,I,profile A,1,found_extra,BPFO BPFI BSF,"whole, coherent",196,29.989,29.989
+Ottawa__I__profile-A__2,Ottawa,tune,inner,I,profile A,2,found_alone,BPFI,one half,98,28.79,28.79
+Ottawa__I__profile-A__2,Ottawa,tune,inner,I,profile A,2,found_alone,BPFI,two halves accumulated,98,29.324,29.324
+Ottawa__I__profile-A__2,Ottawa,tune,inner,I,profile A,2,found_extra,BPFI BSF,"whole, coherent",196,31.91,31.91
+Ottawa__I__profile-A__3,Ottawa,test,inner,I,profile A,3,found_alone,BPFI,one half,103,30.581,30.581
+Ottawa__I__profile-A__3,Ottawa,test,inner,I,profile A,3,found_extra,BPFI BSF,two halves accumulated,103,28.23,28.23
+Ottawa__I__profile-A__3,Ottawa,test,inner,I,profile A,3,found_extra,BPFO BPFI BSF,"whole, coherent",206,31.716,31.716
+Ottawa__I__profile-B__1,Ottawa,tune,inner,I,profile B,1,found_alone,BPFI,one half,82,30.045,30.045
+Ottawa__I__profile-B__1,Ottawa,tune,inner,I,profile B,1,found_alone,BPFI,two halves accumulated,82,28.822,28.822
+Ottawa__I__profile-B__1,Ottawa,tune,inner,I,profile B,1,found_extra,BPFI BSF,"whole, coherent",164,30.868,30.868
+Ottawa__I__profile-B__2,Ottawa,tune,inner,I,profile B,2,found_alone,BPFI,one half,92,30.275,30.275
+Ottawa__I__profile-B__2,Ottawa,tune,inner,I,profile B,2,found_alone,BPFI,two halves accumulated,92,28.958,28.958
+Ottawa__I__profile-B__2,Ottawa,tune,inner,I,profile B,2,found_alone,BPFI,"whole, coherent",184,33.119,33.119
+Ottawa__I__profile-B__3,Ottawa,test,inner,I,profile B,3,found_alone,BPFI,one half,95,30.875,30.875
+Ottawa__I__profile-B__3,Ottawa,test,inner,I,profile B,3,found_alone,BPFI,two halves accumulated,95,30.044,30.044
+Ottawa__I__profile-B__3,Ottawa,test,inner,I,profile B,3,found_alone,BPFI,"whole, coherent",190,34.381,34.381
+Ottawa__I__profile-C__1,Ottawa,tune,inner,I,profile C,1,found_extra,BPFI BSF,one half,100,28.863,28.863
+Ottawa__I__profile-C__1,Ottawa,tune,inner,I,profile C,1,found_alone,BPFI,two halves accumulated,100,26.574,26.574
+Ottawa__I__profile-C__1,Ottawa,tune,inner,I,profile C,1,found_alone,BPFI,"whole, coherent",200,29.518,29.518
+Ottawa__I__profile-C__2,Ottawa,tune,inner,I,profile C,2,found_alone,BPFI,one half,96,30.258,30.258
+Ottawa__I__profile-C__2,Ottawa,tune,inner,I,profile C,2,found_alone,BPFI,two halves accumulated,96,26.99,26.99
+Ottawa__I__profile-C__2,Ottawa,tune,inner,I,profile C,2,found_alone,BPFI,"whole, coherent",192,29.55,29.55
+Ottawa__I__profile-C__3,Ottawa,test,inner,I,profile C,3,found_alone,BPFI,one half,88,32.471,32.471
+Ottawa__I__profile-C__3,Ottawa,test,inner,I,profile C,3,found_extra,BPFI BSF,two halves accumulated,88,26.129,26.129
+Ottawa__I__profile-C__3,Ottawa,test,inner,I,profile C,3,found_extra,BPFI BSF,"whole, coherent",176,25.972,25.972
+Ottawa__I__profile-D__1,Ottawa,tune,inner,I,profile D,1,found_alone,BPFI,one half,94,29.738,29.738
+Ottawa__I__profile-D__1,Ottawa,tune,inner,I,profile D,1,found_alone,BPFI,two halves accumulated,94,28.537,28.537
+Ottawa__I__profile-D__1,Ottawa,tune,inner,I,profile D,1,found_alone,BPFI,"whole, coherent",188,33.85,33.85
+Ottawa__I__profile-D__2,Ottawa,tune,inner,I,profile D,2,found_alone,BPFI,one half,95,29.832,29.832
+Ottawa__I__profile-D__2,Ottawa,tune,inner,I,profile D,2,found_alone,BPFI,two halves accumulated,95,28.033,28.033
+Ottawa__I__profile-D__2,Ottawa,tune,inner,I,profile D,2,found_alone,BPFI,"whole, coherent",190,33.651,33.651
+Ottawa__I__profile-D__3,Ottawa,test,inner,I,profile D,3,found_alone,BPFI,one half,96,31.889,31.889
+Ottawa__I__profile-D__3,Ottawa,test,inner,I,profile D,3,found_alone,BPFI,two halves accumulated,96,26.972,26.972
+Ottawa__I__profile-D__3,Ottawa,test,inner,I,profile D,3,found_alone,BPFI,"whole, coherent",192,29.047,29.047
+Ottawa__O__profile-A__1,Ottawa,tune,outer,O,profile A,1,wrong,BPFI BSF,one half,107,8.555,17.931
+Ottawa__O__profile-A__1,Ottawa,tune,outer,O,profile A,1,wrong,BPFI BSF,two halves accumulated,107,8.062,17.87
+Ottawa__O__profile-A__1,Ottawa,tune,outer,O,profile A,1,wrong,BPFI BSF,"whole, coherent",214,8.443,19.281
+Ottawa__O__profile-A__2,Ottawa,tune,outer,O,profile A,2,missed,,one half,91,5.397,15.946
+Ottawa__O__profile-A__2,Ottawa,tune,outer,O,profile A,2,wrong,BPFI,two halves accumulated,91,5.616,16.524
+Ottawa__O__profile-A__2,Ottawa,tune,outer,O,profile A,2,wrong,BPFI,"whole, coherent",182,8.969,21.759
+Ottawa__O__profile-A__3,Ottawa,test,outer,O,profile A,3,missed,,one half,100,9.475,13.217
+Ottawa__O__profile-A__3,Ottawa,test,outer,O,profile A,3,wrong,BPFI BSF,two halves accumulated,100,8.721,18.965
+Ottawa__O__profile-A__3,Ottawa,test,outer,O,profile A,3,wrong,BPFI BSF,"whole, coherent",200,10.633,20.239
+Ottawa__O__profile-B__1,Ottawa,tune,outer,O,profile B,1,wrong,BPFI,one half,85,4.408,16.305
+Ottawa__O__profile-B__1,Ottawa,tune,outer,O,profile B,1,missed,,two halves accumulated,85,3.809,14.765
+Ottawa__O__profile-B__1,Ottawa,tune,outer,O,profile B,1,wrong,BPFI,"whole, coherent",170,8.714,20.065
+Ottawa__O__profile-B__2,Ottawa,tune,outer,O,profile B,2,wrong,BPFI,one half,85,3.148,18.073
+Ottawa__O__profile-B__2,Ottawa,tune,outer,O,profile B,2,wrong,BPFI,two halves accumulated,85,3.637,16.431
+Ottawa__O__profile-B__2,Ottawa,tune,outer,O,profile B,2,invalid,,"whole, coherent",170,,
+Ottawa__O__profile-B__3,Ottawa,test,outer,O,profile B,3,wrong,BPFI,one half,87,8.938,17.29
+Ottawa__O__profile-B__3,Ottawa,test,outer,O,profile B,3,missed,,two halves accumulated,87,8.564,15.897
+Ottawa__O__profile-B__3,Ottawa,test,outer,O,profile B,3,wrong,BPFI,"whole, coherent",174,11.273,19.725
+Ottawa__O__profile-C__1,Ottawa,tune,outer,O,profile C,1,missed,,one half,88,7.025,14.561
+Ottawa__O__profile-C__1,Ottawa,tune,outer,O,profile C,1,missed,,two halves accumulated,88,5.024,14.004
+Ottawa__O__profile-C__1,Ottawa,tune,outer,O,profile C,1,wrong,BPFI,"whole, coherent",176,8.06,20.834
+Ottawa__O__profile-C__2,Ottawa,tune,outer,O,profile C,2,wrong,BPFI,one half,99,5.707,16.441
+Ottawa__O__profile-C__2,Ottawa,tune,outer,O,profile C,2,wrong,BPFI BSF,two halves accumulated,99,7.45,16.773
+Ottawa__O__profile-C__2,Ottawa,tune,outer,O,profile C,2,wrong,BPFI,"whole, coherent",198,5.7,17.548
+Ottawa__O__profile-C__3,Ottawa,test,outer,O,profile C,3,wrong,BPFI,one half,96,6.219,16.399
+Ottawa__O__profile-C__3,Ottawa,test,outer,O,profile C,3,missed,,two halves accumulated,96,2.913,13.746
+Ottawa__O__profile-C__3,Ottawa,test,outer,O,profile C,3,wrong,BPFI,"whole, coherent",192,4.327,16.026
+Ottawa__O__profile-D__1,Ottawa,tune,outer,O,profile D,1,wrong,BPFI,one half,110,8.033,18.077
+Ottawa__O__profile-D__1,Ottawa,tune,outer,O,profile D,1,missed,,two halves accumulated,110,9.429,14.698
+Ottawa__O__profile-D__1,Ottawa,tune,outer,O,profile D,1,wrong,BPFI,"whole, coherent",220,9.158,18.014
+Ottawa__O__profile-D__2,Ottawa,tune,outer,O,profile D,2,wrong,BPFI,one half,94,4.231,17.979
+Ottawa__O__profile-D__2,Ottawa,tune,outer,O,profile D,2,missed,,two halves accumulated,94,13.508,15.9
+Ottawa__O__profile-D__2,Ottawa,tune,outer,O,profile D,2,wrong,BPFI,"whole, coherent",188,12.52,18.653
+Ottawa__O__profile-D__3,Ottawa,test,outer,O,profile D,3,wrong,BPFI,one half,95,5.707,17.048
+Ottawa__O__profile-D__3,Ottawa,test,outer,O,profile D,3,missed,,two halves accumulated,95,13.038,15.265
+Ottawa__O__profile-D__3,Ottawa,test,outer,O,profile D,3,wrong,BPFI,"whole, coherent",190,8.762,19.695
+Paderborn__K001__N09_M07_F10__1,Paderborn,tune,healthy,K001,N09_M07_F10,1,quiet,,one half,29,,8.925
+Paderborn__K001__N09_M07_F10__1,Paderborn,tune,healthy,K001,N09_M07_F10,1,quiet,,two halves accumulated,29,,5.94
+Paderborn__K001__N09_M07_F10__1,Paderborn,tune,healthy,K001,N09_M07_F10,1,quiet,,"whole, coherent",58,,11.985
+Paderborn__K001__N09_M07_F10__10,Paderborn,tune,healthy,K001,N09_M07_F10,10,quiet,,one half,29,,10.024
+Paderborn__K001__N09_M07_F10__10,Paderborn,tune,healthy,K001,N09_M07_F10,10,quiet,,two halves accumulated,29,,8.6
+Paderborn__K001__N09_M07_F10__10,Paderborn,tune,healthy,K001,N09_M07_F10,10,quiet,,"whole, coherent",58,,7.92
+Paderborn__K001__N09_M07_F10__11,Paderborn,test,healthy,K001,N09_M07_F10,11,quiet,,one half,29,,6.991
+Paderborn__K001__N09_M07_F10__11,Paderborn,test,healthy,K001,N09_M07_F10,11,quiet,,two halves accumulated,29,,7.529
+Paderborn__K001__N09_M07_F10__11,Paderborn,test,healthy,K001,N09_M07_F10,11,quiet,,"whole, coherent",58,,9.341
+Paderborn__K001__N09_M07_F10__12,Paderborn,test,healthy,K001,N09_M07_F10,12,quiet,,one half,29,,7.243
+Paderborn__K001__N09_M07_F10__12,Paderborn,test,healthy,K001,N09_M07_F10,12,quiet,,two halves accumulated,29,,5.287
+Paderborn__K001__N09_M07_F10__12,Paderborn,test,healthy,K001,N09_M07_F10,12,quiet,,"whole, coherent",58,,9.654
+Paderborn__K001__N09_M07_F10__13,Paderborn,test,healthy,K001,N09_M07_F10,13,quiet,,one half,29,,9.855
+Paderborn__K001__N09_M07_F10__13,Paderborn,test,healthy,K001,N09_M07_F10,13,quiet,,two halves accumulated,29,,9.317
+Paderborn__K001__N09_M07_F10__13,Paderborn,test,healthy,K001,N09_M07_F10,13,quiet,,"whole, coherent",58,,12.419
+Paderborn__K001__N09_M07_F10__14,Paderborn,test,healthy,K001,N09_M07_F10,14,quiet,,one half,29,,8.276
+Paderborn__K001__N09_M07_F10__14,Paderborn,test,healthy,K001,N09_M07_F10,14,quiet,,two halves accumulated,29,,5.27
+Paderborn__K001__N09_M07_F10__14,Paderborn,test,healthy,K001,N09_M07_F10,14,quiet,,"whole, coherent",58,,8.549
+Paderborn__K001__N09_M07_F10__15,Paderborn,test,healthy,K001,N09_M07_F10,15,quiet,,one half,29,,7.173
+Paderborn__K001__N09_M07_F10__15,Paderborn,test,healthy,K001,N09_M07_F10,15,quiet,,two halves accumulated,29,,5.307
+Paderborn__K001__N09_M07_F10__15,Paderborn,test,healthy,K001,N09_M07_F10,15,quiet,,"whole, coherent",58,,9.686
+Paderborn__K001__N09_M07_F10__16,Paderborn,test,healthy,K001,N09_M07_F10,16,quiet,,one half,29,,9.831
+Paderborn__K001__N09_M07_F10__16,Paderborn,test,healthy,K001,N09_M07_F10,16,quiet,,two halves accumulated,29,,8.144
+Paderborn__K001__N09_M07_F10__16,Paderborn,test,healthy,K001,N09_M07_F10,16,quiet,,"whole, coherent",58,,11.834
+Paderborn__K001__N09_M07_F10__17,Paderborn,test,healthy,K001,N09_M07_F10,17,quiet,,one half,29,,6.304
+Paderborn__K001__N09_M07_F10__17,Paderborn,test,healthy,K001,N09_M07_F10,17,quiet,,two halves accumulated,29,,6.111
+Paderborn__K001__N09_M07_F10__17,Paderborn,test,healthy,K001,N09_M07_F10,17,quiet,,"whole, coherent",58,,10.461
+Paderborn__K001__N09_M07_F10__18,Paderborn,test,healthy,K001,N09_M07_F10,18,quiet,,one half,29,,7.26
+Paderborn__K001__N09_M07_F10__18,Paderborn,test,healthy,K001,N09_M07_F10,18,quiet,,two halves accumulated,29,,7.352
+Paderborn__K001__N09_M07_F10__18,Paderborn,test,healthy,K001,N09_M07_F10,18,quiet,,"whole, coherent",58,,12.429
+Paderborn__K001__N09_M07_F10__19,Paderborn,test,healthy,K001,N09_M07_F10,19,quiet,,one half,29,,5.853
+Paderborn__K001__N09_M07_F10__19,Paderborn,test,healthy,K001,N09_M07_F10,19,quiet,,two halves accumulated,29,,6.161
+Paderborn__K001__N09_M07_F10__19,Paderborn,test,healthy,K001,N09_M07_F10,19,quiet,,"whole, coherent",58,,9.086
+Paderborn__K001__N09_M07_F10__2,Paderborn,tune,healthy,K001,N09_M07_F10,2,quiet,,one half,29,,7.408
+Paderborn__K001__N09_M07_F10__2,Paderborn,tune,healthy,K001,N09_M07_F10,2,quiet,,two halves accumulated,29,,7.117
+Paderborn__K001__N09_M07_F10__2,Paderborn,tune,healthy,K001,N09_M07_F10,2,quiet,,"whole, coherent",58,,11.8
+Paderborn__K001__N09_M07_F10__20,Paderborn,test,healthy,K001,N09_M07_F10,20,quiet,,one half,29,,10.332
+Paderborn__K001__N09_M07_F10__20,Paderborn,test,healthy,K001,N09_M07_F10,20,quiet,,two halves accumulated,29,,6.936
+Paderborn__K001__N09_M07_F10__20,Paderborn,test,healthy,K001,N09_M07_F10,20,quiet,,"whole, coherent",58,,7.861
+Paderborn__K001__N09_M07_F10__3,Paderborn,tune,healthy,K001,N09_M07_F10,3,quiet,,one half,29,,7.824
+Paderborn__K001__N09_M07_F10__3,Paderborn,tune,healthy,K001,N09_M07_F10,3,quiet,,two halves accumulated,29,,6.128
+Paderborn__K001__N09_M07_F10__3,Paderborn,tune,healthy,K001,N09_M07_F10,3,quiet,,"whole, coherent",58,,6.485
+Paderborn__K001__N09_M07_F10__4,Paderborn,tune,healthy,K001,N09_M07_F10,4,quiet,,one half,29,,7.604
+Paderborn__K001__N09_M07_F10__4,Paderborn,tune,healthy,K001,N09_M07_F10,4,quiet,,two halves accumulated,29,,5.215
+Paderborn__K001__N09_M07_F10__4,Paderborn,tune,healthy,K001,N09_M07_F10,4,quiet,,"whole, coherent",58,,8.328
+Paderborn__K001__N09_M07_F10__5,Paderborn,tune,healthy,K001,N09_M07_F10,5,quiet,,one half,29,,7.435
+Paderborn__K001__N09_M07_F10__5,Paderborn,tune,healthy,K001,N09_M07_F10,5,quiet,,two halves accumulated,29,,5.456
+Paderborn__K001__N09_M07_F10__5,Paderborn,tune,healthy,K001,N09_M07_F10,5,quiet,,"whole, coherent",58,,8.456
+Paderborn__K001__N09_M07_F10__6,Paderborn,tune,healthy,K001,N09_M07_F10,6,quiet,,one half,29,,10.389
+Paderborn__K001__N09_M07_F10__6,Paderborn,tune,healthy,K001,N09_M07_F10,6,quiet,,two halves accumulated,29,,8.1
+Paderborn__K001__N09_M07_F10__6,Paderborn,tune,healthy,K001,N09_M07_F10,6,quiet,,"whole, coherent",58,,10.224
+Paderborn__K001__N09_M07_F10__7,Paderborn,tune,healthy,K001,N09_M07_F10,7,quiet,,one half,29,,6.108
+Paderborn__K001__N09_M07_F10__7,Paderborn,tune,healthy,K001,N09_M07_F10,7,quiet,,two halves accumulated,29,,4.878
+Paderborn__K001__N09_M07_F10__7,Paderborn,tune,healthy,K001,N09_M07_F10,7,quiet,,"whole, coherent",58,,10.045
+Paderborn__K001__N09_M07_F10__8,Paderborn,tune,healthy,K001,N09_M07_F10,8,quiet,,one half,29,,7.451
+Paderborn__K001__N09_M07_F10__8,Paderborn,tune,healthy,K001,N09_M07_F10,8,quiet,,two halves accumulated,29,,6.29
+Paderborn__K001__N09_M07_F10__8,Paderborn,tune,healthy,K001,N09_M07_F10,8,quiet,,"whole, coherent",58,,7.946
+Paderborn__K001__N09_M07_F10__9,Paderborn,tune,healthy,K001,N09_M07_F10,9,quiet,,one half,29,,12.039
+Paderborn__K001__N09_M07_F10__9,Paderborn,tune,healthy,K001,N09_M07_F10,9,quiet,,two halves accumulated,29,,10.3
+Paderborn__K001__N09_M07_F10__9,Paderborn,tune,healthy,K001,N09_M07_F10,9,quiet,,"whole, coherent",58,,13.859
+Paderborn__K001__N15_M01_F10__1,Paderborn,tune,healthy,K001,N15_M01_F10,1,quiet,,one half,48,,13.779
+Paderborn__K001__N15_M01_F10__1,Paderborn,tune,healthy,K001,N15_M01_F10,1,quiet,,two halves accumulated,48,,13.43
+Paderborn__K001__N15_M01_F10__1,Paderborn,tune,healthy,K001,N15_M01_F10,1,false,BSF,"whole, coherent",96,,18.009
+Paderborn__K001__N15_M01_F10__10,Paderborn,tune,healthy,K001,N15_M01_F10,10,quiet,,one half,48,,14.38
+Paderborn__K001__N15_M01_F10__10,Paderborn,tune,healthy,K001,N15_M01_F10,10,quiet,,two halves accumulated,48,,12.516
+Paderborn__K001__N15_M01_F10__10,Paderborn,tune,healthy,K001,N15_M01_F10,10,quiet,,"whole, coherent",96,,15.825
+Paderborn__K001__N15_M01_F10__11,Paderborn,test,healthy,K001,N15_M01_F10,11,quiet,,one half,48,,15.55
+Paderborn__K001__N15_M01_F10__11,Paderborn,test,healthy,K001,N15_M01_F10,11,quiet,,two halves accumulated,48,,13.707
+Paderborn__K001__N15_M01_F10__11,Paderborn,test,healthy,K001,N15_M01_F10,11,false,BSF,"whole, coherent",96,,18.348
+Paderborn__K001__N15_M01_F10__12,Paderborn,test,healthy,K001,N15_M01_F10,12,quiet,,one half,48,,10.957
+Paderborn__K001__N15_M01_F10__12,Paderborn,test,healthy,K001,N15_M01_F10,12,quiet,,two halves accumulated,48,,12.943
+Paderborn__K001__N15_M01_F10__12,Paderborn,test,healthy,K001,N15_M01_F10,12,quiet,,"whole, coherent",96,,13.822
+Paderborn__K001__N15_M01_F10__13,Paderborn,test,healthy,K001,N15_M01_F10,13,quiet,,one half,48,,15.092
+Paderborn__K001__N15_M01_F10__13,Paderborn,test,healthy,K001,N15_M01_F10,13,quiet,,two halves accumulated,48,,12.2
+Paderborn__K001__N15_M01_F10__13,Paderborn,test,healthy,K001,N15_M01_F10,13,quiet,,"whole, coherent",96,,15.668
+Paderborn__K001__N15_M01_F10__14,Paderborn,test,healthy,K001,N15_M01_F10,14,quiet,,one half,48,,9.677
+Paderborn__K001__N15_M01_F10__14,Paderborn,test,healthy,K001,N15_M01_F10,14,quiet,,two halves accumulated,48,,11.467
+Paderborn__K001__N15_M01_F10__14,Paderborn,test,healthy,K001,N15_M01_F10,14,quiet,,"whole, coherent",96,,15.973
+Paderborn__K001__N15_M01_F10__15,Paderborn,test,healthy,K001,N15_M01_F10,15,false,BSF,one half,48,,16.637
+Paderborn__K001__N15_M01_F10__15,Paderborn,test,healthy,K001,N15_M01_F10,15,quiet,,two halves accumulated,48,,13.803
+Paderborn__K001__N15_M01_F10__15,Paderborn,test,healthy,K001,N15_M01_F10,15,false,BSF,"whole, coherent",96,,18.118
+Paderborn__K001__N15_M01_F10__16,Paderborn,test,healthy,K001,N15_M01_F10,16,quiet,,one half,48,,14.787
+Paderborn__K001__N15_M01_F10__16,Paderborn,test,healthy,K001,N15_M01_F10,16,quiet,,two halves accumulated,48,,13.769
+Paderborn__K001__N15_M01_F10__16,Paderborn,test,healthy,K001,N15_M01_F10,16,quiet,,"whole, coherent",96,,11.704
+Paderborn__K001__N15_M01_F10__17,Paderborn,test,healthy,K001,N15_M01_F10,17,quiet,,one half,48,,15.053
+Paderborn__K001__N15_M01_F10__17,Paderborn,test,healthy,K001,N15_M01_F10,17,quiet,,two halves accumulated,48,,12.078
+Paderborn__K001__N15_M01_F10__17,Paderborn,test,healthy,K001,N15_M01_F10,17,false,BSF,"whole, coherent",96,,16.292
+Paderborn__K001__N15_M01_F10__18,Paderborn,test,healthy,K001,N15_M01_F10,18,quiet,,one half,48,,13.446
+Paderborn__K001__N15_M01_F10__18,Paderborn,test,healthy,K001,N15_M01_F10,18,quiet,,two halves accumulated,48,,13.952
+Paderborn__K001__N15_M01_F10__18,Paderborn,test,healthy,K001,N15_M01_F10,18,false,BSF,"whole, coherent",96,,16.504
+Paderborn__K001__N15_M01_F10__19,Paderborn,test,healthy,K001,N15_M01_F10,19,quiet,,one half,48,,15.101
+Paderborn__K001__N15_M01_F10__19,Paderborn,test,healthy,K001,N15_M01_F10,19,quiet,,two halves accumulated,48,,12.972
+Paderborn__K001__N15_M01_F10__19,Paderborn,test,healthy,K001,N15_M01_F10,19,false,BSF,"whole, coherent",96,,16.48
+Paderborn__K001__N15_M01_F10__2,Paderborn,tune,healthy,K001,N15_M01_F10,2,quiet,,one half,48,,13.22
+Paderborn__K001__N15_M01_F10__2,Paderborn,tune,healthy,K001,N15_M01_F10,2,quiet,,two halves accumulated,48,,11.769
+Paderborn__K001__N15_M01_F10__2,Paderborn,tune,healthy,K001,N15_M01_F10,2,quiet,,"whole, coherent",96,,14.758
+Paderborn__K001__N15_M01_F10__20,Paderborn,test,healthy,K001,N15_M01_F10,20,quiet,,one half,48,,12.906
+Paderborn__K001__N15_M01_F10__20,Paderborn,test,healthy,K001,N15_M01_F10,20,quiet,,two halves accumulated,48,,13.4
+Paderborn__K001__N15_M01_F10__20,Paderborn,test,healthy,K001,N15_M01_F10,20,false,BSF,"whole, coherent",96,,16.084
+Paderborn__K001__N15_M01_F10__3,Paderborn,tune,healthy,K001,N15_M01_F10,3,quiet,,one half,48,,9.952
+Paderborn__K001__N15_M01_F10__3,Paderborn,tune,healthy,K001,N15_M01_F10,3,quiet,,two halves accumulated,48,,11.785
+Paderborn__K001__N15_M01_F10__3,Paderborn,tune,healthy,K001,N15_M01_F10,3,false,BSF,"whole, coherent",96,,16.596
+Paderborn__K001__N15_M01_F10__4,Paderborn,tune,healthy,K001,N15_M01_F10,4,quiet,,one half,48,,13.478
+Paderborn__K001__N15_M01_F10__4,Paderborn,tune,healthy,K001,N15_M01_F10,4,quiet,,two halves accumulated,48,,13.71
+Paderborn__K001__N15_M01_F10__4,Paderborn,tune,healthy,K001,N15_M01_F10,4,quiet,,"whole, coherent",96,,15.337
+Paderborn__K001__N15_M01_F10__5,Paderborn,tune,healthy,K001,N15_M01_F10,5,quiet,,one half,48,,14.419
+Paderborn__K001__N15_M01_F10__5,Paderborn,tune,healthy,K001,N15_M01_F10,5,quiet,,two halves accumulated,48,,12.415
+Paderborn__K001__N15_M01_F10__5,Paderborn,tune,healthy,K001,N15_M01_F10,5,false,BSF,"whole, coherent",96,,18.066
+Paderborn__K001__N15_M01_F10__6,Paderborn,tune,healthy,K001,N15_M01_F10,6,quiet,,one half,48,,13.777
+Paderborn__K001__N15_M01_F10__6,Paderborn,tune,healthy,K001,N15_M01_F10,6,quiet,,two halves accumulated,48,,13.506
+Paderborn__K001__N15_M01_F10__6,Paderborn,tune,healthy,K001,N15_M01_F10,6,false,BSF,"whole, coherent",96,,17.076
+Paderborn__K001__N15_M01_F10__7,Paderborn,tune,healthy,K001,N15_M01_F10,7,false,BSF,one half,48,,17.544
+Paderborn__K001__N15_M01_F10__7,Paderborn,tune,healthy,K001,N15_M01_F10,7,quiet,,two halves accumulated,48,,15.913
+Paderborn__K001__N15_M01_F10__7,Paderborn,tune,healthy,K001,N15_M01_F10,7,false,BSF,"whole, coherent",96,,17.575
+Paderborn__K001__N15_M01_F10__8,Paderborn,tune,healthy,K001,N15_M01_F10,8,quiet,,one half,48,,14.831
+Paderborn__K001__N15_M01_F10__8,Paderborn,tune,healthy,K001,N15_M01_F10,8,quiet,,two halves accumulated,48,,13.462
+Paderborn__K001__N15_M01_F10__8,Paderborn,tune,healthy,K001,N15_M01_F10,8,false,BSF,"whole, coherent",96,,17.187
+Paderborn__K001__N15_M01_F10__9,Paderborn,tune,healthy,K001,N15_M01_F10,9,quiet,,one half,48,,12.95
+Paderborn__K001__N15_M01_F10__9,Paderborn,tune,healthy,K001,N15_M01_F10,9,quiet,,two halves accumulated,48,,13.429
+Paderborn__K001__N15_M01_F10__9,Paderborn,tune,healthy,K001,N15_M01_F10,9,false,BSF,"whole, coherent",96,,18.373
+Paderborn__K001__N15_M07_F04__1,Paderborn,tune,healthy,K001,N15_M07_F04,1,quiet,,one half,49,,14.812
+Paderborn__K001__N15_M07_F04__1,Paderborn,tune,healthy,K001,N15_M07_F04,1,false,BSF,two halves accumulated,49,,16.128
+Paderborn__K001__N15_M07_F04__1,Paderborn,tune,healthy,K001,N15_M07_F04,1,false,BSF,"whole, coherent",98,,19.772
+Paderborn__K001__N15_M07_F04__10,Paderborn,tune,healthy,K001,N15_M07_F04,10,quiet,,one half,48,,11.308
+Paderborn__K001__N15_M07_F04__10,Paderborn,tune,healthy,K001,N15_M07_F04,10,quiet,,two halves accumulated,48,,12.764
+Paderborn__K001__N15_M07_F04__10,Paderborn,tune,healthy,K001,N15_M07_F04,10,false,BSF,"whole, coherent",96,,16.658
+Paderborn__K001__N15_M07_F04__11,Paderborn,test,healthy,K001,N15_M07_F04,11,quiet,,one half,48,,11.785
+Paderborn__K001__N15_M07_F04__11,Paderborn,test,healthy,K001,N15_M07_F04,11,quiet,,two halves accumulated,48,,10.374
+Paderborn__K001__N15_M07_F04__11,Paderborn,test,healthy,K001,N15_M07_F04,11,quiet,,"whole, coherent",96,,11.96
+Paderborn__K001__N15_M07_F04__12,Paderborn,test,healthy,K001,N15_M07_F04,12,quiet,,one half,48,,12.23
+Paderborn__K001__N15_M07_F04__12,Paderborn,test,healthy,K001,N15_M07_F04,12,quiet,,two halves accumulated,48,,13.695
+Paderborn__K001__N15_M07_F04__12,Paderborn,test,healthy,K001,N15_M07_F04,12,false,BSF,"whole, coherent",96,,16.526
+Paderborn__K001__N15_M07_F04__13,Paderborn,test,healthy,K001,N15_M07_F04,13,quiet,,one half,48,,15.31
+Paderborn__K001__N15_M07_F04__13,Paderborn,test,healthy,K001,N15_M07_F04,13,quiet,,two halves accumulated,48,,12.796
+Paderborn__K001__N15_M07_F04__13,Paderborn,test,healthy,K001,N15_M07_F04,13,false,BSF,"whole, coherent",96,,17.55
+Paderborn__K001__N15_M07_F04__14,Paderborn,test,healthy,K001,N15_M07_F04,14,quiet,,one half,48,,11.808
+Paderborn__K001__N15_M07_F04__14,Paderborn,test,healthy,K001,N15_M07_F04,14,quiet,,two halves accumulated,48,,10.629
+Paderborn__K001__N15_M07_F04__14,Paderborn,test,healthy,K001,N15_M07_F04,14,quiet,,"whole, coherent",96,,14.132
+Paderborn__K001__N15_M07_F04__15,Paderborn,test,healthy,K001,N15_M07_F04,15,quiet,,one half,49,,15.993
+Paderborn__K001__N15_M07_F04__15,Paderborn,test,healthy,K001,N15_M07_F04,15,quiet,,two halves accumulated,49,,14.315
+Paderborn__K001__N15_M07_F04__15,Paderborn,test,healthy,K001,N15_M07_F04,15,false,BSF,"whole, coherent",98,,17.296
+Paderborn__K001__N15_M07_F04__16,Paderborn,test,healthy,K001,N15_M07_F04,16,false,BSF,one half,48,,17.151
+Paderborn__K001__N15_M07_F04__16,Paderborn,test,healthy,K001,N15_M07_F04,16,quiet,,two halves accumulated,48,,15.103
+Paderborn__K001__N15_M07_F04__16,Paderborn,test,healthy,K001,N15_M07_F04,16,false,BSF,"whole, coherent",96,,18.551
+Paderborn__K001__N15_M07_F04__17,Paderborn,test,healthy,K001,N15_M07_F04,17,quiet,,one half,49,,14.925
+Paderborn__K001__N15_M07_F04__17,Paderborn,test,healthy,K001,N15_M07_F04,17,quiet,,two halves accumulated,49,,12.39
+Paderborn__K001__N15_M07_F04__17,Paderborn,test,healthy,K001,N15_M07_F04,17,quiet,,"whole, coherent",98,,15.359
+Paderborn__K001__N15_M07_F04__18,Paderborn,test,healthy,K001,N15_M07_F04,18,quiet,,one half,49,,12.938
+Paderborn__K001__N15_M07_F04__18,Paderborn,test,healthy,K001,N15_M07_F04,18,quiet,,two halves accumulated,49,,13.944
+Paderborn__K001__N15_M07_F04__18,Paderborn,test,healthy,K001,N15_M07_F04,18,false,BSF,"whole, coherent",98,,18.204
+Paderborn__K001__N15_M07_F04__19,Paderborn,test,healthy,K001,N15_M07_F04,19,quiet,,one half,48,,12.87
+Paderborn__K001__N15_M07_F04__19,Paderborn,test,healthy,K001,N15_M07_F04,19,quiet,,two halves accumulated,48,,14.155
+Paderborn__K001__N15_M07_F04__19,Paderborn,test,healthy,K001,N15_M07_F04,19,false,BSF,"whole, coherent",96,,18.316
+Paderborn__K001__N15_M07_F04__2,Paderborn,tune,healthy,K001,N15_M07_F04,2,quiet,,one half,49,,13.875
+Paderborn__K001__N15_M07_F04__2,Paderborn,tune,healthy,K001,N15_M07_F04,2,quiet,,two halves accumulated,49,,12.911
+Paderborn__K001__N15_M07_F04__2,Paderborn,tune,healthy,K001,N15_M07_F04,2,quiet,,"whole, coherent",98,,13.28
+Paderborn__K001__N15_M07_F04__20,Paderborn,test,healthy,K001,N15_M07_F04,20,quiet,,one half,48,,13.875
+Paderborn__K001__N15_M07_F04__20,Paderborn,test,healthy,K001,N15_M07_F04,20,quiet,,two halves accumulated,48,,12.598
+Paderborn__K001__N15_M07_F04__20,Paderborn,test,healthy,K001,N15_M07_F04,20,false,BSF,"whole, coherent",96,,16.682
+Paderborn__K001__N15_M07_F04__3,Paderborn,tune,healthy,K001,N15_M07_F04,3,quiet,,one half,48,,15.542
+Paderborn__K001__N15_M07_F04__3,Paderborn,tune,healthy,K001,N15_M07_F04,3,quiet,,two halves accumulated,48,,12.998
+Paderborn__K001__N15_M07_F04__3,Paderborn,tune,healthy,K001,N15_M07_F04,3,quiet,,"whole, coherent",96,,15.146
+Paderborn__K001__N15_M07_F04__4,Paderborn,tune,healthy,K001,N15_M07_F04,4,quiet,,one half,48,,12.788
+Paderborn__K001__N15_M07_F04__4,Paderborn,tune,healthy,K001,N15_M07_F04,4,quiet,,two halves accumulated,48,,14.225
+Paderborn__K001__N15_M07_F04__4,Paderborn,tune,healthy,K001,N15_M07_F04,4,false,BSF,"whole, coherent",96,,18.758
+Paderborn__K001__N15_M07_F04__5,Paderborn,tune,healthy,K001,N15_M07_F04,5,false,BSF,one half,48,,16.839
+Paderborn__K001__N15_M07_F04__5,Paderborn,tune,healthy,K001,N15_M07_F04,5,quiet,,two halves accumulated,48,,14.685
+Paderborn__K001__N15_M07_F04__5,Paderborn,tune,healthy,K001,N15_M07_F04,5,false,BSF,"whole, coherent",96,,17.504
+Paderborn__K001__N15_M07_F04__6,Paderborn,tune,healthy,K001,N15_M07_F04,6,quiet,,one half,48,,15.522
+Paderborn__K001__N15_M07_F04__6,Paderborn,tune,healthy,K001,N15_M07_F04,6,quiet,,two halves accumulated,48,,14.895
+Paderborn__K001__N15_M07_F04__6,Paderborn,tune,healthy,K001,N15_M07_F04,6,false,BSF,"whole, coherent",96,,17.335
+Paderborn__K001__N15_M07_F04__7,Paderborn,tune,healthy,K001,N15_M07_F04,7,false,BSF,one half,48,,16.985
+Paderborn__K001__N15_M07_F04__7,Paderborn,tune,healthy,K001,N15_M07_F04,7,quiet,,two halves accumulated,48,,15.196
+Paderborn__K001__N15_M07_F04__7,Paderborn,tune,healthy,K001,N15_M07_F04,7,false,BSF,"whole, coherent",96,,18.758
+Paderborn__K001__N15_M07_F04__8,Paderborn,tune,healthy,K001,N15_M07_F04,8,quiet,,one half,48,,11.831
+Paderborn__K001__N15_M07_F04__8,Paderborn,tune,healthy,K001,N15_M07_F04,8,quiet,,two halves accumulated,48,,12.66
+Paderborn__K001__N15_M07_F04__8,Paderborn,tune,healthy,K001,N15_M07_F04,8,quiet,,"whole, coherent",96,,15.831
+Paderborn__K001__N15_M07_F04__9,Paderborn,tune,healthy,K001,N15_M07_F04,9,quiet,,one half,48,,13.642
+Paderborn__K001__N15_M07_F04__9,Paderborn,tune,healthy,K001,N15_M07_F04,9,quiet,,two halves accumulated,48,,10.035
+Paderborn__K001__N15_M07_F04__9,Paderborn,tune,healthy,K001,N15_M07_F04,9,quiet,,"whole, coherent",96,,14.146
+Paderborn__K001__N15_M07_F10__1,Paderborn,tune,healthy,K001,N15_M07_F10,1,quiet,,one half,48,,14.536
+Paderborn__K001__N15_M07_F10__1,Paderborn,tune,healthy,K001,N15_M07_F10,1,quiet,,two halves accumulated,48,,13.47
+Paderborn__K001__N15_M07_F10__1,Paderborn,tune,healthy,K001,N15_M07_F10,1,false,BSF,"whole, coherent",96,,16.45
+Paderborn__K001__N15_M07_F10__10,Paderborn,tune,healthy,K001,N15_M07_F10,10,quiet,,one half,49,,13.682
+Paderborn__K001__N15_M07_F10__10,Paderborn,tune,healthy,K001,N15_M07_F10,10,quiet,,two halves accumulated,49,,12.73
+Paderborn__K001__N15_M07_F10__10,Paderborn,tune,healthy,K001,N15_M07_F10,10,quiet,,"whole, coherent",98,,14.914
+Paderborn__K001__N15_M07_F10__11,Paderborn,test,healthy,K001,N15_M07_F10,11,quiet,,one half,48,,13.167
+Paderborn__K001__N15_M07_F10__11,Paderborn,test,healthy,K001,N15_M07_F10,11,quiet,,two halves accumulated,48,,13.066
+Paderborn__K001__N15_M07_F10__11,Paderborn,test,healthy,K001,N15_M07_F10,11,quiet,,"whole, coherent",96,,15.476
+Paderborn__K001__N15_M07_F10__12,Paderborn,test,healthy,K001,N15_M07_F10,12,quiet,,one half,49,,14.484
+Paderborn__K001__N15_M07_F10__12,Paderborn,test,healthy,K001,N15_M07_F10,12,quiet,,two halves accumulated,49,,13.72
+Paderborn__K001__N15_M07_F10__12,Paderborn,test,healthy,K001,N15_M07_F10,12,false,BSF,"whole, coherent",98,,17.813
+Paderborn__K001__N15_M07_F10__13,Paderborn,test,healthy,K001,N15_M07_F10,13,quiet,,one half,48,,10.783
+Paderborn__K001__N15_M07_F10__13,Paderborn,test,healthy,K001,N15_M07_F10,13,quiet,,two halves accumulated,48,,10.12
+Paderborn__K001__N15_M07_F10__13,Paderborn,test,healthy,K001,N15_M07_F10,13,quiet,,"whole, coherent",96,,14.895
+Paderborn__K001__N15_M07_F10__14,Paderborn,test,healthy,K001,N15_M07_F10,14,quiet,,one half,48,,12.996
+Paderborn__K001__N15_M07_F10__14,Paderborn,test,healthy,K001,N15_M07_F10,14,quiet,,two halves accumulated,48,,12.801
+Paderborn__K001__N15_M07_F10__14,Paderborn,test,healthy,K001,N15_M07_F10,14,quiet,,"whole, coherent",96,,14.397
+Paderborn__K001__N15_M07_F10__15,Paderborn,test,healthy,K001,N15_M07_F10,15,quiet,,one half,48,,14.891
+Paderborn__K001__N15_M07_F10__15,Paderborn,test,healthy,K001,N15_M07_F10,15,quiet,,two halves accumulated,48,,13.048
+Paderborn__K001__N15_M07_F10__15,Paderborn,test,healthy,K001,N15_M07_F10,15,quiet,,"whole, coherent",96,,15.631
+Paderborn__K001__N15_M07_F10__16,Paderborn,test,healthy,K001,N15_M07_F10,16,quiet,,one half,48,,15.148
+Paderborn__K001__N15_M07_F10__16,Paderborn,test,healthy,K001,N15_M07_F10,16,quiet,,two halves accumulated,48,,14.288
+Paderborn__K001__N15_M07_F10__16,Paderborn,test,healthy,K001,N15_M07_F10,16,false,BSF,"whole, coherent",96,,17.544
+Paderborn__K001__N15_M07_F10__17,Paderborn,test,healthy,K001,N15_M07_F10,17,quiet,,one half,48,,12.434
+Paderborn__K001__N15_M07_F10__17,Paderborn,test,healthy,K001,N15_M07_F10,17,quiet,,two halves accumulated,48,,12.886
+Paderborn__K001__N15_M07_F10__17,Paderborn,test,healthy,K001,N15_M07_F10,17,false,BSF,"whole, coherent",96,,17.047
+Paderborn__K001__N15_M07_F10__18,Paderborn,test,healthy,K001,N15_M07_F10,18,quiet,,one half,48,,9.832
+Paderborn__K001__N15_M07_F10__18,Paderborn,test,healthy,K001,N15_M07_F10,18,quiet,,two halves accumulated,48,,11.54
+Paderborn__K001__N15_M07_F10__18,Paderborn,test,healthy,K001,N15_M07_F10,18,quiet,,"whole, coherent",96,,15.75
+Paderborn__K001__N15_M07_F10__19,Paderborn,test,healthy,K001,N15_M07_F10,19,quiet,,one half,48,,13.194
+Paderborn__K001__N15_M07_F10__19,Paderborn,test,healthy,K001,N15_M07_F10,19,quiet,,two halves accumulated,48,,12.989
+Paderborn__K001__N15_M07_F10__19,Paderborn,test,healthy,K001,N15_M07_F10,19,quiet,,"whole, coherent",96,,14.833
+Paderborn__K001__N15_M07_F10__2,Paderborn,tune,healthy,K001,N15_M07_F10,2,false,BSF,one half,48,,17.909
+Paderborn__K001__N15_M07_F10__2,Paderborn,tune,healthy,K001,N15_M07_F10,2,quiet,,two halves accumulated,48,,14.574
+Paderborn__K001__N15_M07_F10__2,Paderborn,tune,healthy,K001,N15_M07_F10,2,false,BSF,"whole, coherent",96,,17.122
+Paderborn__K001__N15_M07_F10__20,Paderborn,test,healthy,K001,N15_M07_F10,20,quiet,,one half,48,,9.749
+Paderborn__K001__N15_M07_F10__20,Paderborn,test,healthy,K001,N15_M07_F10,20,quiet,,two halves accumulated,48,,10.527
+Paderborn__K001__N15_M07_F10__20,Paderborn,test,healthy,K001,N15_M07_F10,20,quiet,,"whole, coherent",96,,15.518
+Paderborn__K001__N15_M07_F10__3,Paderborn,tune,healthy,K001,N15_M07_F10,3,quiet,,one half,48,,14.576
+Paderborn__K001__N15_M07_F10__3,Paderborn,tune,healthy,K001,N15_M07_F10,3,quiet,,two halves accumulated,48,,11.397
+Paderborn__K001__N15_M07_F10__3,Paderborn,tune,healthy,K001,N15_M07_F10,3,quiet,,"whole, coherent",96,,13.136
+Paderborn__K001__N15_M07_F10__4,Paderborn,tune,healthy,K001,N15_M07_F10,4,quiet,,one half,48,,13.73
+Paderborn__K001__N15_M07_F10__4,Paderborn,tune,healthy,K001,N15_M07_F10,4,quiet,,two halves accumulated,48,,13.405
+Paderborn__K001__N15_M07_F10__4,Paderborn,tune,healthy,K001,N15_M07_F10,4,false,BSF,"whole, coherent",96,,17.34
+Paderborn__K001__N15_M07_F10__5,Paderborn,tune,healthy,K001,N15_M07_F10,5,false,BSF,one half,48,,16.257
+Paderborn__K001__N15_M07_F10__5,Paderborn,tune,healthy,K001,N15_M07_F10,5,quiet,,two halves accumulated,48,,14.116
+Paderborn__K001__N15_M07_F10__5,Paderborn,tune,healthy,K001,N15_M07_F10,5,false,BSF,"whole, coherent",96,,18.148
+Paderborn__K001__N15_M07_F10__6,Paderborn,tune,healthy,K001,N15_M07_F10,6,quiet,,one half,48,,15.524
+Paderborn__K001__N15_M07_F10__6,Paderborn,tune,healthy,K001,N15_M07_F10,6,quiet,,two halves accumulated,48,,13.359
+Paderborn__K001__N15_M07_F10__6,Paderborn,tune,healthy,K001,N15_M07_F10,6,false,BSF,"whole, coherent",96,,17.565
+Paderborn__K001__N15_M07_F10__7,Paderborn,tune,healthy,K001,N15_M07_F10,7,quiet,,one half,48,,13.827
+Paderborn__K001__N15_M07_F10__7,Paderborn,tune,healthy,K001,N15_M07_F10,7,quiet,,two halves accumulated,48,,12.227
+Paderborn__K001__N15_M07_F10__7,Paderborn,tune,healthy,K001,N15_M07_F10,7,false,BSF,"whole, coherent",96,,16.75
+Paderborn__K001__N15_M07_F10__8,Paderborn,tune,healthy,K001,N15_M07_F10,8,quiet,,one half,48,,11.05
+Paderborn__K001__N15_M07_F10__8,Paderborn,tune,healthy,K001,N15_M07_F10,8,quiet,,two halves accumulated,48,,12.533
+Paderborn__K001__N15_M07_F10__8,Paderborn,tune,healthy,K001,N15_M07_F10,8,false,BSF,"whole, coherent",96,,16.697
+Paderborn__K001__N15_M07_F10__9,Paderborn,tune,healthy,K001,N15_M07_F10,9,quiet,,one half,48,,13.512
+Paderborn__K001__N15_M07_F10__9,Paderborn,tune,healthy,K001,N15_M07_F10,9,quiet,,two halves accumulated,48,,12.501
+Paderborn__K001__N15_M07_F10__9,Paderborn,tune,healthy,K001,N15_M07_F10,9,false,BSF,"whole, coherent",96,,16.553
+Paderborn__KA04__N09_M07_F10__1,Paderborn,tune,outer,KA04,N09_M07_F10,1,missed,,one half,29,15.205,15.205
+Paderborn__KA04__N09_M07_F10__1,Paderborn,tune,outer,KA04,N09_M07_F10,1,missed,,two halves accumulated,29,15.253,15.253
+Paderborn__KA04__N09_M07_F10__1,Paderborn,tune,outer,KA04,N09_M07_F10,1,found_alone,BPFO,"whole, coherent",58,18.993,18.993
+Paderborn__KA04__N09_M07_F10__10,Paderborn,tune,outer,KA04,N09_M07_F10,10,found_alone,BPFO,one half,29,16.973,16.973
+Paderborn__KA04__N09_M07_F10__10,Paderborn,tune,outer,KA04,N09_M07_F10,10,missed,,two halves accumulated,29,15.422,15.422
+Paderborn__KA04__N09_M07_F10__10,Paderborn,tune,outer,KA04,N09_M07_F10,10,found_alone,BPFO,"whole, coherent",58,20.534,20.534
+Paderborn__KA04__N09_M07_F10__11,Paderborn,test,outer,KA04,N09_M07_F10,11,found_alone,BPFO,one half,29,16.198,16.198
+Paderborn__KA04__N09_M07_F10__11,Paderborn,test,outer,KA04,N09_M07_F10,11,missed,,two halves accumulated,29,15.312,15.312
+Paderborn__KA04__N09_M07_F10__11,Paderborn,test,outer,KA04,N09_M07_F10,11,found_alone,BPFO,"whole, coherent",58,19.444,19.444
+Paderborn__KA04__N09_M07_F10__12,Paderborn,test,outer,KA04,N09_M07_F10,12,missed,,one half,29,15.987,15.987
+Paderborn__KA04__N09_M07_F10__12,Paderborn,test,outer,KA04,N09_M07_F10,12,missed,,two halves accumulated,29,15.36,15.36
+Paderborn__KA04__N09_M07_F10__12,Paderborn,test,outer,KA04,N09_M07_F10,12,found_alone,BPFO,"whole, coherent",58,18.08,18.08
+Paderborn__KA04__N09_M07_F10__13,Paderborn,test,outer,KA04,N09_M07_F10,13,missed,,one half,29,12.197,12.197
+Paderborn__KA04__N09_M07_F10__13,Paderborn,test,outer,KA04,N09_M07_F10,13,missed,,two halves accumulated,29,10.072,10.072
+Paderborn__KA04__N09_M07_F10__13,Paderborn,test,outer,KA04,N09_M07_F10,13,missed,,"whole, coherent",58,8.318,8.318
+Paderborn__KA04__N09_M07_F10__14,Paderborn,test,outer,KA04,N09_M07_F10,14,found_alone,BPFO,one half,29,16.197,16.197
+Paderborn__KA04__N09_M07_F10__14,Paderborn,test,outer,KA04,N09_M07_F10,14,found_alone,BPFO,two halves accumulated,29,16.0,16.0
+Paderborn__KA04__N09_M07_F10__14,Paderborn,test,outer,KA04,N09_M07_F10,14,found_alone,BPFO,"whole, coherent",58,20.286,20.286
+Paderborn__KA04__N09_M07_F10__15,Paderborn,test,outer,KA04,N09_M07_F10,15,missed,,one half,29,14.991,14.991
+Paderborn__KA04__N09_M07_F10__15,Paderborn,test,outer,KA04,N09_M07_F10,15,missed,,two halves accumulated,29,15.655,15.655
+Paderborn__KA04__N09_M07_F10__15,Paderborn,test,outer,KA04,N09_M07_F10,15,found_alone,BPFO,"whole, coherent",58,18.687,18.687
+Paderborn__KA04__N09_M07_F10__16,Paderborn,test,outer,KA04,N09_M07_F10,16,found_alone,BPFO,one half,29,16.949,16.949
+Paderborn__KA04__N09_M07_F10__16,Paderborn,test,outer,KA04,N09_M07_F10,16,missed,,two halves accumulated,29,15.479,15.479
+Paderborn__KA04__N09_M07_F10__16,Paderborn,test,outer,KA04,N09_M07_F10,16,found_alone,BPFO,"whole, coherent",58,18.631,18.631
+Paderborn__KA04__N09_M07_F10__17,Paderborn,test,outer,KA04,N09_M07_F10,17,found_alone,BPFO,one half,29,17.322,17.322
+Paderborn__KA04__N09_M07_F10__17,Paderborn,test,outer,KA04,N09_M07_F10,17,found_alone,BPFO,two halves accumulated,29,16.667,16.667
+Paderborn__KA04__N09_M07_F10__17,Paderborn,test,outer,KA04,N09_M07_F10,17,found_alone,BPFO,"whole, coherent",58,20.726,20.726
+Paderborn__KA04__N09_M07_F10__18,Paderborn,test,outer,KA04,N09_M07_F10,18,found_alone,BPFO,one half,29,17.322,17.322
+Paderborn__KA04__N09_M07_F10__18,Paderborn,test,outer,KA04,N09_M07_F10,18,found_alone,BPFO,two halves accumulated,29,16.667,16.667
+Paderborn__KA04__N09_M07_F10__18,Paderborn,test,outer,KA04,N09_M07_F10,18,found_alone,BPFO,"whole, coherent",58,20.726,20.726
+Paderborn__KA04__N09_M07_F10__19,Paderborn,test,outer,KA04,N09_M07_F10,19,missed,,one half,29,14.811,14.811
+Paderborn__KA04__N09_M07_F10__19,Paderborn,test,outer,KA04,N09_M07_F10,19,missed,,two halves accumulated,29,14.763,14.763
+Paderborn__KA04__N09_M07_F10__19,Paderborn,test,outer,KA04,N09_M07_F10,19,found_alone,BPFO,"whole, coherent",58,19.5,19.5
+Paderborn__KA04__N09_M07_F10__2,Paderborn,tune,outer,KA04,N09_M07_F10,2,found_alone,BPFO,one half,29,17.564,17.564
+Paderborn__KA04__N09_M07_F10__2,Paderborn,tune,outer,KA04,N09_M07_F10,2,found_alone,BPFO,two halves accumulated,29,16.108,16.108
+Paderborn__KA04__N09_M07_F10__2,Paderborn,tune,outer,KA04,N09_M07_F10,2,found_alone,BPFO,"whole, coherent",58,19.044,19.044
+Paderborn__KA04__N09_M07_F10__20,Paderborn,test,outer,KA04,N09_M07_F10,20,found_alone,BPFO,one half,29,16.754,16.754
+Paderborn__KA04__N09_M07_F10__20,Paderborn,test,outer,KA04,N09_M07_F10,20,found_alone,BPFO,two halves accumulated,29,16.28,16.28
+Paderborn__KA04__N09_M07_F10__20,Paderborn,test,outer,KA04,N09_M07_F10,20,found_alone,BPFO,"whole, coherent",58,19.745,19.745
+Paderborn__KA04__N09_M07_F10__3,Paderborn,tune,outer,KA04,N09_M07_F10,3,found_alone,BPFO,one half,29,17.962,17.962
+Paderborn__KA04__N09_M07_F10__3,Paderborn,tune,outer,KA04,N09_M07_F10,3,found_alone,BPFO,two halves accumulated,29,16.136,16.136
+Paderborn__KA04__N09_M07_F10__3,Paderborn,tune,outer,KA04,N09_M07_F10,3,found_alone,BPFO,"whole, coherent",58,20.627,20.627
+Paderborn__KA04__N09_M07_F10__4,Paderborn,tune,outer,KA04,N09_M07_F10,4,missed,,one half,29,15.076,15.076
+Paderborn__KA04__N09_M07_F10__4,Paderborn,tune,outer,KA04,N09_M07_F10,4,missed,,two halves accumulated,29,15.407,15.407
+Paderborn__KA04__N09_M07_F10__4,Paderborn,tune,outer,KA04,N09_M07_F10,4,found_alone,BPFO,"whole, coherent",58,18.881,18.881
+Paderborn__KA04__N09_M07_F10__5,Paderborn,tune,outer,KA04,N09_M07_F10,5,found_alone,BPFO,one half,29,16.537,16.537
+Paderborn__KA04__N09_M07_F10__5,Paderborn,tune,outer,KA04,N09_M07_F10,5,missed,,two halves accumulated,29,15.014,15.014
+Paderborn__KA04__N09_M07_F10__5,Paderborn,tune,outer,KA04,N09_M07_F10,5,found_alone,BPFO,"whole, coherent",58,19.867,19.867
+Paderborn__KA04__N09_M07_F10__6,Paderborn,tune,outer,KA04,N09_M07_F10,6,found_alone,BPFO,one half,29,16.359,16.359
+Paderborn__KA04__N09_M07_F10__6,Paderborn,tune,outer,KA04,N09_M07_F10,6,missed,,two halves accumulated,29,15.497,15.497
+Paderborn__KA04__N09_M07_F10__6,Paderborn,tune,outer,KA04,N09_M07_F10,6,found_alone,BPFO,"whole, coherent",58,19.106,19.106
+Paderborn__KA04__N09_M07_F10__7,Paderborn,tune,outer,KA04,N09_M07_F10,7,missed,,one half,29,15.61,15.61
+Paderborn__KA04__N09_M07_F10__7,Paderborn,tune,outer,KA04,N09_M07_F10,7,missed,,two halves accumulated,29,14.929,14.929
+Paderborn__KA04__N09_M07_F10__7,Paderborn,tune,outer,KA04,N09_M07_F10,7,found_alone,BPFO,"whole, coherent",58,18.568,18.568
+Paderborn__KA04__N09_M07_F10__8,Paderborn,tune,outer,KA04,N09_M07_F10,8,found_alone,BPFO,one half,29,17.961,17.961
+Paderborn__KA04__N09_M07_F10__8,Paderborn,tune,outer,KA04,N09_M07_F10,8,found_alone,BPFO,two halves accumulated,29,16.215,16.215
+Paderborn__KA04__N09_M07_F10__8,Paderborn,tune,outer,KA04,N09_M07_F10,8,found_alone,BPFO,"whole, coherent",58,19.929,19.929
+Paderborn__KA04__N09_M07_F10__9,Paderborn,tune,outer,KA04,N09_M07_F10,9,found_alone,BPFO,one half,29,16.495,16.495
+Paderborn__KA04__N09_M07_F10__9,Paderborn,tune,outer,KA04,N09_M07_F10,9,missed,,two halves accumulated,29,15.586,15.586
+Paderborn__KA04__N09_M07_F10__9,Paderborn,tune,outer,KA04,N09_M07_F10,9,found_alone,BPFO,"whole, coherent",58,19.285,19.285
+Paderborn__KA04__N15_M01_F10__1,Paderborn,tune,outer,KA04,N15_M01_F10,1,found_alone,BPFO,one half,48,24.056,24.056
+Paderborn__KA04__N15_M01_F10__1,Paderborn,tune,outer,KA04,N15_M01_F10,1,found_alone,BPFO,two halves accumulated,48,23.241,23.241
+Paderborn__KA04__N15_M01_F10__1,Paderborn,tune,outer,KA04,N15_M01_F10,1,found_alone,BPFO,"whole, coherent",96,28.303,28.303
+Paderborn__KA04__N15_M01_F10__10,Paderborn,tune,outer,KA04,N15_M01_F10,10,found_alone,BPFO,one half,48,21.285,21.285
+Paderborn__KA04__N15_M01_F10__10,Paderborn,tune,outer,KA04,N15_M01_F10,10,found_alone,BPFO,two halves accumulated,48,20.398,20.398
+Paderborn__KA04__N15_M01_F10__10,Paderborn,tune,outer,KA04,N15_M01_F10,10,found_alone,BPFO,"whole, coherent",96,25.778,25.778
+Paderborn__KA04__N15_M01_F10__11,Paderborn,test,outer,KA04,N15_M01_F10,11,found_alone,BPFO,one half,48,22.115,22.115
+Paderborn__KA04__N15_M01_F10__11,Paderborn,test,outer,KA04,N15_M01_F10,11,found_alone,BPFO,two halves accumulated,48,20.234,20.234
+Paderborn__KA04__N15_M01_F10__11,Paderborn,test,outer,KA04,N15_M01_F10,11,found_alone,BPFO,"whole, coherent",96,25.318,25.318
+Paderborn__KA04__N15_M01_F10__12,Paderborn,test,outer,KA04,N15_M01_F10,12,found_alone,BPFO,one half,48,23.195,23.195
+Paderborn__KA04__N15_M01_F10__12,Paderborn,test,outer,KA04,N15_M01_F10,12,found_alone,BPFO,two halves accumulated,48,22.352,22.352
+Paderborn__KA04__N15_M01_F10__12,Paderborn,test,outer,KA04,N15_M01_F10,12,found_alone,BPFO,"whole, coherent",96,26.442,26.442
+Paderborn__KA04__N15_M01_F10__13,Paderborn,test,outer,KA04,N15_M01_F10,13,found_alone,BPFO,one half,48,22.191,22.191
+Paderborn__KA04__N15_M01_F10__13,Paderborn,test,outer,KA04,N15_M01_F10,13,found_alone,BPFO,two halves accumulated,48,20.449,20.449
+Paderborn__KA04__N15_M01_F10__13,Paderborn,test,outer,KA04,N15_M01_F10,13,found_alone,BPFO,"whole, coherent",96,25.823,25.823
+Paderborn__KA04__N15_M01_F10__14,Paderborn,test,outer,KA04,N15_M01_F10,14,found_alone,BPFO,one half,48,21.294,21.294
+Paderborn__KA04__N15_M01_F10__14,Paderborn,test,outer,KA04,N15_M01_F10,14,found_alone,BPFO,two halves accumulated,48,20.358,20.358
+Paderborn__KA04__N15_M01_F10__14,Paderborn,test,outer,KA04,N15_M01_F10,14,found_alone,BPFO,"whole, coherent",96,27.043,27.043
+Paderborn__KA04__N15_M01_F10__15,Paderborn,test,outer,KA04,N15_M01_F10,15,found_alone,BPFO,one half,48,20.6,20.6
+Paderborn__KA04__N15_M01_F10__15,Paderborn,test,outer,KA04,N15_M01_F10,15,found_alone,BPFO,two halves accumulated,48,20.797,20.797
+Paderborn__KA04__N15_M01_F10__15,Paderborn,test,outer,KA04,N15_M01_F10,15,found_alone,BPFO,"whole, coherent",96,26.899,26.899
+Paderborn__KA04__N15_M01_F10__16,Paderborn,test,outer,KA04,N15_M01_F10,16,found_alone,BPFO,one half,50,21.988,21.988
+Paderborn__KA04__N15_M01_F10__16,Paderborn,test,outer,KA04,N15_M01_F10,16,found_alone,BPFO,two halves accumulated,50,21.731,21.731
+Paderborn__KA04__N15_M01_F10__16,Paderborn,test,outer,KA04,N15_M01_F10,16,found_alone,BPFO,"whole, coherent",100,26.227,26.227
+Paderborn__KA04__N15_M01_F10__17,Paderborn,test,outer,KA04,N15_M01_F10,17,found_alone,BPFO,one half,48,20.873,20.873
+Paderborn__KA04__N15_M01_F10__17,Paderborn,test,outer,KA04,N15_M01_F10,17,found_alone,BPFO,two halves accumulated,48,20.247,20.247
+Paderborn__KA04__N15_M01_F10__17,Paderborn,test,outer,KA04,N15_M01_F10,17,found_alone,BPFO,"whole, coherent",96,25.154,25.154
+Paderborn__KA04__N15_M01_F10__18,Paderborn,test,outer,KA04,N15_M01_F10,18,found_alone,BPFO,one half,48,22.308,22.308
+Paderborn__KA04__N15_M01_F10__18,Paderborn,test,outer,KA04,N15_M01_F10,18,found_alone,BPFO,two halves accumulated,48,20.96,20.96
+Paderborn__KA04__N15_M01_F10__18,Paderborn,test,outer,KA04,N15_M01_F10,18,found_alone,BPFO,"whole, coherent",96,25.92,25.92
+Paderborn__KA04__N15_M01_F10__19,Paderborn,test,outer,KA04,N15_M01_F10,19,found_alone,BPFO,one half,48,20.665,20.665
+Paderborn__KA04__N15_M01_F10__19,Paderborn,test,outer,KA04,N15_M01_F10,19,found_alone,BPFO,two halves accumulated,48,20.397,20.397
+Paderborn__KA04__N15_M01_F10__19,Paderborn,test,outer,KA04,N15_M01_F10,19,found_alone,BPFO,"whole, coherent",96,25.969,25.969
+Paderborn__KA04__N15_M01_F10__2,Paderborn,tune,outer,KA04,N15_M01_F10,2,found_alone,BPFO,one half,48,22.45,22.45
+Paderborn__KA04__N15_M01_F10__2,Paderborn,tune,outer,KA04,N15_M01_F10,2,found_alone,BPFO,two halves accumulated,48,21.667,21.667
+Paderborn__KA04__N15_M01_F10__2,Paderborn,tune,outer,KA04,N15_M01_F10,2,found_alone,BPFO,"whole, coherent",96,25.589,25.589
+Paderborn__KA04__N15_M01_F10__20,Paderborn,test,outer,KA04,N15_M01_F10,20,found_alone,BPFO,one half,48,21.956,21.956
+Paderborn__KA04__N15_M01_F10__20,Paderborn,test,outer,KA04,N15_M01_F10,20,found_alone,BPFO,two halves accumulated,48,21.424,21.424
+Paderborn__KA04__N15_M01_F10__20,Paderborn,test,outer,KA04,N15_M01_F10,20,found_alone,BPFO,"whole, coherent",96,26.082,26.082
+Paderborn__KA04__N15_M01_F10__3,Paderborn,tune,outer,KA04,N15_M01_F10,3,found_alone,BPFO,one half,48,23.777,23.777
+Paderborn__KA04__N15_M01_F10__3,Paderborn,tune,outer,KA04,N15_M01_F10,3,found_alone,BPFO,two halves accumulated,48,23.199,23.199
+Paderborn__KA04__N15_M01_F10__3,Paderborn,tune,outer,KA04,N15_M01_F10,3,found_alone,BPFO,"whole, coherent",96,27.533,27.533
+Paderborn__KA04__N15_M01_F10__4,Paderborn,tune,outer,KA04,N15_M01_F10,4,found_alone,BPFO,one half,48,20.522,20.522
+Paderborn__KA04__N15_M01_F10__4,Paderborn,tune,outer,KA04,N15_M01_F10,4,found_alone,BPFO,two halves accumulated,48,20.288,20.288
+Paderborn__KA04__N15_M01_F10__4,Paderborn,tune,outer,KA04,N15_M01_F10,4,found_alone,BPFO,"whole, coherent",96,26.908,26.908
+Paderborn__KA04__N15_M01_F10__5,Paderborn,tune,outer,KA04,N15_M01_F10,5,found_alone,BPFO,one half,48,22.72,22.72
+Paderborn__KA04__N15_M01_F10__5,Paderborn,tune,outer,KA04,N15_M01_F10,5,found_alone,BPFO,two halves accumulated,48,21.988,21.988
+Paderborn__KA04__N15_M01_F10__5,Paderborn,tune,outer,KA04,N15_M01_F10,5,found_alone,BPFO,"whole, coherent",96,26.753,26.753
+Paderborn__KA04__N15_M01_F10__6,Paderborn,tune,outer,KA04,N15_M01_F10,6,found_alone,BPFO,one half,48,21.147,21.147
+Paderborn__KA04__N15_M01_F10__6,Paderborn,tune,outer,KA04,N15_M01_F10,6,found_alone,BPFO,two halves accumulated,48,20.554,20.554
+Paderborn__KA04__N15_M01_F10__6,Paderborn,tune,outer,KA04,N15_M01_F10,6,found_alone,BPFO,"whole, coherent",96,25.095,25.095
+Paderborn__KA04__N15_M01_F10__7,Paderborn,tune,outer,KA04,N15_M01_F10,7,found_alone,BPFO,one half,48,22.416,22.416
+Paderborn__KA04__N15_M01_F10__7,Paderborn,tune,outer,KA04,N15_M01_F10,7,found_alone,BPFO,two halves accumulated,48,22.833,22.833
+Paderborn__KA04__N15_M01_F10__7,Paderborn,tune,outer,KA04,N15_M01_F10,7,found_alone,BPFO,"whole, coherent",96,27.758,27.758
+Paderborn__KA04__N15_M01_F10__8,Paderborn,tune,outer,KA04,N15_M01_F10,8,found_alone,BPFO,one half,48,21.896,21.896
+Paderborn__KA04__N15_M01_F10__8,Paderborn,tune,outer,KA04,N15_M01_F10,8,found_alone,BPFO,two halves accumulated,48,21.358,21.358
+Paderborn__KA04__N15_M01_F10__8,Paderborn,tune,outer,KA04,N15_M01_F10,8,found_alone,BPFO,"whole, coherent",96,26.045,26.045
+Paderborn__KA04__N15_M01_F10__9,Paderborn,tune,outer,KA04,N15_M01_F10,9,found_alone,BPFO,one half,48,22.033,22.033
+Paderborn__KA04__N15_M01_F10__9,Paderborn,tune,outer,KA04,N15_M01_F10,9,found_alone,BPFO,two halves accumulated,48,20.323,20.323
+Paderborn__KA04__N15_M01_F10__9,Paderborn,tune,outer,KA04,N15_M01_F10,9,found_alone,BPFO,"whole, coherent",96,25.291,25.291
+Paderborn__KA04__N15_M07_F04__1,Paderborn,tune,outer,KA04,N15_M07_F04,1,found_alone,BPFO,one half,48,22.612,22.612
+Paderborn__KA04__N15_M07_F04__1,Paderborn,tune,outer,KA04,N15_M07_F04,1,found_alone,BPFO,two halves accumulated,48,20.366,20.366
+Paderborn__KA04__N15_M07_F04__1,Paderborn,tune,outer,KA04,N15_M07_F04,1,found_alone,BPFO,"whole, coherent",96,25.19,25.19
+Paderborn__KA04__N15_M07_F04__10,Paderborn,tune,outer,KA04,N15_M07_F04,10,found_alone,BPFO,one half,48,23.685,23.685
+Paderborn__KA04__N15_M07_F04__10,Paderborn,tune,outer,KA04,N15_M07_F04,10,found_alone,BPFO,two halves accumulated,48,22.051,22.051
+Paderborn__KA04__N15_M07_F04__10,Paderborn,tune,outer,KA04,N15_M07_F04,10,found_alone,BPFO,"whole, coherent",96,26.535,26.535
+Paderborn__KA04__N15_M07_F04__11,Paderborn,test,outer,KA04,N15_M07_F04,11,found_alone,BPFO,one half,48,22.73,22.73
+Paderborn__KA04__N15_M07_F04__11,Paderborn,test,outer,KA04,N15_M07_F04,11,found_alone,BPFO,two halves accumulated,48,21.705,21.705
+Paderborn__KA04__N15_M07_F04__11,Paderborn,test,outer,KA04,N15_M07_F04,11,found_alone,BPFO,"whole, coherent",96,25.848,25.848
+Paderborn__KA04__N15_M07_F04__12,Paderborn,test,outer,KA04,N15_M07_F04,12,found_alone,BPFO,one half,48,22.48,22.48
+Paderborn__KA04__N15_M07_F04__12,Paderborn,test,outer,KA04,N15_M07_F04,12,found_alone,BPFO,two halves accumulated,48,22.565,22.565
+Paderborn__KA04__N15_M07_F04__12,Paderborn,test,outer,KA04,N15_M07_F04,12,found_alone,BPFO,"whole, coherent",96,27.845,27.845
+Paderborn__KA04__N15_M07_F04__13,Paderborn,test,outer,KA04,N15_M07_F04,13,found_alone,BPFO,one half,48,21.32,21.32
+Paderborn__KA04__N15_M07_F04__13,Paderborn,test,outer,KA04,N15_M07_F04,13,found_alone,BPFO,two halves accumulated,48,21.065,21.065
+Paderborn__KA04__N15_M07_F04__13,Paderborn,test,outer,KA04,N15_M07_F04,13,found_alone,BPFO,"whole, coherent",96,25.988,25.988
+Paderborn__KA04__N15_M07_F04__14,Paderborn,test,outer,KA04,N15_M07_F04,14,found_alone,BPFO,one half,48,21.212,21.212
+Paderborn__KA04__N15_M07_F04__14,Paderborn,test,outer,KA04,N15_M07_F04,14,found_alone,BPFO,two halves accumulated,48,21.635,21.635
+Paderborn__KA04__N15_M07_F04__14,Paderborn,test,outer,KA04,N15_M07_F04,14,found_alone,BPFO,"whole, coherent",96,26.639,26.639
+Paderborn__KA04__N15_M07_F04__15,Paderborn,test,outer,KA04,N15_M07_F04,15,found_alone,BPFO,one half,48,21.067,21.067
+Paderborn__KA04__N15_M07_F04__15,Paderborn,test,outer,KA04,N15_M07_F04,15,found_alone,BPFO,two halves accumulated,48,20.857,20.857
+Paderborn__KA04__N15_M07_F04__15,Paderborn,test,outer,KA04,N15_M07_F04,15,found_alone,BPFO,"whole, coherent",96,25.61,25.61
+Paderborn__KA04__N15_M07_F04__16,Paderborn,test,outer,KA04,N15_M07_F04,16,found_alone,BPFO,one half,48,20.877,20.877
+Paderborn__KA04__N15_M07_F04__16,Paderborn,test,outer,KA04,N15_M07_F04,16,found_alone,BPFO,two halves accumulated,48,20.46,20.46
+Paderborn__KA04__N15_M07_F04__16,Paderborn,test,outer,KA04,N15_M07_F04,16,found_alone,BPFO,"whole, coherent",96,25.305,25.305
+Paderborn__KA04__N15_M07_F04__17,Paderborn,test,outer,KA04,N15_M07_F04,17,found_alone,BPFO,one half,48,20.795,20.795
+Paderborn__KA04__N15_M07_F04__17,Paderborn,test,outer,KA04,N15_M07_F04,17,found_alone,BPFO,two halves accumulated,48,20.501,20.501
+Paderborn__KA04__N15_M07_F04__17,Paderborn,test,outer,KA04,N15_M07_F04,17,found_alone,BPFO,"whole, coherent",96,26.161,26.161
+Paderborn__KA04__N15_M07_F04__18,Paderborn,test,outer,KA04,N15_M07_F04,18,found_alone,BPFO,one half,48,22.377,22.377
+Paderborn__KA04__N15_M07_F04__18,Paderborn,test,outer,KA04,N15_M07_F04,18,found_alone,BPFO,two halves accumulated,48,21.393,21.393
+Paderborn__KA04__N15_M07_F04__18,Paderborn,test,outer,KA04,N15_M07_F04,18,found_alone,BPFO,"whole, coherent",96,25.287,25.287
+Paderborn__KA04__N15_M07_F04__19,Paderborn,test,outer,KA04,N15_M07_F04,19,found_alone,BPFO,one half,48,23.545,23.545
+Paderborn__KA04__N15_M07_F04__19,Paderborn,test,outer,KA04,N15_M07_F04,19,found_alone,BPFO,two halves accumulated,48,21.812,21.812
+Paderborn__KA04__N15_M07_F04__19,Paderborn,test,outer,KA04,N15_M07_F04,19,found_alone,BPFO,"whole, coherent",96,25.46,25.46
+Paderborn__KA04__N15_M07_F04__2,Paderborn,tune,outer,KA04,N15_M07_F04,2,found_alone,BPFO,one half,48,22.598,22.598
+Paderborn__KA04__N15_M07_F04__2,Paderborn,tune,outer,KA04,N15_M07_F04,2,found_alone,BPFO,two halves accumulated,48,21.625,21.625
+Paderborn__KA04__N15_M07_F04__2,Paderborn,tune,outer,KA04,N15_M07_F04,2,found_alone,BPFO,"whole, coherent",96,26.193,26.193
+Paderborn__KA04__N15_M07_F04__20,Paderborn,test,outer,KA04,N15_M07_F04,20,found_alone,BPFO,one half,48,21.067,21.067
+Paderborn__KA04__N15_M07_F04__20,Paderborn,test,outer,KA04,N15_M07_F04,20,found_alone,BPFO,two halves accumulated,48,20.857,20.857
+Paderborn__KA04__N15_M07_F04__20,Paderborn,test,outer,KA04,N15_M07_F04,20,found_alone,BPFO,"whole, coherent",96,25.61,25.61
+Paderborn__KA04__N15_M07_F04__3,Paderborn,tune,outer,KA04,N15_M07_F04,3,found_alone,BPFO,one half,48,21.539,21.539
+Paderborn__KA04__N15_M07_F04__3,Paderborn,tune,outer,KA04,N15_M07_F04,3,found_alone,BPFO,two halves accumulated,48,20.71,20.71
+Paderborn__KA04__N15_M07_F04__3,Paderborn,tune,outer,KA04,N15_M07_F04,3,found_alone,BPFO,"whole, coherent",96,26.149,26.149
+Paderborn__KA04__N15_M07_F04__4,Paderborn,tune,outer,KA04,N15_M07_F04,4,found_alone,BPFO,one half,48,22.548,22.548
+Paderborn__KA04__N15_M07_F04__4,Paderborn,tune,outer,KA04,N15_M07_F04,4,found_alone,BPFO,two halves accumulated,48,21.897,21.897
+Paderborn__KA04__N15_M07_F04__4,Paderborn,tune,outer,KA04,N15_M07_F04,4,found_alone,BPFO,"whole, coherent",96,26.561,26.561
+Paderborn__KA04__N15_M07_F04__5,Paderborn,tune,outer,KA04,N15_M07_F04,5,found_alone,BPFO,one half,48,23.545,23.545
+Paderborn__KA04__N15_M07_F04__5,Paderborn,tune,outer,KA04,N15_M07_F04,5,found_alone,BPFO,two halves accumulated,48,21.812,21.812
+Paderborn__KA04__N15_M07_F04__5,Paderborn,tune,outer,KA04,N15_M07_F04,5,found_alone,BPFO,"whole, coherent",96,25.46,25.46
+Paderborn__KA04__N15_M07_F04__6,Paderborn,tune,outer,KA04,N15_M07_F04,6,found_alone,BPFO,one half,48,21.067,21.067
+Paderborn__KA04__N15_M07_F04__6,Paderborn,tune,outer,KA04,N15_M07_F04,6,found_alone,BPFO,two halves accumulated,48,20.857,20.857
+Paderborn__KA04__N15_M07_F04__6,Paderborn,tune,outer,KA04,N15_M07_F04,6,found_alone,BPFO,"whole, coherent",96,25.61,25.61
+Paderborn__KA04__N15_M07_F04__7,Paderborn,tune,outer,KA04,N15_M07_F04,7,found_alone,BPFO,one half,48,23.07,23.07
+Paderborn__KA04__N15_M07_F04__7,Paderborn,tune,outer,KA04,N15_M07_F04,7,found_alone,BPFO,two halves accumulated,48,20.545,20.545
+Paderborn__KA04__N15_M07_F04__7,Paderborn,tune,outer,KA04,N15_M07_F04,7,found_alone,BPFO,"whole, coherent",96,26.038,26.038
+Paderborn__KA04__N15_M07_F04__8,Paderborn,tune,outer,KA04,N15_M07_F04,8,found_alone,BPFO,one half,48,20.996,20.996
+Paderborn__KA04__N15_M07_F04__8,Paderborn,tune,outer,KA04,N15_M07_F04,8,found_alone,BPFO,two halves accumulated,48,21.335,21.335
+Paderborn__KA04__N15_M07_F04__8,Paderborn,tune,outer,KA04,N15_M07_F04,8,found_alone,BPFO,"whole, coherent",96,25.975,25.975
+Paderborn__KA04__N15_M07_F04__9,Paderborn,tune,outer,KA04,N15_M07_F04,9,found_alone,BPFO,one half,48,21.263,21.263
+Paderborn__KA04__N15_M07_F04__9,Paderborn,tune,outer,KA04,N15_M07_F04,9,found_alone,BPFO,two halves accumulated,48,20.704,20.704
+Paderborn__KA04__N15_M07_F04__9,Paderborn,tune,outer,KA04,N15_M07_F04,9,found_alone,BPFO,"whole, coherent",96,26.836,26.836
+Paderborn__KA04__N15_M07_F10__1,Paderborn,tune,outer,KA04,N15_M07_F10,1,found_alone,BPFO,one half,48,22.774,22.774
+Paderborn__KA04__N15_M07_F10__1,Paderborn,tune,outer,KA04,N15_M07_F10,1,found_alone,BPFO,two halves accumulated,48,21.123,21.123
+Paderborn__KA04__N15_M07_F10__1,Paderborn,tune,outer,KA04,N15_M07_F10,1,found_alone,BPFO,"whole, coherent",96,26.005,26.005
+Paderborn__KA04__N15_M07_F10__10,Paderborn,tune,outer,KA04,N15_M07_F10,10,found_alone,BPFO,one half,48,23.418,23.418
+Paderborn__KA04__N15_M07_F10__10,Paderborn,tune,outer,KA04,N15_M07_F10,10,found_alone,BPFO,two halves accumulated,48,21.141,21.141
+Paderborn__KA04__N15_M07_F10__10,Paderborn,tune,outer,KA04,N15_M07_F10,10,found_alone,BPFO,"whole, coherent",96,25.492,25.492
+Paderborn__KA04__N15_M07_F10__11,Paderborn,test,outer,KA04,N15_M07_F10,11,found_alone,BPFO,one half,48,21.41,21.41
+Paderborn__KA04__N15_M07_F10__11,Paderborn,test,outer,KA04,N15_M07_F10,11,found_alone,BPFO,two halves accumulated,48,20.857,20.857
+Paderborn__KA04__N15_M07_F10__11,Paderborn,test,outer,KA04,N15_M07_F10,11,found_alone,BPFO,"whole, coherent",96,27.189,27.189
+Paderborn__KA04__N15_M07_F10__12,Paderborn,test,outer,KA04,N15_M07_F10,12,found_alone,BPFO,one half,48,21.93,21.93
+Paderborn__KA04__N15_M07_F10__12,Paderborn,test,outer,KA04,N15_M07_F10,12,found_alone,BPFO,two halves accumulated,48,20.838,20.838
+Paderborn__KA04__N15_M07_F10__12,Paderborn,test,outer,KA04,N15_M07_F10,12,found_alone,BPFO,"whole, coherent",96,24.991,24.991
+Paderborn__KA04__N15_M07_F10__13,Paderborn,test,outer,KA04,N15_M07_F10,13,found_alone,BPFO,one half,48,22.187,22.187
+Paderborn__KA04__N15_M07_F10__13,Paderborn,test,outer,KA04,N15_M07_F10,13,found_alone,BPFO,two halves accumulated,48,20.826,20.826
+Paderborn__KA04__N15_M07_F10__13,Paderborn,test,outer,KA04,N15_M07_F10,13,found_alone,BPFO,"whole, coherent",96,26.475,26.475
+Paderborn__KA04__N15_M07_F10__14,Paderborn,test,outer,KA04,N15_M07_F10,14,found_alone,BPFO,one half,48,22.348,22.348
+Paderborn__KA04__N15_M07_F10__14,Paderborn,test,outer,KA04,N15_M07_F10,14,found_alone,BPFO,two halves accumulated,48,21.141,21.141
+Paderborn__KA04__N15_M07_F10__14,Paderborn,test,outer,KA04,N15_M07_F10,14,found_alone,BPFO,"whole, coherent",96,26.279,26.279
+Paderborn__KA04__N15_M07_F10__15,Paderborn,test,outer,KA04,N15_M07_F10,15,found_alone,BPFO,one half,48,23.115,23.115
+Paderborn__KA04__N15_M07_F10__15,Paderborn,test,outer,KA04,N15_M07_F10,15,found_alone,BPFO,two halves accumulated,48,21.812,21.812
+Paderborn__KA04__N15_M07_F10__15,Paderborn,test,outer,KA04,N15_M07_F10,15,found_alone,BPFO,"whole, coherent",96,25.989,25.989
+Paderborn__KA04__N15_M07_F10__16,Paderborn,test,outer,KA04,N15_M07_F10,16,found_alone,BPFO,one half,48,22.028,22.028
+Paderborn__KA04__N15_M07_F10__16,Paderborn,test,outer,KA04,N15_M07_F10,16,found_alone,BPFO,two halves accumulated,48,21.368,21.368
+Paderborn__KA04__N15_M07_F10__16,Paderborn,test,outer,KA04,N15_M07_F10,16,found_alone,BPFO,"whole, coherent",96,25.93,25.93
+Paderborn__KA04__N15_M07_F10__17,Paderborn,test,outer,KA04,N15_M07_F10,17,found_alone,BPFO,one half,48,22.717,22.717
+Paderborn__KA04__N15_M07_F10__17,Paderborn,test,outer,KA04,N15_M07_F10,17,found_alone,BPFO,two halves accumulated,48,22.26,22.26
+Paderborn__KA04__N15_M07_F10__17,Paderborn,test,outer,KA04,N15_M07_F10,17,found_alone,BPFO,"whole, coherent",96,26.719,26.719
+Paderborn__KA04__N15_M07_F10__18,Paderborn,test,outer,KA04,N15_M07_F10,18,found_alone,BPFO,one half,48,23.505,23.505
+Paderborn__KA04__N15_M07_F10__18,Paderborn,test,outer,KA04,N15_M07_F10,18,found_alone,BPFO,two halves accumulated,48,20.793,20.793
+Paderborn__KA04__N15_M07_F10__18,Paderborn,test,outer,KA04,N15_M07_F10,18,found_alone,BPFO,"whole, coherent",96,25.732,25.732
+Paderborn__KA04__N15_M07_F10__19,Paderborn,test,outer,KA04,N15_M07_F10,19,found_alone,BPFO,one half,48,21.343,21.343
+Paderborn__KA04__N15_M07_F10__19,Paderborn,test,outer,KA04,N15_M07_F10,19,found_alone,BPFO,two halves accumulated,48,21.15,21.15
+Paderborn__KA04__N15_M07_F10__19,Paderborn,test,outer,KA04,N15_M07_F10,19,found_alone,BPFO,"whole, coherent",96,26.564,26.564
+Paderborn__KA04__N15_M07_F10__2,Paderborn,tune,outer,KA04,N15_M07_F10,2,found_alone,BPFO,one half,49,21.26,21.26
+Paderborn__KA04__N15_M07_F10__2,Paderborn,tune,outer,KA04,N15_M07_F10,2,found_alone,BPFO,two halves accumulated,49,21.426,21.426
+Paderborn__KA04__N15_M07_F10__2,Paderborn,tune,outer,KA04,N15_M07_F10,2,found_alone,BPFO,"whole, coherent",98,27.358,27.358
+Paderborn__KA04__N15_M07_F10__20,Paderborn,test,outer,KA04,N15_M07_F10,20,found_alone,BPFO,one half,48,22.594,22.594
+Paderborn__KA04__N15_M07_F10__20,Paderborn,test,outer,KA04,N15_M07_F10,20,found_alone,BPFO,two halves accumulated,48,21.356,21.356
+Paderborn__KA04__N15_M07_F10__20,Paderborn,test,outer,KA04,N15_M07_F10,20,found_alone,BPFO,"whole, coherent",96,26.296,26.296
+Paderborn__KA04__N15_M07_F10__3,Paderborn,tune,outer,KA04,N15_M07_F10,3,found_alone,BPFO,one half,48,22.536,22.536
+Paderborn__KA04__N15_M07_F10__3,Paderborn,tune,outer,KA04,N15_M07_F10,3,found_alone,BPFO,two halves accumulated,48,20.723,20.723
+Paderborn__KA04__N15_M07_F10__3,Paderborn,tune,outer,KA04,N15_M07_F10,3,found_alone,BPFO,"whole, coherent",96,25.392,25.392
+Paderborn__KA04__N15_M07_F10__4,Paderborn,tune,outer,KA04,N15_M07_F10,4,found_alone,BPFO,one half,48,23.255,23.255
+Paderborn__KA04__N15_M07_F10__4,Paderborn,tune,outer,KA04,N15_M07_F10,4,found_alone,BPFO,two halves accumulated,48,21.715,21.715
+Paderborn__KA04__N15_M07_F10__4,Paderborn,tune,outer,KA04,N15_M07_F10,4,found_alone,BPFO,"whole, coherent",96,25.201,25.201
+Paderborn__KA04__N15_M07_F10__5,Paderborn,tune,outer,KA04,N15_M07_F10,5,found_alone,BPFO,one half,48,23.081,23.081
+Paderborn__KA04__N15_M07_F10__5,Paderborn,tune,outer,KA04,N15_M07_F10,5,found_alone,BPFO,two halves accumulated,48,21.907,21.907
+Paderborn__KA04__N15_M07_F10__5,Paderborn,tune,outer,KA04,N15_M07_F10,5,found_alone,BPFO,"whole, coherent",96,25.917,25.917
+Paderborn__KA04__N15_M07_F10__6,Paderborn,tune,outer,KA04,N15_M07_F10,6,found_alone,BPFO,one half,48,22.425,22.425
+Paderborn__KA04__N15_M07_F10__6,Paderborn,tune,outer,KA04,N15_M07_F10,6,found_alone,BPFO,two halves accumulated,48,21.963,21.963
+Paderborn__KA04__N15_M07_F10__6,Paderborn,tune,outer,KA04,N15_M07_F10,6,found_alone,BPFO,"whole, coherent",96,25.548,25.548
+Paderborn__KA04__N15_M07_F10__7,Paderborn,tune,outer,KA04,N15_M07_F10,7,found_alone,BPFO,one half,48,22.712,22.712
+Paderborn__KA04__N15_M07_F10__7,Paderborn,tune,outer,KA04,N15_M07_F10,7,found_alone,BPFO,two halves accumulated,48,20.989,20.989
+Paderborn__KA04__N15_M07_F10__7,Paderborn,tune,outer,KA04,N15_M07_F10,7,found_alone,BPFO,"whole, coherent",96,25.546,25.546
+Paderborn__KA04__N15_M07_F10__8,Paderborn,tune,outer,KA04,N15_M07_F10,8,found_alone,BPFO,one half,48,22.215,22.215
+Paderborn__KA04__N15_M07_F10__8,Paderborn,tune,outer,KA04,N15_M07_F10,8,found_alone,BPFO,two halves accumulated,48,21.291,21.291
+Paderborn__KA04__N15_M07_F10__8,Paderborn,tune,outer,KA04,N15_M07_F10,8,found_alone,BPFO,"whole, coherent",96,26.916,26.916
+Paderborn__KA04__N15_M07_F10__9,Paderborn,tune,outer,KA04,N15_M07_F10,9,found_alone,BPFO,one half,48,20.618,20.618
+Paderborn__KA04__N15_M07_F10__9,Paderborn,tune,outer,KA04,N15_M07_F10,9,found_alone,BPFO,two halves accumulated,48,20.526,20.526
+Paderborn__KA04__N15_M07_F10__9,Paderborn,tune,outer,KA04,N15_M07_F10,9,found_alone,BPFO,"whole, coherent",96,25.913,25.913
+Paderborn__KI18__N09_M07_F10__1,Paderborn,tune,inner,KI18,N09_M07_F10,1,missed,,one half,29,15.292,15.292
+Paderborn__KI18__N09_M07_F10__1,Paderborn,tune,inner,KI18,N09_M07_F10,1,missed,,two halves accumulated,29,13.995,13.995
+Paderborn__KI18__N09_M07_F10__1,Paderborn,tune,inner,KI18,N09_M07_F10,1,found_alone,BPFI,"whole, coherent",58,17.093,17.093
+Paderborn__KI18__N09_M07_F10__10,Paderborn,tune,inner,KI18,N09_M07_F10,10,missed,,one half,29,12.144,12.144
+Paderborn__KI18__N09_M07_F10__10,Paderborn,tune,inner,KI18,N09_M07_F10,10,missed,,two halves accumulated,29,11.098,13.885
+Paderborn__KI18__N09_M07_F10__10,Paderborn,tune,inner,KI18,N09_M07_F10,10,found_alone,BPFI,"whole, coherent",58,16.454,16.454
+Paderborn__KI18__N09_M07_F10__11,Paderborn,test,inner,KI18,N09_M07_F10,11,missed,,one half,29,14.111,14.111
+Paderborn__KI18__N09_M07_F10__11,Paderborn,test,inner,KI18,N09_M07_F10,11,missed,,two halves accumulated,29,13.041,13.041
+Paderborn__KI18__N09_M07_F10__11,Paderborn,test,inner,KI18,N09_M07_F10,11,found_alone,BPFI,"whole, coherent",58,17.568,17.568
+Paderborn__KI18__N09_M07_F10__12,Paderborn,test,inner,KI18,N09_M07_F10,12,missed,,one half,29,13.314,14.541
+Paderborn__KI18__N09_M07_F10__12,Paderborn,test,inner,KI18,N09_M07_F10,12,missed,,two halves accumulated,29,12.213,13.177
+Paderborn__KI18__N09_M07_F10__12,Paderborn,test,inner,KI18,N09_M07_F10,12,found_alone,BPFI,"whole, coherent",58,17.087,17.087
+Paderborn__KI18__N09_M07_F10__13,Paderborn,test,inner,KI18,N09_M07_F10,13,found_alone,BPFI,one half,29,16.034,16.034
+Paderborn__KI18__N09_M07_F10__13,Paderborn,test,inner,KI18,N09_M07_F10,13,missed,,two halves accumulated,29,13.806,14.667
+Paderborn__KI18__N09_M07_F10__13,Paderborn,test,inner,KI18,N09_M07_F10,13,found_alone,BPFI,"whole, coherent",58,17.397,17.397
+Paderborn__KI18__N09_M07_F10__14,Paderborn,test,inner,KI18,N09_M07_F10,14,missed,,one half,29,12.364,12.364
+Paderborn__KI18__N09_M07_F10__14,Paderborn,test,inner,KI18,N09_M07_F10,14,missed,,two halves accumulated,29,12.98,12.98
+Paderborn__KI18__N09_M07_F10__14,Paderborn,test,inner,KI18,N09_M07_F10,14,missed,,"whole, coherent",58,14.682,14.973
+Paderborn__KI18__N09_M07_F10__15,Paderborn,test,inner,KI18,N09_M07_F10,15,missed,,one half,29,15.587,15.587
+Paderborn__KI18__N09_M07_F10__15,Paderborn,test,inner,KI18,N09_M07_F10,15,missed,,two halves accumulated,29,14.385,14.385
+Paderborn__KI18__N09_M07_F10__15,Paderborn,test,inner,KI18,N09_M07_F10,15,missed,,"whole, coherent",58,15.673,15.673
+Paderborn__KI18__N09_M07_F10__16,Paderborn,test,inner,KI18,N09_M07_F10,16,missed,,one half,29,11.755,13.931
+Paderborn__KI18__N09_M07_F10__16,Paderborn,test,inner,KI18,N09_M07_F10,16,missed,,two halves accumulated,29,11.149,13.767
+Paderborn__KI18__N09_M07_F10__16,Paderborn,test,inner,KI18,N09_M07_F10,16,found_alone,BPFI,"whole, coherent",58,17.015,17.015
+Paderborn__KI18__N09_M07_F10__17,Paderborn,test,inner,KI18,N09_M07_F10,17,missed,,one half,29,12.164,12.164
+Paderborn__KI18__N09_M07_F10__17,Paderborn,test,inner,KI18,N09_M07_F10,17,missed,,two halves accumulated,29,12.887,12.887
+Paderborn__KI18__N09_M07_F10__17,Paderborn,test,inner,KI18,N09_M07_F10,17,missed,,"whole, coherent",58,15.703,15.703
+Paderborn__KI18__N09_M07_F10__18,Paderborn,test,inner,KI18,N09_M07_F10,18,missed,,one half,29,12.775,13.721
+Paderborn__KI18__N09_M07_F10__18,Paderborn,test,inner,KI18,N09_M07_F10,18,missed,,two halves accumulated,29,14.015,14.015
+Paderborn__KI18__N09_M07_F10__18,Paderborn,test,inner,KI18,N09_M07_F10,18,missed,,"whole, coherent",58,15.972,15.972
+Paderborn__KI18__N09_M07_F10__19,Paderborn,test,inner,KI18,N09_M07_F10,19,missed,,one half,29,13.544,13.544
+Paderborn__KI18__N09_M07_F10__19,Paderborn,test,inner,KI18,N09_M07_F10,19,missed,,two halves accumulated,29,13.512,13.512
+Paderborn__KI18__N09_M07_F10__19,Paderborn,test,inner,KI18,N09_M07_F10,19,found_alone,BPFI,"whole, coherent",58,16.698,16.698
+Paderborn__KI18__N09_M07_F10__2,Paderborn,tune,inner,KI18,N09_M07_F10,2,missed,,one half,29,14.712,14.788
+Paderborn__KI18__N09_M07_F10__2,Paderborn,tune,inner,KI18,N09_M07_F10,2,missed,,two halves accumulated,29,14.319,14.319
+Paderborn__KI18__N09_M07_F10__2,Paderborn,tune,inner,KI18,N09_M07_F10,2,found_alone,BPFI,"whole, coherent",58,16.95,16.95
+Paderborn__KI18__N09_M07_F10__20,Paderborn,test,inner,KI18,N09_M07_F10,20,missed,,one half,29,9.349,14.537
+Paderborn__KI18__N09_M07_F10__20,Paderborn,test,inner,KI18,N09_M07_F10,20,missed,,two halves accumulated,29,9.653,13.224
+Paderborn__KI18__N09_M07_F10__20,Paderborn,test,inner,KI18,N09_M07_F10,20,missed,,"whole, coherent",58,15.274,15.691
+Paderborn__KI18__N09_M07_F10__3,Paderborn,tune,inner,KI18,N09_M07_F10,3,missed,,one half,29,14.99,14.99
+Paderborn__KI18__N09_M07_F10__3,Paderborn,tune,inner,KI18,N09_M07_F10,3,missed,,two halves accumulated,29,13.553,13.677
+Paderborn__KI18__N09_M07_F10__3,Paderborn,tune,inner,KI18,N09_M07_F10,3,found_alone,BPFI,"whole, coherent",58,18.429,18.429
+Paderborn__KI18__N09_M07_F10__4,Paderborn,tune,inner,KI18,N09_M07_F10,4,missed,,one half,29,11.14,13.947
+Paderborn__KI18__N09_M07_F10__4,Paderborn,tune,inner,KI18,N09_M07_F10,4,missed,,two halves accumulated,29,12.204,12.667
+Paderborn__KI18__N09_M07_F10__4,Paderborn,tune,inner,KI18,N09_M07_F10,4,found_alone,BPFI,"whole, coherent",58,16.797,16.797
+Paderborn__KI18__N09_M07_F10__5,Paderborn,tune,inner,KI18,N09_M07_F10,5,missed,,one half,29,12.065,13.792
+Paderborn__KI18__N09_M07_F10__5,Paderborn,tune,inner,KI18,N09_M07_F10,5,missed,,two halves accumulated,29,10.373,11.421
+Paderborn__KI18__N09_M07_F10__5,Paderborn,tune,inner,KI18,N09_M07_F10,5,found_alone,BPFI,"whole, coherent",58,16.373,16.373
+Paderborn__KI18__N09_M07_F10__6,Paderborn,tune,inner,KI18,N09_M07_F10,6,missed,,one half,29,13.69,13.69
+Paderborn__KI18__N09_M07_F10__6,Paderborn,tune,inner,KI18,N09_M07_F10,6,missed,,two halves accumulated,29,12.635,12.689
+Paderborn__KI18__N09_M07_F10__6,Paderborn,tune,inner,KI18,N09_M07_F10,6,found_alone,BPFI,"whole, coherent",58,16.537,16.537
+Paderborn__KI18__N09_M07_F10__7,Paderborn,tune,inner,KI18,N09_M07_F10,7,missed,,one half,29,15.561,15.712
+Paderborn__KI18__N09_M07_F10__7,Paderborn,tune,inner,KI18,N09_M07_F10,7,missed,,two halves accumulated,29,14.999,15.103
+Paderborn__KI18__N09_M07_F10__7,Paderborn,tune,inner,KI18,N09_M07_F10,7,found_alone,BPFI,"whole, coherent",58,18.624,18.624
+Paderborn__KI18__N09_M07_F10__8,Paderborn,tune,inner,KI18,N09_M07_F10,8,missed,,one half,29,13.538,13.538
+Paderborn__KI18__N09_M07_F10__8,Paderborn,tune,inner,KI18,N09_M07_F10,8,missed,,two halves accumulated,29,13.241,13.241
+Paderborn__KI18__N09_M07_F10__8,Paderborn,tune,inner,KI18,N09_M07_F10,8,found_alone,BPFI,"whole, coherent",58,16.851,16.851
+Paderborn__KI18__N09_M07_F10__9,Paderborn,tune,inner,KI18,N09_M07_F10,9,found_alone,BPFI,one half,29,16.898,16.898
+Paderborn__KI18__N09_M07_F10__9,Paderborn,tune,inner,KI18,N09_M07_F10,9,missed,,two halves accumulated,29,14.603,14.603
+Paderborn__KI18__N09_M07_F10__9,Paderborn,tune,inner,KI18,N09_M07_F10,9,found_alone,BPFI,"whole, coherent",58,18.071,18.071
+Paderborn__KI18__N15_M01_F10__1,Paderborn,tune,inner,KI18,N15_M01_F10,1,found_alone,BPFI,one half,48,24.804,24.804
+Paderborn__KI18__N15_M01_F10__1,Paderborn,tune,inner,KI18,N15_M01_F10,1,found_alone,BPFI,two halves accumulated,48,24.16,24.16
+Paderborn__KI18__N15_M01_F10__1,Paderborn,tune,inner,KI18,N15_M01_F10,1,found_alone,BPFI,"whole, coherent",96,27.903,27.903
+Paderborn__KI18__N15_M01_F10__10,Paderborn,tune,inner,KI18,N15_M01_F10,10,found_alone,BPFI,one half,48,24.624,24.624
+Paderborn__KI18__N15_M01_F10__10,Paderborn,tune,inner,KI18,N15_M01_F10,10,found_alone,BPFI,two halves accumulated,48,23.794,23.794
+Paderborn__KI18__N15_M01_F10__10,Paderborn,tune,inner,KI18,N15_M01_F10,10,found_alone,BPFI,"whole, coherent",96,28.08,28.08
+Paderborn__KI18__N15_M01_F10__11,Paderborn,test,inner,KI18,N15_M01_F10,11,found_alone,BPFI,one half,48,25.747,25.747
+Paderborn__KI18__N15_M01_F10__11,Paderborn,test,inner,KI18,N15_M01_F10,11,found_alone,BPFI,two halves accumulated,48,25.659,25.659
+Paderborn__KI18__N15_M01_F10__11,Paderborn,test,inner,KI18,N15_M01_F10,11,found_alone,BPFI,"whole, coherent",96,28.567,28.567
+Paderborn__KI18__N15_M01_F10__12,Paderborn,test,inner,KI18,N15_M01_F10,12,found_alone,BPFI,one half,48,25.91,25.91
+Paderborn__KI18__N15_M01_F10__12,Paderborn,test,inner,KI18,N15_M01_F10,12,found_alone,BPFI,two halves accumulated,48,25.273,25.273
+Paderborn__KI18__N15_M01_F10__12,Paderborn,test,inner,KI18,N15_M01_F10,12,found_alone,BPFI,"whole, coherent",96,28.135,28.135
+Paderborn__KI18__N15_M01_F10__13,Paderborn,test,inner,KI18,N15_M01_F10,13,found_alone,BPFI,one half,48,25.808,25.808
+Paderborn__KI18__N15_M01_F10__13,Paderborn,test,inner,KI18,N15_M01_F10,13,found_alone,BPFI,two halves accumulated,48,24.868,24.868
+Paderborn__KI18__N15_M01_F10__13,Paderborn,test,inner,KI18,N15_M01_F10,13,found_alone,BPFI,"whole, coherent",96,28.209,28.209
+Paderborn__KI18__N15_M01_F10__14,Paderborn,test,inner,KI18,N15_M01_F10,14,found_alone,BPFI,one half,48,25.41,25.41
+Paderborn__KI18__N15_M01_F10__14,Paderborn,test,inner,KI18,N15_M01_F10,14,found_alone,BPFI,two halves accumulated,48,25.315,25.315
+Paderborn__KI18__N15_M01_F10__14,Paderborn,test,inner,KI18,N15_M01_F10,14,found_alone,BPFI,"whole, coherent",96,27.084,27.084
+Paderborn__KI18__N15_M01_F10__15,Paderborn,test,inner,KI18,N15_M01_F10,15,found_alone,BPFI,one half,48,26.341,26.341
+Paderborn__KI18__N15_M01_F10__15,Paderborn,test,inner,KI18,N15_M01_F10,15,found_alone,BPFI,two halves accumulated,48,25.295,25.295
+Paderborn__KI18__N15_M01_F10__15,Paderborn,test,inner,KI18,N15_M01_F10,15,found_alone,BPFI,"whole, coherent",96,27.582,27.582
+Paderborn__KI18__N15_M01_F10__16,Paderborn,test,inner,KI18,N15_M01_F10,16,found_alone,BPFI,one half,48,26.062,26.062
+Paderborn__KI18__N15_M01_F10__16,Paderborn,test,inner,KI18,N15_M01_F10,16,found_alone,BPFI,two halves accumulated,48,25.178,25.178
+Paderborn__KI18__N15_M01_F10__16,Paderborn,test,inner,KI18,N15_M01_F10,16,found_alone,BPFI,"whole, coherent",96,28.657,28.657
+Paderborn__KI18__N15_M01_F10__17,Paderborn,test,inner,KI18,N15_M01_F10,17,found_alone,BPFI,one half,48,26.345,26.345
+Paderborn__KI18__N15_M01_F10__17,Paderborn,test,inner,KI18,N15_M01_F10,17,found_alone,BPFI,two halves accumulated,48,25.218,25.218
+Paderborn__KI18__N15_M01_F10__17,Paderborn,test,inner,KI18,N15_M01_F10,17,found_extra,BPFO BPFI,"whole, coherent",96,28.631,28.631
+Paderborn__KI18__N15_M01_F10__18,Paderborn,test,inner,KI18,N15_M01_F10,18,found_alone,BPFI,one half,48,26.142,26.142
+Paderborn__KI18__N15_M01_F10__18,Paderborn,test,inner,KI18,N15_M01_F10,18,found_alone,BPFI,two halves accumulated,48,25.625,25.625
+Paderborn__KI18__N15_M01_F10__18,Paderborn,test,inner,KI18,N15_M01_F10,18,found_alone,BPFI,"whole, coherent",96,28.44,28.44
+Paderborn__KI18__N15_M01_F10__19,Paderborn,test,inner,KI18,N15_M01_F10,19,found_alone,BPFI,one half,48,25.113,25.113
+Paderborn__KI18__N15_M01_F10__19,Paderborn,test,inner,KI18,N15_M01_F10,19,found_alone,BPFI,two halves accumulated,48,24.578,24.578
+Paderborn__KI18__N15_M01_F10__19,Paderborn,test,inner,KI18,N15_M01_F10,19,found_extra,BPFO BPFI,"whole, coherent",96,28.293,28.293
+Paderborn__KI18__N15_M01_F10__2,Paderborn,tune,inner,KI18,N15_M01_F10,2,found_alone,BPFI,one half,48,25.794,25.794
+Paderborn__KI18__N15_M01_F10__2,Paderborn,tune,inner,KI18,N15_M01_F10,2,found_alone,BPFI,two halves accumulated,48,25.066,25.066
+Paderborn__KI18__N15_M01_F10__2,Paderborn,tune,inner,KI18,N15_M01_F10,2,found_alone,BPFI,"whole, coherent",96,28.149,28.149
+Paderborn__KI18__N15_M01_F10__20,Paderborn,test,inner,KI18,N15_M01_F10,20,found_alone,BPFI,one half,48,26.787,26.787
+Paderborn__KI18__N15_M01_F10__20,Paderborn,test,inner,KI18,N15_M01_F10,20,found_alone,BPFI,two halves accumulated,48,25.479,25.479
+Paderborn__KI18__N15_M01_F10__20,Paderborn,test,inner,KI18,N15_M01_F10,20,found_alone,BPFI,"whole, coherent",96,28.28,28.28
+Paderborn__KI18__N15_M01_F10__3,Paderborn,tune,inner,KI18,N15_M01_F10,3,found_alone,BPFI,one half,48,25.308,25.308
+Paderborn__KI18__N15_M01_F10__3,Paderborn,tune,inner,KI18,N15_M01_F10,3,found_alone,BPFI,two halves accumulated,48,24.749,24.749
+Paderborn__KI18__N15_M01_F10__3,Paderborn,tune,inner,KI18,N15_M01_F10,3,found_alone,BPFI,"whole, coherent",96,27.61,27.61
+Paderborn__KI18__N15_M01_F10__4,Paderborn,tune,inner,KI18,N15_M01_F10,4,found_alone,BPFI,one half,48,26.802,26.802
+Paderborn__KI18__N15_M01_F10__4,Paderborn,tune,inner,KI18,N15_M01_F10,4,wrong,BSF,two halves accumulated,48,25.192,25.192
+Paderborn__KI18__N15_M01_F10__4,Paderborn,tune,inner,KI18,N15_M01_F10,4,found_alone,BPFI,"whole, coherent",96,26.976,26.976
+Paderborn__KI18__N15_M01_F10__5,Paderborn,tune,inner,KI18,N15_M01_F10,5,found_alone,BPFI,one half,48,24.548,24.548
+Paderborn__KI18__N15_M01_F10__5,Paderborn,tune,inner,KI18,N15_M01_F10,5,found_alone,BPFI,two halves accumulated,48,24.114,24.114
+Paderborn__KI18__N15_M01_F10__5,Paderborn,tune,inner,KI18,N15_M01_F10,5,found_alone,BPFI,"whole, coherent",96,28.269,28.269
+Paderborn__KI18__N15_M01_F10__6,Paderborn,tune,inner,KI18,N15_M01_F10,6,found_alone,BPFI,one half,48,26.269,26.269
+Paderborn__KI18__N15_M01_F10__6,Paderborn,tune,inner,KI18,N15_M01_F10,6,found_alone,BPFI,two halves accumulated,48,24.812,24.812
+Paderborn__KI18__N15_M01_F10__6,Paderborn,tune,inner,KI18,N15_M01_F10,6,found_extra,BPFO BPFI,"whole, coherent",96,27.849,27.849
+Paderborn__KI18__N15_M01_F10__7,Paderborn,tune,inner,KI18,N15_M01_F10,7,found_alone,BPFI,one half,48,25.702,25.702
+Paderborn__KI18__N15_M01_F10__7,Paderborn,tune,inner,KI18,N15_M01_F10,7,found_alone,BPFI,two halves accumulated,48,23.848,23.848
+Paderborn__KI18__N15_M01_F10__7,Paderborn,tune,inner,KI18,N15_M01_F10,7,found_alone,BPFI,"whole, coherent",96,27.082,27.082
+Paderborn__KI18__N15_M01_F10__8,Paderborn,tune,inner,KI18,N15_M01_F10,8,found_alone,BPFI,one half,48,25.0,25.0
+Paderborn__KI18__N15_M01_F10__8,Paderborn,tune,inner,KI18,N15_M01_F10,8,found_alone,BPFI,two halves accumulated,48,24.34,24.34
+Paderborn__KI18__N15_M01_F10__8,Paderborn,tune,inner,KI18,N15_M01_F10,8,found_extra,BPFO BPFI,"whole, coherent",96,28.01,28.01
+Paderborn__KI18__N15_M01_F10__9,Paderborn,tune,inner,KI18,N15_M01_F10,9,found_alone,BPFI,one half,48,25.203,25.203
+Paderborn__KI18__N15_M01_F10__9,Paderborn,tune,inner,KI18,N15_M01_F10,9,found_alone,BPFI,two halves accumulated,48,25.796,25.796
+Paderborn__KI18__N15_M01_F10__9,Paderborn,tune,inner,KI18,N15_M01_F10,9,found_extra,BPFO BPFI,"whole, coherent",96,28.277,28.277
+Paderborn__KI18__N15_M07_F04__1,Paderborn,tune,inner,KI18,N15_M07_F04,1,found_alone,BPFI,one half,52,22.46,22.46
+Paderborn__KI18__N15_M07_F04__1,Paderborn,tune,inner,KI18,N15_M07_F04,1,found_alone,BPFI,two halves accumulated,52,21.818,21.818
+Paderborn__KI18__N15_M07_F04__1,Paderborn,tune,inner,KI18,N15_M07_F04,1,found_alone,BPFI,"whole, coherent",104,26.148,26.148
+Paderborn__KI18__N15_M07_F04__10,Paderborn,tune,inner,KI18,N15_M07_F04,10,found_alone,BPFI,one half,48,21.633,21.633
+Paderborn__KI18__N15_M07_F04__10,Paderborn,tune,inner,KI18,N15_M07_F04,10,found_alone,BPFI,two halves accumulated,48,22.623,22.623
+Paderborn__KI18__N15_M07_F04__10,Paderborn,tune,inner,KI18,N15_M07_F04,10,found_alone,BPFI,"whole, coherent",96,26.099,26.099
+Paderborn__KI18__N15_M07_F04__11,Paderborn,test,inner,KI18,N15_M07_F04,11,found_alone,BPFI,one half,48,23.234,23.234
+Paderborn__KI18__N15_M07_F04__11,Paderborn,test,inner,KI18,N15_M07_F04,11,found_alone,BPFI,two halves accumulated,48,23.185,23.185
+Paderborn__KI18__N15_M07_F04__11,Paderborn,test,inner,KI18,N15_M07_F04,11,found_alone,BPFI,"whole, coherent",96,26.069,26.069
+Paderborn__KI18__N15_M07_F04__12,Paderborn,test,inner,KI18,N15_M07_F04,12,found_alone,BPFI,one half,48,24.378,24.378
+Paderborn__KI18__N15_M07_F04__12,Paderborn,test,inner,KI18,N15_M07_F04,12,found_alone,BPFI,two halves accumulated,48,23.273,23.273
+Paderborn__KI18__N15_M07_F04__12,Paderborn,test,inner,KI18,N15_M07_F04,12,found_alone,BPFI,"whole, coherent",96,27.422,27.422
+Paderborn__KI18__N15_M07_F04__13,Paderborn,test,inner,KI18,N15_M07_F04,13,found_alone,BPFI,one half,48,23.833,23.833
+Paderborn__KI18__N15_M07_F04__13,Paderborn,test,inner,KI18,N15_M07_F04,13,found_alone,BPFI,two halves accumulated,48,23.726,23.726
+Paderborn__KI18__N15_M07_F04__13,Paderborn,test,inner,KI18,N15_M07_F04,13,found_alone,BPFI,"whole, coherent",96,26.086,26.086
+Paderborn__KI18__N15_M07_F04__14,Paderborn,test,inner,KI18,N15_M07_F04,14,found_alone,BPFI,one half,48,23.761,23.761
+Paderborn__KI18__N15_M07_F04__14,Paderborn,test,inner,KI18,N15_M07_F04,14,found_alone,BPFI,two halves accumulated,48,23.496,23.496
+Paderborn__KI18__N15_M07_F04__14,Paderborn,test,inner,KI18,N15_M07_F04,14,found_alone,BPFI,"whole, coherent",96,27.01,27.01
+Paderborn__KI18__N15_M07_F04__15,Paderborn,test,inner,KI18,N15_M07_F04,15,found_alone,BPFI,one half,48,24.353,24.353
+Paderborn__KI18__N15_M07_F04__15,Paderborn,test,inner,KI18,N15_M07_F04,15,found_alone,BPFI,two halves accumulated,48,22.554,22.554
+Paderborn__KI18__N15_M07_F04__15,Paderborn,test,inner,KI18,N15_M07_F04,15,found_alone,BPFI,"whole, coherent",96,26.087,26.087
+Paderborn__KI18__N15_M07_F04__16,Paderborn,test,inner,KI18,N15_M07_F04,16,found_alone,BPFI,one half,48,22.998,22.998
+Paderborn__KI18__N15_M07_F04__16,Paderborn,test,inner,KI18,N15_M07_F04,16,found_alone,BPFI,two halves accumulated,48,23.082,23.082
+Paderborn__KI18__N15_M07_F04__16,Paderborn,test,inner,KI18,N15_M07_F04,16,found_alone,BPFI,"whole, coherent",96,27.174,27.174
+Paderborn__KI18__N15_M07_F04__17,Paderborn,test,inner,KI18,N15_M07_F04,17,found_alone,BPFI,one half,48,22.422,22.422
+Paderborn__KI18__N15_M07_F04__17,Paderborn,test,inner,KI18,N15_M07_F04,17,found_alone,BPFI,two halves accumulated,48,22.531,22.531
+Paderborn__KI18__N15_M07_F04__17,Paderborn,test,inner,KI18,N15_M07_F04,17,found_alone,BPFI,"whole, coherent",96,26.662,26.662
+Paderborn__KI18__N15_M07_F04__18,Paderborn,test,inner,KI18,N15_M07_F04,18,found_alone,BPFI,one half,48,23.103,23.103
+Paderborn__KI18__N15_M07_F04__18,Paderborn,test,inner,KI18,N15_M07_F04,18,found_alone,BPFI,two halves accumulated,48,22.639,22.639
+Paderborn__KI18__N15_M07_F04__18,Paderborn,test,inner,KI18,N15_M07_F04,18,found_alone,BPFI,"whole, coherent",96,26.526,26.526
+Paderborn__KI18__N15_M07_F04__19,Paderborn,test,inner,KI18,N15_M07_F04,19,found_alone,BPFI,one half,49,24.24,24.24
+Paderborn__KI18__N15_M07_F04__19,Paderborn,test,inner,KI18,N15_M07_F04,19,found_alone,BPFI,two halves accumulated,49,23.441,23.441
+Paderborn__KI18__N15_M07_F04__19,Paderborn,test,inner,KI18,N15_M07_F04,19,found_alone,BPFI,"whole, coherent",98,28.162,28.162
+Paderborn__KI18__N15_M07_F04__2,Paderborn,tune,inner,KI18,N15_M07_F04,2,found_alone,BPFI,one half,48,24.739,24.739
+Paderborn__KI18__N15_M07_F04__2,Paderborn,tune,inner,KI18,N15_M07_F04,2,found_alone,BPFI,two halves accumulated,48,22.921,22.921
+Paderborn__KI18__N15_M07_F04__2,Paderborn,tune,inner,KI18,N15_M07_F04,2,found_alone,BPFI,"whole, coherent",96,25.999,25.999
+Paderborn__KI18__N15_M07_F04__20,Paderborn,test,inner,KI18,N15_M07_F04,20,found_alone,BPFI,one half,48,25.053,25.053
+Paderborn__KI18__N15_M07_F04__20,Paderborn,test,inner,KI18,N15_M07_F04,20,found_alone,BPFI,two halves accumulated,48,23.888,23.888
+Paderborn__KI18__N15_M07_F04__20,Paderborn,test,inner,KI18,N15_M07_F04,20,found_alone,BPFI,"whole, coherent",96,27.258,27.258
+Paderborn__KI18__N15_M07_F04__3,Paderborn,tune,inner,KI18,N15_M07_F04,3,found_alone,BPFI,one half,48,24.732,24.732
+Paderborn__KI18__N15_M07_F04__3,Paderborn,tune,inner,KI18,N15_M07_F04,3,found_alone,BPFI,two halves accumulated,48,23.474,23.474
+Paderborn__KI18__N15_M07_F04__3,Paderborn,tune,inner,KI18,N15_M07_F04,3,found_alone,BPFI,"whole, coherent",96,27.087,27.087
+Paderborn__KI18__N15_M07_F04__4,Paderborn,tune,inner,KI18,N15_M07_F04,4,found_alone,BPFI,one half,48,23.184,23.184
+Paderborn__KI18__N15_M07_F04__4,Paderborn,tune,inner,KI18,N15_M07_F04,4,found_alone,BPFI,two halves accumulated,48,21.906,21.906
+Paderborn__KI18__N15_M07_F04__4,Paderborn,tune,inner,KI18,N15_M07_F04,4,found_alone,BPFI,"whole, coherent",96,25.479,25.479
+Paderborn__KI18__N15_M07_F04__5,Paderborn,tune,inner,KI18,N15_M07_F04,5,found_alone,BPFI,one half,48,23.14,23.14
+Paderborn__KI18__N15_M07_F04__5,Paderborn,tune,inner,KI18,N15_M07_F04,5,found_alone,BPFI,two halves accumulated,48,22.171,22.171
+Paderborn__KI18__N15_M07_F04__5,Paderborn,tune,inner,KI18,N15_M07_F04,5,found_alone,BPFI,"whole, coherent",96,26.449,26.449
+Paderborn__KI18__N15_M07_F04__6,Paderborn,tune,inner,KI18,N15_M07_F04,6,found_alone,BPFI,one half,48,23.597,23.597
+Paderborn__KI18__N15_M07_F04__6,Paderborn,tune,inner,KI18,N15_M07_F04,6,found_alone,BPFI,two halves accumulated,48,22.93,22.93
+Paderborn__KI18__N15_M07_F04__6,Paderborn,tune,inner,KI18,N15_M07_F04,6,found_alone,BPFI,"whole, coherent",96,26.854,26.854
+Paderborn__KI18__N15_M07_F04__7,Paderborn,tune,inner,KI18,N15_M07_F04,7,found_alone,BPFI,one half,48,24.01,24.01
+Paderborn__KI18__N15_M07_F04__7,Paderborn,tune,inner,KI18,N15_M07_F04,7,found_alone,BPFI,two halves accumulated,48,23.12,23.12
+Paderborn__KI18__N15_M07_F04__7,Paderborn,tune,inner,KI18,N15_M07_F04,7,found_alone,BPFI,"whole, coherent",96,27.19,27.19
+Paderborn__KI18__N15_M07_F04__8,Paderborn,tune,inner,KI18,N15_M07_F04,8,found_alone,BPFI,one half,48,24.649,24.649
+Paderborn__KI18__N15_M07_F04__8,Paderborn,tune,inner,KI18,N15_M07_F04,8,found_alone,BPFI,two halves accumulated,48,23.156,23.156
+Paderborn__KI18__N15_M07_F04__8,Paderborn,tune,inner,KI18,N15_M07_F04,8,found_alone,BPFI,"whole, coherent",96,26.623,26.623
+Paderborn__KI18__N15_M07_F04__9,Paderborn,tune,inner,KI18,N15_M07_F04,9,found_alone,BPFI,one half,48,23.152,23.152
+Paderborn__KI18__N15_M07_F04__9,Paderborn,tune,inner,KI18,N15_M07_F04,9,found_alone,BPFI,two halves accumulated,48,22.66,22.66
+Paderborn__KI18__N15_M07_F04__9,Paderborn,tune,inner,KI18,N15_M07_F04,9,found_alone,BPFI,"whole, coherent",96,27.027,27.027
+Paderborn__KI18__N15_M07_F10__1,Paderborn,tune,inner,KI18,N15_M07_F10,1,found_alone,BPFI,one half,48,26.17,26.17
+Paderborn__KI18__N15_M07_F10__1,Paderborn,tune,inner,KI18,N15_M07_F10,1,found_alone,BPFI,two halves accumulated,48,24.829,24.829
+Paderborn__KI18__N15_M07_F10__1,Paderborn,tune,inner,KI18,N15_M07_F10,1,found_alone,BPFI,"whole, coherent",96,27.742,27.742
+Paderborn__KI18__N15_M07_F10__10,Paderborn,tune,inner,KI18,N15_M07_F10,10,found_alone,BPFI,one half,48,25.051,25.051
+Paderborn__KI18__N15_M07_F10__10,Paderborn,tune,inner,KI18,N15_M07_F10,10,found_alone,BPFI,two halves accumulated,48,23.988,23.988
+Paderborn__KI18__N15_M07_F10__10,Paderborn,tune,inner,KI18,N15_M07_F10,10,found_extra,BPFO BPFI,"whole, coherent",96,27.899,27.899
+Paderborn__KI18__N15_M07_F10__11,Paderborn,test,inner,KI18,N15_M07_F10,11,found_alone,BPFI,one half,48,25.766,25.766
+Paderborn__KI18__N15_M07_F10__11,Paderborn,test,inner,KI18,N15_M07_F10,11,found_alone,BPFI,two halves accumulated,48,24.32,24.32
+Paderborn__KI18__N15_M07_F10__11,Paderborn,test,inner,KI18,N15_M07_F10,11,found_alone,BPFI,"whole, coherent",96,28.496,28.496
+Paderborn__KI18__N15_M07_F10__12,Paderborn,test,inner,KI18,N15_M07_F10,12,found_alone,BPFI,one half,48,25.479,25.479
+Paderborn__KI18__N15_M07_F10__12,Paderborn,test,inner,KI18,N15_M07_F10,12,wrong,BSF,two halves accumulated,48,25.077,25.077
+Paderborn__KI18__N15_M07_F10__12,Paderborn,test,inner,KI18,N15_M07_F10,12,found_alone,BPFI,"whole, coherent",96,27.798,27.798
+Paderborn__KI18__N15_M07_F10__13,Paderborn,test,inner,KI18,N15_M07_F10,13,found_alone,BPFI,one half,48,25.042,25.042
+Paderborn__KI18__N15_M07_F10__13,Paderborn,test,inner,KI18,N15_M07_F10,13,found_alone,BPFI,two halves accumulated,48,24.634,24.634
+Paderborn__KI18__N15_M07_F10__13,Paderborn,test,inner,KI18,N15_M07_F10,13,found_alone,BPFI,"whole, coherent",96,28.562,28.562
+Paderborn__KI18__N15_M07_F10__14,Paderborn,test,inner,KI18,N15_M07_F10,14,found_alone,BPFI,one half,48,26.576,26.576
+Paderborn__KI18__N15_M07_F10__14,Paderborn,test,inner,KI18,N15_M07_F10,14,found_alone,BPFI,two halves accumulated,48,25.118,25.118
+Paderborn__KI18__N15_M07_F10__14,Paderborn,test,inner,KI18,N15_M07_F10,14,found_alone,BPFI,"whole, coherent",96,28.575,28.575
+Paderborn__KI18__N15_M07_F10__15,Paderborn,test,inner,KI18,N15_M07_F10,15,found_alone,BPFI,one half,48,25.877,25.877
+Paderborn__KI18__N15_M07_F10__15,Paderborn,test,inner,KI18,N15_M07_F10,15,found_alone,BPFI,two halves accumulated,48,24.65,24.65
+Paderborn__KI18__N15_M07_F10__15,Paderborn,test,inner,KI18,N15_M07_F10,15,found_alone,BPFI,"whole, coherent",96,28.467,28.467
+Paderborn__KI18__N15_M07_F10__16,Paderborn,test,inner,KI18,N15_M07_F10,16,found_alone,BPFI,one half,48,24.598,24.598
+Paderborn__KI18__N15_M07_F10__16,Paderborn,test,inner,KI18,N15_M07_F10,16,found_alone,BPFI,two halves accumulated,48,23.585,23.585
+Paderborn__KI18__N15_M07_F10__16,Paderborn,test,inner,KI18,N15_M07_F10,16,found_extra,BPFO BPFI,"whole, coherent",96,28.456,28.456
+Paderborn__KI18__N15_M07_F10__17,Paderborn,test,inner,KI18,N15_M07_F10,17,found_alone,BPFI,one half,48,25.954,25.954
+Paderborn__KI18__N15_M07_F10__17,Paderborn,test,inner,KI18,N15_M07_F10,17,found_alone,BPFI,two halves accumulated,48,25.281,25.281
+Paderborn__KI18__N15_M07_F10__17,Paderborn,test,inner,KI18,N15_M07_F10,17,found_extra,BPFO BPFI,"whole, coherent",96,27.808,27.808
+Paderborn__KI18__N15_M07_F10__18,Paderborn,test,inner,KI18,N15_M07_F10,18,found_alone,BPFI,one half,48,24.927,24.927
+Paderborn__KI18__N15_M07_F10__18,Paderborn,test,inner,KI18,N15_M07_F10,18,found_alone,BPFI,two halves accumulated,48,24.016,24.016
+Paderborn__KI18__N15_M07_F10__18,Paderborn,test,inner,KI18,N15_M07_F10,18,found_extra,BPFO BPFI,"whole, coherent",96,27.542,27.542
+Paderborn__KI18__N15_M07_F10__19,Paderborn,test,inner,KI18,N15_M07_F10,19,wrong,BSF,one half,48,24.954,25.362
+Paderborn__KI18__N15_M07_F10__19,Paderborn,test,inner,KI18,N15_M07_F10,19,found_alone,BPFI,two halves accumulated,48,24.387,24.387
+Paderborn__KI18__N15_M07_F10__19,Paderborn,test,inner,KI18,N15_M07_F10,19,found_alone,BPFI,"whole, coherent",96,28.941,28.941
+Paderborn__KI18__N15_M07_F10__2,Paderborn,tune,inner,KI18,N15_M07_F10,2,found_alone,BPFI,one half,48,25.276,25.276
+Paderborn__KI18__N15_M07_F10__2,Paderborn,tune,inner,KI18,N15_M07_F10,2,found_alone,BPFI,two halves accumulated,48,24.199,24.199
+Paderborn__KI18__N15_M07_F10__2,Paderborn,tune,inner,KI18,N15_M07_F10,2,found_extra,BPFO BPFI,"whole, coherent",96,27.972,27.972
+Paderborn__KI18__N15_M07_F10__20,Paderborn,test,inner,KI18,N15_M07_F10,20,found_alone,BPFI,one half,48,25.833,25.833
+Paderborn__KI18__N15_M07_F10__20,Paderborn,test,inner,KI18,N15_M07_F10,20,found_alone,BPFI,two halves accumulated,48,25.35,25.35
+Paderborn__KI18__N15_M07_F10__20,Paderborn,test,inner,KI18,N15_M07_F10,20,found_alone,BPFI,"whole, coherent",96,28.564,28.564
+Paderborn__KI18__N15_M07_F10__3,Paderborn,tune,inner,KI18,N15_M07_F10,3,found_alone,BPFI,one half,48,25.614,25.614
+Paderborn__KI18__N15_M07_F10__3,Paderborn,tune,inner,KI18,N15_M07_F10,3,found_alone,BPFI,two halves accumulated,48,24.663,24.663
+Paderborn__KI18__N15_M07_F10__3,Paderborn,tune,inner,KI18,N15_M07_F10,3,found_alone,BPFI,"whole, coherent",96,29.328,29.328
+Paderborn__KI18__N15_M07_F10__4,Paderborn,tune,inner,KI18,N15_M07_F10,4,found_alone,BPFI,one half,48,26.433,26.433
+Paderborn__KI18__N15_M07_F10__4,Paderborn,tune,inner,KI18,N15_M07_F10,4,found_alone,BPFI,two halves accumulated,48,25.82,25.82
+Paderborn__KI18__N15_M07_F10__4,Paderborn,tune,inner,KI18,N15_M07_F10,4,found_extra,BPFO BPFI,"whole, coherent",96,28.128,28.128
+Paderborn__KI18__N15_M07_F10__5,Paderborn,tune,inner,KI18,N15_M07_F10,5,found_alone,BPFI,one half,48,26.359,26.359
+Paderborn__KI18__N15_M07_F10__5,Paderborn,tune,inner,KI18,N15_M07_F10,5,found_alone,BPFI,two halves accumulated,48,25.483,25.483
+Paderborn__KI18__N15_M07_F10__5,Paderborn,tune,inner,KI18,N15_M07_F10,5,found_alone,BPFI,"whole, coherent",96,28.721,28.721
+Paderborn__KI18__N15_M07_F10__6,Paderborn,tune,inner,KI18,N15_M07_F10,6,found_alone,BPFI,one half,48,26.288,26.288
+Paderborn__KI18__N15_M07_F10__6,Paderborn,tune,inner,KI18,N15_M07_F10,6,found_alone,BPFI,two halves accumulated,48,25.26,25.26
+Paderborn__KI18__N15_M07_F10__6,Paderborn,tune,inner,KI18,N15_M07_F10,6,found_alone,BPFI,"whole, coherent",96,28.959,28.959
+Paderborn__KI18__N15_M07_F10__7,Paderborn,tune,inner,KI18,N15_M07_F10,7,found_alone,BPFI,one half,48,26.573,26.573
+Paderborn__KI18__N15_M07_F10__7,Paderborn,tune,inner,KI18,N15_M07_F10,7,found_alone,BPFI,two halves accumulated,48,25.764,25.764
+Paderborn__KI18__N15_M07_F10__7,Paderborn,tune,inner,KI18,N15_M07_F10,7,found_extra,BPFO BPFI,"whole, coherent",96,28.448,28.448
+Paderborn__KI18__N15_M07_F10__8,Paderborn,tune,inner,KI18,N15_M07_F10,8,found_alone,BPFI,one half,48,24.512,24.512
+Paderborn__KI18__N15_M07_F10__8,Paderborn,tune,inner,KI18,N15_M07_F10,8,found_alone,BPFI,two halves accumulated,48,24.358,24.358
+Paderborn__KI18__N15_M07_F10__8,Paderborn,tune,inner,KI18,N15_M07_F10,8,found_extra,BPFO BPFI,"whole, coherent",96,27.597,27.597
+Paderborn__KI18__N15_M07_F10__9,Paderborn,tune,inner,KI18,N15_M07_F10,9,found_alone,BPFI,one half,48,25.395,25.395
+Paderborn__KI18__N15_M07_F10__9,Paderborn,tune,inner,KI18,N15_M07_F10,9,found_alone,BPFI,two halves accumulated,48,24.078,24.078
+Paderborn__KI18__N15_M07_F10__9,Paderborn,tune,inner,KI18,N15_M07_F10,9,found_alone,BPFI,"whole, coherent",96,28.604,28.604
+UORED__B_11__developing__1,UORED,tune,ball,B_11,developing,1,found_extra,BPFO BPFI BSF,one half,140,17.133,20.27
+UORED__B_11__developing__1,UORED,tune,ball,B_11,developing,1,wrong,BPFO BPFI,two halves accumulated,140,15.82,19.163
+UORED__B_11__developing__1,UORED,tune,ball,B_11,developing,1,found_extra,BPFO BPFI BSF,"whole, coherent",280,21.217,23.865
+UORED__B_11__faulty__2,UORED,tune,ball,B_11,faulty,2,wrong,BPFO BPFI,one half,140,15.789,20.311
+UORED__B_11__faulty__2,UORED,tune,ball,B_11,faulty,2,wrong,BPFO,two halves accumulated,140,13.663,16.405
+UORED__B_11__faulty__2,UORED,tune,ball,B_11,faulty,2,found_extra,BPFO BPFI BSF,"whole, coherent",280,16.857,19.173
+UORED__B_12__developing__1,UORED,tune,ball,B_12,developing,1,missed,,one half,141,11.121,15.408
+UORED__B_12__developing__1,UORED,tune,ball,B_12,developing,1,missed,,two halves accumulated,141,9.91,14.444
+UORED__B_12__developing__1,UORED,tune,ball,B_12,developing,1,wrong,BPFI,"whole, coherent",282,14.915,17.474
+UORED__B_12__faulty__2,UORED,tune,ball,B_12,faulty,2,found_alone,BSF,one half,141,16.23,16.23
+UORED__B_12__faulty__2,UORED,tune,ball,B_12,faulty,2,missed,,two halves accumulated,141,13.782,13.782
+UORED__B_12__faulty__2,UORED,tune,ball,B_12,faulty,2,found_alone,BSF,"whole, coherent",282,17.174,17.174
+UORED__B_13__developing__1,UORED,tune,ball,B_13,developing,1,missed,,one half,142,14.987,14.987
+UORED__B_13__developing__1,UORED,tune,ball,B_13,developing,1,missed,,two halves accumulated,142,15.345,15.587
+UORED__B_13__developing__1,UORED,tune,ball,B_13,developing,1,found_extra,BPFO BSF,"whole, coherent",284,19.831,19.831
+UORED__B_13__faulty__2,UORED,tune,ball,B_13,faulty,2,found_extra,BPFO BSF,one half,142,17.199,17.741
+UORED__B_13__faulty__2,UORED,tune,ball,B_13,faulty,2,found_extra,BPFO BSF,two halves accumulated,142,17.343,18.309
+UORED__B_13__faulty__2,UORED,tune,ball,B_13,faulty,2,found_extra,BPFO BSF,"whole, coherent",284,20.968,20.968
+UORED__B_14__developing__1,UORED,test,ball,B_14,developing,1,found_extra,BPFI BSF,one half,143,17.953,19.435
+UORED__B_14__developing__1,UORED,test,ball,B_14,developing,1,missed,,two halves accumulated,143,14.727,15.444
+UORED__B_14__developing__1,UORED,test,ball,B_14,developing,1,found_extra,BPFI BSF,"whole, coherent",286,20.259,20.259
+UORED__B_14__faulty__2,UORED,test,ball,B_14,faulty,2,missed,,one half,143,13.307,13.307
+UORED__B_14__faulty__2,UORED,test,ball,B_14,faulty,2,missed,,two halves accumulated,143,12.019,12.019
+UORED__B_14__faulty__2,UORED,test,ball,B_14,faulty,2,wrong,FTF,"whole, coherent",286,17.391,17.391
+UORED__B_15__developing__1,UORED,test,ball,B_15,developing,1,missed,,one half,141,12.148,12.148
+UORED__B_15__developing__1,UORED,test,ball,B_15,developing,1,missed,,two halves accumulated,141,12.241,12.241
+UORED__B_15__developing__1,UORED,test,ball,B_15,developing,1,found_alone,BSF,"whole, coherent",282,18.046,18.046
+UORED__B_15__faulty__2,UORED,test,ball,B_15,faulty,2,missed,,one half,142,10.705,10.913
+UORED__B_15__faulty__2,UORED,test,ball,B_15,faulty,2,missed,,two halves accumulated,142,8.763,8.763
+UORED__B_15__faulty__2,UORED,test,ball,B_15,faulty,2,missed,,"whole, coherent",284,12.175,12.698
+UORED__C_16__developing__1,UORED,tune,cage,C_16,developing,1,wrong,BSF,one half,146,7.748,17.798
+UORED__C_16__developing__1,UORED,tune,cage,C_16,developing,1,missed,,two halves accumulated,146,4.568,15.688
+UORED__C_16__developing__1,UORED,tune,cage,C_16,developing,1,wrong,BSF,"whole, coherent",292,9.532,19.072
+UORED__C_16__faulty__2,UORED,tune,cage,C_16,faulty,2,missed,,one half,140,4.779,9.68
+UORED__C_16__faulty__2,UORED,tune,cage,C_16,faulty,2,missed,,two halves accumulated,140,2.71,6.984
+UORED__C_16__faulty__2,UORED,tune,cage,C_16,faulty,2,missed,,"whole, coherent",280,6.013,10.762
+UORED__C_17__developing__1,UORED,tune,cage,C_17,developing,1,missed,,one half,148,1.295,15.23
+UORED__C_17__developing__1,UORED,tune,cage,C_17,developing,1,missed,,two halves accumulated,148,0.0,12.497
+UORED__C_17__developing__1,UORED,tune,cage,C_17,developing,1,missed,,"whole, coherent",296,6.72,14.848
+UORED__C_17__faulty__2,UORED,tune,cage,C_17,faulty,2,missed,,one half,142,0.0,9.109
+UORED__C_17__faulty__2,UORED,tune,cage,C_17,faulty,2,missed,,two halves accumulated,142,0.0,8.357
+UORED__C_17__faulty__2,UORED,tune,cage,C_17,faulty,2,missed,,"whole, coherent",284,0.021,11.541
+UORED__C_18__developing__1,UORED,tune,cage,C_18,developing,1,missed,,one half,146,0.916,13.081
+UORED__C_18__developing__1,UORED,tune,cage,C_18,developing,1,missed,,two halves accumulated,146,0.0,12.525
+UORED__C_18__developing__1,UORED,tune,cage,C_18,developing,1,wrong,BSF,"whole, coherent",292,0.0,17.265
+UORED__C_18__faulty__2,UORED,tune,cage,C_18,faulty,2,wrong,BSF,one half,146,3.139,23.778
+UORED__C_18__faulty__2,UORED,tune,cage,C_18,faulty,2,wrong,BSF,two halves accumulated,146,0.966,22.657
+UORED__C_18__faulty__2,UORED,tune,cage,C_18,faulty,2,wrong,BSF,"whole, coherent",292,5.752,25.486
+UORED__C_19__developing__1,UORED,test,cage,C_19,developing,1,missed,,one half,147,6.957,12.694
+UORED__C_19__developing__1,UORED,test,cage,C_19,developing,1,missed,,two halves accumulated,147,3.776,10.035
+UORED__C_19__developing__1,UORED,test,cage,C_19,developing,1,missed,,"whole, coherent",294,1.499,14.877
+UORED__C_19__faulty__2,UORED,test,cage,C_19,faulty,2,missed,,one half,147,2.794,11.805
+UORED__C_19__faulty__2,UORED,test,cage,C_19,faulty,2,missed,,two halves accumulated,147,2.522,9.728
+UORED__C_19__faulty__2,UORED,test,cage,C_19,faulty,2,missed,,"whole, coherent",294,6.348,13.889
+UORED__C_20__developing__1,UORED,test,cage,C_20,developing,1,wrong,BPFO BSF,one half,146,22.746,22.746
+UORED__C_20__developing__1,UORED,test,cage,C_20,developing,1,wrong,BPFO BSF,two halves accumulated,146,22.513,22.513
+UORED__C_20__developing__1,UORED,test,cage,C_20,developing,1,found_extra,BPFO FTF,"whole, coherent",292,26.14,26.14
+UORED__C_20__faulty__2,UORED,test,cage,C_20,faulty,2,missed,,one half,145,0.08,23.024
+UORED__C_20__faulty__2,UORED,test,cage,C_20,faulty,2,missed,,two halves accumulated,145,5.429,21.83
+UORED__C_20__faulty__2,UORED,test,cage,C_20,faulty,2,missed,,"whole, coherent",290,9.551,25.774
+UORED__H_10__healthy__0,UORED,test,healthy,H_10,healthy,0,false,BPFO BPFI,one half,148,,27.376
+UORED__H_10__healthy__0,UORED,test,healthy,H_10,healthy,0,false,BPFO BPFI,two halves accumulated,148,,27.244
+UORED__H_10__healthy__0,UORED,test,healthy,H_10,healthy,0,false,BPFO BPFI BSF,"whole, coherent",296,,31.115
+UORED__H_11__healthy__0,UORED,tune,healthy,H_11,healthy,0,false,BPFO,one half,140,,16.304
+UORED__H_11__healthy__0,UORED,tune,healthy,H_11,healthy,0,quiet,,two halves accumulated,140,,15.092
+UORED__H_11__healthy__0,UORED,tune,healthy,H_11,healthy,0,false,BPFO,"whole, coherent",280,,19.422
+UORED__H_12__healthy__0,UORED,tune,healthy,H_12,healthy,0,false,BPFO BSF,one half,141,,19.69
+UORED__H_12__healthy__0,UORED,tune,healthy,H_12,healthy,0,false,BPFO BSF,two halves accumulated,141,,19.754
+UORED__H_12__healthy__0,UORED,tune,healthy,H_12,healthy,0,false,BPFO BPFI BSF,"whole, coherent",282,,24.474
+UORED__H_13__healthy__0,UORED,tune,healthy,H_13,healthy,0,quiet,,one half,142,,12.886
+UORED__H_13__healthy__0,UORED,tune,healthy,H_13,healthy,0,quiet,,two halves accumulated,142,,12.844
+UORED__H_13__healthy__0,UORED,tune,healthy,H_13,healthy,0,false,BSF,"whole, coherent",284,,16.02
+UORED__H_14__healthy__0,UORED,test,healthy,H_14,healthy,0,false,BPFO,one half,143,,21.661
+UORED__H_14__healthy__0,UORED,test,healthy,H_14,healthy,0,false,BPFO,two halves accumulated,143,,20.745
+UORED__H_14__healthy__0,UORED,test,healthy,H_14,healthy,0,false,BPFO,"whole, coherent",286,,23.904
+UORED__H_15__healthy__0,UORED,test,healthy,H_15,healthy,0,false,BPFO BSF,one half,141,,21.871
+UORED__H_15__healthy__0,UORED,test,healthy,H_15,healthy,0,false,BPFO BSF,two halves accumulated,141,,20.773
+UORED__H_15__healthy__0,UORED,test,healthy,H_15,healthy,0,false,BPFO BPFI BSF,"whole, coherent",282,,26.013
+UORED__H_16__healthy__0,UORED,tune,healthy,H_16,healthy,0,quiet,,one half,146,,15.129
+UORED__H_16__healthy__0,UORED,tune,healthy,H_16,healthy,0,quiet,,two halves accumulated,146,,14.816
+UORED__H_16__healthy__0,UORED,tune,healthy,H_16,healthy,0,false,BSF,"whole, coherent",292,,17.586
+UORED__H_17__healthy__0,UORED,tune,healthy,H_17,healthy,0,false,BSF,one half,148,,27.638
+UORED__H_17__healthy__0,UORED,tune,healthy,H_17,healthy,0,false,BSF,two halves accumulated,148,,26.656
+UORED__H_17__healthy__0,UORED,tune,healthy,H_17,healthy,0,false,BSF,"whole, coherent",296,,31.138
+UORED__H_18__healthy__0,UORED,tune,healthy,H_18,healthy,0,false,BSF,one half,146,,19.708
+UORED__H_18__healthy__0,UORED,tune,healthy,H_18,healthy,0,false,BSF,two halves accumulated,146,,19.79
+UORED__H_18__healthy__0,UORED,tune,healthy,H_18,healthy,0,false,BSF,"whole, coherent",292,,24.709
+UORED__H_19__healthy__0,UORED,test,healthy,H_19,healthy,0,false,BSF,one half,147,,21.617
+UORED__H_19__healthy__0,UORED,test,healthy,H_19,healthy,0,false,BSF,two halves accumulated,147,,21.544
+UORED__H_19__healthy__0,UORED,test,healthy,H_19,healthy,0,false,BSF,"whole, coherent",294,,27.177
+UORED__H_1__healthy__0,UORED,tune,healthy,H_1,healthy,0,false,BPFO BSF,one half,150,,21.365
+UORED__H_1__healthy__0,UORED,tune,healthy,H_1,healthy,0,false,BPFO BSF,two halves accumulated,150,,21.186
+UORED__H_1__healthy__0,UORED,tune,healthy,H_1,healthy,0,false,BPFO BSF,"whole, coherent",300,,26.255
+UORED__H_20__healthy__0,UORED,test,healthy,H_20,healthy,0,false,BPFI,one half,146,,18.878
+UORED__H_20__healthy__0,UORED,test,healthy,H_20,healthy,0,false,BPFI,two halves accumulated,146,,19.102
+UORED__H_20__healthy__0,UORED,test,healthy,H_20,healthy,0,false,BPFO BPFI FTF,"whole, coherent",292,,22.711
+UORED__H_2__healthy__0,UORED,tune,healthy,H_2,healthy,0,false,BPFO,one half,148,,23.071
+UORED__H_2__healthy__0,UORED,tune,healthy,H_2,healthy,0,false,BPFO,two halves accumulated,148,,23.007
+UORED__H_2__healthy__0,UORED,tune,healthy,H_2,healthy,0,false,BPFO BPFI BSF,"whole, coherent",296,,27.257
+UORED__H_3__healthy__0,UORED,tune,healthy,H_3,healthy,0,false,BPFI BSF,one half,147,,23.034
+UORED__H_3__healthy__0,UORED,tune,healthy,H_3,healthy,0,false,BPFI BSF,two halves accumulated,147,,22.8
+UORED__H_3__healthy__0,UORED,tune,healthy,H_3,healthy,0,false,BPFO BPFI BSF,"whole, coherent",294,,27.013
+UORED__H_4__healthy__0,UORED,test,healthy,H_4,healthy,0,false,BPFO BPFI BSF,one half,147,,24.284
+UORED__H_4__healthy__0,UORED,test,healthy,H_4,healthy,0,false,BPFO BPFI BSF,two halves accumulated,147,,23.108
+UORED__H_4__healthy__0,UORED,test,healthy,H_4,healthy,0,false,BPFO BPFI BSF FTF,"whole, coherent",294,,28.705
+UORED__H_5__healthy__0,UORED,test,healthy,H_5,healthy,0,false,BPFO,one half,148,,20.09
+UORED__H_5__healthy__0,UORED,test,healthy,H_5,healthy,0,false,BPFO,two halves accumulated,148,,19.665
+UORED__H_5__healthy__0,UORED,test,healthy,H_5,healthy,0,false,BPFO BSF,"whole, coherent",296,,24.384
+UORED__H_6__healthy__0,UORED,tune,healthy,H_6,healthy,0,false,BPFO BPFI BSF FTF,one half,149,,19.091
+UORED__H_6__healthy__0,UORED,tune,healthy,H_6,healthy,0,false,BPFO BPFI BSF FTF,two halves accumulated,149,,19.045
+UORED__H_6__healthy__0,UORED,tune,healthy,H_6,healthy,0,false,BPFO BPFI BSF FTF,"whole, coherent",298,,22.249
+UORED__H_7__healthy__0,UORED,tune,healthy,H_7,healthy,0,quiet,,one half,155,,11.273
+UORED__H_7__healthy__0,UORED,tune,healthy,H_7,healthy,0,quiet,,two halves accumulated,155,,11.245
+UORED__H_7__healthy__0,UORED,tune,healthy,H_7,healthy,0,false,BPFI BSF,"whole, coherent",310,,16.472
+UORED__H_8__healthy__0,UORED,tune,healthy,H_8,healthy,0,quiet,,one half,160,,9.799
+UORED__H_8__healthy__0,UORED,tune,healthy,H_8,healthy,0,quiet,,two halves accumulated,160,,7.543
+UORED__H_8__healthy__0,UORED,tune,healthy,H_8,healthy,0,quiet,,"whole, coherent",320,,10.444
+UORED__H_9__healthy__0,UORED,test,healthy,H_9,healthy,0,false,BPFI BSF,one half,148,,33.871
+UORED__H_9__healthy__0,UORED,test,healthy,H_9,healthy,0,false,BPFI BSF,two halves accumulated,148,,33.147
+UORED__H_9__healthy__0,UORED,test,healthy,H_9,healthy,0,false,BPFI BSF,"whole, coherent",296,,35.912
+UORED__I_1__developing__1,UORED,tune,inner,I_1,developing,1,found_extra,BPFI BSF,one half,150,30.047,30.047
+UORED__I_1__developing__1,UORED,tune,inner,I_1,developing,1,found_extra,BPFI BSF,two halves accumulated,150,26.815,29.544
+UORED__I_1__developing__1,UORED,tune,inner,I_1,developing,1,found_extra,BPFI BSF,"whole, coherent",300,30.763,32.252
+UORED__I_1__faulty__2,UORED,tune,inner,I_1,faulty,2,found_extra,BPFO BPFI BSF,one half,150,24.582,24.582
+UORED__I_1__faulty__2,UORED,tune,inner,I_1,faulty,2,found_extra,BPFO BPFI BSF,two halves accumulated,150,23.72,23.819
+UORED__I_1__faulty__2,UORED,tune,inner,I_1,faulty,2,found_extra,BPFI BSF,"whole, coherent",300,27.057,27.485
+UORED__I_2__developing__1,UORED,tune,inner,I_2,developing,1,found_extra,BPFI BSF,one half,148,22.51,28.303
+UORED__I_2__developing__1,UORED,tune,inner,I_2,developing,1,found_extra,BPFI BSF,two halves accumulated,148,21.041,27.785
+UORED__I_2__developing__1,UORED,tune,inner,I_2,developing,1,found_extra,BPFO BPFI BSF,"whole, coherent",296,23.837,31.487
+UORED__I_2__faulty__2,UORED,tune,inner,I_2,faulty,2,wrong,BSF,one half,147,13.279,27.43
+UORED__I_2__faulty__2,UORED,tune,inner,I_2,faulty,2,wrong,BSF,two halves accumulated,147,11.668,25.859
+UORED__I_2__faulty__2,UORED,tune,inner,I_2,faulty,2,found_extra,BPFI BSF,"whole, coherent",294,17.447,29.237
+UORED__I_3__developing__1,UORED,tune,inner,I_3,developing,1,found_extra,BPFI BSF,one half,147,22.862,29.733
+UORED__I_3__developing__1,UORED,tune,inner,I_3,developing,1,found_extra,BPFI BSF,two halves accumulated,147,23.645,28.628
+UORED__I_3__developing__1,UORED,tune,inner,I_3,developing,1,found_extra,BPFI BSF,"whole, coherent",294,26.668,33.973
+UORED__I_3__faulty__2,UORED,tune,inner,I_3,faulty,2,found_extra,BPFI BSF,one half,147,19.757,23.77
+UORED__I_3__faulty__2,UORED,tune,inner,I_3,faulty,2,found_extra,BPFI BSF,two halves accumulated,147,19.421,24.799
+UORED__I_3__faulty__2,UORED,tune,inner,I_3,faulty,2,found_extra,BPFI BSF,"whole, coherent",294,22.435,28.072
+UORED__I_4__developing__1,UORED,test,inner,I_4,developing,1,found_extra,BPFI BSF,one half,147,29.679,31.879
+UORED__I_4__developing__1,UORED,test,inner,I_4,developing,1,found_extra,BPFI BSF,two halves accumulated,147,27.638,30.409
+UORED__I_4__developing__1,UORED,test,inner,I_4,developing,1,found_extra,BPFO BPFI BSF,"whole, coherent",294,31.812,35.208
+UORED__I_4__faulty__2,UORED,test,inner,I_4,faulty,2,found_extra,BPFO BPFI BSF,one half,147,27.146,30.334
+UORED__I_4__faulty__2,UORED,test,inner,I_4,faulty,2,found_extra,BPFO BPFI BSF,two halves accumulated,147,25.359,28.151
+UORED__I_4__faulty__2,UORED,test,inner,I_4,faulty,2,found_extra,BPFO BPFI BSF,"whole, coherent",294,27.47,32.633
+UORED__I_5__developing__1,UORED,test,inner,I_5,developing,1,found_extra,BPFI BSF,one half,148,17.017,26.512
+UORED__I_5__developing__1,UORED,test,inner,I_5,developing,1,wrong,BSF,two halves accumulated,148,15.296,26.128
+UORED__I_5__developing__1,UORED,test,inner,I_5,developing,1,found_extra,BPFI BSF,"whole, coherent",296,19.699,29.727
+UORED__I_5__faulty__2,UORED,test,inner,I_5,faulty,2,found_extra,BPFO BPFI,one half,148,27.075,27.075
+UORED__I_5__faulty__2,UORED,test,inner,I_5,faulty,2,found_alone,BPFI,two halves accumulated,148,27.335,27.335
+UORED__I_5__faulty__2,UORED,test,inner,I_5,faulty,2,found_extra,BPFO BPFI BSF,"whole, coherent",296,30.279,30.279
+UORED__O_10__developing__1,UORED,test,outer,O_10,developing,1,found_extra,BPFO FTF,one half,148,43.029,43.029
+UORED__O_10__developing__1,UORED,test,outer,O_10,developing,1,found_extra,BPFO FTF,two halves accumulated,148,41.956,41.956
+UORED__O_10__developing__1,UORED,test,outer,O_10,developing,1,found_extra,BPFO BPFI BSF,"whole, coherent",296,46.08,46.08
+UORED__O_10__faulty__2,UORED,test,outer,O_10,faulty,2,found_extra,BPFO BSF,one half,148,43.228,43.228
+UORED__O_10__faulty__2,UORED,test,outer,O_10,faulty,2,found_extra,BPFO BSF,two halves accumulated,148,42.933,42.933
+UORED__O_10__faulty__2,UORED,test,outer,O_10,faulty,2,found_extra,BPFO BSF,"whole, coherent",296,46.604,46.604
+UORED__O_6__developing__1,UORED,tune,outer,O_6,developing,1,found_alone,BPFO,one half,149,32.336,32.336
+UORED__O_6__developing__1,UORED,tune,outer,O_6,developing,1,found_alone,BPFO,two halves accumulated,149,31.279,31.279
+UORED__O_6__developing__1,UORED,tune,outer,O_6,developing,1,found_alone,BPFO,"whole, coherent",298,34.735,34.735
+UORED__O_6__faulty__2,UORED,tune,outer,O_6,faulty,2,found_alone,BPFO,one half,149,33.203,33.203
+UORED__O_6__faulty__2,UORED,tune,outer,O_6,faulty,2,found_alone,BPFO,two halves accumulated,149,32.341,32.341
+UORED__O_6__faulty__2,UORED,tune,outer,O_6,faulty,2,found_alone,BPFO,"whole, coherent",298,36.038,36.038
+UORED__O_7__developing__1,UORED,tune,outer,O_7,developing,1,missed,,one half,155,7.429,9.226
+UORED__O_7__developing__1,UORED,tune,outer,O_7,developing,1,missed,,two halves accumulated,155,3.501,7.387
+UORED__O_7__developing__1,UORED,tune,outer,O_7,developing,1,missed,,"whole, coherent",310,7.557,8.211
+UORED__O_7__faulty__2,UORED,tune,outer,O_7,faulty,2,missed,,one half,180,9.184,13.182
+UORED__O_7__faulty__2,UORED,tune,outer,O_7,faulty,2,missed,,two halves accumulated,180,6.898,13.469
+UORED__O_7__faulty__2,UORED,tune,outer,O_7,faulty,2,missed,,"whole, coherent",360,10.104,14.711
+UORED__O_8__developing__1,UORED,tune,outer,O_8,developing,1,missed,,one half,160,11.812,12.786
+UORED__O_8__developing__1,UORED,tune,outer,O_8,developing,1,missed,,two halves accumulated,160,11.196,12.077
+UORED__O_8__developing__1,UORED,tune,outer,O_8,developing,1,found_extra,BPFO BSF,"whole, coherent",320,16.763,16.763
+UORED__O_8__faulty__2,UORED,tune,outer,O_8,faulty,2,missed,,one half,160,11.516,11.516
+UORED__O_8__faulty__2,UORED,tune,outer,O_8,faulty,2,missed,,two halves accumulated,160,10.157,10.157
+UORED__O_8__faulty__2,UORED,tune,outer,O_8,faulty,2,missed,,"whole, coherent",320,12.965,12.965
+UORED__O_9__developing__1,UORED,test,outer,O_9,developing,1,found_extra,BPFO BPFI BSF FTF,one half,148,32.814,32.814
+UORED__O_9__developing__1,UORED,test,outer,O_9,developing,1,found_extra,BPFO BPFI BSF,two halves accumulated,148,31.809,31.809
+UORED__O_9__developing__1,UORED,test,outer,O_9,developing,1,found_extra,BPFO BPFI BSF FTF,"whole, coherent",296,35.866,35.866
+UORED__O_9__faulty__2,UORED,test,outer,O_9,faulty,2,found_extra,BPFO BPFI,one half,148,33.706,33.706
+UORED__O_9__faulty__2,UORED,test,outer,O_9,faulty,2,found_extra,BPFO BPFI BSF,two halves accumulated,148,33.376,33.376
+UORED__O_9__faulty__2,UORED,test,outer,O_9,faulty,2,found_extra,BPFO BPFI BSF,"whole, coherent",296,36.454,36.454

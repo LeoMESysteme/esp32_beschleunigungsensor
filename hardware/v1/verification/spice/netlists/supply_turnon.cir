@@ -1,0 +1,30 @@
+.title TPS22919 turn-on: U3 V3->VMEAS and U4 V5->ENC_RAW
+* XIAO 3V3 and 5V outputs as ideal sources with 0.1 ohm (assumed); local capacitors from gen.py.
+V3src v3s 0 3.3
+R3src v3s v3 0.1
+C7 v3 0 4.7u
+C2 v3 0 1u
+C1 v3 0 100n
+Bu3 u3x 0 V = min(v(v3), 2700.0*max(time-100u,0))
+Vu3s u3x u3y 0
+Ru3on u3y swm 0.2
+Bu3in v3 0 I = i(Vu3s)
+C3 swm 0 1u
+R3 swm vmeas 1m
+Ccard vmeas 0 10u
+Rcard vmeas 0 165
+V5src v5s 0 5.0
+R5src v5s vbus 0.1
+R5 vbus v5 1m
+R31 v5 vine 1m
+C4 vine 0 1u
+Bu4 u4x 0 V = min(v(vine), 3200.0*max(time-100u,0))
+Vu4s u4x u4y 0
+Ru4on u4y swe 0.15
+Bu4in vine 0 I = i(Vu4s)
+C5 swe 0 1u
+R4 swe encraw 1m
+Csens encraw 0 1u
+Rsens encraw 0 167
+.tran 1u 2.5m
+.end

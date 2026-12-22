@@ -1,0 +1,75 @@
+{
+ "checks": {
+  "recordings": {
+   "passed": true,
+   "value": "26 recordings, highest Z 2.026 g"
+  },
+  "response_2_4_khz": {
+   "passed": false,
+   "value": {
+    "min_db": -7.99,
+    "max_db": -5.11,
+    "lowest_coherence": 0.229
+   }
+  },
+  "silent_shaker": {
+   "passed": true,
+   "value": [
+    5.68,
+    5.58
+   ]
+  },
+  "healthy_unbalance_flat": {
+   "passed": true,
+   "value": "0 of 10 windows with a suspect"
+  },
+  "outer_inner_from_0.05g": {
+   "passed": true,
+   "value": "12 of 12 windows right"
+  },
+  "score_against_model": {
+   "passed": true,
+   "value": {
+    "largest_db": 5.42,
+    "median_db": 3.61
+   }
+  },
+  "growth_outer": {
+   "passed": true,
+   "value": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "BPFO",
+    "BPFO",
+    "BPFO",
+    "BPFO"
+   ]
+  },
+  "real_recordings": {
+   "passed": true,
+   "value": {
+    "records": 36,
+    "same": 34,
+    "borderline": 2,
+    "median_db": 0.66
+   }
+  }
+ },
+ "response_with_clock_drift_removed": {
+  "min_db": -6.97,
+  "max_db": -2.61,
+  "lowest_coherence": 0.955,
+  "drift_us": [
+   132,
+   113,
+   87
+  ]
+ },
+ "script_sha256": "39802db335d5258681c2ec5187f68822a59aa73be046fa3f5ba4d8de08b33b7a",
+ "problems": {}
+}
