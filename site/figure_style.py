@@ -44,6 +44,8 @@ KINDS = {
     "hardware/v1/verification/layout-study-esp32s3/": "drawing",
     "hardware/v1/verification/outline-study/": "drawing",
     "hardware/v1/verification/sensorkopf.svg": "drawing",
+    "hardware/v1/sensor-head/board/": "wires",
+    "hardware/v1/sensor-head/mechanics/": "drawing",
     "hardware/v1/verification/si/figures/carrier-reference.svg": "copper",
     "hardware/v1/verification/si/figures/vibration-reference.svg": "copper",
 }

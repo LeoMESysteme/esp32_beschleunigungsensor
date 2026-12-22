@@ -26,6 +26,8 @@ Wunsch: Die Sensorplatine sitzt vergossen in einem Metallsechskant mit Magnet am
 
 ![Schnitt durch zwei Sensorköpfe auf dem Magnetfuß](sensorkopf.svg)
 
+Ausgearbeitet als KiCad-Entwurf mit Kopf, Zeichnung und Prüfungen: [Sensorkopf Rev A](../sensor-head/README.md) (Englisch).
+
 - **Den Magnetfuß nicht ausfräsen.** Platine und Sensor brauchen mit Verguss mindestens etwa 2,4 mm, das geplante M8-Kabel ist mit Ø 5,6 mm fast so dick wie der ganze Fuß. Der Magnet liegt dicht darunter, seine Tiefe ist unbekannt. Er kann beim Fräsen brechen oder durch Wärme schwächer werden.
 - **Eigener Kopf auf dem Magnetfuß:** Aluminium oder Edelstahl, Schlüsselweite 22, Tasche Ø 16, unten Innengewinde 10-32. Höhe 13 mm mit dem Kabel Ø 5,6 oder 10,5 mm mit einem Kabel Ø 3. Ein passendes sechsadriges, geschirmtes Kabel Ø 3 ist noch nicht gefunden.
 - **Kabelausgang:** seitlich in einem nach oben offenen Schlitz. Die Platine wird außerhalb verlötet und mit dem Kabel von oben eingelegt. Der Mantel ragt etwa 2 mm in den Verguss und bekommt innen einen Kabelbinder oder eine Crimphülse als Zugentlastung. Außen das Kabel nach 5 bis 10 cm an der Maschine befestigen.

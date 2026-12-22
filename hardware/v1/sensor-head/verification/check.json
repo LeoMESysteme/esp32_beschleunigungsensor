@@ -1,0 +1,173 @@
+{
+ "checks": [
+  {
+   "check": "schematic net list = board pads",
+   "ok": true,
+   "detail": "48 pads, 0 differences "
+  },
+  {
+   "check": "U1 pins against the data sheet",
+   "ok": true,
+   "detail": "14 pins, wrong: none"
+  },
+  {
+   "check": "carrier P4 to sensor, contact by contact",
+   "ok": true,
+   "detail": "6 of 6 contacts"
+  },
+  {
+   "check": "silkscreen numbers and colours",
+   "ok": true,
+   "detail": "nearest number to each pad: {'1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6'}"
+  },
+  {
+   "check": "LGA-14 land positions and pin 1",
+   "ok": true,
+   "detail": "largest deviation 0.0 um from the centres of DS12569 figure 22"
+  },
+  {
+   "check": "LGA-14 land size (TN0018 3.7: pad + 0.1 mm)",
+   "ok": true,
+   "detail": "{(0.35, 0.575)}"
+  },
+  {
+   "check": "sensor on the stud axis",
+   "ok": true,
+   "detail": "offset 0.000 mm"
+  },
+  {
+   "check": "axes on the silkscreen",
+   "ok": true,
+   "detail": "X points to (0.0, 1.0) (y up), so Y points to (-1, 0), away from the cable"
+  },
+  {
+   "check": "no track or via under the sensor (TN0018 3.1, 3.9)",
+   "ok": true,
+   "detail": "0 tracks, 0 vias"
+  },
+  {
+   "check": "bottom side: GND only, no parts",
+   "ok": true,
+   "detail": "87 track pieces on top, 8 GND vias"
+  },
+  {
+   "check": "bottom GND plane",
+   "ok": true,
+   "detail": "133 mm2 filled of 154 mm2 board"
+  },
+  {
+   "check": "track width",
+   "ok": true,
+   "detail": "0.200 mm, limit 0.127 mm"
+  },
+  {
+   "check": "pad to pad gap",
+   "ok": true,
+   "detail": "0.150 mm, limit 0.127 mm"
+  },
+  {
+   "check": "solder mask web",
+   "ok": true,
+   "detail": "0.100 mm, limit 0.1 mm"
+  },
+  {
+   "check": "via drill",
+   "ok": true,
+   "detail": "0.300 mm, limit 0.3 mm"
+  },
+  {
+   "check": "via annular ring",
+   "ok": true,
+   "detail": "0.150 mm, limit 0.13 mm"
+  },
+  {
+   "check": "hole to hole",
+   "ok": true,
+   "detail": "0.550 mm, limit 0.5 mm"
+  },
+  {
+   "check": "copper to board edge",
+   "ok": true,
+   "detail": "0.315 mm, limit 0.2 mm"
+  },
+  {
+   "check": "silkscreen text height",
+   "ok": true,
+   "detail": "0.80 mm, limit 0.8 mm"
+  },
+  {
+   "check": "decoupling within 1.6 mm of its pin",
+   "ok": true,
+   "detail": "{'C1 to VDD pin 8': 1.48, 'C2 to VDD_IO pin 5': 1.52, 'C2 to GND pin 6': 1.44}"
+  }
+ ],
+ "contacts": [
+  {
+   "contact": "1",
+   "carrier net": "SENSOR_1",
+   "host net": "MOSI",
+   "head pad": "MOSI",
+   "sensor pin": "14",
+   "sensor net": "SDI",
+   "ok": true
+  },
+  {
+   "contact": "2",
+   "carrier net": "SENSOR_2",
+   "host net": "HEAD_CS",
+   "head pad": "CS",
+   "sensor pin": "12",
+   "sensor net": "CS_U",
+   "ok": true
+  },
+  {
+   "contact": "3",
+   "carrier net": "SENSOR_3",
+   "host net": "SCK",
+   "head pad": "SCK",
+   "sensor pin": "13",
+   "sensor net": "SPC",
+   "ok": true
+  },
+  {
+   "contact": "4",
+   "carrier net": "GND",
+   "host net": "GND",
+   "head pad": "GND",
+   "sensor pin": "6",
+   "sensor net": "GND",
+   "ok": true
+  },
+  {
+   "contact": "5",
+   "carrier net": "SENSOR_5",
+   "host net": "MISO",
+   "head pad": "MISO",
+   "sensor pin": "1",
+   "sensor net": "SDO",
+   "ok": true
+  },
+  {
+   "contact": "6",
+   "carrier net": "SENSOR_6",
+   "host net": "HEAD_3V3",
+   "head pad": "3V3",
+   "sensor pin": "8",
+   "sensor net": "VS",
+   "ok": true
+  }
+ ],
+ "copper_mm": {
+  "3V3": 3.67,
+  "CS": 6.36,
+  "CS_U": 1.54,
+  "GND": 12.18,
+  "MISO": 6.36,
+  "MOSI": 4.46,
+  "SCK": 4.46,
+  "SDI": 1.54,
+  "SDO": 2.62,
+  "SPC": 1.54,
+  "VS": 13.28
+ }
+}

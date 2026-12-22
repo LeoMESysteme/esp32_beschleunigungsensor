@@ -1,0 +1,145 @@
+{
+ "heights_mm": {
+  "stud": 4.0,
+  "hole": 4.7,
+  "floor": 5.5,
+  "pcb_top": 6.6,
+  "axis": 9.6,
+  "height": 13.5,
+  "stud_max": 4.3
+ },
+ "stud_table": [
+  {
+   "stud": 3.5,
+   "hole": 4.7,
+   "floor": 5.5,
+   "pcb_top": 6.6,
+   "axis": 9.6,
+   "height": 13.5,
+   "stud_max": 4.3
+  },
+  {
+   "stud": 4.0,
+   "hole": 4.7,
+   "floor": 5.5,
+   "pcb_top": 6.6,
+   "axis": 9.6,
+   "height": 13.5,
+   "stud_max": 4.3
+  },
+  {
+   "stud": 4.5,
+   "hole": 5.2,
+   "floor": 6.0,
+   "pcb_top": 7.1,
+   "axis": 10.1,
+   "height": 13.95,
+   "stud_max": 4.8
+  },
+  {
+   "stud": 5.0,
+   "hole": 5.7,
+   "floor": 6.5,
+   "pcb_top": 7.6,
+   "axis": 10.6,
+   "height": 14.45,
+   "stud_max": 5.3
+  },
+  {
+   "stud": 6.0,
+   "hole": 6.7,
+   "floor": 7.5,
+   "pcb_top": 8.6,
+   "axis": 11.599999999999998,
+   "height": 15.45,
+   "stud_max": 6.3
+  },
+  {
+   "stud": 7.0,
+   "hole": 7.7,
+   "floor": 8.5,
+   "pcb_top": 9.6,
+   "axis": 12.599999999999998,
+   "height": 16.45,
+   "stud_max": 7.3
+  }
+ ],
+ "fit": {
+  "overlap_mm3": {
+   "clip / jacket": 3.008
+  },
+  "closest_mm": {
+   "core 6 / core 1": 0.04,
+   "head / clip": 0.05,
+   "core 6 / core 2": 0.05,
+   "core 2 / core 3": 0.05,
+   "core 3 / core 5": 0.05,
+   "core 1 / core 4": 0.05,
+   "core 5 / core 4": 0.05,
+   "board / core 2": 0.08,
+   "board / core 5": 0.08,
+   "board / core 1": 0.09,
+   "head / board": 0.1,
+   "head / jacket": 0.1,
+   "board / core 3": 0.1,
+   "board / core 4": 0.11,
+   "parts / core 6": 0.19,
+   "board / jacket": 0.2,
+   "core 1 / core 5": 0.21,
+   "cap / core 1": 0.22,
+   "parts / cap": 0.25,
+   "cap / core 3": 0.28,
+   "board / clip": 0.3,
+   "board / core 6": 0.33,
+   "jacket / core 6": 0.36,
+   "jacket / core 4": 0.36,
+   "jacket / core 1": 0.37,
+   "jacket / core 2": 0.38,
+   "jacket / core 5": 0.38,
+   "jacket / core 3": 0.39,
+   "parts / core 3": 0.41,
+   "parts / core 1": 0.42
+  },
+  "stud_to_hole_bottom_mm": 0.7,
+  "web_mm": 0.8,
+  "board_to_pocket_wall_mm": 1.0,
+  "wall_at_flats_mm": 3.0,
+  "jacket_below_rim_mm": 1.1,
+  "clip_below_rim_mm": 0.4,
+  "highest_core_below_rim_mm": 2.06
+ },
+ "physics": {
+  "mass_g": {
+   "head, aluminium": 10.35,
+   "potting": 1.41,
+   "board and parts": 0.32,
+   "clip": 0.26
+  },
+  "head_complete_g": 12.3,
+  "head_in_stainless_g": 32.5,
+  "magnet_base_g_if_solid_steel": 16.4,
+  "lift_off_g": 191,
+  "slip_g_at_mu_0.15": 29,
+  "contact_stiffness_for_6_kHz_N_per_um": 40.9,
+  "board_on_glue_kHz": {
+   "soft epoxy 1 GPa, along Z": 248,
+   "soft epoxy 1 GPa, along X and Y": 119
+  },
+  "board_bending_kHz": {
+   "bubble 4 mm under the sensor, clamped edge": 385,
+   "bubble 8 mm, clamped edge": 96,
+   "glued at the rim only, bare board, simply supported": 15,
+   "glued at the rim only, carrying the potting as dead mass": 7
+  },
+  "warming_60K": {
+   "free_strain_difference_ppm": 480,
+   "edge_shear_MPa": 7.0
+  },
+  "thread": {
+   "engagement_mm": 3.41,
+   "turns": 4.3,
+   "preload_N_at_1.5_Nm": 1554,
+   "shear_MPa_in_head": 38.0
+  }
+ }
+}

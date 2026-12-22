@@ -1,6 +1,6 @@
 # V1 sensor node · Carrier Rev A
 
-[Project](../../README.md) · [Schematic PDF](carrier/carrier.pdf) · [BOM](carrier/bom.csv) · [Copper layers](layout.html) · [Fit](fit.md) · [Verification](verification/README.md) · [Renders](#renders)
+[Project](../../README.md) · [Schematic PDF](carrier/carrier.pdf) · [BOM](carrier/bom.csv) · [Copper layers](layout.html) · [Fit](fit.md) · [Sensor head](sensor-head/README.md) · [Verification](verification/README.md) · [Renders](#renders)
 
 The four-layer carrier takes a **Seeed XIAO ESP32S3 Standard** and an external sensor head. Build it for either the **IIS3DWB over SPI** or an **analog strain-gauge bridge (DMS)** with an ADS1234 on the carrier. Both builds have a two-channel speed input, SD NAND and a service UART. **Engineering draft. Manufacturing release is pending.**
 
@@ -49,12 +49,14 @@ Each Binder lead is soldered into the hole with its contact number ([order of wo
 
 The [BOM](carrier/bom.csv) uses `Assembly` for SPI and `DMS assembly` for the bridge build. Both start with USB power. `Side` identifies front (F) or back (B). For DMS, omit U8, D2, C8, C9, R14, R15, R29–R31 and R36. Fit U12, U13, R12, R13, R40–R42, R44–R46 and C21–C26. **R36 and R40 are mutually exclusive.** Review reference return routing, noise and ESD protection with the bridge connected. See the [German wiring and assembly notes](verification/p4-sensoranschluss.md).
 
+The colours above belong to the socket leads inside the carrier. **The cable of the [sensor head](sensor-head/README.md#pin-table) uses other colours for contacts 1 to 4**: go by the contact number.
+
 ## Power and control
 
 - **USB bench setup.** Leave R1 open and P2 disconnected. R1 separates the TPS63031 output from the XIAO 3.3 V rail. The battery input runs through D1 and F1 to U3. Check regulation, sleep current and back-feed before fitting R1 for standalone battery operation. Keep USB and battery tests separate until the power paths have been validated.
 - **Speed.** U4 powers the encoder. U5 and U6 are Schmitt triggers. The optional open-collector pull-ups use R20–R22 and D8/D9 with USB 5 V. Confirm the encoder levels, edge timing and power source before fitting this option.
 - **I²C.** U2 (TCA6408A) controls encoder, SD and sensor power on P1–P3 of the expander. Its P4–P7 control ADC address A0/A1, power-down and bridge excitation. These port numbers are local to U2.
-- **SPI.** U7 (SD NAND) and the external acceleration sensor share SCK, MOSI and MISO. Verify chip-select states during startup and power cycling. R15, R29 and R30 use 82 Ω for the [simulated 30 cm harness](verification/README.md#carrier-rev-a). The six-wire sensor connection has no interrupt line. Check FIFO polling and bus timing on the actual cable.
+- **SPI.** U7 (SD NAND) and the external acceleration sensor share SCK, MOSI and MISO. Verify chip-select states during startup and power cycling. R15, R29 and R30 use 82 Ω for the [simulated 30 cm harness](verification/README.md#carrier-rev-a). The six-wire sensor connection has no interrupt line. The board and metal head for its other end are in [sensor-head](sensor-head/README.md). Check FIFO polling and bus timing on the actual cable.
 - **DMS.** U12 uses channel 1 at gain 128 and 10 samples/s. The bridge shares the ground return. [Check offset and span](verification/README.md#dms-configuration-and-bench-checks) with the actual cable.
 
 ## MCU pin map
@@ -82,7 +84,7 @@ Confirm the underside pad positions on the exact XIAO revision. The carrier's ow
 
 ### J1 contacts
 
-The [earlier vibration board](vibration/) and its [schematic](vibration/vibration.pdf) remain for reference. Its Hirose DF40 J1 has no mate on Rev A. Do not treat it as the external M8 head. The Hirose models in `3d/hirose/` are for internal use only under the supplied licence.
+The [earlier vibration board](vibration/) and its [schematic](vibration/vibration.pdf) remain for reference. Its Hirose DF40 J1 has no mate on Rev A. The external M8 head is the [sensor head](sensor-head/README.md). The Hirose models in `3d/hirose/` are for internal use only under the supplied licence.
 
 ## Renders
 

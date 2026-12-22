@@ -21,6 +21,7 @@ NAV = [
     ("Hardware", [
         ("hardware/v1/README.md", "Carrier Rev A"),
         ("hardware/v1/fit.md", "Enclosure fit"),
+        ("hardware/v1/sensor-head/README.md", "Sensor head"),
         ("hardware/v1/verification/README.md", "Verification"),
         ("hardware/v1/verification/wiring.md", "Wiring check"),
         ("hardware/v1/verification/signal-integrity.md", "Signal integrity"),
@@ -171,7 +172,7 @@ MOVED = {"docs/research/hybrid-lernset.html": "tools/hybrid-lernset.html"}   # t
 # Own documents that a page may offer as a download. Manufacturer PDFs, STEP and GLB files stay in the repository:
 # datasheets are the makers' copyright and the assembly models contain parts for internal use only.
 DOWNLOADS = ("hardware/v1/carrier/carrier.pdf", "hardware/v1/vibration/vibration.pdf", "hardware/v1/carrier/bom.csv",
-             "hardware/v1/vibration/bom.csv")
+             "hardware/v1/vibration/bom.csv", "hardware/v1/sensor-head/board/sensor-head.pdf", "hardware/v1/sensor-head/board/bom.csv")
 
 # Text files that a docs page links to are shown with syntax colours up to this size.
 SOURCE_TYPES = (".py", ".cpp", ".hpp", ".c", ".h", ".ps1", ".yml", ".csv", ".cir", ".lib", ".ucf", ".defaults", ".json", ".mjs",
