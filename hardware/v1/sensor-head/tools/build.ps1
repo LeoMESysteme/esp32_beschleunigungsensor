@@ -43,6 +43,7 @@ Invoke-Step 'layout figure' { & $python (Join-Path $tools 'layout_figure.py') | 
 Invoke-Step 'board STEP' { & $cli pcb export step --force --subst-models --user-origin 100x100mm -o (Join-Path $head 'board\sensor-head.step') $pcb | Out-Null }
 if (-not $Quick) {
     Invoke-Step 'head model, fit, drawing and section' { & $freecad (Join-Path $tools 'head.py') | Out-Null }
+    Invoke-Step 'strain from tightening' { & $scipy (Join-Path $tools 'strain.py') | Out-Null }
     Invoke-Step 'cable simulation' { & $scipy (Join-Path $tools 'spi_cable.py') | Out-Null }
 }
 Write-Host "Done. Reports are in $build"

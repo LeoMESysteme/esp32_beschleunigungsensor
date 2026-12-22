@@ -290,7 +290,7 @@ def schematic():
     for k, t in enumerate(('R1 with C1 to C3 damps the cable:', 'no overshoot when it is plugged in live.', '',
                            'RN1 terminates MISO at its source.', '82R on the carrier terminate SCK, MOSI', 'and CS at theirs.', '',
                            'The cable shield ends in the head without', 'contact. Ground it at the carrier: Rev A', 'needs a wire from the M8 flange to TP5.', '',
-                           'The metal head has no connection to GND.')):
+                           'The metal head meets GND only through D3,', 'and only during an ESD pulse.')):
         if t:
             text(232, 78 + 4.6 * k, t, 1.27)
     title = (f'(title_block (title "Sensor node  /  EXTERNAL SENSOR HEAD") (date "2026-12-22") (rev "A DRAFT") '

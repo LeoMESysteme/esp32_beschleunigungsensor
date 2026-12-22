@@ -294,14 +294,18 @@ def main():
     out['carrier_resistor'] = sweep
     # Timing, mode 0: SDO starts on the falling edge, the master samples on the next rising edge
     timing = []
-    for f in (1, 5, 10):
+    for f in (1, 4, 5, 10):
         for case, (o, i, su) in {'ideal controller': (0, 0, 0), 'slow controller': (5, 25, 5)}.items():
             used = o + edges['SCK nom']['t_vih_ns'] + a.DS['iis_tv_so'] + edges['MISO']['t_vih_ns'] + i + su
             timing.append({'MHz': f, 'case': case, 'half_period_ns': 500 / f, 'used_ns': round(used, 1), 'read_margin_ns': round(500 / f - used, 1)})
+    # The S3 has no usable input delay in IDF 6.0.2. A longer low phase works: duty_cycle_pos 96 of 256 at 80 MHz / 16
+    out['read_margin_5_MHz_low_phase_125_ns'] = {q['case']: round(125 - q['used_ns'], 1) for q in timing if q['MHz'] == 5}
+    burst = (1 + 64 * 7) * 8                 # address and 64 FIFO words, every 2.4 ms at 26,667 samples per second
+    out['bus_load_percent'] = {f'{f} MHz': round(100 * burst / (f * 1e6) / (64 / 26667)) for f in (4, 5, 10)}
     skew = edges['MOSI nom']['t50_ns'] - edges['SCK nom']['t50_ns']
     out['timing'] = timing
     out['highest_clock_MHz'] = {k: round(500 / next(q['used_ns'] for q in timing if q['case'] == k), 2) for k in ('ideal controller', 'slow controller')}
-    out['write_margin_ns'] = {f'{f} MHz': {'setup': round(500 / f - abs(skew) - a.DS['iis_tsu_si'], 1), 'hold': round(500 / f - abs(skew) - a.DS['iis_th_si'], 1)} for f in (1, 5, 10)}
+    out['write_margin_ns'] = {f'{f} MHz': {'setup': round(500 / f - abs(skew) - a.DS['iis_tsu_si'], 1), 'hold': round(500 / f - abs(skew) - a.DS['iis_th_si'], 1)} for f in (1, 4, 5, 10)}
     # Impedance spread: the core geometry is assumed
     spread = {}
     for label, kw in (('thin core 1.10', dict(core=1.10)), ('thick core 1.35', dict(core=1.35)), ('dense filler 2.3', dict(er_fill=2.3))):
@@ -342,6 +346,19 @@ def main():
         esd[when] = {'line_A': amp, 'clamp_V': round(v, 1), 'sensor pin through 33 Ohm, A': round((v - 4.0) / 33, 2)}
     esd['sensor rating, HBM 2 kV peak current, A'] = round(2000 / 1500, 2)
     esd['supply: charge 150 pF x 8 kV into 1.2 uF, V'] = round(150e-12 * 8000 / 1.2e-6, 2)
+    # Inductance from the ground pads of D1 to the plane adds to the clamp voltage while the current rises (0.8 ns)
+    via = lambda d: .2 * P.PCB_T * (math.log(4 * P.PCB_T / d) + 1)                       # nH  # noqa: E731
+    strip = lambda w, n: .2 * n * (math.log(2 * n / w) + .5) if n > w else .3 * n       # nH, flat strip  # noqa: E731
+    one = via(.3) + strip(.2, .88)
+    paths = (via(.3) + strip(.5, .88), via(.2) + strip(.3, .45))
+    for name, nh in (('one via and 0.2 mm track', one), ('two vias, as drawn', 1 / sum(1 / q for q in paths))):
+        kick = nh * 30 / .8
+        esd[f'rising edge, {name}'] = {'inductance_nH': round(nh, 2), 'added_V': round(kick), 'sensor pin, A, upper bound for about 1 ns': round((10 + .8 * 29 + kick - 4) / 33, 1)}
+    # Ground plane to head: solder mask 20 um and glue in series, 133 mm2 of copper
+    e0, mm2 = 8.854e-12, 133e-6
+    cap = e0 * mm2 / (.02e-3 / 3.5 + P.GLUE * 1e-3 / 4)
+    esd['board to head'] = {'capacitance_pF': round(cap * 1e12), 'voltage without D3 at 8 kV, V': round(8000 * 150e-12 / (150e-12 + cap), -2),
+                            'glue and mask at 20 kV/mm, V': round(20000 * (P.GLUE + .02)), 'D3 typical peak / clamp, V': [500, 150]}
     out['esd'] = esd
     (HEAD / 'verification/spi-cable.json').write_text(json.dumps(out, indent=1) + '\n', encoding='utf8', newline='\n')
     print(json.dumps(out, indent=1))

@@ -65,8 +65,8 @@
 <path d="M924.9,268.0 L933.9,271.0 L933.9,265.0 Z" fill="#00706c"/>
 <path d="M1255.1,268.0 L1246.1,265.0 L1246.1,271.0 Z" fill="#00706c"/>
 <text x="1090.0" y="262.0" font-size="14" fill="#00706c" text-anchor="middle" font-weight="400">Ø12.7 inside</text>
-<line x1="910.6" y1="608.8" x2="739.0" y2="874.2" stroke="#4a5866" stroke-width="0.9"/>
+<line x1="910.6" y1="608.8" x2="739.0" y2="835.2" stroke="#4a5866" stroke-width="0.9"/>
 <circle cx="910.6" cy="608.8" r="2.4" fill="#4a5866"/>
-<text x="745.0" y="879.2" font-size="14" fill="#1c2733" text-anchor="start" font-weight="400">Feet 2.6 high: relief over the solder joints</text>
+<text x="745.0" y="840.2" font-size="14" fill="#1c2733" text-anchor="start" font-weight="400">Feet 2.6 high: relief over the solder joints</text>
 <text x="1090.0" y="118.0" font-size="16" fill="#1c2733" text-anchor="middle" font-weight="600">Section through the cable axis</text>
 </svg>

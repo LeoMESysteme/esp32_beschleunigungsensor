@@ -14,7 +14,7 @@ import params as P  # noqa: E402
 
 K, CX, CY = 56, 500, 510
 INK, SOFT = '#1c2733', '#4a5866'
-NETS = [('SCK', '#1f7a3d'), ('MOSI', '#7a5cc4'), ('CS', '#8a4b22'), ('MISO', '#5b6b7a'), ('3V3', '#c2407a'), ('VS', '#d9822b'), ('GND', '#2b6cb0')]
+NETS = [('SCK', '#1f7a3d'), ('MOSI', '#7a5cc4'), ('CS', '#8a4b22'), ('MISO', '#5b6b7a'), ('3V3', '#c2407a'), ('VS', '#d9822b'), ('GND', '#2b6cb0'), ('HEAD', '#0f8a8a')]
 ALIAS = {'SPC': 'SCK', 'SDI': 'MOSI', 'SDO': 'MISO'}     # sensor side of the series resistors
 colour = lambda net: next((c for k, c in NETS if k in ALIAS.get(net.replace('/', ''), net.replace('/', ''))), '#98a3ad')  # noqa: E731
 mm = lambda v: (v.x / 1e6 - 100, v.y / 1e6 - 100)  # noqa: E731
@@ -26,7 +26,7 @@ def main():
     o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 960" font-family="Segoe UI, Arial, sans-serif">', '<rect width="1240" height="960" fill="#ffffff"/>']
     text = lambda x, y, t, z=14, c=INK, a='start', w=400: o.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{z}" fill="{c}" text-anchor="{a}" font-weight="{w}">{t}</text>')  # noqa: E731
     text(40, 40, 'Sensor head board, front copper by net', 22, w=600)
-    text(40, 64, f'Drawn from the KiCad board. Ø{P.PCB_D:g} mm, two layers. The back is one closed ground plane without tracks or parts.', 14, SOFT)
+    text(40, 64, f'Drawn from the KiCad board. Ø{P.PCB_D:g} mm, two layers. The back is one ground plane, open only around the two pin holes.', 14, SOFT)
     o.append(f'<circle cx="{CX}" cy="{CY}" r="{P.PCB_D / 2 * K}" fill="#f1f5f2" stroke="{INK}" stroke-width="2"/>')
     used = set()
     for t in b.GetTracks():
@@ -51,13 +51,15 @@ def main():
             used.add(c)
             o.append(f'<polygon points="{pts}" fill="{c}"/>')
             x, y = mm(p.GetPosition())
+            if p.GetDrillSize().x:
+                o.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="{p.GetDrillSize().x / 2e6 * K:.1f}" fill="#ffffff" stroke="{SOFT}" stroke-width="1.2"/>')
             if ref in ('U1', 'D1', 'RN1'):
                 text(X(x), Y(y) + 3.5, p.GetNumber(), 10, '#ffffff', 'middle', 600)
     # Body of the sensor and pin 1
     o.append(f'<rect x="{X(-1.25):.1f}" y="{Y(-1.5):.1f}" width="{2.5 * K}" height="{3 * K}" fill="none" stroke="{INK}" stroke-width="1.6" stroke-dasharray="6 4"/>')
     text(X(0), Y(0) - 2, 'U1', 15, INK, 'middle', 600), text(X(0), Y(0) + 14, 'IIS3DWB', 11, SOFT, 'middle')
     text(X(1.45), Y(2.35), 'U1 sits centred', 13, SOFT), text(X(1.45), Y(2.35) + 17, 'on the stud axis', 13, SOFT)
-    for ref, dx, dy, a in (('D1', 1.02, .09, 'middle'), ('RN1', .1, 1.25, 'middle'), ('C1', .5, -.42, 'middle'), ('C2', 0, 1.02, 'middle'), ('C3', 0, -.7, 'middle'), ('R1', 0, -.68, 'middle'), ('D2', .5, .1, 'start')):
+    for ref, dx, dy, a in (('D1', -1.5, .62, 'middle'), ('RN1', .1, 1.25, 'middle'), ('C1', .5, -.42, 'middle'), ('C2', 0, 1.02, 'middle'), ('C3', 0, -.7, 'middle'), ('R1', 0, -.68, 'middle'), ('D2', .5, .1, 'start'), ('D3', 0, -.62, 'middle'), ('H1', .95, .09, 'start'), ('H2', -.85, .09, 'middle')):
         x, y = mm(b.FindFootprintByReference(ref).GetPosition())
         text(X(x + dx), Y(y + dy), ref, 14, INK, a, 600)
     # Wires
@@ -85,7 +87,7 @@ def main():
     for n, c in [*NETS, ('not connected', '#b6bfc7')]:
         if c in used:
             o.append(f'<rect x="950" y="{y - 12}" width="22" height="14" rx="2" fill="{c}"/>')
-            text(982, y, {'VS': 'VS, 3.3 V behind R1', '3V3': '3V3 from the cable'}.get(n, n), 14)
+            text(982, y, {'VS': 'VS, 3.3 V behind R1', '3V3': '3V3 from the cable', 'HEAD': 'HEAD, pin into the metal'}.get(n, n), 14)
             y += 26
     o.append(f'<rect x="{X(4.6):.1f}" y="{Y(-P.CABLE_D / 2):.1f}" width="{2.2 * K:.0f}" height="{P.CABLE_D * K:.0f}" fill="#1c2733" fill-opacity=".07" stroke="{SOFT}" stroke-width="1" stroke-dasharray="5 4"/>')
     text(X(5.7), Y(0) - 4, 'cable jacket', 13, SOFT, 'middle'), text(X(5.7), Y(0) + 14, 'above', 13, SOFT, 'middle')

@@ -8,10 +8,10 @@ A round 14 mm board with the ST **IIS3DWB** vibration sensor, glued into a hexag
 
 | Property | Value |
 | --- | --- |
-| Board | Ø 14 mm, 1.0 mm FR4, 2 layers, parts on top only, bottom is one ground plane |
+| Board | Ø 14 mm, 1.0 mm FR4, 2 layers, parts on top only, bottom is one ground plane with two pin holes |
 | Head | Hexagon 22 mm, 13.5 mm high, pocket Ø 16 mm, 12 g complete, 20.4 mm high with the magnet base |
 | Cable | Binder 77 3505 0000 50706-0200, Ø 5.6 mm, cut to 0.30 m |
-| SPI clock | Up to 5 MHz by calculation. 10 MHz is too fast for reading, see [signal integrity](#signal-integrity) |
+| SPI clock | **4 MHz recommended** until measured. 5 MHz works by calculation with little reserve, 10 MHz is too fast for reading, see [signal integrity](#signal-integrity) |
 | Axes | Z out of the board, away from the machine. X and Y lie in the mounting plane, Y points away from the cable |
 
 ## Pin table
@@ -39,8 +39,9 @@ Source: page 1 of the Binder data sheets 77 3505 0000 50706 (cable) and 76 6018 
 | C1, C2 100 nF | One each at VDD and VDD_IO, close to the pins ([IIS3DWB data sheet, page 24](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=24)). |
 | C3 1 µF and R1 4.7 Ω | Cable inductance and low-loss ceramics form a resonant circuit at 430 kHz. Plugged in live without R1, the supply overshoots to 4.9 V by calculation, above the absolute maximum of 4.8 V ([page 9](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=9)). With R1 it stays at 3.3 V. R1 costs 6 mV at 1.3 mA. |
 | RN1 4 x 33 Ω | Terminates MISO at its source: the carrier has a 0 Ω link there and expects the resistor in the head. In the other three lines it limits the ESD current behind D1. ST uses 33 Ω in all four lines as well ([MKI208V1K schematic](../../../docs/referenz/pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf)). |
-| D1 TPD4E05U06 | ESD clamp of the four signals, 0.5 pF each. An 8 kV contact discharge leaves at most 0.9 A for a sensor pin. Its 2 kV HBM rating corresponds to 1.3 A. The plug is touched by hand at every service. |
+| D1 TPD4E05U06 | ESD clamp of the four signals, 0.5 pF each. The plug is touched by hand at every service. See [ESD](#esd). |
 | D2 TPD1E05U06 | The same for the 3.3 V contact. |
+| D3 PGB1010603MR, H1 | Leads an ESD pulse from GND through a dowel pin into the metal head. Open in normal use: 0.06 pF, below 1 nA, for up to 24 V DC. See [ESD](#esd). |
 
 Unused pins follow the [data sheet, pages 3 and 4](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=4): pins 2 and 3 to GND, pins 10 and 11 soldered but open. INT1 and INT2 are also open: the INT1 output once caused [SPI faults](../../../docs/diagnostics/spi-fifo-debugging.md), so the firmware reads the FIFO on a timer. INT1 must not be high at power-up, and nothing drives it here.
 
@@ -49,13 +50,16 @@ Left out on purpose:
 - **Bulk electrolytic.** The sensor draws 1.3 mA at most, and 1.2 µF covers its peaks.
 - **CS pull-up.** The carrier (R31) and the sensor have one.
 - **Shield connection in the head.** The braid is cut back and insulated here, so that no ground loop runs through the machine. It ends on the metal shell of the plug. **Carrier Rev A does not ground that shell yet**, because its socket has no shield lead: the shield needs a wire from the socket flange to the GND pad TP5.
-- **Ground to the metal head.** The board bottom is insulated by solder mask and epoxy. Measure the insulation before potting.
+- **Ground connection to the metal head.** Solder mask and epoxy insulate the board bottom, and D3 conducts only during an ESD pulse. Measure the insulation before potting, with **at most 24 V**: a higher test voltage can trigger D3.
 
 ## Layout
 
 ![Front copper by net with contact numbers, wire colours, measuring axes and the position of the cable jacket](board/layout.svg)
 
-- The sensor sits on the axis of the stud, so tilting of the head adds as little as possible to the signal. The floor is thinnest there, 0.8 mm over the thread hole: compare the resting values before and after tightening. No track or via runs under it on the top layer, and its lands are 0.1 mm larger than the package pads ([ST TN0018](https://www.st.com/resource/en/technical_note/tn0018-surface-mounting-guidelines-for-mems-sensors-in-an-lga-package-stmicroelectronics.pdf), sections 3.1, 3.7 and 3.9).
+- The sensor sits on the axis of the stud, so tilting of the head adds as little as possible to the signal. The floor is thinnest there, 0.8 mm over the thread hole, see [stress from the screw joint](#stress-from-the-screw-joint). No track or via runs under it on the top layer, and its lands are 0.1 mm larger than the package pads, as ST asks ([ST TN0018](https://www.st.com/resource/en/technical_note/tn0018-surface-mounting-guidelines-for-mems-sensors-in-an-lga-package-stmicroelectronics.pdf), sections 3.1, 3.7 and 3.9).
+- The mask opening of the sensor lands is 0.05 mm larger than the land. ST asks for 0.1 mm (section 3.7). With 0.35 mm lands at 0.5 mm pitch that leaves a mask web of 0.05 mm, which most board makers cannot produce. The chosen value leaves 0.10 mm. One common opening for all lands was rejected, because solder could then flow between them.
+- Two dowel pins in the head place and turn the board through the holes H1 and H2, see [alignment](#alignment).
+- D1 has two vias to the ground plane. The one beside pad 8 has a **0.2 mm drill** in a 0.45 mm pad: a larger one does not fit between the clock and data tracks.
 - The six solder pads of 1.5 x 1.0 mm sit opposite the cable exit. The cores bend over the sensor in a gentle arc instead of a tight U-turn.
 - Signals run straight from the pad through D1 and RN1 into the sensor, 9 mm of copper at most, over the closed ground plane.
 - Numbers, colour codes, axes, pin 1 and the corners of the cap are on the silkscreen. The cap has 0.2 mm to the nearest solder land and 0.3 mm to the sensor.
@@ -64,6 +68,7 @@ Left out on purpose:
 
 ### Rules for carrier and firmware
 
+- **Set the SPI clock to 4 MHz with the head** (`spi clock 4` in the shell). The firmware default is 5 MHz.
 - **Switch the head and the SD NAND together.** Both share SCK, MOSI and MISO, but the carrier switches their supplies separately. SD traffic with an unpowered head pushes current through the sensor inputs, which may exceed VDD_IO by 0.3 V at most ([page 9](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=9)). See the [circuit review](../verification/README.md#circuit-review-of-2026-12-22).
 - **Turn off I²C in the sensor first.** With CS high its I²C port listens on the shared lines, and SD traffic can look like an address ([page 4](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=4)). Set `I2C_disable` in `CTRL4_C` (`0x13`) as the first write after power-up. The firmware does not do this yet.
 
@@ -71,7 +76,7 @@ Left out on purpose:
 
 ![Section through the cable axis with dimensions](mechanics/section.svg)
 
-The [drawing](mechanics/drawing.svg) and the STEP files of the [head](mechanics/head.step), [clip](mechanics/clip.step), [cap](mechanics/cap.step) and [assembly](mechanics/assembly.step) come from one parametric model, [head.py](tools/head.py), with all dimensions in [params.py](tools/params.py).
+The [drawing](mechanics/drawing.svg) and the STEP files of the [head](mechanics/head.step), [clip](mechanics/clip.step), [cap](mechanics/cap.step), [press tool](mechanics/press-tool.step) and [assembly](mechanics/assembly.step) come from one parametric model, [head.py](tools/head.py), with all dimensions in [params.py](tools/params.py).
 
 - **Aluminium EN AW-6082.** 12 g complete. The same head in stainless steel weighs 32 g and loads the magnet more. Anodise it if needed, but keep the seating face bare.
 - **Strain relief.** A U-shaped sheet clip is pushed over the jacket from above and bears on the pocket wall beside the slot. The jacket reaches 3.4 mm into the pocket. Potting then locks both.
@@ -80,9 +85,36 @@ The [drawing](mechanics/drawing.svg) and the STEP files of the [head](mechanics/
 
 ![Open head from above with the cap over the sensor, the six cores and the clip on the cable jacket](renders/head-open.jpg)
 
+### Alignment
+
+The pocket is 2 mm wider than the board, and a board turned by 3° gives 5 % cross-axis error between X and Y. Two dowel pins ISO 2338 1 m6 x 4 in the pocket floor go through 1.1 mm holes in the board, 8.9 mm apart. They end 0.15 mm below the top of the board.
+
+| Contribution | Rotation | Cross-axis error |
+| --- | --- | --- |
+| Free play of pins and holes, all tolerances at their worst | 2.0° | 3.4 % |
+| Sensor on its lands after reflow | About 1°, assumed | 1.7 % |
+
+Drilled holes lie more precisely to the copper than the routed board edge. A smaller pocket step or a flat on the board would depend on that edge and allow about 2.8°. For better values, measure the head on the shaker and correct the axes in software.
+
+### Stress from the screw joint
+
+ST recommends more than 2 mm between the sensor and screw holes (TN0018, section 3.2). Here the thread hole lies below the sensor. [strain.py](tools/strain.py) calculates what reaches the top of the board when the head is tightened with 1.5 N·m:
+
+| Variant | Strain at the sensor | Price |
+| --- | --- | --- |
+| **0.8 mm floor, sensor on the axis** | **88 µm/m** | **Default** |
+| 1.2 mm floor | 75 µm/m | 0.4 mm higher |
+| 1.6 mm floor | 65 µm/m | 0.8 mm higher |
+| 2.4 mm floor | 51 µm/m | 1.6 mm higher |
+| 0.8 mm floor, sensor 4.9 mm off the axis | 76 µm/m | Sensor off the stud axis, no room for the cap |
+
+- **The sensor stays on the axis.** Moving it gains only 14 % and adds the tilting of the head to the signal.
+- **The floor stays at 0.8 mm for now.** The strain equals that of about 11 K of warming, because aluminium expands by 8 µm/m per kelvin more than the board. How far the resting value shifts can only be measured. If the first head exceeds the limit, set `WEB` to 1.6 in `params.py`.
+- **Limit for each remount: 20 mg** per axis between the resting value before and after tightening, at the same temperature and orientation. This is a project limit, not a data sheet value. The data sheet gives ±60 mg typical offset and ±1 mg/°C drift. Above the limit, loosen the head, clean both faces and repeat.
+
 ### Stud length
 
-The manufacturer's public listing gives thread, hexagon, height and holding force, but not the stud length. **4.0 mm is an estimate by eye.** The thread hole is 4.7 mm deep with a flat bottom, and 0.8 mm of metal stays closed towards the pocket.
+The manufacturer's public listing gives thread, hexagon, height and holding force, but not the stud length. One reseller describes the 080A27 with a tapped hole instead of a stud. The part at hand has a stud, so **check the order code before buying more**. **4.0 mm is an estimate by eye.** The thread hole is 4.7 mm deep with a flat bottom, and 0.8 mm of metal stays closed towards the pocket.
 
 | Stud | Head height | Note |
 | --- | --- | --- |
@@ -101,11 +133,13 @@ A stud longer than 4.3 mm would bottom out before the hexagon faces seat. The jo
 | --- | --- | --- |
 | ERC, DRC with schematic parity, KiCad 8.0.9 | 0 errors, 0 warnings, 0 unconnected | `build.ps1` |
 | ERC and DRC, KiCad 10.0.8 | 0 violations. Parity lists nine missing `Manufacturer` fields in footprints, a text field only | by hand |
-| Net list against the pads, U1 against the data sheet, P4 contact by contact | 48 pads, 14 pins and 6 of 6 contacts match | [check.json](verification/check.json) |
+| Net list against the pads, U1 against the data sheet, P4 contact by contact | All pads, 14 sensor pins and 6 of 6 contacts match. Nothing but D3 and pin H1 is on the net HEAD | [check.json](verification/check.json) |
 | Land pattern and pin 1 | 0.0 µm from the positions on [page 49](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=49) | [check.json](verification/check.json) |
-| Manufacturing | 0.20 mm track, 0.15 mm gap, 0.30 mm drill, 0.10 mm mask web. Limits are general two-layer values: confirm them with the board maker | [check.json](verification/check.json) |
+| Manufacturing | 0.20 mm track, 0.15 mm gap, 0.10 mm mask web, 0.30 mm drill and one via with 0.20 mm. Limits are general two-layer values: confirm them with the board maker | [check.json](verification/check.json) |
 | Independent review against the data sheets | No wrong net, pin or footprint. Its remarks on cap clearance, spacing at the solder pads, shield, assembly order and mounting are worked in | |
-| Fit | No overlap except the clip, which squeezes the jacket by 0.3 mm on each side | [fit.json](verification/fit.json) |
+| Rotation on the two pins | 2.0° in the worst case | [check.json](verification/check.json) |
+| Strain from tightening | 88 µm/m at the sensor, 1 % change with a finer mesh | [strain.json](verification/strain.json) |
+| Fit, press tool included | No overlap except the clip, which squeezes the jacket by 0.3 mm on each side | [fit.json](verification/fit.json) |
 
 ### Signal integrity
 
@@ -116,8 +150,15 @@ A stud longer than 4.3 mm would bottom out before the hexagon faces seat. The jo
 | Clock | Read margin, ideal controller | Read margin, slow controller | Verdict |
 | --- | --- | --- | --- |
 | 1 MHz | 439 ns | 404 ns | Good for bring-up. Too slow for the full data stream of 1.5 Mbit/s |
-| 5 MHz | 39 ns | 4 ns | Works. The slow case has little reserve: set the input delay in the SPI driver and test it |
+| **4 MHz** | **64 ns** | **29 ns** | **Recommended. The full data stream takes 37 % of the bus time** |
+| 5 MHz | 39 ns | 4 ns | Works, but the slow case has almost no reserve |
+| 5 MHz, low phase 125 ns | 64 ns | 29 ns | Same reserve with 30 % bus time, needs a firmware change |
 | 10 MHz | −11 ns | −46 ns | Read data comes after the sampling edge |
+
+The input delay of the SPI driver does not help on the ESP32-S3: in ESP-IDF 6.0.2 the function behind it is empty, the later sampling point is rejected, and dummy bits work only in half duplex. Two remedies do work:
+
+- **4 MHz** (80 MHz / 20). It needs no code change.
+- **5 MHz with `duty_cycle_pos = 96`.** The clock is then high for 37.5 % of the period, and the sensor gets 125 ns instead of 100 ns to answer. The data sheet gives no minimum high time, only the 100 ns period, so this must be tested first.
 
 The sensor itself takes up to 50 ns to output a bit. This limits reading at 10 MHz, not the cable. Writing would work.
 
@@ -126,6 +167,26 @@ The sensor itself takes up to 50 ns to output a bit. This limits reading at 10 M
 - **Spread.** Core diameters of 1.10 to 1.35 mm and a denser filler change the 5 MHz margin by less than 2 ns.
 
 The core diameter, core order and filler of the cable are not in the data sheet. They are assumptions.
+
+### ESD
+
+The case is an 8 kV contact discharge (IEC 61000-4-2, 30 A) into the open plug, with the head on a grounded machine. Nothing has been tested yet.
+
+| Step | Calculated | Limit |
+| --- | --- | --- |
+| Sensor pin behind D1 and 33 Ω, clamp voltage only | 0.9 A | 1.3 A, the peak of its 2 kV HBM rating |
+| The same on the rising edge, about 1 ns, with 0.5 nH to the ground plane | At most 1.4 A | 1.3 A, but that rating lasts about 150 ns |
+| Rising edge with a single via, as in the first draft | At most 2.2 A | |
+| Board to head without D3: 38 pF take little of the charge | 6.4 kV | Glue and mask break down at about 2.4 kV |
+| Board to head with D3 | 500 V peak, 150 V after 25 ns, typical | |
+
+Without D3 the pulse would punch through the glue at an unknown place. The damage stays invisible and can later connect GND to the machine. The alternatives were rejected:
+
+- **Accept it and test the insulation after every ESD test.** A discharge in service goes unnoticed.
+- **1 MΩ with 10 nF.** It holds the voltage near 120 V, but couples the noise of frequency inverters into GND about 260 times more strongly than the 38 pF do, and it hides insulation faults.
+- **Bare spark gap in the copper.** The potting fills it.
+
+D3 is specified for 1000 pulses. The values come from its preliminary data sheet of 2009: check the current one before ordering.
 
 ### Stiffness
 
@@ -139,17 +200,21 @@ The board is not the limit, the magnet is. Head and base weigh 29 g if the base 
 
 ## Assembly
 
-1. Reflow the top side. Do not clean the board with ultrasound: it can damage the sensor.
+1. Press the two pins into the head: they must stand 0.95 mm above the pocket floor. Reflow the top side of the board. Do not clean the board with ultrasound: it can damage the sensor.
 2. Glue the cap over the sensor, inside the four corner marks, with a thin closed bead. No resin may creep under it.
 3. Cut the cable 0.30 m behind the plug. Strip 13 mm of jacket, cut the braid 0.6 mm behind the jacket end and insulate it. Trim the cores to 9.7 mm (contacts 4 and 6), 11.3 mm (2 and 5), 11.9 mm (1) and 12.3 mm (3). Strip 1.7 mm of each and tin it.
 4. Solder the cores **by contact number**. Ring out all six contacts from plug to pad and test neighbouring pads for shorts.
 5. Plug the head into the carrier and read `WHO_AM_I` (`0x7B`). Record the self-test and the resting value of all three axes.
-6. Degrease the pocket. Mix 0.1 mm glass beads into a hard epoxy, so that the board cannot touch the metal, and spread it over the full floor. Press the board flat **on its rim with a ring-shaped tool, never on the cap**, and let it cure.
-7. Check that the head has no contact to GND or to the braid.
+6. Degrease the pocket. Mix 0.1 mm glass beads into a hard epoxy, so that the board cannot touch the metal, and spread it over the full floor, but keep it out of the hole of pin H1. Lower the board over both pins and press it flat with the [slotted tool](mechanics/press-tool.svg), **never on the cap**. Let it cure. Then fill the gap around pin H1 with conductive epoxy, without touching GND.
+7. Check with **at most 24 V** that the head has more than 100 MΩ to GND and to the braid. Check that pin H1 and its pad are connected to the head.
+
+   ![Press tool with three feet on the free rim of the board and a slot for the cable](mechanics/press-tool.svg)
+
 8. Lay the cable into the slot and push the clip over the jacket. Repeat the readings of step 5. A shifted resting value shows stress in the board.
 9. Close the slot with tape and fill with a low-shrinkage hard epoxy to 0.2 mm below the rim. Cure at room temperature. Repeat the readings.
 10. **Put the magnet base on the machine first, then screw the head onto it.** Never let the magnet snap on with the head attached: the shock can exceed the 10,000 g the sensor survives. To move the complete head, tilt it on and off over one edge.
-11. Tighten with about 1.5 N·m, an assumed value, and hold the base at its hexagon. Repeat the readings. Fix the cable to the machine 5 to 10 cm behind the head.
+11. Tighten with about 1.5 N·m, an assumed value, and hold the base at its hexagon. Fix the cable to the machine 5 to 10 cm behind the head.
+12. **Required at every mounting and remount:** record the resting value of all three axes before and after tightening. Release the measuring point only if each axis shifts by less than 20 mg, see [stress from the screw joint](#stress-from-the-screw-joint).
 
 ## Bill of materials
 
@@ -158,12 +223,14 @@ The board is not the limit, the magnet is. Head and base weigh 29 g if the base 
 | U1 | STMicroelectronics IIS3DWBTR | 1 |
 | D1 | Texas Instruments TPD4E05U06DQAR | 1 |
 | D2 | Texas Instruments TPD1E05U06DYAR | 1 |
+| D3 | Littelfuse PGB1010603MR | 1 |
 | RN1 | Panasonic EXB-28V330JX, 4 x 33 Ω | 1 |
 | R1 | Yageo RC0603FR-074R7L, 4.7 Ω | 1 |
 | C1, C2 | Murata GRM155R71C104KA88D, 100 nF | 2 |
 | C3 | Murata GRM188R71C105KE15D, 1 µF | 1 |
 | J1 | Binder 77 3505 0000 50706-0200 | 1 |
-| | Head, clip and cap from the drawing and STEP files | 1 each |
+| H1, H2 | Dowel pin ISO 2338 1 m6 x 4, stainless steel | 2 |
+| | Head, clip, cap and press tool from the drawing and STEP files | 1 each |
 | | PCB Piezotronics 080A27 | 1 |
 
 ## Open points
@@ -172,9 +239,11 @@ The board is not the limit, the magnet is. Head and base weigh 29 g if the base 
 - Choose the two epoxies. Compare the resting value and self-test before and after potting on the first head, also at −20 and +60 °C.
 - Measure the real core diameter of the cable. The model assumes 1.25 mm.
 - Pull test of the clip. The model shows the shape, not the holding force.
-- Test SPI at 1 and 5 MHz over the real cable with SD access running.
+- Test SPI at 1, 4 and 5 MHz over the real cable with SD access running.
 - Compare the head on the magnet, screwed and glued on the shaker up to 6 kHz.
-- Confirm mask web, 0.8 mm text and the round outline with the board maker. Boards this small are normally delivered in a panel.
+- Measure the shift of the resting value on the first head and correct the limit of 20 mg. Decide on the 1.6 mm floor then.
+- ESD test on a scrap head: 8 kV into every contact of the open plug, then insulation and self-test.
+- Confirm mask web, the via with 0.2 mm drill, 0.8 mm text and the round outline with the board maker. Boards this small are normally delivered in a panel.
 - The connector side is rated for −25 to 85 °C.
 - For the carrier: ground the socket flange, and note beside P4 that the printed colours belong to the socket leads. The row spacing of its D2 footprint is 0.77 mm, while the TI land pattern has 0.835 mm.
 

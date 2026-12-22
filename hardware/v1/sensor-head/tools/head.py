@@ -61,8 +61,9 @@ def core_path(i, h):
     """Support points of one insulated core from inside the jacket to its solder pad."""
     (px, py), a, ring = P.WIRE_PADS[i], math.radians(CORE_ANGLE[i]), 1.25 * .98
     ys, zs = ring * math.cos(a), h['axis'] + ring * math.sin(a)
+    side = .15 if i == 4 else 0      # soldered off centre, away from D3
     xe, ze = px + P.PAD_L / 2 + .25, h['pcb_top'] + P.CORE_D / 2 + .08
-    return [(7.5, ys, zs), (6.0, ys, zs), (P.JACKET_END - .1, ys, zs)] + [(x, y, h['pcb_top'] + z) for x, y, z in LANES[i]] + [(xe + .9, -py, ze + (.7 if i == 6 else .1)), (xe, -py, ze)]
+    return [(7.5, ys, zs), (6.0, ys, zs), (P.JACKET_END - .1, ys, zs)] + [(x, y, h['pcb_top'] + z) for x, y, z in LANES[i]] + [(xe + (.7 if i == 4 else .9), -py + side, ze + {4: .8, 6: .7}.get(i, .1)), (xe, -py + side, ze)]
 
 
 def press_tool(top):
@@ -129,7 +130,7 @@ def build(h):
     cores, copper = {}, {}
     for i, (px, py) in P.WIRE_PADS.items():
         cores[i], _ = tube(core_path(i, h), P.CORE_D / 2 * .94)
-        copper[i] = Part.makeCylinder(P.STRAND_D / 2, P.PAD_L + .25, V(px + P.PAD_L / 2 + .25, -py, top + P.STRAND_D / 2 + .05), V(-1, 0, 0))
+        copper[i] = Part.makeCylinder(P.STRAND_D / 2, P.PAD_L + .25, V(px + P.PAD_L / 2 + .25, -py + (.15 if i == 4 else 0), top + P.STRAND_D / 2 + .05), V(-1, 0, 0))
     s['cores'], s['copper'] = cores, copper
     # Straight cores inside the visible cable
     s['stubs'] = {i: Part.makeCylinder(P.CORE_D / 2 * .94, x1 - 7.5, V(7.5, ring * math.cos(math.radians(d)), ax + ring * math.sin(math.radians(d))), V(1, 0, 0)) for i, d in angle.items()}
@@ -423,10 +424,11 @@ def drawing_svg(s, h, out):
     d.dim_v(XX(P.AF / 2) + 40, YY(-P.SLOT / 2), YY(P.SLOT / 2), f'{P.SLOT:g} +0.1', XX(P.AF / 2), 1)
     d.dim_h(YY(-13) + 40, XX(-11), XX(11), f'{P.AF:g} -0.1', YY(-6.5))
     d.text(XX(-11), YY(12.2), 'From above', 15, INK, 'start', 600)
-    for (px, py), tx2, ty2 in ((P.PINS['H1'], XX(-7.2), YY(-9.6)), (P.PINS['H2'], XX(1.4), YY(5.6))):
+    for px, py in P.PINS.values():
         d.o.append(f'<circle cx="{XX(px):.1f}" cy="{YY(-py):.1f}" r="{P.PIN_D / 2 * k:.1f}" fill="#ffffff" stroke="{INK}" stroke-width="1.6"/>')
         d.line(XX(px) - 18, YY(-py), XX(px) + 18, YY(-py), '#5a646e', .8), d.line(XX(px), YY(-py) - 18, XX(px), YY(-py) + 18, '#5a646e', .8)
-        d.text(tx2 if py > 0 else XX(px) - 24, YY(-py) + 5 if py > 0 else YY(-py) + 5, f'x {px:g}, y {-py:g}', 14, DIM, 'start' if py > 0 else 'end')
+        d.text(XX(px) - 22, YY(-py) + 5, f'x {px:g}, y {-py:g}', 14, DIM, 'end')
+        d.text(XX(px) + 18, YY(-py) - 10, 'D', 14, DIM, 'start', 600)
     d.text(X(-11), Y(0) + 178, f'D   2 x Ø{P.PIN_D:g} H7, {P.PIN_DEPTH:g} deep from B, place within 0.02: pins ISO 2338 1 m6 x 4, pressed in.', 14)
     d.text(X(-11), Y(0) + 198, '      No anodising in these holes: pin H1 (lower one) carries the ESD current into the head', 14)
     # Clip
@@ -483,7 +485,7 @@ def tool_svg(s, h, out):
     d.dim_v(U(P.TOOL_RO) + 60, Z(top), Z(top + P.TOOL_BODY - 1.5), f'slot {P.TOOL_BODY - 1.5:g} high, {P.TOOL_SLOT:g} wide', U(P.TOOL_RO), 1)
     d.dim_h(Z(top + P.TOOL_BODY + 3) - 22, U(-P.TOOL_RO), U(P.TOOL_RO), f'Ø{2 * P.TOOL_RO:g}', Z(top + P.TOOL_BODY + 3))
     d.dim_h(Z(top + P.TOOL_BODY + 3) - 60, U(-P.TOOL_RI), U(P.TOOL_RI), f'Ø{2 * P.TOOL_RI:g} inside', Z(top + P.TOOL_BODY))
-    d.leader(U(-6.9), Z(top + 1.2), U(-13.5), Z(top - 9.2), f'Feet {P.TOOL_FOOT:g} high: relief over the solder joints')
+    d.leader(U(-6.9), Z(top + 1.2), U(-13.5), Z(top - 7.7), f'Feet {P.TOOL_FOOT:g} high: relief over the solder joints')
     d.text(cx2, 118, 'Section through the cable axis', 16, INK, 'middle', 600)
     d.save(out)
 

@@ -307,6 +307,15 @@
    "ringback_above_VIH_V": 0.859
   }
  },
+ "read_margin_5_MHz_low_phase_125_ns": {
+  "ideal controller": 63.9,
+  "slow controller": 28.9
+ },
+ "bus_load_percent": {
+  "4 MHz": 37,
+  "5 MHz": 30,
+  "10 MHz": 15
+ },
  "timing": [
   {
    "MHz": 1,
@@ -321,6 +330,20 @@
    "half_period_ns": 500.0,
    "used_ns": 96.1,
    "read_margin_ns": 403.9
+  },
+  {
+   "MHz": 4,
+   "case": "ideal controller",
+   "half_period_ns": 125.0,
+   "used_ns": 61.1,
+   "read_margin_ns": 63.9
+  },
+  {
+   "MHz": 4,
+   "case": "slow controller",
+   "half_period_ns": 125.0,
+   "used_ns": 96.1,
+   "read_margin_ns": 28.9
   },
   {
    "MHz": 5,
@@ -359,6 +382,10 @@
   "1 MHz": {
    "setup": 494.9,
    "hold": 484.9
+  },
+  "4 MHz": {
+   "setup": 119.9,
+   "hold": 109.9
   },
   "5 MHz": {
    "setup": 94.9,
@@ -418,6 +445,25 @@
    "sensor pin through 33 Ohm, A": 0.55
   },
   "sensor rating, HBM 2 kV peak current, A": 1.33,
-  "supply: charge 150 pF x 8 kV into 1.2 uF, V": 1.0
+  "supply: charge 150 pF x 8 kV into 1.2 uF, V": 1.0,
+  "rising edge, one via and 0.2 mm track": {
+   "inductance_nH": 1.19,
+   "added_V": 45,
+   "sensor pin, A, upper bound for about 1 ns": 2.2
+  },
+  "rising edge, two vias, as drawn": {
+   "inductance_nH": 0.49,
+   "added_V": 18,
+   "sensor pin, A, upper bound for about 1 ns": 1.4
+  },
+  "board to head": {
+   "capacitance_pF": 38,
+   "voltage without D3 at 8 kV, V": 6400.0,
+   "glue and mask at 20 kV/mm, V": 2400,
+   "D3 typical peak / clamp, V": [
+    500,
+    150
+   ]
+  }
  }
 }
