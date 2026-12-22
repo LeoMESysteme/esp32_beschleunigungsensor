@@ -98,7 +98,7 @@ The target is more than 365 days at a 10 min interval, if possible with order an
 
 Two steps do most of the work:
 
-1. **Sleep while recording** saves 0.120 mAh. The processor is needed for a few percent of the 10.65 s; the rest is waiting for the sensor's FIFO. This is also the riskiest step: the sensor buffers only about 19 ms, and an overrun spoils the measurement ([work package WP4](interval-energy-budget.md#7-firmware-work-packages)).
+1. **Sleep while recording** saves 0.120 mAh. Reading the sensor's FIFO needs about 3 % of the time, the rest is waiting. The model keeps the chip awake for 15 % (*assumption*). This is also the riskiest step: the sensor buffers only about 19 ms, and an overrun spoils the measurement ([work package WP4](interval-energy-budget.md#7-firmware-work-packages)).
 2. **Send every 6th cycle** saves 0.076 mAh. The node still measures and evaluates every 10 min and reports an alarm at once, but normal results arrive up to 1 h late.
 
 The table shows which combinations reach the target. **Bold** is more than 365 days.
@@ -112,13 +112,14 @@ The table shows which combinations reach the target. **Bold** is more than 365 d
 | LoRa SF7 every cycle | **508** | **434** | 337 | **416** | **397** |
 | LoRa SF7, Wi-Fi on demand | **489** | **421** | 329 | **403** | **386** |
 
-*Runtime in days on 7 Ah from [target.py](../../tools/research/interval_energy/target.py), 2 % self-discharge per month of the remaining charge.*
+*Runtime in days on 7 Ah from [target.py](../../tools/research/interval_energy/target.py), 2 % self-discharge per month of the remaining charge. The two LoRa rows need another carrier: Rev A has no LoRa module.*
 
 What follows from it:
 
 - **Wi-Fi in every cycle misses the target**, even with all other steps. Either the node sends less often than it measures, or it needs another radio.
 - **Three axes need a second compute step.** Twice the computing speed instead of 1.3 times would do. No measurement or estimate shows yet that a factor of 2 is reachable.
-- **The supply of carrier Rev A costs 7–9 %.** The model describes a XIAO fed at its battery pad. On Rev A the battery feeds a buck-boost converter (TPS63031) through a diode. That adds about 30 µA all the time and loses about 5 % of the charge while awake ([source values](interval-energy-sources.md#carrier-and-battery-hardware)). The last column estimates this; the calculator does not contain it.
+- **The supply of carrier Rev A costs 6–9 % of the runtime at 10 min** and 10–16 % at 1 h over Wi-Fi, because its extra current flows all the time. The model describes a XIAO fed at its battery pad. On Rev A the battery feeds a buck-boost converter (TPS63031) through a diode. That adds about 30 µA all the time and loses about 5 % of the charge while awake ([source values](interval-energy-sources.md#carrier-and-battery-hardware)). The last column estimates this; the calculator does not contain it. How much the XIAO draws in sleep when it is fed at its 3.3 V pin is not known yet. The bench test decides.
+- **Alarms must stay rare.** An alarm opens its own Wi-Fi connection. The rows with every 4th, 6th and 12th cycle assume one alarm in ten days. One alarm an hour brings the 391 days down to 349, an alarm in every cycle to 227. The diagnosis still accuses healthy bearings ([61 of 113 public recordings](../bearing-diagnosis.md#34-real-damaged-bearings-four-public-data-sets)), so repeated alarms for the same finding have to be held back.
 - **There is no reserve for the rest.** The conservative self-discharge brings Wi-Fi every 6th cycle from 391 to 332 days, a cold cell (60 % usable) to 286.
 - **A longer interval is the cheapest step.** At 20 min, tuned Wi-Fi in every cycle lasts 413 days, at 30 min 569.
 - **A larger primary cell changes the picture.** A lithium thionyl chloride D cell is under discussion for a product. With 19 Ah and 1 % self-discharge per year, Wi-Fi every 6th cycle would last about 3.3 years. Both values are *assumptions*: no cell has been selected and no cell datasheet checked. Such a cell cannot be recharged and needs a buffer for the Wi-Fi current peaks.
@@ -152,9 +153,9 @@ What decides the result depends on the case:
 | LoRa TX and RX current, time on air | 125 mA, 7.6 mA, Semtech formula | verified, module and chip datasheets | [sources](interval-energy-sources.md#lora-wio-sx1262-and-sx1262) |
 | Wi-Fi connect time, CAN Edge wait | 3 s, 32 s | *estimate* from the plan | [budget, section 2](interval-energy-budget.md#2-the-cycle) |
 | Order analysis compute time | 0.91 s per axis and 10.65 s window, one axis (factor 1.55) | *estimate* of the order analysis study, scaled from measured firmware times | [order analysis, section 7](order-analysis-design.md#7-esp32-s3-estimate) |
-| Awake share while recording with light sleep | 15 % | *assumption* | same |
-| Memory and board current while awake | 5 mA | *assumption* | same |
-| Boot time | 0.35 s (0.15 s tuned) | *assumption* | same |
+| Awake share while recording with light sleep | 15 % | *assumption* | [budget, section 5](interval-energy-budget.md#5-assumptions-that-move-the-result-most) |
+| Memory and board current while awake | 5 mA | *assumption* | [budget, section 5](interval-energy-budget.md#5-assumptions-that-move-the-result-most) |
+| Boot time | 0.35 s (0.15 s tuned) | *assumption* | [budget, section 2](interval-energy-budget.md#2-the-cycle) |
 | Converter efficiency | 90 % awake, 75 % asleep | *assumption*, rounded from the SGM6029 curve | [sources](interval-energy-sources.md#where-the-current-is-measured) |
 | Self-discharge, usable capacity | 2 %/month, 85 % | *assumption*: no cell selected, no datasheet rate | [sources](interval-energy-sources.md#battery) |
 | Carrier and battery hardware in sleep | 5 µA each | *assumption*: parts not selected | [sources](interval-energy-sources.md#carrier-and-battery-hardware) |
@@ -169,7 +170,7 @@ A current analyser that feeds the battery pads and logs from below 1 µA to 500 
 
 | Priority | Measure | Settles | Possible as soon as |
 | --- | --- | --- | --- |
-| 1 | Deep-sleep floor over ≥ 60 s, with and without radio and sensor board, GPIO21 state (protocol step 1) | sleep floor, LED trap, the 14 µA board figure; target ≤ 40 µA for the node | deep-sleep firmware (WP2) |
+| 1 | Deep-sleep floor over ≥ 60 s, with and without radio and sensor board, GPIO21 state (protocol step 1) | sleep floor, LED trap, the 14 µA board figure; target ≤ 40 µA for a XIAO at its battery pads, ≤ 75 µA for Rev A at P2 | deep-sleep firmware (WP2) |
 | 2 | Wake to first SPI access with and without the PSRAM test (step 2) | boot time and charge | WP2 |
 | 3 | Recording 10.65 s at 240 MHz, at 80 MHz, and with light sleep between FIFO reads (step 4) | recording current and awake share, the largest item of the baseline | WP4 |
 | 4 | One cycle of computing at 80, 160 and 240 MHz, compared with the `stats` command (step 5) | the compute factor once the bearing diagnosis runs on the ESP | order analysis firmware package |
