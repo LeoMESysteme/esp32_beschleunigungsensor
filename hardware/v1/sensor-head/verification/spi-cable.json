@@ -307,10 +307,6 @@
    "ringback_above_VIH_V": 0.859
   }
  },
- "read_margin_5_MHz_low_phase_125_ns": {
-  "ideal controller": 63.9,
-  "slow controller": 28.9
- },
  "bus_load_percent": {
   "4 MHz": 37,
   "5 MHz": 30,
@@ -458,12 +454,17 @@
   },
   "board to head": {
    "capacitance_pF": 36,
-   "voltage without D3 at 8 kV, V": 6400.0,
+   "voltage without D3 at 8 kV, V": 6500.0,
    "glue and mask at 20 kV/mm, V": 2400,
-   "D3 typical peak / clamp, V": [
-    500,
-    150
-   ]
+   "D3 SMF4L200CA, clamp at 1.2 A, V": 324,
+   "D3 at 30 A, upper bound, V": 2148
+  },
+  "floating USB supply": {
+   "GND to head, 230 V mains, V peak": 163,
+   "at 253 V mains, V peak": 179,
+   "D3 stand-off, V": 200,
+   "current through glue and D3 at 115 V 50 Hz, uA": 2.5,
+   "D3 leakage at 200 V, max uA": 1.0
   }
  }
 }

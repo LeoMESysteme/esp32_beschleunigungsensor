@@ -431,8 +431,9 @@ def drawing_svg(s, h, out):
     for px, py in P.PINS.values():
         d.o.append(f'<circle cx="{XX(px):.1f}" cy="{YY(-py):.1f}" r="{P.PIN_D / 2 * k:.1f}" fill="#ffffff" stroke="{INK}" stroke-width="1.6"/>')
         d.line(XX(px) - 18, YY(-py), XX(px) + 18, YY(-py), '#5a646e', .8), d.line(XX(px), YY(-py) - 18, XX(px), YY(-py) + 18, '#5a646e', .8)
-        d.text(XX(px) - 22, YY(-py) + 5, f'x {px:g}, y {-py:g}', 14, DIM, 'end')
-        d.text(XX(px) + 18, YY(-py) - 10, 'D', 14, DIM, 'start', 600)
+        side = 1 if py > 0 else -1
+        d.text(XX(px) + 22 * side, YY(-py) + 5, f'x {px:g}, y {-py:g}', 14, DIM, 'start' if py > 0 else 'end')
+        d.text(XX(px) + 14, YY(-py) - 14, 'D', 14, DIM, 'start', 600)
     d.text(X(-11), Y(0) + 178, f'D   2 x Ø{P.PIN_D:g} H7, {P.PIN_DEPTH:g} deep from B, place within 0.02: pins ISO 2338 1 m6 x 4, pressed in.', 14)
     d.text(X(-11), Y(0) + 198, '      No anodising in these holes: pin H1 (lower one) carries the ESD current into the head', 14)
     # Clip
@@ -460,9 +461,7 @@ def tool_svg(s, h, out):
     X, Y = lambda x: cx + x * k, lambda y: cy - y * k  # noqa: E731
     circle = lambda r, st, w=1.2, dash='', fill='none': d.o.append(f'<circle cx="{cx}" cy="{cy}" r="{r * k:.1f}" fill="{fill}" stroke="{st}" stroke-width="{w}"' + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')  # noqa: E731
     circle(P.POCKET / 2, '#8b959e', 1.4, '8 5'), circle(P.PCB_D / 2, '#2f7d4f', 1.6, '', '#e9f2ec')
-    for q in s['parts'].Solids:
-        b = q.BoundBox
-        d.o.append(f'<rect x="{X(b.XMin):.1f}" y="{Y(b.YMax):.1f}" width="{b.XLength * k:.1f}" height="{b.YLength * k:.1f}" fill="#8b959e"/>')
+    d.path([[(X(a), Y(c)) for a, c in lp] for lp in cut(s['parts'], 'z', top + .25)], '#8b959e', 'none')
     for i, (x, y) in P.WIRE_PADS.items():
         d.o.append(f'<rect x="{X(x - P.PAD_L / 2):.1f}" y="{Y(-y + P.PAD_W / 2):.1f}" width="{P.PAD_L * k:.1f}" height="{P.PAD_W * k:.1f}" fill="#d9a441"/>')
         d.text(X(x), Y(-y) + 5, str(i), 15, INK, 'middle', 600)

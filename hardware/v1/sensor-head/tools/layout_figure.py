@@ -52,14 +52,16 @@ def main():
             o.append(f'<polygon points="{pts}" fill="{c}"/>')
             x, y = mm(p.GetPosition())
             if p.GetDrillSize().x:
-                o.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="{p.GetDrillSize().x / 2e6 * K:.1f}" fill="#ffffff" stroke="{SOFT}" stroke-width="1.2"/>')
+                w, h = p.GetDrillSize().x / 1e6 * K, p.GetDrillSize().y / 1e6 * K
+                o.append(f'<rect x="{X(x) - w / 2:.1f}" y="{Y(y) - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h / 2:.1f}" fill="#ffffff" stroke="{SOFT}" stroke-width="1.2" '
+                         f'transform="rotate({-p.GetOrientation().AsDegrees():.1f} {X(x):.1f} {Y(y):.1f})"/>')
             if ref in ('U1', 'D1', 'RN1'):
                 text(X(x), Y(y) + 3.5, p.GetNumber(), 10, '#ffffff', 'middle', 600)
     # Body of the sensor and pin 1
     o.append(f'<rect x="{X(-1.25):.1f}" y="{Y(-1.5):.1f}" width="{2.5 * K}" height="{3 * K}" fill="none" stroke="{INK}" stroke-width="1.6" stroke-dasharray="6 4"/>')
     text(X(0), Y(0) - 2, 'U1', 15, INK, 'middle', 600), text(X(0), Y(0) + 14, 'IIS3DWB', 11, SOFT, 'middle')
-    text(X(1.45), Y(2.35), 'U1 sits centred', 13, SOFT), text(X(1.45), Y(2.35) + 17, 'on the stud axis', 13, SOFT)
-    for ref, dx, dy, a in (('D1', -1.5, .62, 'middle'), ('RN1', .1, 1.25, 'middle'), ('C1', .5, -.42, 'middle'), ('C2', 0, 1.02, 'middle'), ('C3', 0, -.7, 'middle'), ('R1', 0, -.68, 'middle'), ('D2', .5, .1, 'start'), ('D3', 0, -.62, 'middle'), ('H1', .95, .09, 'start'), ('H2', -.85, .09, 'middle')):
+    text(X(-1.5), Y(3.4), 'U1 sits centred', 13, SOFT), text(X(-1.5), Y(3.4) + 17, 'on the stud axis', 13, SOFT)
+    for ref, dx, dy, a in (('D1', -1.5, .62, 'middle'), ('RN1', .1, 1.25, 'middle'), ('C1', .5, -.42, 'middle'), ('C2', 0, 1.02, 'middle'), ('C3', 0, -.7, 'middle'), ('R1', 0, -.68, 'middle'), ('D2', .5, .1, 'start'), ('D3', 0, .08, 'middle'), ('H1', 0, -.95, 'middle'), ('H2', -.85, .09, 'middle')):
         x, y = mm(b.FindFootprintByReference(ref).GetPosition())
         text(X(x + dx), Y(y + dy), ref, 14, INK, a, 600)
     # Wires

@@ -71,7 +71,7 @@ The board follows the decisions of 2026-12-21 and 2026-12-22 except where this t
 
 | Topic | Decision or open question | Effect on Rev A |
 | --- | --- | --- |
-| Vibration sensor | Moves out of the case onto the machine, cable of at most 30 cm | Done with P4. The [sensor head](verification/p4-sensoranschluss.md#external-sensor-head-proposal-of-2026-12-22-not-decided) is a proposal |
+| Vibration sensor | Moves out of the case onto the machine, cable of at most 30 cm | Done with P4. The [sensor head](sensor-head/README.md) is an engineering draft |
 | LoRa | Very low priority, no Wio-SX1262. A later note asks to keep room for it above the XIAO | No LoRa on Rev A. Nobody has checked the room above the XIAO yet |
 | Recordings | Soldered SD NAND as a ring buffer | Part and chip select are on the board. Firmware is missing |
 | Antenna | First planned through a cutout to the wall or lid, then moved to the case floor on 2026-12-22 | Coax slot is on the board. The radio test decides |
