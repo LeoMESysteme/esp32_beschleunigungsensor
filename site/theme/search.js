@@ -91,7 +91,7 @@ window.SiteSearch = (index) => {
       const [kind, ref, name, where, url, about] = places[i], hit = { ref, name, where, url, text: about };
       const minor = kind === "part" || kind === "net";
       if (kind === "term") {                          // a whole name leads, the start of one stands with the headings
-        hits.push({ ...hit, score: g >= 95 && ++exact <= TERMS ? 1000 + g : g >= 80 && query.length > 2 ? 23 : 17 });
+        hits.push({ ...hit, score: g >= 95 && ++exact <= TERMS ? 1000 + g : g >= 80 && query.length > 2 ? 23 : 15 });
         continue;
       }
       hits.push({ ...hit, score: !minor ? 1000 + g : ++small > SMALL ? 0 : g > 60 ? 1000 + g : 18 });

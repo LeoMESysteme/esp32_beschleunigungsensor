@@ -4,7 +4,7 @@
     python site/check.py
 
 Links, anchors and files of every page; no request to another host; no names, internal addresses, manufacturer documents
-or 3D models; no assistant named; board data against README, circuit board and bill of materials; picture calibration of the board views;
+or 3D models; no assistant named; order of the headings, double anchors and pictures without a description (only a note); board data against README, circuit board and bill of materials; picture calibration of the board views;
 scripts against their sources (check.mjs) and the two node tests of the shared models.
 """
 import json
@@ -31,13 +31,14 @@ KICAD = Path(os.environ.get("KICAD_PYTHON", r"C:\Program Files\KiCad\10.0\bin\py
 LOADS = {("link", "href"), ("script", "src"), ("img", "src"), ("source", "srcset"), ("img", "srcset"), ("iframe", "src"), ("object", "data")}
 # The assistants that no file of the site may name, written so that this file does not name them either.
 ASSISTANTS = re.compile(rb"cl[a]ude|cod[e]x", re.I)
-errors = []
+errors, notes = [], []            # notes are printed, but do not stop the publication
 
 
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.ids, self.links, self.loads, self.styles, self.inside = set(), [], [], [], ""
+        self.double, self.levels, self.unnamed = [], [], []
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
@@ -45,7 +46,13 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         for key in ("id", "name"):
             if attrs.get(key):
+                if key == "id" and attrs[key] in self.ids:
+                    self.double.append(attrs[key])
                 self.ids.add(attrs[key])
+        if re.fullmatch("h[1-6]", tag):
+            self.levels.append(int(tag[1]))
+        if tag == "img" and "alt" not in attrs:
+            self.unnamed.append(attrs.get("src", ""))
         if attrs.get("style"):
             self.styles.append(attrs["style"])
         for key, value in attrs.items():
@@ -66,9 +73,14 @@ def check_pages():
     files = {p.relative_to(DIST).as_posix() for p in DIST.rglob("*") if p.is_file()}
     pages = {name: Page((DIST / name).read_text("utf8")) for name in files if name.endswith(".html")}
     links = anchors = 0
+    docs = {source[:-3] + ".html" for _, listed in config.NAV for source, _ in listed}
     boards = set(board_data()["parts"]) | {i["id"] for i in board_data()["items"]}
     for name, page in pages.items():
         here = posixpath.dirname(name)
+        if name in docs:
+            notes.extend(f"{name}: a level {b} heading follows level {a}" for a, b in zip(page.levels, page.levels[1:]) if b > a + 1)
+            notes.extend(f"{name}: anchor {anchor} stands twice" for anchor in page.double)
+        notes.extend(f"{name}: picture without a description: {src}" for src in page.unnamed)
         styles = [u for css in page.styles for u in re.findall(r"url\(['\"]?([^)'\"]+)", css)]
         for url in page.loads + styles:
             if url.startswith(("data:", "#")):
@@ -248,16 +260,18 @@ CHECKS = {"Figures": lambda: check_figures.run(DIST, errors), "Pages": check_pag
 
 
 def run(name):
-    """One check in a process of its own: (what it covered, its errors)."""
-    errors.clear()
-    return CHECKS[name](), list(errors)
+    """One check in a process of its own: (what it covered, its errors, its notes)."""
+    errors.clear(), notes.clear()
+    return CHECKS[name](), list(errors), list(notes)
 
 
 if __name__ == "__main__":
     found = []
     with ProcessPoolExecutor(len(CHECKS)) as pool:
-        for name, (covered, wrong) in zip(CHECKS, pool.map(run, CHECKS)):
+        for name, (covered, wrong, remarks) in zip(CHECKS, pool.map(run, CHECKS)):
             print(f"{name}: {covered}")
+            for remark in remarks:
+                print("  note", remark)
             found += wrong
     for error in found:
         print("ERROR", error)

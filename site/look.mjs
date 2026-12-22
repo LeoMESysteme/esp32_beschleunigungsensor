@@ -40,7 +40,7 @@ try {
     await send("Page.navigate", { url: new URL(page, DIST).href });
     for (let i = 0; i < 200 && (await run("document.readyState")) !== "complete"; i++) await sleep(50);
     await run("document.fonts.ready.then(() => 0)");
-    await run("(async () => { for (const w of document.querySelectorAll('[data-widget]')) { w.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 250)); } if (!location.hash) scrollTo(0, 0); })()");
+    await run("(async () => { for (const w of document.querySelectorAll('[data-widget]')) { w.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 250)); } const to = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (to) to.scrollIntoView({ behavior: 'instant' }); else scrollTo(0, 0); })()");
     if (o.at) await run(`document.querySelector(${JSON.stringify(o.at)}).scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy(0, -70)`);
     await sleep(700);
     if (o.do) { await run(o.do); await sleep(500); }

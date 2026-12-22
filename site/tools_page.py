@@ -9,7 +9,7 @@ import config
 
 ITEMS = [
     ("board.html", "board", "Board overview", "Connectors, contacts, wire colours, nets, parts and case of carrier Rev A.", "hardware/v1/README.md"),
-    ("energy.html", "energy", "Energy calculator", "Battery runtime and data volume in interval mode with the few settings that matter most.", "docs/firmware/interval-energy-budget.md"),
+    ("energy.html", "energy", "Energy calculator", "How long the battery lasts and how much data arrives, with the few settings that matter most for the battery life.", "docs/firmware/interval-energy-budget.md"),
     ("tools/energy-calculator.html", "energy-full", "Energy calculator, all inputs", "Every field of the energy model with its unit, the charge per phase and the constants.", "docs/firmware/interval-energy-budget.md"),
     ("bearing.html", "bearing", "Bearing diagnosis", "The rhythm of a damaged part, fault frequencies for any bearing and the 3D demonstration.", "docs/bearing-diagnosis.md"),
     ("tools/firmware-tour.html", "tour", "Firmware tour", "Steps through boot, sensor setup, one block and the USB frame, with the source line for every wire.", "docs/firmware-tour.md"),
