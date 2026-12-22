@@ -61,7 +61,7 @@ window.BoardStage = (scene, root = "") => {
 
   /* A light is one finished picture: blurred copies of the render with a hole around the parts. It is drawn once, so zooming
      and fading only move and mix textures. */
-  const CW = 2000, CH = 1250, spare = document.createElement("canvas"), pictures = new Map(), free = [];
+  const CW = 1600, CH = 1000, spare = document.createElement("canvas"), pictures = new Map(), free = [];
   spare.width = CW; spare.height = CH;
   const blurred = (file) => {
     if (!pictures.has(file)) pictures.set(file, Promise.all(["mild", "soft"].map(async (k) => { const i = new Image(); i.src = `${root}renders/${file}-${k}.webp`; await i.decode();
@@ -119,6 +119,7 @@ window.BoardStage = (scene, root = "") => {
     g.getBoundingClientRect();
     g.classList.add("on");
     before.forEach(drop);
+    if (before.length) { box.classList.add("mix"); clearTimeout(box.timer); box.timer = setTimeout(() => box.classList.remove("mix"), 480); }
   }
   const repaint = () => { for (const g of scene.querySelectorAll(".light")) { g.dataset.off = 1; g.remove(); } if (last) light(...last); };
   new MutationObserver(repaint).observe(document.documentElement, { attributeFilter: ["data-theme"] });
