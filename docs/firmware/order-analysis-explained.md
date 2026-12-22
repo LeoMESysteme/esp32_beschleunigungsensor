@@ -118,13 +118,13 @@ With pulses the line is 1.6 spectrum steps wide at every ramp (0.00608 / 0.00376
 
 The detector looks for each line in a window of ±2.5 % around the order that it computed from the geometry. The line leaves this window when the speed is wrong, when the cage slips, or when the entered geometry does not match the bearing. Then the fault is there and is not seen, or it is taken for another part.
 
-![Two charts. Top: how far lines lie from their expected order. A speed set 1 or 2 % too high and a contact angle of 25 degrees instead of 0 stay inside the window of ±2.5 %, a speed 5 % too high does not. In recordings, the CWRU outer race and Ottawa inner race lines lie within 0.5 %, the ten Ottawa outer race lines 3.4 to 6.7 % too low. Bottom: with package R, the share of damaged races named and healthy bearings accused changes little up to 2 % speed error; with whole orders masked, no healthy bearing is accused up to about 0.2 %, and the benefit is gone at 1 %.](figures/order-analysis/speed-error.svg)
+![Two charts. Top: how far lines lie from their expected order. A speed set 1 or 2 % too high and a contact angle of 25 degrees instead of 0 stay inside the window of ±2.5 %, a speed 5 % too high does not. In recordings, the CWRU outer race and Ottawa inner race lines lie within 0.5 %, the ten Ottawa outer race lines 3.4 to 6.7 % too low. Bottom: with package R, 91 to 98 % of the damaged races are named up to 2 % speed error, while 33 to 65 % of the healthy bearings are accused; with whole orders masked, no healthy bearing is accused up to about 0.2 %, and the benefit is gone at 1 %.](figures/order-analysis/speed-error.svg)
 
 *Effect of a wrong speed or geometry. Top: computed, and measured in public recordings. Bottom: 120 held-out Paderborn recordings (CC BY-NC 4.0) evaluated again with a wrong speed. On the website you can set the errors yourself. Drawn by [score_figures.py](../../tools/research/order_analysis/score_figures.py) from the [speed study](../../tools/research/detection_improvements/results/speed_findings.md).*
 
 | Rule set | Speed may be wrong by | Why |
 | --- | --- | --- |
-| Package R | ±2 % | The line stays inside the window of ±2.5 % |
+| Package R | ±2 %, with a cost | The line stays inside the window of ±2.5 %, but the part is often named beside another one: inner ring alone in 30 of 40 recordings at 0 %, in 8 and 7 at −2 and +2 % |
 | With the shaft lines taken out (planned for the node) | **±0.5 %** at about 100 revolutions in the window, about ±0.2 % at 266 (*computed*) | A shaft line must lie on a whole order to be removed. More revolutions make the lines narrower |
 
 One pulse per shaft turn meets both by itself. The numbers matter when the speed is typed in or comes from another device.
@@ -366,7 +366,7 @@ The orders are computed by `orders()` and the warnings by `geometry_warnings()` 
 - **Simulator artefact at constant speed.** The simulator samples the abrupt start of each impact without an anti-aliasing filter. At a constant 2000 to 3000 rpm this added a second suspect in 14 to 26 of 60 windows; with band-limited impacts in 0 ([sampling.csv](../../tools/research/order_analysis/sampling.csv)). *Assumed:* the real sensor behaves like the band-limited model.
 - **No location.** The method names the part, not where on it the damage is.
 - **Two faults that fit one pattern** are reported as one.
-- **The sensor is useful up to about 6 kHz**, so early faults that ring at 10–30 kHz are out of reach ([interval mode, section 3](intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle)).
+- **The diagnosis uses 2–4 kHz** of a signal that ends at 4.5 kHz; the sensor itself reaches about 6 kHz. Early faults that ring at 10–30 kHz are out of reach ([interval mode, section 3](intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle)).
 
 ### 7.4 Measured, simulated, assumed
 
