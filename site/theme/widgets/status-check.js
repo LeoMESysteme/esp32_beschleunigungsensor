@@ -12,7 +12,7 @@
     starting: { title: "Still starting", place: 0, row: "sensor-unavailable", cause: "The sensor is set up right after a restart. This takes well under a second.", steps: ["Repeat status.", "If it stays like this, press RESET and read the firmware log on UART0."] },
     setup: { title: "The sensor answered, but its setup failed", place: 2, row: "sensor-unavailable", cause: "The ID was read at 1 MHz. A later step at 5 MHz failed, or the FIFO could not be switched off after a recording.", steps: ["Press RESET. The state stays unavailable until then.", "If it returns, shorten the wires and check the supply. The log on UART0 names the step."] },
     fifo: { title: "The sensor FIFO ran full", place: 1, row: "fifo-overrun", cause: "The XIAO read the sensor more than about 19 ms too late. This is a problem inside the node, not of the PC.", steps: ["Record again.", "If it returns, note what ran at the time (Wi-Fi, store stress, shell commands) and report it with the reply of status."] },
-    spi: { title: "Reading the sensor failed", place: 2, row: "spi-errors", cause: "A transfer failed, the register check at the start found a wrong value, or the FIFO delivered nothing for 100 ms.", steps: ["Read the text behind the recorder's message, it names the case.", "Check supply and wires and shorten the jumpers.", "Try spi clock 1 on the shell while nothing records."] },
+    spi: { title: "Reading the sensor failed", place: 2, row: "spi-errors", cause: "A transfer failed, the register check at the start found a wrong value, or the FIFO delivered nothing for 100 ms.", steps: ["Read the text behind the recorder's message, it names the case.", "Check supply and wires and shorten the jumpers.", "Test with spi clock 3 on the shell while nothing records. Below 2 MHz the node cannot read fast enough."] },
     tag: { title: "A sample arrived damaged", place: 3, row: "fifo-tag-errors", cause: "Every sample carries a tag with sensor, parity and position. One of them was wrong, so the recording ended.", steps: ["Flash the current firmware: versions before 2026-12-09 had this fault because of the INT1 output.", "Check and shorten the SPI wires."] },
     dropped: { title: "The receiver paused too long", place: 4, row: "dropped-blocks", cause: "The capture ring holds about 307 ms. The PC or the Wi-Fi took no data for longer than that.", steps: ["USB: plug the board directly into the PC, close heavy programs and other tabs.", "Wi-Fi: move the node closer to the access point or select mode monitor.", "Look at peak in the line Buffer: near 128 means that it was close."] },
     held: { title: "The recording ended, the PC has not taken the rest", place: 6, row: "state-finished", cause: "After the end the last frames wait for the program on the data port. Normally this state is over at once.", steps: ["Close the program that holds the data port.", "If the state stays, press RESET."] },
@@ -26,13 +26,19 @@
       if (counter !== "none") return counter;
       return state === "finished" ? "held" : state === "recording" ? "healthy" : "ready";
     },
+    possible: ({ state, counter }) => state !== "recording" || counter === "none",
     reply: ({ id, state, counter }) => [`  Sensor   id ${id}, +/-2 g`, `  State    ${state}`, `  Errors   ${COUNTERS.map((c) => `${c} ${c === counter ? 1 : 0}`).join(", ")}`],
   };
   if (typeof document === "undefined") { globalThis.WidgetModel = model; return; }
 
   Widget("status-check", (host, kit) => {
-    const { el } = kit, seen = { id: "0x7B", state: "recording", counter: "dropped" };
-    const set = (key) => (v) => { seen[key] = v; draw(); };
+    const { el } = kit, seen = { id: "0x7B", state: "idle", counter: "dropped" }, picks = {};
+    /* A counter ends the recording, so "recording" shows only zeros: the older choice gives way. */
+    const set = (key) => (v) => {
+      seen[key] = v;
+      if (!model.possible(seen)) { const [other, value] = key === "state" ? ["counter", "none"] : ["state", "idle"]; seen[other] = value; picks[other].value = value; }
+      draw();
+    };
     const chain = el("ol", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:6px;margin:0;padding:0;list-style:none" }), reply = el("div", { style: "margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);font:min(13.5px, 3vw)/1.6 var(--mono);white-space:pre;overflow-x:auto" });
     const verdict = el("div", { "aria-live": "polite", style: "margin-top:14px" });
     function draw() {
@@ -45,8 +51,8 @@
     kit.layout(host, {
       title: "Read your status reply",
       controls: [kit.choice({ label: "Sensor id", options: [["0x7B", "0x7B"], ["0x00", "0x00"], ["0xFF", "0xFF"], ["0x3D", "other"]], value: seen.id, input: set("id") }),
-        kit.choice({ label: "State", options: STATES.map((s) => [s, s]), value: seen.state, input: set("state") }),
-        kit.choice({ label: "Counter that is not 0", options: [["none", "all 0"], ...COUNTERS.map((c) => [c, c])], value: seen.counter, input: set("counter") })],
+        picks.state = kit.choice({ label: "State", options: STATES.map((s) => [s, s]), value: seen.state, input: set("state") }),
+        picks.counter = kit.choice({ label: "Counter that is not 0", options: [["none", "all 0"], ...COUNTERS.map((c) => [c, c])], value: seen.counter, input: set("counter") })],
       picture: [chain, reply], results: [verdict],
       note: "Type status on the shell port and set the three lines as on your screen. The counters belong to the last recording and stay until the next one starts. The causes follow from the firmware, the remedies from the bench tests of this project.",
     });

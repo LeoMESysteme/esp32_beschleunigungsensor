@@ -23,7 +23,7 @@ PLACES = (
     ("Sensor FIFO", [f"{FIFO} samples", f"full in {FIFO / RATE * 1000:.0f} ms"], ["fifo 1"],
      ["The XIAO read", "too late."], ["Record again. If it", "returns, report it", "with status."]),
     ("SPI transfer", [f"{BLOCK} samples", "per burst"], ["spi 1"],
-     ["Transfer failed or", f"no data for {STALL} ms."], ["Shorten the wires,", "check supply, use", "spi clock 1."]),
+     ["Transfer failed or", f"no data for {STALL} ms."], ["Shorten the wires,", "check supply, use", "spi clock 3."]),
     ("Check on core 1", ["tag, parity,", "order"], ["tag 1"],
      ["A sample arrived", "damaged."], ["Check firmware", "and wires. INT1", "must stay off."]),
     ("Capture ring", [f"{RING} blocks", f"full in {RING * BLOCK / RATE * 1000:.0f} ms"], ["dropped 1"],

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { model, source } from "./load.mjs";
 
-const { PLACES, STATES, COUNTERS, FINDINGS, diagnose, reply } = model("status-check");
+const { PLACES, STATES, COUNTERS, FINDINGS, diagnose, possible, reply } = model("status-check");
 const page = source("docs/glossar-fehlersuche.md"), shell = source("main/shell_commands.cpp"), capture = source("main/xyz_capture.cpp");
 const plain = page.replace(/\\\|/g, "|").replace(/[`*]/g, "");
 
@@ -18,6 +18,9 @@ test("status check: states, counters and lines of the shell", () => {
 test("status check: every combination has a finding, and every finding a row in the page", () => {
     for (const id of ["0x7B", "0x00"]) for (const state of STATES) for (const counter of ["none", ...COUNTERS]) assert.ok(FINDINGS[diagnose({ id, state, counter })]);
     for (const { row } of Object.values(FINDINGS)) assert.ok(page.includes(`<a id="${row}"></a>`), row);
+    assert.equal(possible({ state: "recording", counter: "dropped" }), false);
+    assert.equal((capture.match(/\+\+run_result\.(fifo_overruns|spi_errors|tag_errors|dropped_blocks);\s*break;/g) ?? []).length > 4, true);      // a counter ends the recording
+    assert.ok(449 * 8 / 1e6 > 64 / 26667 && 449 * 8 / 3e6 < 64 / 26667);                                                                     // why spi clock 3, not 1
     assert.equal(diagnose({ id: "0x00", state: "unavailable", counter: "none" }), "wires");
     assert.equal(diagnose({ id: "0x7B", state: "idle", counter: "tag" }), "tag");
 });

@@ -85,7 +85,7 @@
     <text x="812" y="259" font-size="13" font-weight="400" fill="#475569" text-anchor="start">1.0 kB/s, 3.6 MB per hour</text>
     <text x="812" y="276" font-size="13" font-weight="400" fill="#475569" text-anchor="start">values and band every second,</text>
     <text x="812" y="293" font-size="13" font-weight="400" fill="#475569" text-anchor="start">raw data only in an event</text>
-    <text x="812" y="310" font-size="13" font-weight="400" fill="#475569" text-anchor="start">(then 61 kB/s more)</text>
+    <text x="812" y="310" font-size="13" font-weight="400" fill="#475569" text-anchor="start">(then 75 kB/s more)</text>
     <rect x="800" y="336" width="216" height="104" rx="6" fill="#ffffff" stroke="#64748b"/>
     <text x="812" y="359" font-size="15" font-weight="700" fill="#0f172a" text-anchor="start">Ports</text>
     <text x="812" y="379" font-size="13" font-weight="400" fill="#475569" text-anchor="start">USB data port or TCP 5001</text>
