@@ -1,10 +1,24 @@
 # Carrier board Rev A: requirements
 
-[Project overview](../../README.md) · [Wiring](verdrahtung.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Wiring diagrams](anschlussbilder.md)
+[Project overview](../../README.md) · [Carrier Rev A, the current design](../../hardware/v1/README.md) · [Wiring](verdrahtung.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Wiring diagrams](anschlussbilder.md)
 
-**Status: requirements, 2026-12-18.** Not designed, not reviewed against all datasheets. Items marked **verify** must be confirmed from the named source before the schematic is drawn.
+This page is the first brief for a carrier board, written on 2026-12-18. It asked for a plug-in replacement of today's bench wiring: the XIAO in a socket and ST's sensor board on its ribbon cable. That board was never drawn.
 
-This document is the brief for whoever designs the board. Section 9 lists the work in order.
+> [!NOTE] Superseded, kept as history
+> The project then went for an own sensor node in an enclosure. Its board has the same name but is a different design: [carrier Rev A](../../hardware/v1/README.md). Use this page only for the reasons behind early choices and for facts about the ST sensor board (section 4). Where it says "Rev A", it means the board of this brief. Items marked **verify** were never confirmed here.
+
+| Requirement of this page | What the current carrier Rev A does |
+| --- | --- |
+| XIAO on socket strips, replaceable | XIAO soldered to the board |
+| Sensor on ST's 12-wire ribbon cable, connector `J_SENS` | External sensor head on a six-wire M8 cable, contacts of [P4](../../hardware/v1/README.md#shared-sensor-port-p4) |
+| Firmware runs without changes: CS, SCK, MISO, MOSI on GPIO4, 7, 8, 9 | Same four GPIOs. The sensor supply is switched by an I/O expander, which the firmware does not control yet |
+| INT1 and INT2 on solder jumpers | No interrupt lines to the sensor |
+| Supply from USB only, no battery | USB on the bench, and a battery path behind the open link R1 |
+| Qwiic connector for I²C sensors | None. I²C serves the I/O expander |
+| GPIO1, 2 and 3 for jumpers and a second chip select | Speed inputs A and B, battery voltage |
+| UART0 on a debug header | Kept, as P5 |
+| Series resistors 22 Ω at the XIAO | 82 Ω for the longer cable, from a [simulation](../../hardware/v1/verification/README.md#spi-and-power-estimates) |
+| Two layers, parts on top only | Four layers, parts on both sides |
 
 ## 1. Purpose
 

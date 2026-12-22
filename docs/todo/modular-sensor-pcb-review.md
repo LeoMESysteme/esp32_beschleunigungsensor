@@ -2,7 +2,25 @@
 
 [Plan under review](modular-sensor-pcb.md) · [Earlier Rev A requirements](../hardware/traegerplatine-anforderungen.md) · [Interval mode and operating modes](../firmware/intervallbetrieb-und-betriebsarten.md) · [XIAO schematic](../referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf) · [Current wiring](../hardware/verdrahtung.md)
 
-**Status: review of the plan as of 2026-12-18.** V1 can start with the working assumptions in [section 2](#2-working-assumptions-for-v1). The torque and load front end stays generic until the sensors are known. The agreed outcome is in the plan's [V1 draft decisions](modular-sensor-pcb.md#v1-draft-decisions-after-the-review) and [review checklist](modular-sensor-pcb.md#review-checklist); later decisions are in the [V1.1 rework plan](modular-sensor-pcb-v1.1.md). This page stays as the review record.
+This page records the independent review of the plan for the first board, V1, on 2026-12-18. It explains why the speed input, the pin budget and the grounding look the way they do.
+
+> [!NOTE] Review record, not the current design
+> [Carrier Rev A](../../hardware/v1/README.md) replaced V1 on 2026-12-22. The table shows what became of the findings.
+
+| Finding | Outcome in Rev A |
+| --- | --- |
+| [F1](#f1-the-speed-input-is-missing) Speed input missing | Two inputs with Schmitt triggers. The [encoder is still unknown](../../hardware/v1/verification/README.md#which-encoder-fits-the-speed-input) |
+| [F2](#f2-mechanical-coupling-of-the-sensor) Sensor on a bending board | Solved differently: the sensor moves out of the case onto the machine |
+| [F3](#f3-pin-budget) No free pin | Three pads on the underside of the XIAO are used in addition (GPIO39 to 41) |
+| [F4](#f4-lora-kit-and-shared-spi-bus) LoRa on the shared bus | No LoRa module. The SD NAND shares the bus instead, both chip selects have pull-ups |
+| [F5](#f5-measurement-input-and-front-ends) Front end for torque and load | Strain-gauge bridge with an ADS1234 as the DMS build. It replaces the vibration sensor, both at once are not possible |
+| [F6](#f6-grounding-and-emc-of-the-external-harness) EMC of external cables | TVS diodes at the speed inputs and at the SPI contacts. Shielding and ground loops are open |
+| [F7](#f7-sensor-supply) Sensor supply | Own load switch with capacitors, no filter or separate regulator on the carrier |
+| [F8](#f8-spi-and-test-access) Resistors and test points | Series resistors are there. Test points only for the supplies |
+| [F9](#f9-keep-firmware-and-documents-aligned) One board definition in the firmware | Open |
+| [F10](#f10-later-battery-variant-not-v1) Battery variant | Battery input with converter behind the open link R1. No charger, no fuel gauge |
+
+The review concluded that V1 can start with the working assumptions in [section 2](#2-working-assumptions-for-v1). The torque and load front end stays generic until the sensors are known. The agreed outcome is in the plan's [V1 draft decisions](modular-sensor-pcb.md#v1-draft-decisions-after-the-review) and [review checklist](modular-sensor-pcb.md#review-checklist); later decisions are in the [V1.1 rework plan](modular-sensor-pcb-v1.1.md). 
 
 ## 1. Context from 2026-12-18
 
@@ -134,7 +152,7 @@ No objection. The KiCad-to-Altium import test before the design is the right ord
 
 ## 6. Open questions that affect the board
 
-The project owner keeps the full question list for Herr Kabelitz. These answers change the board:
+The project owner keeps the full question list. These answers change the board:
 
 1. Speed sensor: datasheet, pinout of the 5-pin connector, level, channels, pulses per revolution, supply voltage. Known: own sensor, 5-pin connector, connected by cable.
 2. Torque and load sensor: type, output (bridge, voltage, current, digital), supply.

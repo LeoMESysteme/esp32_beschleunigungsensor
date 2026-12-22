@@ -89,7 +89,7 @@ The first round (sections 1 to 11) assumed that the case floor faces the machine
 8. Decisions: PMEG1020EH reverse-polarity Schottky ahead of the TPS63031; J2 for both the digital GSV-pico and an analog full bridge (ADS1234 option); a PTC footprint in the battery path, bridgeable with 0 Ω, for 0.5 A peaks.
 9. Decisions: speed inputs with the Schmitt-trigger topology of [V1.1 parts, section 1](../../../../docs/todo/modular-sensor-pcb-v1.1-parts.md#1-speed-input-per-channel-d4); I/O expander TCA6408ARGTR instead of the TCA9536DGKR.
 
-![Variant A after the feedback, top](A-v11-top.svg)
+![Variant A after the feedback from above: XIAO at the USB wall, M8 port at the opposite end, cable connectors along the long edge](A-v11-top.svg)
 
 <a id="recommendation-current"></a>
 
@@ -228,7 +228,7 @@ Inputs:
 - **The XIAO does not have to move for USB.** With a 13 × 7 cut, V1's 4.30 mm recess already mates (the V1 fit check gives 4.41 mm). The shift only shortens the plug path, centres the receptacle in the opening and frees room at the left of the XIAO.
 - **Variants B and C** put a mid-mount receptacle on the carrier with its front at the F2W tab end (x 54.5). That gives a recess of 2.51 mm, and the same 13 × 7 cut works.
 
-![USB-C section and cutout sizes](usb-cutout.svg)
+![Section through the end wall at the USB-C receptacle with the possible cutout sizes](usb-cutout.svg)
 
 ### Five USB-C options at the end wall
 
@@ -424,7 +424,7 @@ Order, from the wall:
 - Bottom test points are reachable only with the board out of the case.
 - The carrier under the XIAO also needs pads for the XIAO bottom pads (BAT, TP1–TP8) if those are used.
 
-![Variant A underside](A-underside.svg)
+![Underside of variant A in the first round with speed front end, input protection, SD NAND and keepouts around the screw bosses](A-underside.svg)
 
 ## 9. Antenna
 
@@ -539,9 +539,9 @@ The owner put a real XIAO ESP32S3 against the inner wall of a real 1551WHFL: it 
 - **Outline:** F2W is needed. On F2, pads 1 and 14 would sit only 82 % and pads 2 and 13 only 88 % on the carrier.
 - **Open:** measure the real cut (width, height, corner radius, position) and the plug play, and put them on the machining drawing.
 
-![XIAO between the USB-end columns, top view](xiao-wall-top.svg)
+![XIAO seen from above between the two case columns at the USB end, pushed against the inner wall](xiao-wall-top.svg)
 
-![Confirmed USB-C setup](usb-confirmed.svg)
+![The USB-C arrangement confirmed by the physical test: receptacle in the 9 × 3.4 mm cut with the cable plugged in](usb-confirmed.svg)
 
 The column-milling and wall-pocket variants of section 2 and the cut sizes of section 3 are dropped.
 
@@ -587,7 +587,7 @@ The column-milling and wall-pocket variants of section 2 and the cut sizes of se
 
 The bottom pads need carrier pads under the XIAO and reflow of the XIAO. The SD NAND shares the SPI bus with the head, so long SD writes delay FIFO reads. The study assumed a tolerance of about 16 ms. The FIFO holds about 19 ms, and the firmware has [about 12 ms of slack on average](../../../../docs/firmware/datenpfad-und-verarbeitung.md).
 
-![Variant A after the feedback, underside](A-v11-underside.svg)
+![Underside of variant A after the feedback with the speed inputs, the SD NAND, its load switch and room for an optional LoRa module](A-v11-underside.svg)
 
 ## 14. Antenna A-02: systematic fit
 
@@ -610,7 +610,7 @@ Scripts: [antenna_a02_fit.py](antenna_a02_fit.py) (flat planes over all angles a
 
 **Risks and checks.** Folding the radiator changes its tuning; Seeed gives no data for bent use. Measure RSSI or throughput in the closed case bolted to a steel plate, against a reference XIAO with its antenna in free air. Fallbacks, in order: the mid-height flat position (3); a narrower FPC standing flat on the long wall (Kyocera AVX W1F35X8 35.2 × 8.5, TE 2344657 35 × 8; 45 mm parts such as Linx ANT-2.4-FPC-LV 45.2 × 7.2 are marginal along the 43–46 mm free wall length; not re-checked in this round); an external antenna through an SMA bulkhead, which needs a Ø6.4 hole.
 
-![A-02 placements, sections](antenna-a02.svg)
+![Sections through the case with the placements tried for the uncut A-02 antenna](antenna-a02.svg)
 
 ## 15. External IIS3DWB head
 
@@ -637,7 +637,7 @@ Scripts: [antenna_a02_fit.py](antenna_a02_fit.py) (flat planes over all angles a
 
 **Vibration path:** with the sensor on the machine, the path machine → lid → gasket → case → carrier no longer affects the measurement. The carrier only has to survive the vibration.
 
-![External head and carrier connector block](external-sensor.svg)
+![External IIS3DWB head on its cable and the connector block on the carrier](external-sensor.svg)
 
 **M8 against PicoBlade through Ø4.9 + gland:**
 
@@ -701,7 +701,7 @@ The Wi-Fi TX peak of about 355 mA at 3.3 V stays below the 500 mA boost-mode lim
 - **Option instead:** an SX1262 module (about 11 × 11.6 × 2.2 mm) on the carrier underside under the XIAO (block LORA), on the shared SPI bus with CS on GPIO42, BUSY and DIO1 on GPIO39/40 and RESET on TCA6408A P4. It excludes the ADS1234 option (same pins and ports).
 - **Antenna:** an 868 MHz antenna is much larger than the 2.4 GHz one and the case is bolted to steel. Plan an SMA bulkhead (Ø6.4 hole, a fifth hole) with an external antenna; an internal chip antenna would be very inefficient.
 
-![Wio-SX1262 stack sections](wio-stack.svg)
+![Sections of the stack with the Wio-SX1262 below the XIAO, showing that the height is missing](wio-stack.svg)
 
 ## 19. Parts: shared with the GSV-6pico or GSV-pico, and new
 
@@ -777,8 +777,6 @@ The GSV-6pico has no reverse-polarity, TVS or ESD parts; its README says to char
 - PartsPlan (doc hash, pages): PMEG1020EH 4d028e9a…; TPS63031 7332b6b3… (SLVS696D); SGM6029 79d7e25a…, page 16; ADS1234 1fa87dc2… (SBAS350H); Littelfuse 1206L 09cba505…, pages 1–2.
 - Company share, read only: `Z:\Elektronik\GSVpico\` (Binder, Tensility, Molex, BOX4U 6U-060604, Hammond 1551, Conec, pin sheet `Belegung-Picoblade.pdf`, machining drawing `Gehaeuse-Bearbeitung.pdf`); GSV-6pico `README.txt` and `BOM.csv`.
 - Repo: [XIAO schematic, pages 3–4](../../../../docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf#page=4); [V1.1 parts plan](../../../../docs/todo/modular-sensor-pcb-v1.1-parts.md).
-
-<a id="21-decisions-after-the-study-with-herr-kabelitz-2026-12-21"></a>
 
 ## 21. Decisions after the study
 
