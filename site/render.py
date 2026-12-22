@@ -21,7 +21,19 @@ BOARDS = ("overview", "carrier-top", "carrier-dms-top", "carrier-bottom", "layou
 WIDTHS = {"overview": 4400, **{name: 5600 for name in BOARDS[1:]},
           **{name: 3000 for name in ("m8-socket", "p4-detail", "enclosure-usb", "enclosure-floor", "enclosure-top", "enclosure-closed")},
           **{name: 2400 for name in ("enclosure-open", "assembly-front", "assembly-rear", "assembly-top", "carrier-front", "enclosure-usb-cap", "logo")}}
-PACK = "import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2], quality=74, speed=4)"
+PACK = """
+import sys
+import numpy as np
+from PIL import Image
+im = Image.open(sys.argv[1])
+if im.width == 5600:                    # the shadow runs out before the edge of the rendered part (BORDER in render_scene.py)
+    a = np.asarray(im).copy()
+    x, y = (np.arange(n) / n for n in (im.width, im.height))
+    ramp = lambda v, out, full: np.clip((v - out) / (full - out), 0, 1) ** 2 * (3 - 2 * np.clip((v - out) / (full - out), 0, 1))
+    a[..., 3] = a[..., 3] * np.minimum(ramp(x, .102, .165), ramp(x, .918, .85)) * np.minimum(ramp(y, .082, .175), ramp(y, .918, .83))[:, None]
+    im = Image.fromarray(a, "RGBA")
+im.save(sys.argv[2], quality=74, speed=4)
+"""
 
 
 def blender(glb, out, samples, views, **env):

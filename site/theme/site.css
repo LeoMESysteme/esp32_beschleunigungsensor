@@ -252,13 +252,13 @@ dialog::backdrop { transition: background-color .2s, overlay .2s allow-discrete,
 .outlines { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
 .outlines .hit { vector-effect: non-scaling-stroke; }
 .hit { fill: transparent; stroke: transparent; stroke-width: calc(7px / var(--z)); pointer-events: all; cursor: pointer; }
-.light { opacity: 0; transition: opacity .22s var(--ease); pointer-events: none; }
+.light { opacity: 0; transition: opacity .42s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
 .light.on { opacity: 1; }
 .light.hover.on { opacity: .72; }
 .light .ground { fill: var(--render); }
 .light .dim { fill: light-dark(rgb(11 15 18 / .15), rgb(11 15 18 / .4)); }
 .light.hover .dim { opacity: .6; }
-.light.chosen { transition-duration: .32s; }
+.light.chosen { transition-duration: .5s; }
 .leaders { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; transition: opacity .2s; pointer-events: none; }
 .leaders path { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .leaders path.under { stroke: var(--render); stroke-width: 4; opacity: .85; }

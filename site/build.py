@@ -32,6 +32,7 @@ from mermaid import key as mermaid_key
 
 IMAGE_PYTHON = os.environ.get("IMAGE_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe")
 WIDTHS = (900, 1800)
+BOARD_RENDERS = ("overview", "carrier-top", "carrier-dms-top", "carrier-bottom", "layout-top", "layout-bottom")      # with a soft version, see stage.js
 esc = html.escape
 missing_diagrams = []
 
@@ -328,8 +329,8 @@ def one(job):
     im = Image.open(src)
     im = im.convert("RGBA" if "A" in im.mode else "RGB")
     for out, width, kind in jobs:
-        if kind == "soft":                      # the surroundings of a chosen part; blurred here, a live filter would cost frames
-            small = im.convert("RGBa").resize((width, round(im.height * width / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.6))
+        if kind in ("soft", "mild"):            # the surroundings of a chosen part; blurred here, a live filter would cost frames
+            small = im.convert("RGBa").resize((width, round(im.height * width / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur({"soft": 1.7, "mild": 1.1}[kind]))
             small.convert("RGBA").save(out, quality=78, method=5)
             continue
         small = im if im.width <= width else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
@@ -353,9 +354,10 @@ def convert_images(paths):
                 if not out.exists() or not stamp.exists() or stamp.read_text() != mark:
                     out.parent.mkdir(parents=True, exist_ok=True)
                     todo.append((str(out), width, kind, stamp, mark))
-        soft = CACHE / f"renders/{render_name(path)}-soft.webp"
-        if render_name(path) and not (soft.exists() and soft.stat().st_mtime > stat.st_mtime):
-            todo.append((str(soft), WIDTHS[0], "soft", soft.with_suffix(".webp.stamp"), ""))
+        for kind, width in (("soft", WIDTHS[0]), ("mild", WIDTHS[1])) if render_name(path) in BOARD_RENDERS else ():
+            out = CACHE / f"renders/{render_name(path)}-{kind}.webp"
+            if not (out.exists() and out.stat().st_mtime > stat.st_mtime):
+                todo.append((str(out), width, kind, out.with_suffix(".webp.stamp"), ""))
         if todo:
             jobs.append((str(source), todo))
     if jobs:
@@ -369,7 +371,8 @@ def convert_images(paths):
     for path in paths:
         if render_name(path):
             copy(HERE / f"renders/{render_name(path)}.avif", f"renders/{render_name(path)}.avif")
-            copy(CACHE / f"renders/{render_name(path)}-soft.webp", f"renders/{render_name(path)}-soft.webp")
+            for kind in ("soft", "mild") if render_name(path) in BOARD_RENDERS else ():
+                copy(CACHE / f"renders/{render_name(path)}-{kind}.webp", f"renders/{render_name(path)}-{kind}.webp")
         for width in WIDTHS:
             for kind in ("avif", "webp"):
                 copy(CACHE / picture(path, width, kind), picture(path, width, kind))
