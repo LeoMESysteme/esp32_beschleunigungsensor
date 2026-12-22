@@ -11,10 +11,11 @@ A vibration sensor node for machine and rail monitoring. A **Seeed XIAO ESP32S3*
 | I want to … | Go to |
 | --- | --- |
 | **Use the bench node** | [Set up the PC](docs/setup.md) → [Connect the boards](docs/hardware/anschlussbilder.md) → [Quickstart](docs/quickstart.md) → [Live view](docs/live-view.md) |
+| **Put the node on a machine** | [First day on a machine](docs/firmware/einsatzprofile.md#first-day-on-a-machine) → [Read an event](docs/firmware/ereigniserkennung.md#read-an-event) |
 | **Fix a problem or look up a term** | [Troubleshooting](docs/glossar-fehlersuche.md#troubleshooting) · [Glossary](docs/glossar-fehlersuche.md#glossary) |
 | **Understand the detection** | [How fault detection works](docs/fault-detection.md) → [Event detection](docs/firmware/ereigniserkennung.md) → [Bearing diagnosis](docs/bearing-diagnosis.md) |
 | **Work on the firmware** | [Firmware tour](docs/firmware-tour.md) → [Data path](docs/firmware/datenpfad-und-verarbeitung.md) → [Module structure](docs/firmware/modularitaet.md) → [Development on several machines](#development-on-several-machines) |
-| **Read the data in my own program** | [USB interfaces and frame format](docs/usb-schnittstellen.md) · [Wi-Fi and TCP](docs/wifi-tcp.md) |
+| **Read the data in my own program** | [Recording to Excel, MATLAB or Python](docs/usb-schnittstellen.md#47-turn-a-recording-into-a-table) · [USB interfaces and frame format](docs/usb-schnittstellen.md) · [Wi-Fi and TCP](docs/wifi-tcp.md) |
 | **Work on the circuit board** | [Carrier Rev A](hardware/v1/README.md) → [Verification](hardware/v1/verification/README.md) → [Enclosure fit](hardware/v1/fit.md) |
 | **Judge the product** | [Competitor comparison](docs/competitor-comparison.md) · [Battery life explained](docs/firmware/interval-energy-explained.md) · [Operating modes](docs/firmware/intervallbetrieb-und-betriebsarten.md) |
 | **Catch up on the latest work** | [Changelog](CHANGELOG.md) · [Backlog](TODO.md) · [What changed on 2026-12-18](docs/research/2026-12-18-changes.md) |

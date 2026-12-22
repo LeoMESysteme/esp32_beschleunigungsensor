@@ -60,6 +60,7 @@ The firmware never skips samples silently. Any of the four counters **ends the r
 | Flash port is missing | The running firmware occupies USB | Type `download` on the shell. Without a shell: hold **BOOT**, tap **RESET**, release **BOOT**. See [reflashing](quickstart.md#3b-reflashing-after-the-first-flash) |
 | The board stays in the ROM after flashing, no COM ports of the firmware appear | The ROM port cannot start the application with a plain hard reset | Press **RESET**, or use the watchdog reset from [reflashing](quickstart.md#3b-reflashing-after-the-first-flash) |
 | Old behaviour after an update | An old local `sdkconfig` overrides the new defaults | [Delete `sdkconfig`](config.md#the-local-sdkconfig-trap) and build again |
+| You do not know which firmware runs on the board | Neither the shell nor the INFO frame names a version | Flash the state you want to use. `help` shows which commands the running firmware knows. With a log adapter, the line `App version` at start-up names the commit |
 | `git push` is rejected with `check: Build failed` | The pushed commit does not build | Read the log that the message names, or run `scripts\check.ps1` |
 | `Waiting for another check that uses …` | Another push of this clone is being checked | Wait. After 15 min the script gives up with a message |
 | `ModuleNotFoundError: No module named 'tests.test_capture_xyz'` | The Python of ESP-IDF contains another package named `tests` | Use the project environment. See [checking the setup](setup.md#check-that-it-works) |
@@ -159,10 +160,11 @@ These messages mean that the file breaks a rule of the [frame format](usb-schnit
 
 ### Events and learning
 
-Learning and detection run **only while a recording runs**. Type `events` on the shell to see the phase and the progress.
+Learning and detection run **only while a recording runs**. Type `events` on the shell to see the phase and the progress. The whole way from mounting to an armed node: [First day on a machine](firmware/einsatzprofile.md#first-day-on-a-machine).
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
+| An event was reported and you do not know what it means | The event names a channel, not a cause | [Read an event](firmware/ereigniserkennung.md#read-an-event) |
 | Learned windows do not grow | No program has the data port open | Keep the recorder or the live view connected |
 | Phase stays `learning` | The learning time is not over. Default 1 h, up to 7 days | `events` shows learned windows and learning time. For a bench test: `trigger learn 2m` |
 | Phase is `off` | Triggers are switched off | `trigger on` |
@@ -227,6 +229,7 @@ The log goes to the UART0 pads, not to USB. For normal work you do not need it. 
 
 | Message | Meaning |
 | --- | --- |
+| `App version: …`, `Compile time: …` | Printed by ESP-IDF at start-up. The version is the Git commit of the build, with `-dirty` if files were changed. (Read in the ESP-IDF source, not tried on the board) |
 | `WHO_AM_I = 0x7B` | The sensor answered at start |
 | `Sensor setup failed: …` | The line before it names the step, for example `unexpected sensor ID` or `sensor ID at capture clock` |
 | `SPI clock … kHz`, `range +/-… g` | A new clock or range took effect |

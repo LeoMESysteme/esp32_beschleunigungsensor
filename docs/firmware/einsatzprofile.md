@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Configuration](../config.md#runtime-settings) · [Shell commands](../usb-schnittstellen.md#shell-commands) · [Event detection](ereigniserkennung.md) · [Modularity](modularitaet.md) · [Baseline v2 design](baseline-v2-design.md)
 
-The node is meant for rail vehicles first, and for stationary machines such as pumps, fans or conveyors as well. A deployment differs in sensor range, in how much the vibration varies in normal operation and in what counts as an event. This page shows which preset sets what, how the presets react to the same vibration, and what the node keeps across a restart.
+The node is meant for rail vehicles first, and for stationary machines such as pumps, fans or conveyors as well. A deployment differs in sensor range, in how much the vibration varies in normal operation and in what counts as an event. This page leads you through the [first day on a machine](#first-day-on-a-machine) and shows which preset sets what, how the presets react to the same vibration, and what the node keeps across a restart.
 
 **Status 2026-12-22:** four presets in `main`. No preset is tuned with recordings from a vehicle yet.
 
@@ -12,6 +12,71 @@ The node is meant for rail vehicles first, and for stationary machines such as p
 - Settings are saved in NVS about 2 s after any change. The learned band is saved when the monitor arms and then at most every 10 minutes. After a restart with unchanged settings the node is armed again from the first window.
 - **The rail presets are starting points.** Their ranges follow the EN 61373 mounting categories; their thresholds are not yet based on recordings from a vehicle. Tune them from the first recordings at the real position.
 - **The IIS3DWB covers car body and bogie, not the axle box.** Axle box shocks reach far beyond its ±16 g.
+
+## First day on a machine
+
+From the desk to an armed node. It takes about two hours, most of it learning time.
+
+> [!NOTE] Not tried on a real machine yet
+> The commands and replies come from the firmware and the bench. The node has learned and detected on the bench only. Write down what differs.
+
+> [!WARNING] Before you start
+> Mount and unmount only while the machine stands still and is secured against starting. Keep cables away from moving parts. The bench boards are bare: no protection against water, dust or metal chips, and the processor is rated to [65 °C ambient](../../hardware/v1/README.md#the-board-in-one-minute). Metal under the board must not touch its contacts.
+
+1. **Mount the blue sensor board.** Choose a stiff, flat place on the housing, close to the bearing you want to watch. Bond the board over its whole area. Corner screws alone or soft tape can resonate inside the measuring band ([estimate](../diagnostics/shaker-replay.md#4-mounting)). Fix the ribbon cable so that it neither pulls nor rubs. Adapter and XIAO stay beside the machine.
+
+   Note the place, [which axis points where](../hardware/verdrahtung.md#axis-directions), speed and load.
+2. **Choose the preset** from the [table below](#1-presets) on the [shell](../usb-schnittstellen.md#3-open-the-shell):
+
+   ```text
+   preset machine
+   ```
+
+   **Expected reply:** `ok preset machine, range and spectrum at the next capture`. If the machine stops regularly, add `trigger drop off`, otherwise every stop is an event. **Expected reply:** `ok trigger, takes effect at the next window`.
+3. **Record one minute at full rate** while the machine runs under its highest normal load:
+
+   ```powershell
+   python scripts/capture_xyz.py record COM12 machine-check.xyz --seconds 60
+   ```
+
+   **Expected result:** a report with `"profile": "full"` and no error line. Keep this file: it is your picture of the normal state.
+4. **Check the range.** [The lines for numpy](../usb-schnittstellen.md#47-turn-a-recording-into-a-table) print the largest value per axis and the samples at the limit.
+
+   | Range | Limit, gravity included |
+   | --- | --- |
+   | ±2 g | 19.6 m/s² |
+   | ±4 g | 39.2 m/s² |
+   | ±8 g | 78.5 m/s² |
+   | ±16 g | 156.9 m/s² |
+
+   **Expected result:** no sample at the limit, and the largest value below about two thirds of it (a rule of thumb). Otherwise type `range 4`, or the next step. **Expected reply:** `ok range, takes effect at the next capture`. Then repeat step 3 with a new file name.
+5. **Start the recording that the node learns from.** The node learns only while a program reads its data:
+
+   ```powershell
+   python scripts/capture_xyz.py record COM12 machine-learning.xyz --seconds 7200 --profile monitoring
+   ```
+
+6. **Start learning anew**, on the shell and **while this recording runs**:
+
+   ```text
+   baseline reset
+   ```
+
+   **Expected reply:** `ok baseline reset at the next window`. A reset sent after a restart but before the first recording has no lasting effect, because the node then loads its saved band (read in `main/monitor.cpp`, not tried).
+
+   A few seconds later `events` shows:
+
+   ```text
+   Phase    learning
+   Baseline continuous, 12 windows learned of 3600 s, …
+   ```
+
+7. **Run the machine through all its normal states** during the learning time, 1 h with `machine` and 2 h with a rail preset (then record longer than 2 h). What the node does not see now can become an event later. A fault that is present now becomes normal. If the recording breaks off, start it again: the learned windows stay until the node restarts.
+8. **Check that the node is armed.** `events` shows `Phase    armed`. `store` shows `Band     saved` with a time `last at … s uptime` after the end of learning, at the latest 10 minutes later. Do not restart the node before that.
+9. **Knock once** on the housing near the sensor, away from moving parts. **Expected result:** the line `Events` in the reply of `events` counts one more. On a loud machine a light knock can stay below the trigger: compare `last` with `trigger` in the reply of `baseline`.
+10. **Keep a program connected** from now on, over USB or [without a PC at the node](../wifi-tcp.md#run-without-a-pc-at-the-node). When an event comes, [read it](ereigniserkennung.md#read-an-event).
+
+**What the node will not tell you:** which part is damaged, and a fault that grows slowly, because the band [follows it](ereigniserkennung.md#4-learning-modes). Record one minute at full rate every few weeks under the same load and compare it with the file of step 3.
 
 ## 1. Presets
 
@@ -64,7 +129,7 @@ To apply one:
 | Bogie frame | bogie modes, instability (lateral, a few Hz), wheel and track excitation | suitable for operation; strong shocks may clip at 16 g |
 | Axle box | wheel flats, bearing defects, shocks of tens of g and above | **not suitable**: clips. Use a high-g MEMS or IEPE sensor. The preset exists for trials and warns when applied |
 
-`capture_xyz.py verify` reports the range of every recording. A recording where many samples sit at ±32767 counts has clipped.
+`capture_xyz.py verify` reports the range of every recording. A recording where samples sit at the limit has clipped. In our recording of hard taps at ±2 g the limit was ±32,764 counts, not 32,767 ([how to count them](../usb-schnittstellen.md#47-turn-a-recording-into-a-table)).
 
 ## 3. Saved settings and band
 

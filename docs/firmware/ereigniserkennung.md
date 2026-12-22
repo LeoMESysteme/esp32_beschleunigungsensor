@@ -20,6 +20,7 @@ This page is the reference for what the node does today: which values it compute
 | When does the node learn and when does it report? | [2. Phases](#2-phases), [4. Learning modes](#4-learning-modes) |
 | How are the limits computed? | [3. The band and its thresholds](#3-the-band-and-its-thresholds) |
 | What does an event contain? | [5. Events](#5-events) |
+| An event was reported. What now? | [Read an event](#read-an-event) |
 | What survives a restart? | [6. After a restart](#6-after-a-restart) |
 | How do I check a recording? | [7. Reference model](#7-check-a-recording-against-the-reference-model) |
 | What does the detection miss? | [9. Known limits](#9-known-limits) |
@@ -168,6 +169,40 @@ The settings `pre`, `post` and `max` shape an event, not the band. They follow i
 **How long is a clip?** With the defaults an event from a window check lasts at least 5 s: 2 s before, the second that triggered and two quiet seconds. An event from the fast path lasts at least 4.1 to 5 s, depending on when in its second the impact came.
 
 The EVENT frame carries the channel, the value, the band center and MAD, the threshold and the raw range ([frame layout](../usb-schnittstellen.md#41-raw-mode-frame-format-v1)). After every window the data port also sends the band that judged it ([band group](../usb-schnittstellen.md#baseline-status)), so a viewer draws exactly the lines the node used.
+
+### Read an event
+
+> [!NOTE] Not tried on a real machine yet
+> The table follows from the formulas and from bench recordings with knocks. The causes are typical ones, not a diagnosis.
+
+1. **Find the event.** In the [live view](../live-view.md#what-you-see) the panel **Events** lists channel, reason, value against threshold, duration and why it ended. For a recorded file use **Open recording** there. On the shell, `events` only counts them.
+2. **Read channel and reason:**
+
+   | The event shows | It says | Check first |
+   | --- | --- | --- |
+   | **RMS** above its trigger | The vibration was stronger for the whole second | Did speed, load, tool or material change? If not, unbalance, looseness and wear are typical |
+   | **Peak**, RMS as usual | One or a few short knocks | Was somebody at the machine, did a part fall? Does it come back? |
+   | **Peak** and RMS both high | The whole vibration is stronger, and the peak rises with it | As for RMS |
+   | **Kurtosis** | Short impacts stand out from an otherwise even signal | Measure the time between the impacts in the clip. An even spacing points to something that turns or cycles |
+   | Any channel **below its drop trigger** | The vibration is weaker than ever learned | Does the machine stand or run empty? Is the sensor still fixed? If stops are normal: `trigger drop off` |
+   | It ended at the **maximum length**, and the next one follows | A new level that stays. The node does not learn it by itself | Step 5 |
+   | The same kind **again and again** on a machine that knocks | Probably the [known limit](#9-known-limits) for impacts of varying strength | Compare the clips. If they look like normal operation, it is a false event |
+
+   An event names only the channel that lies furthest outside. **Trigger lines per channel** in the live view shows the others.
+3. **Open the clip.** Select the event: **Signal** shows the raw data from before the trigger to the end.
+4. **Compare it** with the clip of another event or with a recording from normal operation under the same speed and load.
+5. **Decide:**
+
+   | Finding | Do |
+   | --- | --- |
+   | The cause is known and over | Nothing. The windows of an event are not learned |
+   | The machine now runs differently for good, and a fault is ruled out | `baseline reset` while it runs normally, then keep the node running until it is [armed and the band is saved](einsatzprofile.md#first-day-on-a-machine) |
+   | It comes back, and nobody knows why | Record one minute at full rate, keep the files and have the machine inspected |
+
+> [!WARNING] Do not learn a fault away
+> After `baseline reset` the node takes the present state for normal. If the cause is a fault, it stays silent from then on.
+
+An event never names a part. For bearings the [bearing diagnosis](../bearing-diagnosis.md) is in development and not in the firmware.
 
 ## 6. After a restart
 

@@ -65,6 +65,16 @@ Windows gives the ports arbitrary numbers such as `COM10` and `COM12`. The numbe
 > [!TIP]
 > Write both numbers on a sticky note. Every example in this documentation uses **`COM12` for data** and **`COM10` for the shell**. Replace them with yours.
 
+**Without Device Manager.** This command lists the ports and opens none of them:
+
+```powershell
+python -m serial.tools.list_ports -v
+```
+
+A node shows `VID:PID=303A:4002` with `LOCATION=…x.0` for the data port and `…x.2` for the shell.
+
+**Several nodes on one PC.** Each node has its own pair of ports. `SER=` in the same list is the MAC address of the board. Its last six digits are those of the network name `iis3dwb-xxxxxx.local`, so you can tell the nodes apart. Start one recorder per node. A recording does **not** contain which node made it: put the six digits into the file name. *Read from a list with one node, not tried with two at once.*
+
 **In a program.** The baud rate has no effect on USB, but the DTR line does: the firmware treats a port as open while DTR is set. `pyserial` sets DTR by itself. Some libraries do not, for example .NET, where `SerialPort.DtrEnable` is `false` by default. Without DTR the data port sends nothing and the shell does not answer.
 
 ## 3. Open the shell
@@ -786,6 +796,72 @@ Decode a frame with the reference parser, from the root of the repository:
 **Versioning.** The protocol version is in INFO: 1 for full rate, 2 for monitoring. New content came as new STATUS flags and new types so far, without a new version. The band header carries its own layout number, 1.
 
 After a change of a frame, run `scripts/generate_interface_diagrams.py`. It rebuilds the example frames and the figures of this page and stops if one of the three tools rejects the session.
+
+### 4.7 Turn a recording into a table
+
+You have an `.xyz` file and want the values in Excel, MATLAB or Python. The parser of the repository keeps the samples, so a short script is enough. It needs a **full-rate** recording: a monitoring recording has no sensor samples, only event clips.
+
+1. Save this as `to_table.py` in the root of the repository. It needs no extra package:
+
+   ```python
+   import csv
+   import struct
+   import sys
+
+   from scripts import capture_xyz
+
+   session = capture_xyz.Session(keep_samples=True)
+   with open(sys.argv[1], "rb") as recording:
+       while chunk := recording.read(1 << 20):
+           session.feed(chunk)
+   rate = session.report()["measured_hz"]  # checks the file, too
+   gain = session.info["m_s2_per_count"]
+
+   with open(sys.argv[2], "w", newline="") as table:
+       out = csv.writer(table)
+       out.writerow(["time_s", "x_m_s2", "y_m_s2", "z_m_s2"])
+       for i, xyz in enumerate(struct.iter_unpack(">3h", session.raw)):
+           values = [f"{count * gain:.5f}" for count in xyz]
+           out.writerow([f"{i / rate:.6f}", *values])
+   ```
+
+2. Run it with the recording and the name of the new table:
+
+   ```powershell
+   python to_table.py smoke.xyz smoke.csv
+   ```
+
+   **Expected result:** no message, and a file with one row per sample. With the board lying flat it begins like this:
+
+   ```text
+   time_s,x_m_s2,y_m_s2,z_m_s2
+   0.000000,0.69392,-0.59701,10.11985
+   0.000037,0.88953,-0.46181,10.00918
+   ```
+
+- **Excel** holds 1,048,576 rows, which is about 39 s. An Excel with a decimal comma needs the import *Data → From Text/CSV* with an English locale.
+- **Size and time:** a recording of one minute gave 1.6 million rows and 58 MB, in 18 s.
+- **TCP recording:** write `session.report(tcp=True)`, because the final STATUS is missing.
+- **Event clips** at 10 kHz are in `session.event_raw`, as pairs of the first 10 kHz sample and the raw bytes.
+
+**With numpy** you need no table. Run the script with the [project environment](setup.md#check-that-it-works) and replace the part from `with open(sys.argv[2]` on by:
+
+```python
+import numpy as np
+
+counts = np.frombuffer(session.raw, dtype=">i2").reshape(-1, 3)
+xyz = counts * gain  # m/s², columns X, Y, Z
+time = np.arange(len(xyz)) / rate  # s
+print("largest value, m/s2:", np.abs(xyz).max(axis=0))
+clipped = np.abs(counts.astype("i4")) >= 32760
+print("samples at the limit:", clipped.sum(axis=0))
+```
+
+The last line counts clipped samples. In our recording of hard taps at ±2 g the sensor stopped at ±32,764 counts, not at 32,767.
+
+**Memory for one hour:** about 0.8 GB for the recording and 2.3 GB more for `xyz`. Reading it takes about 4.5 minutes (all scaled from a recording of 5 minutes). `counts.astype("f4") * gain` halves the 2.3 GB.
+
+*Tested on 2026-12-22 with recordings of 1 and 5 minutes. The means agree with the STATS frames of the device. [`test_doc_snippets.py`](../tests/test_doc_snippets.py) runs both scripts from this page.*
 
 ## 5. Reading the firmware logs
 

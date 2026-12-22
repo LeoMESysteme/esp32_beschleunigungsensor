@@ -54,6 +54,27 @@ Measure against GND with USB plugged in while no recording runs. The levels foll
 | MOSI, MISO | `JP2/21`, `JP2/22` | No fixed level | A multimeter cannot judge them. Check continuity without USB |
 | INT1 | `JP2/14` | Low or open | Must not touch `3V3` |
 
+## Axis directions
+
+![Sensor board STEVAL-MKI208V1 from above with J1 at the top. The sensor sits in the middle, its pin 1 mark at the upper right. X points down, away from J1. Y points to the right. Z points out of the component side. A second view from the left edge shows J1 on the left, Z up and X to the right.](../assets/sensor-axes.svg)
+
+*Outline, J1 and pin 1 mark after the photo in the [kit data brief, page 1](../referenz/pdf/DB_steval-mki208v1k.pdf#page=1). Directions from the [IIS3DWB datasheet, page 3, figure 1](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=3), confirmed by a tilt test.*
+
+- **X** points away from J1, **Y** to the right when J1 is at the top, **Z** out of the component side.
+- An axis that points **up** reads about +1000 mg at rest, one that points down about −1000 mg. The live view draws the board with the same directions.
+
+**Check your mounting:** start a recording, type `sample` on the [shell](../usb-schnittstellen.md#3-open-the-shell) and compare:
+
+| Position of the sensor board | About ±1000 mg on |
+| --- | --- |
+| Flat, components up | `z` positive |
+| Flat, components down | `z` negative |
+| Upright, J1 at the top | `x` negative |
+| Upright, J1 at the bottom | `x` positive |
+| Upright, right edge at the top | `y` positive |
+
+The other two axes read near 0. The zero point of each axis can be off by 60 mg (typical, [accuracy](../firmware/erste-inbetriebnahme.md#5-sensor-accuracy)). Write the directions down with every recording: the file does not contain them.
+
 <a id="i2c-test"></a>
 
 ## I²C register diagnostics
