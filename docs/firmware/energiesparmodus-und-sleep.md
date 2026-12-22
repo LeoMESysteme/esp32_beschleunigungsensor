@@ -50,7 +50,7 @@ All currents are estimates. Battery: 5 days without sun, no reserve. Panel: a du
 | **Today** | 100–130 mA | about 13 Ah | about 20 W | nothing |
 | **Measure continuously, Wi-Fi only to send** | 45–65 mA | 5–8 Ah | 8–12 W | live view, immediate notices, constant reachability |
 | **Interval:** measure 10.65 s every 10 min, then send | 1.9 mA, tuned 0.5–1.0 mA | about 0.2 Ah | under 1 W | everything between the measurements, about 98 % of the time |
-| **Wake on vibration** | about 1.5 mA at standstill, otherwise as continuous | depends on running time | depends on running time | start of the event, weak signals below the wake threshold |
+| **Wake on vibration** (not on carrier Rev A) | about 1.5 mA at standstill, otherwise as continuous | depends on running time | depends on running time | start of the event, weak signals below the wake threshold |
 
 The interval figures come from the [energy model](interval-energy-budget.md#3-runtime-per-battery-interval-and-radio) with 3 s of Wi-Fi per contact. Waiting for an unchanged CAN Edge to reconnect multiplies them ([section 6](#6-effect-on-can-edge)).
 
@@ -71,11 +71,13 @@ Raw clips are expensive to send: 10 s of native XYZ data are about 1.6 MB, or ab
 
 ## 5. How deep sleep could work
 
-1. **Decide.** The node goes to sleep by itself, for example after 10 min without vibration. A machine stop is reported before sleeping, otherwise a failure looks like a normal standstill.
+In [interval mode](intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle), the planned application, the node sleeps after every cycle. The steps below also cover an older idea, a node that measures continuously and sleeps when the machine stands still.
+
+1. **Decide.** In interval mode the node sleeps when the cycle is done. With standstill detection it sleeps, for example, after 10 min without vibration. A machine stop is reported before sleeping, otherwise a failure looks like a normal standstill.
 2. **Prepare.** Save the state, switch the sensor to power-down (or to wake-up detection if INT1 is wired) and set the timer. Switch off the user LED and every supply that is not needed.
 3. **Wake and check the cause.** Deep sleep ends with a restart of the firmware.
    - *Vibration* (only with an INT1 wire): start measuring at once, Wi-Fi only when needed.
-   - *Timer:* connect, send values and battery state, sleep again.
+   - *Timer:* in interval mode measure, compute, connect if a transmission is due, send, sleep again. At a detected standstill only report the battery state.
    - *Power-on or reset:* stay awake for some minutes, so the node can always be configured or recovered.
 
 | Wake source | Light sleep | Deep sleep |

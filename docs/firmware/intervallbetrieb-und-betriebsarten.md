@@ -70,7 +70,7 @@ flowchart LR
 
 | Limit | Value | Consequence |
 | --- | --- | --- |
-| PSRAM | 160 KB/s for XYZ, about 5 MB free → about 30 s | The planned window of 10.65 s fits three times. One axis: about 90 s |
+| PSRAM | 160 KB/s for XYZ, about 5 MB free → about 30 s | The planned window of 10.65 s needs 1.7 MB. Two fit with room for the computation. One axis: about 90 s |
 | Window | 10.65 s, 5 s as the lower limit ([order analysis study](order-analysis-design.md#4-required-measurement-time-per-cycle)) | Frequency resolution 1/T, about 0.1 Hz |
 | Steady speed | 1 % speed change smears a 90 Hz line by about 1 Hz | Varying speed needs order analysis |
 | Sensor | ±16 g, useful up to about 6 kHz | Early faults ringing at 10–30 kHz are out of reach of a MEMS sensor |
@@ -108,7 +108,7 @@ flowchart LR
 | Reduced clip | One axis, demodulated envelope at about 2 kHz, 8–12 bit, 2–4 s | 4–12 KB | on suspicion, control clips |
 | Full raw clip | XYZ at 26.667 kHz, 10 s | 1.6 MB | kept in flash, fetched over Wi-Fi or USB |
 
-- **Raw data on suspicion.** The node repeats the measurement at a shorter interval first, then keeps the clip in the `storage` partition (1.9 MB, [partitions.csv](../../partitions.csv)), because PSRAM is lost in deep sleep. Regular control clips provide healthy references.
+- **Raw data on suspicion.** The node repeats the measurement at a shorter interval first, then keeps the clip in flash, because PSRAM is lost in deep sleep. The `storage` partition ([partitions.csv](../../partitions.csv)) holds one clip: 1.97 MB for a window of 1.7 MB. On carrier Rev A the SD NAND is meant to hold many, the oldest deleted first; the firmware does not support it yet. Regular control clips provide healthy references.
 - **The envelope is the lever.** The bearing information lies in the fault frequencies, a few to some hundred Hz. After demodulation the 1–5 kHz carrier is not needed: about 2 KB/s instead of 160 KB/s. The demodulation band cannot be changed afterwards.
 - **Wi-Fi** carries a full raw clip in about 14 s including the connection, about 0.4 mAh (*model*). A reduced clip costs about 0.09 mAh, most of it for the connection.
 - **LoRa**, if it returns: SF7 at 125 kHz sends 222 bytes in about 0.35 s. In the model a status message costs 0.005 mAh (0.03 mAh if the ESP stays awake), an 8 KB clip about 0.5 mAh and a full raw clip about 7,500 packets, 43 min of airtime and 91–123 mAh. SF12 needs 23 times the airtime. Fragments need a clip ID, a fragment number and a CRC, and missing ones must be requested again. The project assumes operation without a duty-cycle limit; the basis is still to be documented.
@@ -126,7 +126,7 @@ The [energy model](interval-energy-budget.md) replaces the first estimate of thi
 | Tuned firmware, Wi-Fi in every cycle | 227 days | 569 | 919 |
 | Tuned firmware, Wi-Fi in every 6th cycle | 391 days | 881 | 1,301 |
 
-The target is **more than 365 days at 10 min**. The model reaches it only with tuned firmware that sends less often than it measures, and carrier Rev A's supply takes 7–9 % of these runtimes. [What a year needs](interval-energy-explained.md#4-what-a-year-of-battery-life-needs) shows the steps and lets you try them on the website. A speed sensor is not included: many industrial sensors need 10–30 V and some mA, so its supply must be off between measurements.
+The target is **more than 365 days at 10 min**. The model reaches it only with tuned firmware that sends less often than it measures, and carrier Rev A's supply takes 6–9 % of these runtimes at 10 min and 10–16 % at 1 h. The 391 days assume one alarm in ten days, because every alarm opens its own connection. One alarm an hour leaves 349 days, one in every cycle 227. [What a year needs](interval-energy-explained.md#4-what-a-year-of-battery-life-needs) shows the steps and lets you try them on the website. A speed sensor is not included: many industrial sensors need 10–30 V and some mA, so its supply must be off between measurements.
 
 ![Runtime on 7 Ah from 5 to 120 min. At 10, 30 and 60 min: tuned LoRa SF7 434, 955 and 1384 days; tuned Wi-Fi 227, 569 and 919; baseline LoRa SF7 156, 411 and 700; baseline Wi-Fi 126, 340 and 593; baseline Wi-Fi with a 32 s wait 33, 97 and 186 days.](figures/interval-energy/runtime-vs-interval.svg)
 
@@ -147,6 +147,7 @@ The target is **more than 365 days at 10 min**. The model reaches it only with t
 
 - **Today** the settings are one packed binary record in NVS with a layout tag ([node_store.cpp](../../main/node_store.cpp), [saved settings](einsatzprofile.md#3-saved-settings-and-band)). There is no export or import.
 - **Readable format.** The branch `feature/xyz-setup` has a JSON setup protocol: `describe`, `read`, `validate` and `apply` with revisions, parsed on the node and specified by test fixtures. A profile file would be JSON in the form of `apply`. It is planned to reach `main` before other configuration paths appear.
+- **Few versioned profiles** (decided on 2026-12-21). A node runs one of a few released profiles, not any combination of settings, so that quality assurance stays possible and every node sends the same data format. Whether one or three axes of order analysis become part of the profile is open.
 - **One settings table in the code** as the only source: key, type, unit, range, default, when it takes effect, whether it is saved, and its level. Shell checks, storage, export and a generated documentation table all come from it.
 - **Configuration ID.** A hash over all settings goes into INFO and every cycle result, so each recording can be traced to its configuration.
 
@@ -154,7 +155,7 @@ The target is **more than 365 days at 10 min**. The model reaches it only with t
 
 The live view and the setup page could be served by the node over Wi-Fi. The browser computes and draws; the node delivers files and data.
 
-- **Small:** gzip-compressed, `xyz-live.html` is about 94 KB and `xyz-setup.html` about 43 KB. Both load nothing from the internet.
+- **Small:** gzip-compressed, `xyz-live.html` is about 94 KB and `xyz-setup.html` about 49 KB. Both load nothing from the internet.
 - **No version drift:** page and firmware come from the same build.
 - **Transport:** the setup page already separates its transport (`xyz-setup-transport.js` on `feature/xyz-setup`). A WebSocket adapter fits next to Web Serial. ESP-IDF 6.0 supports WebSocket in its HTTP server (`CONFIG_HTTPD_WS_SUPPORT`).
 - **No secure context over plain HTTP.** A page from `http://<node address>` can use neither Web Serial nor a service worker, so it cannot work offline like an app. HTTPS needs a self-signed certificate with browser warnings.
