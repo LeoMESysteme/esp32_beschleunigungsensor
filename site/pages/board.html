@@ -1,0 +1,22 @@
+<main id="main" class="board">
+  <header class="page-head">
+    <h1>Carrier Rev A</h1>
+    <div class="tabs" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="tab-connections" aria-controls="view" aria-selected="true">Connections</button>
+      <button type="button" role="tab" id="tab-parts" aria-controls="view" aria-selected="false" tabindex="-1">Parts and nets</button>
+      <button type="button" role="tab" id="tab-case" aria-controls="view" aria-selected="false" tabindex="-1">Case</button>
+    </div>
+  </header>
+  <div class="bench">
+    <div class="view" id="view" role="tabpanel" aria-labelledby="tab-connections">
+      <div class="stage" id="stage"><div class="scene" id="scene">{{stage}}<svg class="leaders" viewBox="0 0 1600 1000" aria-hidden="true"></svg><div id="pins"></div></div>
+        <div class="stage-tools" id="stage-tools"></div>
+      </div>
+      <div class="view-foot" id="view-foot"></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <div class="board-warning">{{warning}}</div>
+  <p class="fine">Contacts, nets, values and positions are read from the <a href="hardware/v1/README.html">hardware page</a>, the KiCad board and the parts list when this site is built. The pictures are CAD renders of the engineering draft; manufacturing release is pending.</p>
+  <noscript><p class="fine">This view needs JavaScript. The <a href="hardware/v1/README.html#connectors">hardware page</a> has the same tables.</p></noscript>
+</main>

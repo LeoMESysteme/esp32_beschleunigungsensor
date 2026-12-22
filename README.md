@@ -153,6 +153,7 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | `scripts/check_usb_shell.py` | Simultaneous capture and shell test on Windows |
 | `scripts/generate_*.py` | Generators for the SVG figures in `docs/assets/` and the firmware tour |
 | `tools/xyz-live.html` | Live view for the browser. See [Live view](docs/live-view.md) |
+| `site/` | Generator of the documentation website. See [About this website](docs/website.md) |
 | `tools/firmware-tour.html` | Interactive firmware tour. See [Firmware tour](docs/firmware-tour.md) |
 | `tools/diagnosis-demo.html` | Bearing diagnosis demo with a 3D bearing for `bearing/1` cycle results. See [Diagnosis demo](docs/diagnosis-demo.md) |
 | `tools/research/` | Python prototypes behind the order analysis, impact threshold and interval energy studies |
