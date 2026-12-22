@@ -2,7 +2,9 @@
 
 [Project overview](../../README.md) · [Configuration](../config.md#runtime-settings) · [Shell commands](../usb-schnittstellen.md#shell-commands) · [Event detection](ereigniserkennung.md) · [Modularity](modularitaet.md) · [Baseline v2 design](baseline-v2-design.md)
 
-The node is meant for rail vehicles first, and for stationary machines such as pumps, fans or conveyors as well. A deployment differs in sensor range, in how much the vibration varies in normal operation and in what counts as an event. Presets set all of this in one step, and the node keeps its settings and its learned band across restarts.
+The node is meant for rail vehicles first, and for stationary machines such as pumps, fans or conveyors as well. A deployment differs in sensor range, in how much the vibration varies in normal operation and in what counts as an event. This page shows which preset sets what, how the presets react to the same vibration, and what the node keeps across a restart.
+
+**Status 2026-12-22:** four presets in `main`. No preset is tuned with recordings from a vehicle yet.
 
 **In short:**
 
@@ -13,6 +15,19 @@ The node is meant for rail vehicles first, and for stationary machines such as p
 
 ## 1. Presets
 
+| Your sensor sits on … | Start with |
+| --- | --- |
+| a pump, fan, motor or conveyor | `machine` |
+| the car body or a cabinet of a rail vehicle | `rail-carbody` |
+| the bogie frame | `rail-bogie` |
+| the axle box | `rail-axlebox`, for trials only |
+
+To apply one:
+
+1. Type `preset rail-bogie` in the [shell](../usb-schnittstellen.md#3-open-the-shell). **Expected reply:** `ok preset rail-bogie …`, for the bogie and the axle box with a warning about clipping.
+2. Start a new capture, because the sensor range changes only then.
+3. Type `events`. **Expected result:** phase `learning`, 7200 s of learning. After that time the phase is `armed`.
+
 | Preset | Range | k | Quantile | Learn | Horizon | Drops | Floors rms / peak / kurtosis | Pre / post / max | Spectrum |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `machine` (default) | ±2 g | 3 | 0.99 | 1 h | 1 h | on | 0.1 / 0.5 m/s² / 6 | 2 / 2 / 30 s | 1 s |
@@ -20,7 +35,13 @@ The node is meant for rail vehicles first, and for stationary machines such as p
 | `rail-bogie` | ±16 g | 4 | 0.995 | 2 h | 24 h | off | 1.0 / 10 m/s² / 10 | 3 / 3 / 60 s | 5 s |
 | `rail-axlebox` | ±16 g | 5 | 0.999 | 2 h | 24 h | off | 3.0 / 50 m/s² / 12 | 2 / 2 / 30 s | 1 s |
 
-All presets use the continuous learning mode and turn the impact rhythm mode off. The values live as one table in [`main/presets.cpp`](../../main/presets.cpp). A new deployment adds a row there. What `k`, the quantile, the floors and the horizon do is explained in [event detection](ereigniserkennung.md#3-the-band-and-its-thresholds).
+`k` is the margin beyond the normal range, the quantile sets that range, and a floor is the lowest possible trigger level. All presets use the continuous learning mode and turn the impact rhythm mode off. The values live as one table in [`main/presets.cpp`](../../main/presets.cpp). A new deployment adds a row there. What `k`, the quantile, the floors and the horizon do is explained in [event detection](ereigniserkennung.md#3-the-band-and-its-thresholds).
+
+![Trigger level of the four presets for the same vibration, and the raw data that an event keeps](../assets/interfaces/preset-triggers.svg)
+
+*Computed from the preset table. On a quiet machine the floor decides, on a loud one the learned level and `k`. A line ends where the sensor range clips.*
+
+**Example.** The peak of a channel normally reaches 2 m/s² and its spread is 10 % of that. `machine` triggers at 2.6 m/s², `rail-carbody` at 2.8 m/s², `rail-bogie` at its floor of 10 m/s² and `rail-axlebox` at its floor of 50 m/s². The same knock is an event for one preset and nothing for the other.
 
 <details>
 <summary>Why the rail presets differ from the machine preset</summary>
@@ -65,11 +86,14 @@ sequenceDiagram
 ```
 
 - **What is saved:** trigger and learning settings, spectrum interval, SPI clock and mode, resampler, range, data port mode, the data output (USB or TCP) and the last preset. The Wi-Fi credentials are kept separately ([Wi-Fi and TCP](../wifi-tcp.md)). The band is saved with the settings that shape it (learning time, mode, horizon, quantile, range).
-- **When a saved band is used:** only if those settings are the same at boot. Otherwise the node learns anew and erases the saved band.
-- **Restored band:** it arms at once. Learning continues in the background; requests for a new band wait until a full new learning time is collected, so a band from a few minutes of data cannot replace a band from hours. The band header sets state bit 32 while a restored band is in use, and `events.py check` replays the same rule.
+- **When a saved band is used:** only if those settings are the same at boot. Otherwise the node learns anew. The old band stays in flash until the next band is saved.
+- **Restored band:** it arms at once. Learning continues in the background; requests for a new band wait until a full new learning time is collected, so a band from a few minutes of data cannot replace a band from hours. The [band header](../usb-schnittstellen.md#baseline-status) sets state bit 5 (value 32) while a restored band is in use, and `events.py check` replays the same rule.
 - **Flash and the capture:** the firmware executes from PSRAM, so saving does not stall the sensor FIFO. Tested with 64 sector erases during a full-rate capture, see the [optimisation catalogue](optimierungen.md#done).
 - **Wear:** a settings record is about 80 bytes, a band record about 170 bytes. At one band save every 10 minutes the 64 KB NVS partition lasts far longer than the flash's 100,000 erase cycles per sector would suggest, because NVS spreads entries over its pages.
-- **Commands:** `store` shows what is saved, `store forget` erases it (defaults after the next restart).
+- **Commands:** `store` shows what is saved, `store forget` erases it. Restart the node right after `store forget`: until then a changed setting or an armed monitor saves its record again.
+
+> [!WARNING] An old band can come back
+> `baseline reset` forgets the band in use, not the saved one. If the node restarts before the new band is learned and saved, it restores the old band and is armed with it. After a change at the machine keep the node running until `events` shows the phase `armed` and `store` a new write of the band. (Read from `main/node_store.cpp`, not tried on the board.)
 
 ## 4. Planned: operating states and context
 
