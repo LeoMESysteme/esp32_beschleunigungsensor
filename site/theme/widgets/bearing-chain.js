@@ -1,4 +1,4 @@
-/* figure: docs/assets/bearing/envelope-chain.svg, height 890, phone 1345
+/* figure: docs/assets/bearing/envelope-chain.svg, height 888, middle 1093, phone 1366
    From the raw signal to the fault line, computed here step by step. Signal: impacts() and simulate() of tools/research/order_analysis/signals.py
    (3 kHz ringing, 0.7 ms decay, band limited, two hits per ball spin, white noise only). Verdict: scoreComponents() of tools/diagnosis-data.js. */
 (() => {

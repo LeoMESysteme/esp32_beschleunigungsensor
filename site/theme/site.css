@@ -340,9 +340,9 @@ dialog::backdrop { transition: background-color .2s, overlay .2s allow-discrete,
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--ink); }
 .fine { max-width: 90ch; margin: 18px 0 0; font-size: 14px; color: var(--soft); }
-.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
-.seg button { transition: color .15s, background-color .15s; padding: 0 13px; min-height: 32px; font: 15px var(--din); background: var(--paper); border: 0; color: var(--soft); }
-.seg button + button { border-left: 1px solid var(--line); }
+/* The lines between the buttons are the ground behind them, so they are right in one row and in several. */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.seg button { flex: 1 1 auto; transition: color .15s, background-color .15s; padding: 0 13px; min-height: 32px; font: 15px var(--din); background: var(--paper); border: 0; color: var(--soft); }
 .seg button:hover { color: var(--ink); background: var(--fill); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .seg button:focus-visible { outline-offset: -4px; }

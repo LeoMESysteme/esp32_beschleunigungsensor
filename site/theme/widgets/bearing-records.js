@@ -1,4 +1,4 @@
-/* figure: docs/research/figures/real-bearings/scores-per-record.svg, height 840, phone 1335
+/* figure: docs/research/figures/real-bearings/scores-per-record.svg, height 840, middle 1119, phone 1355
    Every public recording with its score, the limit as a slider, and what a wrong speed or the removal of the shaft lines changes.
    DATA is written by tools/research/order_analysis/score_figures.py from real_data/explorer.csv:
    evaluation > data set > damage > "record,condition,rpm,four scores in 0.01 dB,owned lines as bits;...". */

@@ -1,4 +1,4 @@
-/* figure: docs/firmware/figures/interval-energy/cycle-strip.svg, height 555, phone 1040
+/* figure: docs/firmware/figures/interval-energy/cycle-strip.svg, height 549, middle 783, phone 1042
    One measuring cycle as battery current over time. All numbers come from the model of tools/energy-calculator.html, which the site
    serves as theme/energy-model.js and tests/test_energy_calculator.mjs compares with tools/research/interval_energy/budget.py. */
 (() => {

@@ -1,4 +1,4 @@
-/* figure: docs/assets/iis3dwb-xiao-wiring.svg, height 704, phone 1080
+/* figure: docs/assets/iis3dwb-xiao-wiring.svg, height 748, middle 889, phone 1082
    One signal at a time: both ends of the wire, its level, what the firmware does with it and how to check it.
    Pins: scripts/generate_wiring_diagrams.py, main/iis3dwb.cpp, docs/hardware/verdrahtung.md. Levels: IIS3DWB datasheet, tables 2, 4 and 7. */
 (() => {
@@ -100,8 +100,6 @@
       note: "Pins from the firmware and the ST schematic, levels from the sensor datasheet and the SPI mode. The levels were not measured on this bench. Check without USB: continuity test of a multimeter.",
     });
     tell();
-    /* Between a phone and a wide page the box needs less than the height kept for a phone. */
-    const box = host.closest("[data-widget]"), fit = () => { const w = box.clientWidth; box.style.minHeight = w > 440 && w <= 678 ? "800px" : ""; };
-    new ResizeObserver(() => { fit(); draw(); }).observe(stage);
+    new ResizeObserver(draw).observe(stage);
   });
 })();

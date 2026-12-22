@@ -1,4 +1,4 @@
-/* figure: docs/assets/interfaces/frame-info.svg, height 650, phone 996
+/* figure: docs/assets/interfaces/frame-info.svg, height 644, middle 873, phone 935
    Example frames of the data port, byte by byte. DATA is written by scripts/generate_interface_diagrams.py. */
 (() => {
   "use strict";

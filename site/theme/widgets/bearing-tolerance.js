@@ -1,4 +1,4 @@
-/* figure: docs/firmware/figures/order-analysis/speed-error.svg, height 708, phone 1162
+/* figure: docs/firmware/figures/order-analysis/speed-error.svg, height 730, middle 960, phone 1206
    Where the lines of the four parts land when the speed, the slip or the geometry is not what the node assumes, and what a wrong speed did to
    real recordings. DATA is written by tools/research/order_analysis/score_figures.py: curve = [error %, races named, the same with the notch,
    of, healthy accused, the same with the notch, of]; ottawa = order of the strongest line in the outer race records. */

@@ -98,7 +98,7 @@ The recorder prints one line and leaves the file as `<name>.partial`. A message 
 
 **The node stopped the recording**
 
-| The recorder says | Likely cause | Fix |
+| Message | Likely cause | Fix |
 | --- | --- | --- |
 | <a id="fifo-overrun"></a>`FIFO overrun: 1` | The XIAO read the sensor more than about 19 ms too late | Record again. If it returns, report it with the reply of `status` and what ran at the time |
 | <a id="spi-errors"></a>`SPI errors: 1 (…)` | Reading the sensor failed. The text in brackets names the case, see the next table | Check supply and wires, shorten the jumpers, try `spi clock 1` |

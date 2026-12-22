@@ -1,6 +1,7 @@
 
 /* Interactive figures (widgets.js). The box keeps the height of the finished widget free, so nothing moves when it arrives.
-   Which of the two heights applies depends on the room the page gives to the figure, not on the window. */
+   Three arrangements, chosen by the room the page gives to the figure and not by the window, each with a height of its own:
+   wide, controls beside the picture; middle (441 to 740 px), controls in two columns above it; phone, one below the other. */
 :root {
   --blue: light-dark(#2a67b0, #5293cc); --vermilion: light-dark(#b04a28, #d26e4e); --teal: light-dark(#009c8a, #58c69b); --ochre: light-dark(#b98a12, #dcb125);
   --violet: light-dark(#9c7ed3, #8a4fbb); --rose: light-dark(#840a4a, #fea9fc); --stone: light-dark(#bcc3c8, #454e55); --mid: light-dark(#8a9298, #7c868e);
@@ -16,6 +17,7 @@ figure:has(.widget) { container: figure / inline-size; }
 .widget-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px 26px; }
 .widget-picture { min-width: 0; }
 .widget .slide label, .widget .pick legend { padding: 0; margin-bottom: 6px; font: 600 15px var(--din); }
+.widget .slide { column-gap: 10px; }
 .widget .slide output { font-size: 15px; }
 .widget .slide input { width: 100%; }
 .widget .pick { margin: 0 0 14px; padding: 0; border: 0; min-width: 0; }
@@ -38,6 +40,7 @@ figure:has(.widget) { container: figure / inline-size; }
 .widget .read i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
 .widget .read em { font-style: normal; font-weight: 600; }
 .widget .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; padding: 0; list-style: none; font: 14px var(--din); }
+.widget .plot + .legend { margin-top: 10px; }
 .widget .legend li { display: flex; align-items: center; gap: 7px; margin: 0; }
 .widget .legend i { width: 18px; border-top: 3px solid var(--c); }
 .widget .legend .dash { border-top-style: dashed; }
@@ -49,8 +52,13 @@ figure:has(.widget) { container: figure / inline-size; }
 .widget .facts .bad dd { color: var(--alert); }
 .widget .facts small { display: block; font: 13px/1.4 var(--text); color: var(--soft); }
 .widget .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@container figure (max-width: 678px) {
+@container figure (max-width: 740px) {
   .widget-body { grid-template-columns: minmax(0, 1fr); }
+  .widget-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; }
+  :root.js .widget:not(.failed) { min-height: calc(var(--middle) * 1px); }
+}
+@container figure (max-width: 440px) {
+  .widget-controls { display: block; }
   :root.js .widget:not(.failed) { min-height: calc(var(--tall) * 1px); padding: 12px; }
   .widget .read { white-space: normal; }
 }

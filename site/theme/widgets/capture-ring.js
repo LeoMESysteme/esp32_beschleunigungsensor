@@ -1,4 +1,4 @@
-/* figure: docs/assets/chain-capture-ring.svg, height 450, phone 785
+/* figure: docs/assets/chain-capture-ring.svg, height 513, middle 615, phone 784
    How long the USB or Wi-Fi side may pause before the capture ring is full. Constants: main/xyz_capture.hpp, docs/firmware/datenpfad-und-verarbeitung.md. */
 (() => {
   "use strict";

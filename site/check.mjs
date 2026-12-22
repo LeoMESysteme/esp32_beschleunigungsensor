@@ -69,6 +69,10 @@ test("search finds pages, parts and nets by name", () => {
         assert.equal(find(word).also, undefined, word);
     }
     assert.equal(find("Batterielaufzeit").also, "battery life");
+    // The exact name of a term leads, also in a question and with other marks between its words.
+    for (const query of ["what does tag_errors mean", "tag errors", "TAG_ERRORS?"]) assert.ok(find(query)[0].score >= 1095 && find(query)[0].name === "tag_errors", query);
+    // A typed word that is frequent itself does not push out the word of the docs.
+    for (const typed of ["cost", "interface", "last"]) if (index.also[typed]) assert.ok(find(typed).filter((h) => h.query === index.also[typed]).length >= Math.min(12, find(index.also[typed]).length), typed);
     assert.ok(find("battery flash gyroscope").length, "a word too many still finds the rest");
     const values = find("100n").map((h) => h.url);
     assert.ok(values[0].startsWith("board.html#part-C") && values.findIndex((u) => !u.startsWith("board.html")) <= 5, "100n: parts, then pages");

@@ -1,4 +1,4 @@
-/* figure: docs/assets/chain-response.svg, height 670, phone 1010
+/* figure: docs/assets/chain-response.svg, height 740, middle 758, phone 1061
    What the resampler of the firmware does to one vibration frequency. The taps follow design_taps() in scripts/window_stats.py; the test
    compares them with main/resampler_taps.hpp. */
 (() => {

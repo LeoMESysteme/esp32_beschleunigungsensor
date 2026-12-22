@@ -1,4 +1,4 @@
-/* figure: docs/assets/signal-features.svg, height 570, phone 1062
+/* figure: docs/assets/signal-features.svg, height 570, middle 839, phone 1062
    RMS, peak and kurtosis of a synthetic window that the reader changes. Signals: scripts/generate_signal_feature_diagram.py, formulas: main/processing.cpp. */
 (() => {
   "use strict";

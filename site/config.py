@@ -186,7 +186,7 @@ deployment profiles = einsatzprofile, einsatzprofil
 wifi = wlan, wireless
 usb interface = schnittstelle, schnittstellen
 radio range = reichweite, funkreichweite
-price = kosten, preis, cost
+price = kosten, preis, cost, costs
 frame format = protokoll, datenformat, protocol
 data volume = datenmenge, datenvolumen
 live view = liveansicht, live ansicht, live anzeige
@@ -203,6 +203,8 @@ requirements = anforderungen
 temperature = temperatur
 simulation = simulieren
 gateway = can edge gateway
+store forget = factory reset, factory settings, reset to factory settings, reset settings, default settings, werkseinstellungen
+licence = license, lizenz
 website = webseite, wiki
 """
 
@@ -262,17 +264,18 @@ INTERACTIVE = {
     "docs/research/hybrid-lernset.md": [("tools/hybrid-lernset.html", "Learned set")],
 }
 
-# Figures that are interactive on the site: picture: (file in site/theme/widgets, height in pixels on a wide page, on a phone).
-# Each widget says so itself in its first line: "/* figure: docs/assets/x.svg, height 470, phone 760". The picture stays the version
+# Figures that are interactive on the site: picture: (file in site/theme/widgets, height in pixels where the figure is wide, of middle
+# width and on a phone; widgets.css has the limits). Each widget says so itself in its first line, and "node site/look.mjs <page> --fit"
+# measures the heights: "/* figure: docs/assets/x.svg, height 470, middle 640, phone 760". The picture stays the version
 # for the Markdown view, for print and without scripts. See "Interactive figures" in docs/website.md.
 # WIDGET_TITLES has the title each one shows, for the list on the page "Tools", the side of the page and the search.
 WIDGETS, WIDGET_TITLES = {}, {}
 for _file in sorted((Path(__file__).parent / "theme/widgets").glob("*.js")):
     _text = _file.read_text("utf8").replace("\r\n", "\n")
-    _head, _title = re.match(r"/\* figure: (\S+\.svg), height (\d+), phone (\d+)\n", _text), re.search(r"layout\(.*?\btitle:\s*([\"'`])(.+?)\1", _text, re.S)
+    _head, _title = re.match(r"/\* figure: (\S+\.svg), height (\d+)(?:, middle (\d+))?, phone (\d+)\n", _text), re.search(r"layout\(.*?\btitle:\s*([\"'`])(.+?)\1", _text, re.S)
     if not _head or _head[1] in WIDGETS:
-        raise SystemExit(f"{_file.name}: the first line has to name one figure of its own and two heights, see config.WIDGETS")
-    WIDGETS[_head[1]] = (_file.stem, int(_head[2]), int(_head[3]))
+        raise SystemExit(f"{_file.name}: the first line has to name one figure of its own and its heights, see config.WIDGETS")
+    WIDGETS[_head[1]] = (_file.stem, int(_head[2]), int(_head[3] or _head[4]), int(_head[4]))
     WIDGET_TITLES[_file.stem] = _title[2] if _title else _file.stem.replace("-", " ").capitalize()
 
 # Offline pages of the repository and the files they load. site/tool_pages.py gives them the header and the themes of the site
