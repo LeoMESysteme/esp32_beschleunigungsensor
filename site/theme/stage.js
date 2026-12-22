@@ -42,7 +42,7 @@ window.BoardStage = (scene, root = "") => {
     const lights = document.createElement("div");
     lights.className = "lights";
     layer.append(lights, svg);
-    addEventListener("load", () => setTimeout(() => blurred(view.file).catch(() => {}), 200), { once: true });
+    addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => blurred(view.file).catch(() => {})), { once: true });
   }
   function make(name) {
     const view = BOARD.views[name], still = !view && BOARD.scenes[+name.slice(5)], layer = document.createElement("div");
@@ -64,7 +64,8 @@ window.BoardStage = (scene, root = "") => {
   const CW = 1400, CH = 875, spare = document.createElement("canvas"), pictures = new Map(), last = new Map();
   spare.width = CW; spare.height = CH;
   const blurred = (file) => {
-    if (!pictures.has(file)) pictures.set(file, Promise.all(["mild", "soft"].map(async (k) => { const i = new Image(); i.src = `${root}renders/${file}-${k}.webp`; await i.decode(); return i; })));
+    if (!pictures.has(file)) pictures.set(file, Promise.all(["mild", "soft"].map(async (k) => { const i = new Image(); i.src = `${root}renders/${file}-${k}.webp`; await i.decode();
+      return createImageBitmap(i, { resizeWidth: CW, resizeHeight: CH, resizeQuality: "high" }).catch(() => i); })));    // decoded ahead, not at the first highlight
     return pictures.get(file);
   };
   function draw(canvas, view, refs, kind, [mild, soft], ground, dim) {
