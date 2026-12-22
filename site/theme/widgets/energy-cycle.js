@@ -34,7 +34,7 @@
   });
 
   Widget("energy-cycle", (host, kit) => {
-    energyModel().then(() => build(host, kit, window.EnergyModel)).catch((e) => { host.parentElement.classList.add("failed"); host.remove(); console.error("widget energy-cycle", e); });
+    energyModel().then(() => { build(host, kit, window.EnergyModel); host.setAttribute("aria-label", host.querySelector(".widget-title").textContent); }).catch((e) => { host.parentElement.classList.add("failed"); host.remove(); console.error("widget energy-cycle", e); });
   });
 
   function build(host, kit, energy) {
