@@ -13,11 +13,13 @@
   // view: name of the layer. chosen: connection or part. net: every part on it.
   let view = "case", build = "spi", chosen = null, net = "", over = null, drawn = "", tagWidth = 0;
 
-  const cam = Camera(stage, scene, { max: 9, home: () => view === "case" && phone.matches ? [.494, .47, 1.5] : [.5, .5, 1], moved: (c, settled) => { place(); if (settled) show.sharpen(view, c); } });
+  const cam = Camera(stage, scene, { max: 9, home: () => view === "case" && phone.matches ? [.494, .47, 1.5] : [.5, .5, 1], moved: (c, settled) => { place(); if (settled) { show.sharpen(view, c); later(); } } });
   const title = (id) => id === "USB" ? "USB-C" : id;
   const shapesOf = (ref) => items.has(ref) ? items.get(ref).with : [ref];
   const own = (shape) => alias.get(shape) || shape;
   const onNet = (n) => Object.keys(parts).filter((r) => parts[r].pads.some((p) => p[1] === n));
+  const padsOf = (n) => Object.keys(parts).flatMap((r) => parts[r].pads.flatMap((p, i) => p[1] === n ? `${r}:${i}` : []));
+  const seen = (v, ids) => views[v] ? ids.filter((id) => show.shape(v, id)) : [];
 
   /* --- Views --- */
   const layerFor = (side, b) => b === "bare" ? "bare-" + side : side === "top" && b === "dms" ? "dms" : side;
@@ -33,12 +35,15 @@
     return [p[0], p[1], g.z * wide(a.to) / wide(b.to)];
   }
   const centre = ([u, v, z], ms) => cam.to(stage.clientWidth * (.5 - u * z), stage.clientHeight * (.5 - v * z), z, ms);
+  const HOME = [];                                                        // as a target: everything in view
+  const go = (target, ms) => target === HOME ? cam.home(ms) : centre(target, ms);
 
-  let turn = 0;
-  async function setView(next, target) {
-    if (next === view) return target && centre(target);
-    const mine = ++turn, old = view, there = carry(old, next), layer = show.layer(next), below = show.layer(old);
+  let turn = 0, opening = true;                                          // the address may ask for another view than the one in the page
+  async function setView(next, target, ms) {
+    if (next === view) return target && go(target, ms);
+    const mine = ++turn, old = view, there = carry(old, next), first = opening, layer = show.layer(next), below = show.layer(old);
     view = next;
+    if (first) below.style.visibility = "hidden";                         // not the wrong picture first
     marks();
     const img = layer.querySelector("img");
     if (!img.complete || !img.naturalWidth) try { await img.decode(); } catch (e) { /* the browser shows the text */ }
@@ -50,13 +55,14 @@
     const z = was.z / cam.z;
     for (const l of scene.querySelectorAll(".layer")) if (l !== below && l !== layer) l.remove();
     below.style.transform = `translate(${(was.x - cam.x) / cam.z}px,${(was.y - cam.y) / cam.z}px) scale(${z})`;
-    layer.style.transform = "";
-    layer.classList.remove("on");
+    layer.style.transform = layer.style.visibility = "";
+    layer.classList.toggle("on", first);
     scene.append(layer);
     layer.getBoundingClientRect();
     layer.classList.add("on");
-    if (target) centre(target);
-    setTimeout(() => { if (mine === turn) { below.remove(); below.style.transform = ""; } }, 420);
+    if (target) go(target, ms);
+    setTimeout(() => { if (mine === turn) { below.remove(); below.style.transform = below.style.visibility = ""; } }, 420);
+    setTimeout(() => { if (mine === turn) show.warm(view); }, 1500);
     light(); show.sharpen(view, cam);
   }
   function marks() {
@@ -72,11 +78,15 @@
   /* --- Light on parts: hover, choice, net --- */
   const REST = 150;       // ms the pointer rests on a part before the picture changes; its name shows at once
   function light(delay = 0) {
-    const picked = net ? onNet(net) : chosen ? shapesOf(chosen) : [];
-    const h = over && (over.startsWith("net:") ? onNet(over.slice(4)) : over !== chosen ? shapesOf(over) : []) || [];
+    // Of a net its pads come up, not the whole parts.
+    const picked = net ? padsOf(net) : chosen ? shapesOf(chosen) : [], line = over && over.startsWith("net:") ? over.slice(4) : "";
+    const h = line ? padsOf(line) : over && over !== chosen ? shapesOf(over) : [];
     // The part under the pointer joins the chosen one in the same light.
-    show.glow(view, [...new Set([...picked, ...h])], picked.length ? "chosen" : "hover", delay);
+    show.glow(view, [...new Set([...picked, ...h])], seen(view, picked).length ? "chosen" : "hover", delay);
     for (const p of pins.children) { p.setAttribute("aria-pressed", p.dataset.id === chosen); p.classList.toggle("lit", p.dataset.id === over); }
+    // Labels and lines of the list that are not on the net step back.
+    const members = (line || net) && new Set(onNet(line || net).map(own));
+    for (const e of [...pins.children, ...scene.querySelectorAll(".leaders g"), ...detail.querySelectorAll(".choose [data-ref]")]) e.classList.toggle("aside", !!members && !members.has(e.dataset.id || e.dataset.ref));
   }
   function hover(ref, fromStage) {
     if (ref !== over) {
@@ -133,20 +143,15 @@
       <p>${part.side === "F" ? "Top side" : "Underside"}. SPI build: ${fitted[part.spi] || esc(part.spi)}. DMS build: ${fitted[part.dms] || esc(part.dms)}.</p>
       ${nets.length ? table({ head: ["Pad", "Net"], rows: nets }) : ""}<div class="walk">${back}</div>`;
   }
-  function found(q) {
-    q = q.toLowerCase();
-    const all = Object.keys(parts), hit = all.filter((r) => r.toLowerCase().startsWith(q)), more = all.filter((r) => !hit.includes(r) && parts[r].value.toLowerCase().includes(q));
-    const nets = [...new Set(all.flatMap((r) => parts[r].pads.map((p) => p[1])))].filter((n) => n && n.toLowerCase().includes(q)).sort((a, b) => a.length - b.length);
-    const cons = BOARD.items.filter((i) => !parts[i.id] && (i.id + " " + i.name).toLowerCase().includes(q));
-    return [cons, hit.concat(more), nets.slice(0, 12)];
-  }
-  const elsewhere = (r) => views[view] && views[view].shapes[r] ? "" : parts[r].side === "F" ? "top" : "underside";
+  const elsewhere = (r) => !parts[r] || views[view] && views[view].shapes[r] ? "" : parts[r].side === "F" ? "top" : "underside";
   function listing() {
     const q = field.value.trim();
     if (q) {
-      const [cons, refs, nets] = found(q);
-      if (!cons.length && !refs.length && !nets.length) return "<p class='fine'>Nothing found. Try R15, 100n or SENSOR.</p>";
-      return (nets.length ? `<h3>Nets</h3><p class="nets">${nets.map(netButton).join(" ")}</p>` : "") + (cons.length || refs.length ? `<h3>Parts</h3><ul class="choose parts">${cons.map((i) => entry(i.id, i.name)).join("")}${refs.map((r) => entry(own(r), parts[r].value, elsewhere(r))).join("")}</ul>` : "");
+      const { refs, nets, netFirst } = BoardSearch(BOARD, q);
+      if (!refs.length && !nets.length) return "<p class='fine'>Nothing found. Try R15, 100n or SENSOR.</p>";
+      const lines = nets.length ? `<h3>Nets</h3><p class="nets">${nets.map(netButton).join(" ")}</p>` : "";
+      const list = refs.length ? `<h3>Parts</h3><ul class="choose parts">${refs.map(([id, text, ref]) => entry(id, text, elsewhere(ref))).join("")}</ul>` : "";
+      return netFirst ? lines + list : list + lines;
     }
     const side = sideOf(view) === "bottom" ? "B" : "F", all = Object.keys(parts).filter((r) => parts[r].side === side && !/^(TP|H)\d/.test(r));
     const list = (refs) => `<ul class="choose parts">${refs.map((r) => entry(own(r), parts[r].value)).join("")}</ul>`;
@@ -154,47 +159,94 @@
     return `<h2>Connections</h2><ul class="choose">${BOARD.items.map((i) => entry(i.id, i.id === "USB" ? "Bench supply and data" : i.name)).join("")}</ul>
       <details class="pads"><summary>All ${all.length} parts on the top side</summary>${list(all)}</details>`;
   }
+  const many = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  function netInfo(n) {
+    const on = { F: [], B: [] }, through = padsOf(n).filter((id) => parts[id.split(":")[0]].through).length;
+    for (const r of onNet(n)) on[parts[r].side].push(r);
+    const flat = (side) => on[side].reduce((sum, r) => sum + (parts[r].through ? 0 : parts[r].pads.filter((p) => p[1] === n).length), 0);
+    const counts = [[flat("F"), "on the top side"], [flat("B"), "on the underside"], [through, "through the board"]].filter(([c]) => c).map(([c, where], i) => `${i ? c : many(c, "pad")} ${where}`);
+    // The side in view comes first.
+    const order = sideOf(view) === "bottom" ? ["B", "F"] : ["F", "B"], names = { F: "Top side", B: "Underside" };
+    const pads = (r) => { const p = parts[r].pads.filter((x) => x[1] === n).map((x) => x[0]); return `pad${p.length > 1 ? "s" : ""} ${p.join(", ")}`; };
+    return `<h2>${esc(n)} <span>net</span></h2><p>${counts.join(", ")}.</p>
+      <p><a href="hardware/v1/layout.html#L1+L4/net-${encodeURIComponent(n)}">${esc(n)} in the copper layers</a></p>
+      ${order.filter((s) => on[s].length).map((s) => `<h3>${names[s]}</h3><ul class="choose parts">${on[s].map((r) => entry(own(r), items.get(own(r))?.name || parts[r].value, pads(r))).join("")}</ul>`).join("")}<div class="walk">${back}</div>`;
+  }
   function panel() {
     const shot = /^shot/.test(view) && !chosen && !net && !field.value ? BOARD.scenes[+view.slice(5)] : null;
-    const key = [chosen, net, field.value, shot ? view : chosen || net ? "" : sideOf(view)].join("|");
+    const key = [chosen, net, field.value, shot ? view : chosen ? "" : sideOf(view)].join("|");
     if (key === drawn) return;
     drawn = key;
     const inside = detail.contains(document.activeElement);
     detail.innerHTML = `<div class="turn-in">${shot ? `<h2>${esc(shot.name)}</h2><p>${esc(shot.text)}</p>${linkList([shot.link])}<div class="walk"><button type="button" class="plain" data-view="case">Back to the open case</button></div>`
       : items.has(chosen) ? connection(items.get(chosen)) : chosen ? partInfo(chosen)
-        : net ? `<h2>${esc(net)} <span>net</span></h2><p>${onNet(net).length} parts are on this net.</p><ul class="choose parts">${onNet(net).map((r) => entry(own(r), parts[r].value, elsewhere(r))).join("")}</ul><div class="walk">${back}</div>`
-          : listing()}</div>`;
+        : net ? netInfo(net) : listing()}</div>`;
     $("panel").scrollTop = 0;
     if (inside) { const h = detail.querySelector("h2, h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   }
 
-  /* --- Choice --- */
-  const address = () => {
+  /* --- History --- */
+  /* An entry holds the whole state. Another part or net makes a new entry; the view, the zoom and typing only change the one
+     that is there. What the wheel brings up replaces only what the wheel brought up before, never a part someone picked. */
+  let held = { what: "", wheel: false }, saving = 0;
+  const now = () => ({ board: 1, view, build, chosen, net, query: field.value, place: cam.goal.z <= cam.homeZ() * 1.001 ? null
+    : [(stage.clientWidth / 2 - cam.goal.x) / cam.goal.z / stage.clientWidth, (stage.clientHeight / 2 - cam.goal.y) / cam.goal.z / stage.clientHeight, cam.goal.z].map((v) => +v.toFixed(4)) });
+  function keep() {
+    clearTimeout(saving);
+    saving = 0;
+    try { history.replaceState(now(), ""); } catch (e) { /* too many changes at once, the next one counts */ }
+  }
+  const later = () => { clearTimeout(saving); saving = setTimeout(keep, 250); };
+  addEventListener("pagehide", () => { if (saving) keep(); });
+  function address(how) {
     const h = net ? "net-" + net : items.has(chosen) ? chosen : chosen ? "part-" + chosen : view === "case" ? "" : /^shot/.test(view) ? "case-" + (+view.slice(5) + 1) : view;
-    history.replaceState(null, "", h ? "#" + encodeURIComponent(h) : location.pathname + location.search);
-  };
-  function update() { address(); light(); panel(); }
+    const what = net ? "net-" + net : chosen || "", fresh = what !== held.what && (how === "pick" || (how === "wheel" && held.what && !held.wheel));
+    clearTimeout(saving);
+    saving = 0;
+    held = { what, wheel: how === "wheel" || (held.wheel && what === held.what) };
+    try { history[fresh ? "pushState" : "replaceState"](now(), "", h ? "#" + encodeURIComponent(h) : location.pathname + location.search); } catch (e) { later(); }
+  }
+  addEventListener("popstate", (e) => { if (e.state?.board) restore(e.state); });
+  function restore(s, ms) {
+    clearTimeout(saving);
+    saving = 0;
+    chosen = parts[s.chosen] || items.has(s.chosen) ? s.chosen : null;
+    net = s.net && onNet(s.net).length ? s.net : "";
+    build = s.build; field.value = s.query || ""; over = null;
+    held = { what: net ? "net-" + net : chosen || "", wheel: false };
+    setView(views[s.view] || BOARD.scenes[/^shot-(\d)$/.exec(s.view)?.[1]] ? s.view : "case", s.place || HOME, ms);
+    marks(); light(); panel(); place();
+  }
 
-  function choose(ref, fly = true) {
+  /* --- Choice --- */
+  function update(how) { address(how); light(); panel(); }
+
+  function choose(ref, how = "pick") {
+    const fly = how !== "wheel";
+    if (how === "pick") keep();                     // the entry that is left remembers the place
     chosen = ref || null; net = "";
     if (chosen && fly) {
       const here = views[view] && show.box(view, shapesOf(chosen)), item = items.get(chosen), part = parts[chosen];
       const next = here ? view : item ? "case" : layerFor(part.side === "F" ? "top" : "bottom", build);
       setView(next, item && next === "case" ? [item.x, item.y, item.zoom * (phone.matches ? 1.25 : 1)] : fit(next, chosen));
     } else if (fly) cam.home();
-    update();
+    update(how);
   }
   function fit(v, ref) {
     const b = show.box(v, shapesOf(ref).filter((n) => !/cable/.test(n))) || show.box(v, shapesOf(ref));
     if (!b) return null;
     return [b[0] + b[2] / 2, b[1] + b[3] / 2, Math.max(2, Math.min(4.6, .26 / Math.max(b[2], b[3])))];
   }
-  function chooseNet(n) {
+  /* A net is shown on a side of the board, where its pads can be seen: the one in view, or the one with more of them. */
+  function chooseNet(n, how = "pick") {
+    if (how === "pick") keep();
     net = n; chosen = null;
-    const refs = onNet(n);
-    if (!views[view] || !show.box(view, refs)) setView(layerFor(refs.some((r) => parts[r].side === "F") ? "top" : "bottom", build));
-    cam.home();
-    update();
+    const ids = padsOf(n), sides = ["top", "bottom"].map((s) => layerFor(s, build));
+    const next = sideOf(view) && seen(view, ids).length ? view : seen(sides[1], ids).length > seen(sides[0], ids).length ? sides[1] : sides[0];
+    // Pads that lie close together are easier to find from closer.
+    const b = show.box(next, ids), z = b ? Math.min(2.6, .5 / Math.max(b[2], b[3])) : 1;
+    setView(next, z > 1.4 ? [b[0] + b[2] / 2, b[1] + b[3] / 2, z] : HOME);
+    update(how);
   }
 
   /* Wheel: the nearest part comes up as the picture grows, and goes when everything is in view again. */
@@ -214,13 +266,15 @@
   }
   stage.addEventListener("wheel", (e) => {                       // after the one of the camera
     if (!e.defaultPrevented || !views[view]) return;
+    if (net) return;                                             // a net stays chosen while someone looks closer at its pads
     const start = cam.homeZ(), [x, y] = cam.at(e.clientX, e.clientY);
     if (cam.goal.z > start * 1.35) near = nearest(x, y); else near = null;
     if (near) hover(near, true);
     clearTimeout(calmDown);
     calmDown = setTimeout(() => {
-      if (near && near !== chosen && e.deltaY < 0) { net = ""; choose(near, false); }
-      else if (!near && chosen && cam.goal.z <= start * 1.01) choose(null, false);
+
+      if (near && near !== chosen && e.deltaY < 0) choose(near, "wheel");
+      else if (!near && chosen && cam.goal.z <= start * 1.01) choose(null, "wheel");
     }, 130);
   });
 
@@ -237,7 +291,7 @@
   stage.addEventListener("click", (e) => {
     if (e.target.closest(".stage-tools")) return;
     const ref = refAt(e.target);
-    if (ref) choose(ref === chosen ? null : ref); else if (chosen || net) { chosen = null; net = ""; update(); }
+    if (ref) choose(ref === chosen ? null : ref); else if (chosen || net) { keep(); chosen = null; net = ""; update("pick"); }
   });
   for (const [on, off] of [["pointerover", "pointerout"], ["focusin", "focusout"]]) {
     $("panel").addEventListener(on, (e) => {
@@ -257,11 +311,11 @@
     else if (d.view || d.build) {
       if (d.build) build = d.build;
       const next = d.view === "case" ? "case" : layerFor(d.view || sideOf(view), d.view === "bottom" && build === "dms" ? "spi" : build);
-      if (chosen && !(views[next].shapes[shapesOf(chosen)[0]])) chosen = null;
-      setView(next); update();
+      setView(next); update();                                  // a part or net stays chosen, also on the side where it is not
     } else if (d.shot) {
+      if (chosen || net) keep();
       chosen = null; net = ""; field.value = "";
-      setView(d.shot); update();
+      setView(d.shot); update("pick");
       if (stage.getBoundingClientRect().top < 0 || phone.matches) stage.scrollIntoView({ block: "center", behavior: "smooth" });
     }
   });
@@ -278,8 +332,8 @@
   // The address holds the state: #P4, #part-R15, #net-GND, #top, #bottom, #case-2.
   function read(first) {
     const h = decodeURIComponent(location.hash.slice(1)), ref = h.replace(/^part-/, "");
-    if (h.startsWith("net-") && onNet(h.slice(4)).length) chooseNet(h.slice(4));
-    else if (items.has(h) || (h.startsWith("part-") && parts[ref])) choose(own(ref));
+    if (h.startsWith("net-") && onNet(h.slice(4)).length) chooseNet(h.slice(4), "link");
+    else if (items.has(h) || (h.startsWith("part-") && parts[ref])) choose(own(ref), "link");
     else {
       chosen = null; net = "";
       const shot = /^case-(\d)$/.exec(h);
@@ -290,14 +344,15 @@
     }
     marks();
   }
-  addEventListener("hashchange", () => read());
+  addEventListener("hashchange", () => { if (!history.state?.board) read(); });
   phone.addEventListener("change", () => cam.home(0));
   new ResizeObserver(() => placeLabels(scene)).observe(stage);
   placeLabels(scene);
   cam.home(0);
   marks();
-  read(true);
+  if (history.state?.board) restore(history.state, 0); else read(true);
+  opening = false;
   panel();
   // The other pictures of the board come while nothing else happens, so that a change of view starts at once.
-  if (!navigator.connection?.saveData) addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => { for (const v of ["top", "bottom"]) show.layer(v); }));
+  if (!navigator.connection?.saveData) addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => { for (const v of ["top", "bottom"]) show.layer(v); show.warm(view); }));
 })();

@@ -51,19 +51,42 @@
     block.append(b);
   }
 
-  const links = [...document.querySelectorAll(".toc a")];
-  if (links.length) {
-    const heads = links.map((a) => $(decodeURIComponent(a.hash.slice(1)))), seen = new Set();
-    let now;
-    const watch = new IntersectionObserver((entries) => {
-      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
-      const first = heads.findIndex((h) => seen.has(h));
-      if (first < 0) return;
-      if (now) now.classList.remove("now");
-      now = links[first];
-      now.classList.add("now");
-    }, { rootMargin: "-60px 0px -60% 0px" });
-    for (const h of heads) if (h) watch.observe(h);
+  /* "On this page" marks the last heading above the reading line, a little below the header. The last sections of a page can be
+     too short to get there: over that distance the line comes down to meet them. */
+  const toc = document.querySelector(".aside > .toc");
+  if (toc) {
+    const links = [...toc.querySelectorAll("a")], heads = links.map((a) => $(decodeURIComponent(a.hash.slice(1)))), aside = toc.parentNode;
+    const top = (h) => h.getBoundingClientRect().top;
+    let now = -1, asked = 0, held = -1, heldAt = 0;
+    const mark = () => {
+      asked = 0;
+      if (!toc.offsetParent) return;
+      let lo = 0, hi = heads.length;
+      if (held >= 0 && Math.abs(scrollY - heldAt) < 2) lo = held + 1;
+      else {
+        held = -1;
+        const left = root.scrollHeight - innerHeight - scrollY, line = Math.max(96, top(heads.at(-1)) - 2 * left) + 1;
+        while (lo < hi) { const m = (lo + hi) >> 1; top(heads[m]) <= line ? lo = m + 1 : hi = m; }
+      }
+      if (lo - 1 === now) return;
+      links[now]?.classList.remove("now"); links[now]?.removeAttribute("aria-current");
+      now = lo - 1;
+      const a = links[now];
+      if (!a) return;
+      a.classList.add("now"); a.setAttribute("aria-current", "location");
+      const y = top(a) - top(aside);
+      if (y < 40 || y > aside.clientHeight - 60) aside.scrollTop += y - aside.clientHeight / 2;
+    };
+    const ask = () => { asked ||= requestAnimationFrame(mark); };
+    const within = (h) => { const y = top(h); return y > 0 && (y < 97 || y < innerHeight && root.scrollHeight - innerHeight - scrollY < 2); };
+    // A section that was asked for is the one that is read, also when it cannot come up to the line.
+    const hold = () => { held = links.findIndex((a) => a.hash === location.hash); heldAt = scrollY; if (held >= 0 && !within(heads[held])) held = -1; ask(); };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("hashchange", hold);
+    addEventListener("load", hold);
+    toc.addEventListener("click", () => setTimeout(hold));
+    new ResizeObserver(ask).observe(document.querySelector("article"));      // pictures that arrive, groups that open
+    addEventListener("resize", ask);
   }
 
   /* Enlarged pictures and diagrams: they grow out of the page into a stage with wheel zoom, drag and pinch. */
@@ -177,58 +200,42 @@
     addEventListener("pagehide", hide);
   }
 
-  // Search: the index is loaded when the search opens for the first time.
-  let dialog, input, list, note, words, posts, hits = [], at = 0;
-  const load = () => new Promise((ok, no) => {
-    if (window.SEARCH) return ok();
+  // Search: the index and the code are loaded when the search opens for the first time, the texts of a page when it is found.
+  let dialog, input, list, note, search, hits = [], at = 0, soon = 0;
+  const script = (url) => new Promise((ok, no) => {
     const s = document.createElement("script");
-    s.src = base + "search-index.js"; s.onload = ok; s.onerror = no;
+    s.src = base + url; s.onload = ok; s.onerror = no;
     document.head.append(s);
   });
-  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-
-  function rowsOf(term) {
-    // Sections with a word that starts with the term, by binary search in the sorted word list.
-    const found = new Map();
-    let lo = 0, hi = words.length;
-    while (lo < hi) { const m = (lo + hi) >> 1; words[m] < term ? lo = m + 1 : hi = m; }
-    for (let i = lo; i < words.length && words[i].startsWith(term); i++) {
-      let row = 0;
-      const weight = words[i] === term ? 1 : 0.55;
-      for (const step of posts[i].split(" ")) {
-        row += parseInt(step, 36);
-        if ((found.get(row) || 0) < weight) found.set(row, weight);
-      }
-    }
-    return found;
-  }
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]), texts = {}, asked = new Set();
 
   function run() {
-    const terms = (input.value.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
-    at = 0; hits = []; list.innerHTML = "";
-    if (!terms.length || !words) { note.hidden = false; note.textContent = words ? "Pages, headings and text. Several words narrow the search." : "Loading the index"; return; }
-    let score = null;
-    for (const t of terms) {
-      const found = rowsOf(t);
-      score = score === null ? found : new Map([...score].filter(([r]) => found.has(r)).map(([r, s]) => [r, s + found.get(r)]));
-    }
-    const { pages, rows } = window.SEARCH;
-    const ranked = [...score].map(([r, s]) => {
-      const row = rows[r], page = pages[row[0]], head = (row[2] || page[0]).toLowerCase(), title = page[0].toLowerCase();
-      for (const t of terms) { if (head.includes(t)) s += 3; if (title.includes(t)) s += 1.5; }
-      if (!row[2]) s += .5;
-      if (page[2] === "Study files" || page[2] === "Plans and reviews" || page[1] === "CHANGELOG.html") s -= 1.5;
-      return [s, r];
-    }).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-    hits = ranked.slice(0, 40);
+    const query = input.value;
+    at = 0; hits = search ? search.find(query) : [];
+    const empty = !/[\p{L}\p{N}]/u.test(query);
     note.hidden = hits.length > 0;
-    note.textContent = "Nothing found. Try fewer or shorter words.";
-    const mark = new RegExp("(" + terms.map((t) => t.replace(/[^\p{L}\p{N}]/gu, "")).join("|") + ")", "giu");
-    const lit = (t) => esc(t).replace(mark, "<mark>$1</mark>");
-    list.innerHTML = hits.map(([, r], i) => {
-      const [p, anchor, head, text] = rows[r], page = pages[p];
-      return `<li><a id="hit${i}" role="option" aria-selected="${i === 0}" href="${base}${page[1]}${anchor ? "#" + encodeURIComponent(anchor) : ""}"><b>${lit(head || page[0])}</b><i>${esc(head ? page[0] : page[2])}</i><span>${lit(text)}</span></a></li>`;
-    }).join("");
+    note.textContent = !search ? "Loading the index" : empty ? "Pages, parts and nets of the board, headings and text. Several words narrow the search." : "Nothing found. Try fewer or shorter words.";
+    list.innerHTML = hits.map((h, i) => `<li><a id="hit${i}" role="option" aria-selected="${!i}" href="${esc(base + h.url)}"><b>${esc(h.ref)}${h.ref && h.name ? " " : ""}${esc(h.name)}</b><i>${esc(h.where)}</i><span></span></a></li>`).join("");
+    list.scrollTop = 0;
+    if (hits.length) input.setAttribute("aria-activedescendant", "hit0"); else input.removeAttribute("aria-activedescendant");
+    if (!hits.length) return;
+    fill();
+    clearTimeout(soon);
+    soon = setTimeout(() => fetchTexts(10), 60);
+  }
+  /* The line below a result, cut around the words that were searched. */
+  function fill() {
+    const mark = search.marker(input.value);
+    hits.forEach((h, i) => {
+      const line = list.children[i].firstChild.lastChild, text = h.page === undefined ? h.text : texts[h.page]?.[h.section];
+      if (text && !line.firstChild) line.innerHTML = esc(search.extract(text, input.value).replace(mark, "\u0001$1\u0002")).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
+    });
+  }
+  function fetchTexts(count) {
+    for (const h of hits.slice(0, count)) if (h.page !== undefined && !asked.has(h.page)) {
+      asked.add(h.page);
+      script(`search/${h.page}.js`).then(fill, () => asked.delete(h.page));
+    }
   }
 
   function move(by) {
@@ -256,13 +263,9 @@
         else if (e.key === "Enter") { const a = list.querySelectorAll("a")[at]; if (a) { a.click(); } }
       };
       list.onclick = () => dialog.close();
+      list.onscroll = () => fetchTexts(hits.length);
       run();
-      load().then(() => {
-        const lines = window.SEARCH.words.split("\n");
-        words = lines.map((l) => l.slice(0, l.indexOf(" ")));
-        posts = lines.map((l) => l.slice(l.indexOf(" ") + 1));
-        run();
-      }, () => { note.textContent = "The search index could not be loaded."; });
+      script("search-index.js").then(() => { SEARCH.texts = texts; return script(SEARCH.code); }).then(() => { search = SiteSearch(SEARCH); run(); }).catch(() => { note.textContent = "The search index could not be loaded."; });
     }
     dialog.showModal();
     input.select();

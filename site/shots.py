@@ -7,6 +7,7 @@ Draws the pages of site/dist in a headless Edge and stores site/pages/shots/<nam
 looks different; the build only copies the pictures. The WebP encoder is the Pillow of KiCad, as in build.py.
 """
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -19,9 +20,9 @@ EDGE = Path(os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Appli
 KICAD = Path(os.environ.get("KICAD_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe"))
 # name: page, window, crop (left, top, width) in CSS pixels, stored width. All pictures are 16:10.
 SHOTS = {
-    "board": ("board.html", (1440, 1200), (25, 166, 1002), 1200),
-    "energy": ("energy.html", (1440, 1200), (24, 194, 1016), 800),
-    "bearing": ("bearing.html", (1440, 1200), (24, 226, 1010), 800),
+    "board": ("board.html#P2", (1440, 1200), (75, 216, 900), 1200),          # the battery connector chosen, its surroundings soft
+    "energy": ("energy.html", (1440, 1200), (26, 194, 1000), 800),
+    "bearing": ("bearing.html", (1440, 1200), (26, 219, 1000), 800),
     "demo": ("tools/diagnosis-demo.html?embed=1&lang=en", (1280, 800), (0, 0, 1280), 1200),
     "energy-full": ("tools/energy-calculator.html", (1280, 800), (0, 0, 1280), 800),
     "tour": ("tools/firmware-tour.html", (1280, 800), (0, 0, 1280), 800),
@@ -46,17 +47,17 @@ def shoot(job):
     page, (w, h), (x, y, width), stored = SHOTS[name]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         picture = Path(tmp, "page.png")
-        address, _, query = page.partition("?")
+        address = re.split(r"[?#]", page)[0]
         file = Path(os.environ.get("SITE_DIST", HERE / "dist")).resolve() / address
-        # A copy of the page with a fixed theme; some also click something.
+        # A copy of the page with a fixed theme; some also click something. It may not change its address, which belongs to the original.
         copy = Path(tmp, "page.html")
-        text = file.read_text(encoding="utf-8").replace("<head>", f'<head><base href="{file.parent.as_uri()}/">', 1)
+        text = file.read_text(encoding="utf-8").replace("<head>", f'<head><base href="{file.parent.as_uri()}/"><script>history.replaceState = () => {{}}</script>', 1)
         text = text.replace("<html", f'<html data-theme="{"dark" if dark else "light"}"', 1)
         copy.write_text(text.replace("</body>", f"<script>{STEPS.get(name, '')}</script></body>"), encoding="utf-8")
         file = copy
         subprocess.run([str(EDGE), "--headless=new", "--no-first-run", "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                         f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=1.5", f"--window-size={w},{h}", f"--virtual-time-budget={30000 if name in STEPS else 6000}",
-                        f"--screenshot={picture}", file.as_uri() + (f"?{query}" if query else "")],
+                        f"--screenshot={picture}", file.as_uri() + page[len(address):]],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         size, end = -1, time.monotonic() + 45               # Edge hands over to another process and returns before it is done
         while time.monotonic() < end and not (picture.exists() and picture.stat().st_size == size > 0):

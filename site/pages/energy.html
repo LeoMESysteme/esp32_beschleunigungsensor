@@ -1,32 +1,42 @@
 <main id="main" class="energy">
   <header class="page-head"><div>
     <h1>Energy calculator</h1>
-    <p>Battery runtime and data volume of the node in interval mode. A model from datasheet values and assumptions, not a measurement.</p>
+    <p>Battery runtime and data volume of the node in interval mode, worked out from datasheet values and assumptions.</p>
   </div></header>
   <div class="bench calc">
     <section class="result" aria-live="polite" aria-label="Runtime">
-      <p class="big"><output id="days">0</output><span>days</span></p>
-      <p class="big-note" id="summary"></p>
+      <div class="own-days">
+        <p class="big"><output id="days">0</output><span>days</span></p>
+        <p class="basis" id="basis"></p>
+        <p class="big-note" id="summary"></p>
+      </div>
+      <div class="beside">
+        <h2 id="other-name"></h2>
+        <p class="big"><output id="other">0</output><span>days</span></p>
+        <p class="hint" id="other-note"></p>
+        <button type="button" class="plain" id="swap">Take these settings</button>
+      </div>
       <div class="ruler" id="ruler" aria-hidden="true"></div>
       <p class="danger" id="error" hidden></p>
     </section>
     <form class="panel" id="inputs" aria-label="Settings" onsubmit="return false">
-      <fieldset><legend>Radio</legend><div class="seg" data-name="radio"><button type="button" value="lora_wifi">LoRa + Wi-Fi</button><button type="button" value="lora">LoRa</button><button type="button" value="wifi">Wi-Fi</button></div><p class="hint" id="radio-hint"></p></fieldset>
+      <fieldset><legend>Radio</legend><div class="seg" data-name="radio"><button type="button" value="wifi">Wi-Fi</button><button type="button" value="lora">LoRa</button><button type="button" value="lora_wifi">LoRa + Wi-Fi</button></div><p class="hint" id="radio-hint"></p></fieldset>
       <div class="slide"><label for="interval">Measure every</label><output for="interval" id="interval-out"></output><input type="range" id="interval" min="0" max="14" step="1"></div>
       <div class="slide"><label for="measure">Measurement</label><output for="measure" id="measure-out"></output><input type="range" id="measure" min="0" max="5" step="1"></div>
       <fieldset><legend>Order analysis</legend><div class="seg" data-name="axes"><button type="button" value="0">Off</button><button type="button" value="1">One axis</button><button type="button" value="3">Three axes</button></div></fieldset>
-      <fieldset><legend>Firmware</legend><div class="seg" data-name="firmware"><button type="button" value="tuned">Tuned</button><button type="button" value="today">As today</button></div><p class="hint" id="firmware-hint"></p></fieldset>
-      <fieldset><legend>Battery</legend><div class="row"><div class="seg" data-name="mah"><button type="button" value="2600">2.6 Ah</button><button type="button" value="3500">3.5 Ah</button><button type="button" value="7000">7 Ah</button></div><label class="num"><input type="number" id="mah" min="100" max="100000" step="100"> mAh</label></div></fieldset>
+      <fieldset><legend>Firmware</legend><div class="seg" data-name="firmware"><button type="button" value="today">As today</button><button type="button" value="tuned">Tuned, planned</button></div><p class="hint" id="firmware-hint"></p></fieldset>
+      <fieldset><legend>Battery</legend><div class="row"><div class="seg" data-name="mah"><button type="button" value="2600">2.6 Ah</button><button type="button" value="3500">3.5 Ah</button><button type="button" value="7000">7 Ah</button></div><label class="num"><input type="text" inputmode="numeric" autocomplete="off" id="mah" data-range="500 20000 100"> mAh</label></div></fieldset>
       <details id="more"><summary>More settings</summary>
-        <label class="num" data-for="lora_wifi"><span>Full raw blocks a day, 1.6 MB</span><input type="number" id="raw" min="0" max="144" step="0.1"></label>
-        <label class="num"><span>Reduced clips a day, 12 kB</span><input type="number" id="clips" min="0" max="144" step="0.1"></label>
-        <label class="num"><span>Bytes per cycle result</span><input type="number" id="bytes" min="1" max="4096" step="1"></label>
-        <label class="num" data-for="lora lora_wifi"><span>LoRa spreading factor</span><input type="number" id="sf" min="7" max="12" step="1"></label>
-        <label class="num" data-for="wifi"><span>Wait for CAN Edge, s</span><input type="number" id="wait" min="0" max="120" step="1"></label>
-        <label class="num"><span>Self-discharge a month, %</span><input type="number" id="leak" min="0" max="20" step="0.5"></label>
-        <label class="num"><span>Usable charge in the cold, %</span><input type="number" id="cold" min="10" max="100" step="5"></label>
+        <label class="num" data-for="lora_wifi"><span>Full raw blocks a day, 1.6 MB</span><input type="text" inputmode="decimal" autocomplete="off" id="raw" data-range="0 24 0.1"></label>
+        <label class="num"><span>Reduced clips a day, 12 kB</span><input type="text" inputmode="decimal" autocomplete="off" id="clips" data-range="0 24 0.1"></label>
+        <label class="num"><span>Bytes per cycle result</span><input type="text" inputmode="numeric" autocomplete="off" id="bytes" data-range="1 4096 1"></label>
+        <label class="num" data-for="lora lora_wifi"><span>LoRa spreading factor</span><input type="text" inputmode="numeric" autocomplete="off" id="sf" data-range="7 12 1"></label>
+        <label class="num" data-for="wifi"><span>Wait for CAN Edge, s</span><input type="text" inputmode="numeric" autocomplete="off" id="wait" data-range="0 120 1"></label>
+        <label class="num"><span>Self-discharge a month, %</span><input type="text" inputmode="decimal" autocomplete="off" id="leak" data-range="0 10 0.5"></label>
+        <label class="num"><span>Usable charge in the cold, %</span><input type="text" inputmode="numeric" autocomplete="off" id="cold" data-range="10 100 5"></label>
       </details>
-      <div class="walk"><button type="button" class="plain" id="reset">Reset</button><a class="plain" href="tools/energy-calculator.html">All inputs</a></div>
+      <div class="walk"><button type="button" class="plain" id="reset">Reset</button><a class="plain" id="all-inputs" href="tools/energy-calculator.html">All inputs</a></div>
+      <p class="hint">All inputs opens the full calculator with these settings.</p>
     </form>
     <div class="charts">
       <section><h2>Runtime against the interval</h2><p class="hint">Days, both scales logarithmic. Drag in the chart to change the interval.</p><div class="chart" id="curve"></div></section>

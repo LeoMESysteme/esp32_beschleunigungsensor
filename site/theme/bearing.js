@@ -75,21 +75,26 @@
     scale = x;
   }
 
+  const pen = document.createElement("canvas").getContext("2d");
   function drawOrders() {
-    const box = $("orders"), w = box.clientWidth, h = 176, l = 16, r = 16, base = 116, most = Math.max(8, Math.ceil(Math.max(o.BPFI, 2 * o.BSF) + .6));
+    const box = $("orders"), w = box.clientWidth, l = 16, r = 16, most = Math.max(8, Math.ceil(Math.max(o.BPFI, 2 * o.BSF) + .6));
     const x = (v) => l + v / most * (w - l - r), rows = [["BPFO", o.BPFO, "Outer"], ["BPFI", o.BPFI, "Inner"], ["BSF", o.BSF, "Ball"], ["BSF", 2 * o.BSF, "2 × ball"], ["FTF", o.FTF, "Cage"]].sort((a, b) => a[1] - b[1]);
     const near = new Set(R.warnings(o).filter((v) => v.kind === "whole").map((v) => v.component));
-    let last = -99, level = 0, names = "", out = `<path class="base" d="M${l} ${base}H${w - r}"/>`;
-    for (let i = 0; i <= most; i++) out += `<path class="shaft" d="M${x(i)} ${base}V${i ? base - 26 : base - 6}"/><text x="${x(i)}" y="${base + 20}" text-anchor="${i === 0 ? "start" : i === most ? "end" : "middle"}">${i}</text>`;
-    for (const [key, v, name] of rows) {
-      const px = x(v);
-      level = px - last < 92 ? (level + 1) % 3 : 0;
-      last = px;
-      const top = 62 - level * 21, close = near.has(name === "2 × ball" ? "2xBSF" : key), end = px > w - 110;
-      out += `<path class="${key === which ? "own" : "part"}" d="M${px} ${base}V${top}"/>`;
-      names += `<text class="${key === which ? "strong" : ""}${close ? " close" : ""}" x="${px + (end ? -6 : 6)}" y="${top + 9}"${end ? ' text-anchor="end"' : ""}>${name} ${v.toFixed(2)}</text>`;
-    }
-    out += `<text x="${l}" y="${h - 14}">Order: whole numbers are lines of the shaft itself</text>`;
+    pen.font = `600 13.5px ${getComputedStyle(document.documentElement).getPropertyValue("--din")}`;
+    const words = rows.map(([, v, name]) => `${name} ${v.toFixed(2)}`), places = R.labels(rows.map(([, v], i) => [x(v), pen.measureText(words[i]).width]), 2, w - 2);
+    // Room for three heights, which is enough for nearly every bearing.
+    const base = 41 + 21 * Math.max(2, ...places.map((p) => p[0])), h = base + 60;
+    let names = "", out = `<path class="base" d="M${l} ${base}H${w - r}"/>`;
+    // Whole orders: a number at every tenth or so when they lie close together.
+    const unit = (w - l - r) / most, count = [1, 2, 5, 10, 20, 50, 100].find((n) => n * unit > 24) || 200, tick = [1, 2, 5, 10, 20, 50, 100].find((n) => n * unit > 5) || 200;
+    for (let i = 0; i <= most; i += tick) out += `<path class="shaft" d="M${x(i)} ${base}V${i ? base - 20 : base - 6}"/>`;
+    for (let i = 0; i <= most; i += count) out += `<text x="${x(i)}" y="${base + 20}" text-anchor="${i === 0 ? "start" : i === most ? "end" : "middle"}">${i}</text>`;
+    rows.forEach(([key, v, name], i) => {
+      const px = x(v), [level, side] = places[i], top = base - 37 - level * 21, close = near.has(name === "2 × ball" ? "2xBSF" : key);
+      out += `<path class="${key === which ? "own" : "part"}" d="M${px} ${base}V${side ? top : top + 17}"/>`;
+      names += `<text class="${key === which ? "strong" : ""}${close ? " close" : ""}" x="${px + 6 * side}" y="${top + 11}"${side > 0 ? "" : ` text-anchor="${side ? "end" : "middle"}"`}>${words[i]}</text>`;
+    });
+    out += `<text x="${l}" y="${h - 14}">Order; whole numbers belong to the shaft</text>`;
     box.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="Orders of the four parts between the whole orders of the shaft">${out}${names}</svg>`;
     const warn = R.warnings(o), NAMES = { BPFO: "outer race", BPFI: "inner race", BSF: "ball", "2xBSF": "double ball" };
     $("near").innerHTML = warn.length ? "<b>This geometry needs care.</b> " + warn.map((v) => v.kind === "whole" ? `The ${NAMES[v.component]} order ${v.order.toFixed(2)} lies near the whole order ${v.near}.` : `The inner and outer race orders differ by about ${Math.round(v.near - o.BPFO)}, so each sits on a shaft sideband of the other.`).join(" ")
@@ -117,15 +122,15 @@
     if (scale) $("head").setAttribute("transform", `translate(${scale(phase).toFixed(1)} 0)`);
   }
 
-  let before = 0, visible = true, ticking = false;
+  let before = 0, visible = true, ticking = false, valid = true;
   function step(t) {
-    if (!running || !visible) { ticking = false; return; }
+    if (!running || !visible || !valid) { ticking = false; return; }
     phase = (phase + Math.min(.1, (t - before) / 1000) / SECONDS) % TURNS;
     before = t;
     pose();
     requestAnimationFrame(step);
   }
-  function start() { if (!ticking && running && visible) { ticking = true; before = performance.now(); requestAnimationFrame(step); } $("play").textContent = running ? "Pause" : "Turn"; }
+  function start() { if (!ticking && running && visible && valid) { ticking = true; before = performance.now(); requestAnimationFrame(step); } $("play").textContent = running ? "Pause" : "Turn"; }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe($("ring"));
 
   function numbers() {
@@ -133,25 +138,49 @@
     $("rpm-out").textContent = `${rpm.toLocaleString("en")} rpm`;
     $("which").innerHTML = Object.entries(PARTS).map(([k, [name]]) => {
       const v = k === "BSF" ? 2 * o.BSF : o[k];
-      return `<label><input type="radio" name="part" value="${k}"${k === which ? " checked" : ""}><span>${name}</span><b>${v.toFixed(2)}</b><em>${(v * hz).toFixed(1)} Hz</em></label>`;
+      return `<label><input type="radio" name="part" value="${k}"${k === which ? " checked" : ""}><span>${name}</span><b>${valid ? v.toFixed(2) : "–"}</b><em>${valid ? (v * hz).toFixed(1) + " Hz" : ""}</em></label>`;
     }).join("");
     $("why").textContent = PARTS[which][1];
   }
   function all() { o = D.orders(g); numbers(); drawRing(); drawTrace(); drawOrders(); pose(); }
 
   $("preset").innerHTML = R.examples.map(([name], i) => `<option value="${i}">${name}</option>`).join("") + '<option value="own" hidden>Own values</option>';
-  const fields = ["balls", "ball_mm", "pitch_mm", "angle_deg"];
+  const fields = Object.keys(R.fields);
   const show = () => { for (const k of fields) $(k).value = g[k]; };
-  $("preset").onchange = (e) => { const [, ...v] = R.examples[+e.target.value]; fields.forEach((k, i) => { g[k] = v[i]; }); $("bad").hidden = true; show(); all(); };
-  for (const k of fields) $(k).oninput = () => {
-    const next = Object.fromEntries(fields.map((q) => [q, $(q).valueAsNumber]));
-    let bad = fields.some((q) => !$(q).checkValidity() || !Number.isFinite(next[q])) ? "Enter all four values." : "";
-    if (!bad && next.ball_mm >= next.pitch_mm / 2) bad = "The balls are too large for this pitch diameter.";
-    if (!bad && next.ball_mm > next.pitch_mm * Math.sin(Math.PI / next.balls)) bad = "More balls than fit on the pitch circle.";
-    $("bad").hidden = !bad; $("bad").textContent = bad;
-    $("preset").value = "own";
-    if (!bad) { Object.assign(g, next); all(); }
-  };
+  /* Drawing and results of the last bearing step back while the entered values make no bearing. */
+  let last = "ball_mm", waiting = 0;
+  function judge() {
+    clearTimeout(waiting);
+    const found = R.read(Object.fromEntries(fields.map((k) => [k, $(k).value])), last);
+    for (const k of fields) $(k).setAttribute("aria-invalid", !!found.wrong?.includes(k));
+    $("bad").hidden = !found.text;
+    $("bad").textContent = found.text ? `${found.text} Drawing and results pause until then.` : "";
+    valid = !found.text;
+    $("play").disabled = !valid;
+    for (const part of document.querySelectorAll(".turn .view, .orders")) part.classList.toggle("waits", !valid);
+    if (valid) { Object.assign(g, found.values); all(); } else numbers();
+    start();
+  }
+  $("preset").onchange = (e) => { const [, ...v] = R.examples[+e.target.value]; fields.forEach((k, i) => { g[k] = v[i]; }); show(); judge(); };
+  for (const k of fields) {
+    const field = $(k);
+    field.oninput = () => {
+      last = k;
+      $("preset").value = "own";
+      clearTimeout(waiting);
+      // A value that is still being typed is not a mistake yet: "4" on the way to "40".
+      if (R.read(Object.fromEntries(fields.map((q) => [q, $(q).value])), k).text) waiting = setTimeout(judge, 600); else judge();
+    };
+    field.onchange = () => { judge(); if (valid) field.value = g[k]; };
+    field.onkeydown = (e) => {
+      const by = { ArrowUp: 1, ArrowDown: -1 }[e.key], now = parseFloat(field.value.replace(",", "."));
+      if (!by) return;
+      e.preventDefault();
+      const [min, max] = valid ? R.range(k, g) : [R.fields[k].min, R.fields[k].max], { step } = R.fields[k];
+      field.value = +Math.min(max, Math.max(min, (Number.isFinite(now) ? now : min) + by * step)).toFixed(3);
+      field.oninput();
+    };
+  }
   $("which").onchange = (e) => { which = e.target.value; numbers(); drawRing(); drawTrace(); drawOrders(); pose(); document.querySelector(`input[value="${which}"]`).focus(); };
   $("rpm").value = rpm;
   $("rpm").oninput = (e) => { rpm = +e.target.value; numbers(); };

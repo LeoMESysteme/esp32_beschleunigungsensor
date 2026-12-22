@@ -5,7 +5,7 @@ TITLE = "Vibration sensor node"
 # Never on the site, whatever Git says: local notes, agent files and the design notes of single tools.
 EXCLUDE = ("docs/lokal/", ".claude/", ".impeccable/", "CLAUDE.md", "AGENTS.md", "PRODUCT.md", "DESIGN.md")
 
-# Navigation: group, then pages with a short name. A page that is missing here still gets built and
+# Navigation: group, then pages with the name they have on the site. A page that is missing here still gets built and
 # lands under "More pages", so nothing disappears silently.
 NAV = [
     ("Get started", [
@@ -15,7 +15,7 @@ NAV = [
         ("docs/hardware/verdrahtung.md", "Electrical checks"),
         ("docs/hardware/xiao-esp32s3-pinout.md", "XIAO pinout"),
         ("docs/quickstart.md", "Quickstart"),
-        ("docs/live-view.md", "Live view"),
+        ("docs/live-view.md", "About the live view"),
         ("docs/glossar-fehlersuche.md", "Troubleshooting, glossary"),
     ]),
     ("Hardware", [
@@ -32,8 +32,8 @@ NAV = [
         ("docs/referenz/quellen.md", "Manufacturer references"),
     ]),
     ("Firmware", [
-        ("docs/firmware-tour.md", "Firmware tour"),
-        ("docs/firmware/erste-inbetriebnahme.md", "First sensor checks"),
+        ("docs/firmware-tour.md", "About the firmware tour"),
+        ("docs/firmware/erste-inbetriebnahme.md", "Firmware bring-up"),
         ("docs/firmware/datenpfad-und-verarbeitung.md", "Data path"),
         ("docs/config.md", "Configuration"),
         ("docs/usb-schnittstellen.md", "USB, shell and formats"),
@@ -45,32 +45,32 @@ NAV = [
         ("docs/firmware/gsvmulti.md", "GSVmulti"),
     ]),
     ("Fault detection", [
-        ("docs/fault-detection.md", "How it works"),
+        ("docs/fault-detection.md", "How fault detection works"),
         ("docs/firmware/ereigniserkennung.md", "Event detection"),
         ("docs/firmware/baseline-v2-design.md", "Baseline v2"),
         ("docs/firmware/impact-threshold-explained.md", "Recurring impacts, explained"),
         ("docs/firmware/impact-threshold-study.md", "Impact threshold study"),
         ("docs/research/hybrid-lernset.md", "Learned set, explained"),
         ("docs/research/compact-learned-set.md", "Compact learned set"),
-        ("docs/firmware/fehlererkennung-verbessern.md", "Improvements"),
+        ("docs/firmware/fehlererkennung-verbessern.md", "Improving fault detection"),
         ("docs/firmware/detection-architecture.md", "Detection architecture"),
-        ("docs/research/detection-improvements.md", "Detection research"),
+        ("docs/research/detection-improvements.md", "Detection research report"),
     ]),
     ("Bearing diagnosis", [
-        ("docs/bearing-diagnosis.md", "At a glance"),
+        ("docs/bearing-diagnosis.md", "Bearing diagnosis at a glance"),
         ("docs/firmware/order-analysis-explained.md", "Order analysis, explained"),
-        ("docs/firmware/order-analysis-design.md", "Design note"),
+        ("docs/firmware/order-analysis-design.md", "Order analysis design"),
         ("docs/research/real-bearing-data.md", "Real damaged bearings"),
         ("docs/research/bearing-detection-improvements.md", "Accuracy improvements"),
         ("docs/diagnostics/shaker-replay.md", "Shaker replay"),
         ("docs/diagnostics/shaker-results.md", "Shaker results"),
-        ("docs/diagnosis-demo.md", "About the 3D demo"),
+        ("docs/diagnosis-demo.md", "About the 3D demonstration"),
     ]),
     ("Battery operation", [
         ("docs/firmware/intervallbetrieb-und-betriebsarten.md", "Interval mode"),
         ("docs/firmware/interval-energy-explained.md", "Interval energy, explained"),
         ("docs/firmware/interval-energy-budget.md", "Energy and compute budget"),
-        ("docs/firmware/interval-energy-sources.md", "Source values"),
+        ("docs/firmware/interval-energy-sources.md", "Interval energy inputs"),
         ("docs/firmware/energiesparmodus-und-sleep.md", "Power saving and sleep"),
     ]),
     ("Product and planning", [
@@ -90,13 +90,13 @@ NAV = [
         ("docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md", "Latency and CAN Edge"),
         ("docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md", "XYZ setup (German)"),
         ("docs/research/detection-architecture-review.md", "Architecture review"),
-        ("docs/research/codex-brief-detection-architecture.md", "Architecture brief"),
+        ("docs/research/detection-architecture-brief.md", "Architecture brief"),
         ("docs/research/fault-detection-visualization-brief.md", "Visualisation brief"),
         ("docs/diagnostics/spi-fifo-debugging.md", "SPI and FIFO debugging"),
         ("docs/diagnostics/usb-rohdaten-int1-hypothese.md", "INT1 hypothesis (German)"),
     ]),
     ("Study files", [
-        ("tools/research/order_analysis/contract.md", "bearing/1 contract"),
+        ("tools/research/order_analysis/contract.md", "Bearing projection v1"),
         ("tools/research/order_analysis/inputs.md", "Order analysis inputs"),
         ("tools/research/order_analysis/real_data/README.md", "Real data results"),
         ("tools/research/impact_threshold/datasets.md", "Impact study inputs"),
@@ -112,6 +112,25 @@ NAV = [
     ]),
 ]
 
+# Groups that are kept for reference. They stand together under "Archive" at the end of the navigation, and in the search their
+# pages come after the documentation.
+ARCHIVE = ("Plans and reviews", "Study files")
+
+# Pages whose own heading does not say what they are called on the site, or says the same as another page. The site shows
+# this name as their title; the Markdown file keeps its heading.
+TITLES = {
+    "README.md": "Project overview",
+    "TODO.md": "Backlog",
+    "docs/live-view.md": "About the live view",
+    "docs/firmware-tour.md": "About the firmware tour",
+    "docs/diagnosis-demo.md": "About the 3D demonstration",
+    "docs/fault-detection.md": "How fault detection works",
+    "docs/bearing-diagnosis.md": "Bearing diagnosis at a glance",
+    "docs/firmware/order-analysis-design.md": "Order analysis design",
+    "docs/research/detection-improvements.md": "Detection research report",
+    "docs/research/fault-detection-visualization-brief.md": "Visualisation brief",
+}
+
 GERMAN = ("docs/diagnostics/usb-rohdaten-int1-hypothese.md", "docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md",
           "hardware/v1/verification/p4-sensoranschluss.md")
 
@@ -122,7 +141,7 @@ INTERACTIVE = {
     "hardware/v1/README.md": [BOARD, LAYERS],
     "hardware/v1/fit.md": [BOARD],
     "hardware/v1/verification/README.md": [BOARD, LAYERS],
-    "hardware/v1/verification/p4-sensoranschluss.md": [("board.html#P4", "Sensor port P4")],
+    "hardware/v1/verification/p4-sensoranschluss.md": [("board.html#P4", "P4 Sensor on M8")],
     "hardware/v1/verification/wiring.md": [BOARD],
     "docs/hardware/traegerplatine-anforderungen.md": [BOARD],
     "docs/firmware/interval-energy-budget.md": [ENERGY],

@@ -11,7 +11,7 @@ flowchart TD
     Q -->|"USB, console, memory, flash<br/>(IDF settings)"| A["sdkconfig.defaults"]
     Q -->|"Sensor pins,<br/>sample rate, block size"| B["main/iis3dwb.cpp<br/>main/xyz_capture.hpp"]
     Q -->|"Code style"| C[".clang-format"]
-    Q -->|"IDF version"| D["build.yml + docs + skill"]
+    Q -->|"IDF version"| D["build.yml + docs"]
     S --> R0["Saved in flash (NVS),<br/>no rebuild"]
     A --> R["Delete local sdkconfig, rebuild"]
     B --> R2["Rebuild and update wiring docs"]

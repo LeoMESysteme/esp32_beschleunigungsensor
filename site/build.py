@@ -239,11 +239,14 @@ class Site:
         text = read(source)
         tokens = self.md.parse(text, env)
         body = self.md.renderer.render(tokens, self.md.options, env)
-        title = next((t for level, t, _ in env["headings"] if level == 1), Path(source).stem.capitalize())
+        heading = next((t for level, t, _ in env["headings"] if level == 1), Path(source).stem.capitalize())
+        title = config.TITLES.get(source, heading)
         if not any(level == 1 for level, *_ in env["headings"]):
             body = f"<h1>{esc(title)}</h1>\n" + body
-        self.data[source] = {"title": title, "headings": env["headings"], "body": body, "links": env.get("links", []),
-                             "sections": sections(tokens, title), "ids": {h[2] for h in env["headings"]} | set(re.findall(r'\bid="([^"]+)"', body))}
+        elif title != heading:
+            body = re.sub(r"(<h1[^>]*>).*?(?=</h1>)", lambda m: m[1] + esc(title), body, count=1, flags=re.S)
+        self.data[source] = {"title": title, "heading": heading, "headings": env["headings"], "body": body, "links": env.get("links", []),
+                             "sections": sections(tokens, heading), "ids": {h[2] for h in env["headings"]} | set(re.findall(r'\bid="([^"]+)"', body))}
 
 
 def plain(inline):
@@ -408,17 +411,22 @@ def nav_groups(site):
     listed = {p for _, pages in config.NAV for p, _ in pages}
     groups = [(name, [(p, label) for p, label in pages if p in site.urls]) for name, pages in config.NAV]
     rest = [(p, site.data[p]["title"]) for p in site.pages if p not in listed]
-    return groups + ([("More pages", rest)] if rest else [])
+    current = [g for g in groups if g[0] not in config.ARCHIVE] + ([("More pages", rest)] if rest else [])
+    return current + [g for g in groups if g[0] in config.ARCHIVE]
 
 
 def nav_html(groups, page, here):
-    out = []
+    out, archive, inside = [], [], False
     for name, pages in groups:
         current = any(p == page for p, _ in pages)
         items = "".join(f'<li><a href="{relative(page_url(p), here)}"{" aria-current=page" if p == page else ""}>{esc(label)}</a></li>'
                         for p, label in pages)
-        out.append(f'<details{" open" if current else ""}><summary>{esc(name)}</summary><ul>{items}</ul></details>')
-    return "".join(out)
+        if name in config.ARCHIVE:
+            archive.append(f"<p>{esc(name)}</p><ul>{items}</ul>")
+            inside |= current
+        else:
+            out.append(f'<details{" open" if current else ""}><summary>{esc(name)}</summary><ul>{items}</ul></details>')
+    return "".join(out) + f'<details class="archive"{" open" if inside else ""}><summary>Archive</summary>{"".join(archive)}</details>'
 
 
 def toc_html(headings):
@@ -535,7 +543,7 @@ def build_pages(site, groups, dates):
         date = f"Changed {dates[source]} · " if source in dates else ""
         lang = ' lang="de"' if source in config.GERMAN else ""
         main = (f'<div class="docs"><nav class="side" aria-label="Documentation">{nav}</nav>{KEEP_SIDE}'
-                f'<main id="main"{lang}><p class="where">{esc(group_of[source])}</p><article>{page["body"]}</article>'
+                f'<main id="main"{lang}><p class="where">{"Archive · " if group_of[source] in config.ARCHIVE else ""}{esc(group_of[source])}</p><article>{page["body"]}</article>'
                 f'<footer class="page-end"><p>{date}Source <code>{esc(source)}</code></p><nav class="steps" aria-label="Neighbouring pages">{steps}</nav></footer></main>'
                 f'<div class="aside">{side}</div></div>')
         write(here, frame(site, here, page["title"], main, "documentation", "is-docs", ("theme/figures.js",) if "data-live=" in page["body"] else (), nav))
@@ -559,18 +567,24 @@ def build_sources(site):
         write(here, frame(site, here, posixpath.basename(path), main, "documentation"))
 
 
-def build_search(site, groups):
-    """Sections with a short extract, and for every word the sections that contain it."""
+def build_search(site, groups, data):
+    """Index for theme/search.js: the sections, for every word the sections that contain it, and the places that are found by
+    name. The texts for the extracts lie in one file per page, which is loaded when the page is among the results."""
     pages, rows, words = [], [], {}
     for name, listed in groups:
         for source, label in listed:
-            pages.append([site.data[source]["title"], page_url(source), name])
-            for anchor, heading, text in site.data[source]["sections"]:
-                at = len(rows)
-                rows.append([len(pages) - 1, anchor, "" if heading == pages[-1][0] else heading, text[:180]])
+            page, texts = site.data[source], []
+            pages.append([label, page_url(source), name, page["title"] if page["title"] != label else "", int(name in config.ARCHIVE or source == "CHANGELOG.md")])
+            for anchor, heading, text in page["sections"]:
+                at, top = len(rows), heading == page["heading"] and not texts
+                if top:
+                    heading, text = " ".join(dict.fromkeys((label, page["title"], heading))), f"{page['title']}. {text}" if page["title"] != label else text
+                rows.append([len(pages) - 1, "" if top else anchor, "" if top else heading])
+                texts.append(text)
                 for word in set(re.findall(r"[^\W_]+", (heading + " " + text).lower())):
                     if 1 < len(word) < 25 and not (word.isdigit() and len(word) > 5):
                         words.setdefault(word, []).append(at)
+            write(f"search/{len(pages) - 1}.js", f"SEARCH.texts[{len(pages) - 1}]=" + json.dumps(texts, ensure_ascii=False, separators=(",", ":")))
     packed = []
     for word in sorted(words):
         last, steps = 0, []
@@ -578,7 +592,36 @@ def build_search(site, groups):
             steps.append(base36(at - last))
             last = at
         packed.append(word + " " + " ".join(steps))
-    write("search-index.js", "SEARCH=" + json.dumps({"pages": pages, "rows": rows, "words": "\n".join(packed)}, ensure_ascii=False, separators=(",", ":")))
+    write("search-index.js", "SEARCH=" + json.dumps({"code": stamp("theme/search.js"), "pages": pages, "rows": rows, "places": search_places(data), "words": "\n".join(packed)},
+                                                    ensure_ascii=False, separators=(",", ":")))
+
+
+def search_places(data):
+    """[kind, reference, name, where, address, text, further names] of the interactive pages, connections, parts and nets."""
+    import tools_page
+    parts, found = data["parts"], [["page", "", name, "Interactive", url, text] for url, _, name, text, _ in tools_page.ITEMS]
+    found += [["page", "", "Tools", "Interactive", "tools.html", tools_page.ABOUT],
+              ["page", "", "Data volume", "Energy calculator", "energy.html#volume", "Payload that reaches CAN Edge and the data a year."],
+              ["page", "", "3D demonstration", "Bearing diagnosis", "bearing.html#demo", "A healthy bearing, a growing fault on the outer race and the verdict."]]
+    shown = set()
+    for item in data["items"]:
+        own = [r for r in dict.fromkeys((item["id"], *item["with"])) if r in parts]
+        shown.update(own)
+        ref, name = ("USB-C", "") if item["id"] == "USB" else (item["id"], item["name"])
+        found.append(["item", ref, name, "Board overview", "board.html#" + item["id"], item["words"][0], [w for r in own for w in (r, parts[r]["value"])]])
+    natural = lambda text: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", text)]
+    nets = {}
+    for ref in sorted(parts, key=natural):
+        part = parts[ref]
+        own = sorted({net for _, net in part["pads"] if net})
+        for net in own:
+            nets.setdefault(net, []).append(ref)
+        build = {("Fit", "DNP"): ", only in the SPI build", ("DNP", "Fit"): ", only in the DMS build", ("DNP", "DNP"): ", left empty"}.get((part["spi"], part["dms"]), "")
+        if ref not in shown:
+            found.append(["part", ref, part["value"], "Board overview", "board.html#part-" + ref,
+                          ("Top side" if part["side"] == "F" else "Underside") + build + (". Nets " + ", ".join(own) if own else "")])
+    found += [["net", net, "net", "Board overview", "board.html#net-" + net, shorten(f"{len(refs)} parts: {', '.join(refs)}", 110)] for net, refs in sorted(nets.items())]
+    return found
 
 
 def base36(n):
@@ -688,6 +731,7 @@ def main():
     start = time.perf_counter()
     site = Site()
     site.template = (HERE / "pages/frame.html").read_text("utf8")
+    figures.read_pages({p: read(p) for p in site.pages})
     for source in site.pages:
         site.convert(source)
     dates, day = {}, ""
@@ -702,7 +746,7 @@ def main():
     build_pages(site, groups, dates)
     build_previews(site, groups, data)
     build_sources(site)
-    build_search(site, groups)
+    build_search(site, groups, data)
     for path in site.svgs:
         for name, text in figures.files(path, read(path)).items():
             write(name, text)

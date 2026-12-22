@@ -97,7 +97,7 @@ Presets set the band for a mounting position in one step: `machine` for stationa
 
 ![Peak of every window of a synthetic knock-like run over 420 s. In the 5 armed minutes the stage A line sits just above most knocks, and 9 knocks start events. The line of the new rule sits between 7 and 14 m/s² and starts no event.](firmware/figures/impact-threshold/knock-timeline.svg)
 
-*Figure 5. A synthetic machine that knocks every 3.1 s. Stage A (red) fires at every harder knock; rule B does not. Reused from the [impact rule explainer](firmware/impact-threshold-explained.md#2-why-recurring-impacts-of-varying-strength-break-it).*
+*Figure 5. A synthetic machine that knocks every 3.1 s. Stage A fires at every harder knock; rule B does not. Reused from the [impact rule explainer](firmware/impact-threshold-explained.md#2-why-recurring-impacts-of-varying-strength-break-it).*
 
 **What it looks at:** the learned values of each channel, split into two groups. Values far above the usual level (more than 6 spreads above the center) form the **impact cluster**, the knocks. The rest is the **body**, the quiet windows between them. Rule B describes how much the knocks vary and puts the impact trigger **4 standard deviations above the typical knock**. A second test, the **sustained rise**, watches the body: if the level stays above the body trigger for at least 2 windows longer in a row than the longest run seen while learning, an event starts ([how the rule works](firmware/impact-threshold-explained.md#3-how-the-new-rule-works)).
 
@@ -178,7 +178,7 @@ Imagine a fan whose outer race gets a small spot that grows over weeks. The figu
 
 ![Schematic timeline in four phases: learn, tiny impacts, growing slowly, strong impacts. Features look normal, creep up, then peak and kurtosis jump. The learned band stays silent while the fault is tiny and while it follows the slow rise, then raises events with raw clips. Rule B raises events once fault impacts stand out. Bearing diagnosis reports an outer race suspect from the first tiny impacts. The health trend stays below its limit, then gives a drift notice that stays.](assets/fault-detection/growing-fault-example.svg)
 
-*Figure 8. Schematic. Solid teal means the layer reports the fault.*
+*Figure 8. Schematic. The legend shows which layer reports the fault.*
 
 1. **Commissioning.** The node learns for an hour (default). Layer 2 learns its band, layer 5 freezes its reference, and for layer 4 the bearing geometry and the speed pulse are configured.
 2. **Tiny impacts.** The spot makes impacts of a few hundredths of a g, 3.6 per shaft revolution. RMS, peak and kurtosis barely move, so layers 2, 3 and 5 stay silent. **Layer 4 already names the outer race**: in simulation it found 0.02 g impacts in every valid 10.65 s window on its default bearing, provided a speed pulse is present and the housing rings in the analysed band.

@@ -12,6 +12,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import build
 import charts
 import figures
 
@@ -207,11 +208,15 @@ def run(dist, errors):
     pages = "".join(p.read_text("utf8") for p in dist.rglob("*.html"))
     shown = {p for p in re.findall(r'data-figure="([^"]+)"', pages)}
     live, jobs, bar, ticks = {}, Jobs(), 0, 0
+    figures.read_pages({p: build.read(p) for p in build.page_sources()})
     for path in paths:
         source = (dist / path).read_text("utf8")
         themed = figures.Themed((ROOT / path).read_text("utf8"), path)
-        for text, before, after in themed.low:
-            errors.append(f"{path}: {text!r} has a contrast of {after} in the dark theme, {before} in the light one")
+        for text, *what in themed.low:
+            errors.append(f"{path}: {text!r} has a low contrast: " + (f"{what[1]} in the {('light', 'dark')[what[0]]} theme" if themed.look else f"{what[1]} in the dark theme, {what[0]} in the light one"))
+        errors += [f"{path}: {message} (figure_style.py)" for message in (themed.look.unknown if themed.look else [])]
+        if themed.look and themed.look.kind == "chart" and path not in charts.PICTURES and not (dist / figures.live(path)).exists():
+            errors.append(f"{path}: not read as a chart; name its kind in figure_style.KINDS, or the reason in charts.PICTURES")
         if "\x01" in source or "light-dark(" in source:
             errors.append(f"{path}: colours are not resolved")
         if (dist / figures.live(path)).exists():
