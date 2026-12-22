@@ -63,7 +63,7 @@
       const s = model.scenario(energy, state), shares = model.shares(energy, state, MAH), sum = shares.reduce((q, x) => q + x[2], 0), days = energy.runtimeDays(s, MAH), top = [...shares].sort((a, b) => b[2] - a[2])[0];
       const box = wait.querySelector("input");
       box.disabled = state.radio === "lora"; wait.style.opacity = box.disabled ? .5 : 1;
-      name.textContent = `Charge of one ${state.minutes} min interval: ${kit.number(sum, 3)} mAh${state.radio === "batch" ? ", radio averaged over six cycles" : ""}`;
+      name.textContent = `Charge of one ${state.minutes} min interval with self-discharge: ${kit.number(sum, 3)} mAh${state.radio === "batch" ? ", radio averaged over six cycles" : ""}`;
       bar.replaceChildren(...shares.map(([, colour, q]) => kit.el("span", { style: `flex:${q / sum} 0 0;min-width:1px;background:var(--${colour})` })));
       key.replaceChildren(kit.legend(shares.map(([label, colour, q]) => [colour, `${label} ${kit.number(q / sum * 100, q / sum < .0995 ? 1 : 0)} %`, "box"])));
       facts.set([["Charge per cycle", `${kit.number(energy.cycleMah(energy.cycle(s)), 3)} mAh`, "without sleep"],

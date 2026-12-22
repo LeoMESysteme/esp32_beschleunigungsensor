@@ -195,7 +195,7 @@ Claims of being the smallest must be provable under German unfair-competition la
 5. **USB and Wi-Fi in one node.** LoRa was a third link in the V1 draft. It has a very low priority since 2026-12-21, and Rev A has no module.
 6. **Modularity.** The sensor head sits on a cable, and the same carrier can be built for vibration or for a strain-gauge bridge.
 7. **ME measuring-amplifier heritage and portfolio.** ME already builds bridge amplifiers with encoder inputs (GSV-6BT) and 19 × 14 mm amplifier boards (GSV-6CPU). That is a credible basis for the load channel.
-8. **Low parts cost.** The key parts cost about US$20–35 (XIAO + LoRa kit and IIS3DWB), against about €330–470 per sensor for the cheapest published competitors. This compares parts with a selling price: enclosure, assembly, certification and margin are missing on our side.
+8. **Low parts cost.** The key parts of the V1 draft cost about US$20–35 (XIAO + LoRa kit and IIS3DWB; the parts of Rev A are not priced), against about €330–470 per sensor for the cheapest published competitors. This compares parts with a selling price: enclosure, assembly, certification and margin are missing on our side.
 
 ### 4.2 Gaps against the competition
 
