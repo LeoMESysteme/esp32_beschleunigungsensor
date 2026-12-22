@@ -96,7 +96,7 @@ NAV = [
         ("docs/research/detection-architecture-brief.md", "Architecture brief"),
         ("docs/research/fault-detection-visualization-brief.md", "Visualisation brief"),
         ("docs/diagnostics/spi-fifo-debugging.md", "SPI and FIFO debugging"),
-        ("docs/diagnostics/usb-rohdaten-int1-hypothese.md", "INT1 hypothesis (German)"),
+        ("docs/diagnostics/usb-rohdaten-int1-hypothese.md", "INT1 hypothesis"),
     ]),
     ("Study files", [
         ("tools/research/order_analysis/contract.md", "Bearing projection v1"),
@@ -135,7 +135,7 @@ TITLES = {
     "docs/research/fault-detection-visualization-brief.md": "Visualisation brief",
 }
 
-GERMAN = ("docs/diagnostics/usb-rohdaten-int1-hypothese.md", "docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md",
+GERMAN = ("docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md",
           "hardware/v1/verification/p4-sensoranschluss.md")
 
 # Interactive pages that belong to a docs page. They appear beside its table of contents.
