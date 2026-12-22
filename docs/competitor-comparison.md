@@ -96,7 +96,7 @@ Further products in the [detailed analysis](research/competitor-analysis-sensor-
 
 | Gap | Competitor standard | Our state |
 | --- | --- | --- |
-| **Field proof and installed base** | Products on sale for years, with case studies and service | Bench only. The diagnosis is tested on public lab recordings of damaged bearings (races mostly found, healthy bearings often flagged), not on field machines; no historical data processed yet ([bearing diagnosis, section 3.7](bearing-diagnosis.md#37-how-sure-can-we-be)) |
+| **Field proof and installed base** | Products on sale for years, with case studies and service | Bench only. The diagnosis is tested on public recordings of damaged bearings (lab rigs: races mostly found, healthy bearings often flagged; nine pulp mill machines: [first results](research/factory-bearing-data.md)), not with our own sensor in the field; no historical data processed yet ([bearing diagnosis, section 3.8](bearing-diagnosis.md#38-how-sure-can-we-be)) |
 | **Battery life, measured and published** | 2–5 years typical, up to 8 or 15 years, each with its interval | No battery in V1. The figures above are a model from datasheet currents ([energy budget](firmware/interval-energy-budget.md#3-runtime-per-battery-interval-and-radio)); deep sleep and interval mode are not implemented |
 | **Ruggedness and approvals** | IP67–IP69K, −40 to 85 °C, Ex ia at ABB, Emerson and Treon; stud mounting on a metal base | No IP rating, open USB-C opening, 65 °C ambient limit, plastic case, mounted response not measured ([analysis, section 4.2](research/competitor-analysis-sensor-node.md#42-gaps-against-the-competition)) |
 | **Temperature** | Almost every node | None yet |

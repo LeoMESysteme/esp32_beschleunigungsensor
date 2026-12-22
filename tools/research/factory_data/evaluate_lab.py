@@ -64,7 +64,7 @@ def main():
                 summary.append(dict(rule=rule, what=f"{part} in {scope} faults", bearings=len(per), bearings_hit=b,
                                     ci_low=round(wilson(b, len(per))[0], 1), ci_high=round(wilson(b, len(per))[1], 1),
                                     records=n, records_hit=k,
-                                    alone=sum(r["outcome"] == "found_alone" for r in sel),
+                                    alone=sum(r["outcome"] == "found_alone" for r in sel) if scope == "single" else "",
                                     detail=" ".join(f"{a}{t}:{sum(v)}/{len(v)}" for (a, t), v in sorted(per.items()))))
         for what, pick in (("healthy: any suspect", lambda r: r["kind"] == "N" and r["suspects"]),
                            ("damaged: a wrong part", lambda r: r["kind"] != "N" and r["wrong_parts"])):

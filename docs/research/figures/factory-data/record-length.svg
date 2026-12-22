@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" font-family="Inter, Segoe UI, Arial, sans-serif" role="img">
+<title>False alarms and detection against the record length</title>
+<rect width="1200" height="470" fill="#ffffff"/>
+<text x="20.0" y="36.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Healthy bearings: false race alarm</text>
+<text x="20.0" y="56.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">share of records or pieces, bars: 95 % interval</text>
+<text x="20.0" y="84.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">%</text>
+<line x1="70.0" y1="390.0" x2="440.0" y2="390.0" stroke="#e4e4e4"/>
+<text x="62.0" y="394.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="70.0" y1="332.0" x2="440.0" y2="332.0" stroke="#e4e4e4"/>
+<text x="62.0" y="336.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">20</text>
+<line x1="70.0" y1="274.0" x2="440.0" y2="274.0" stroke="#e4e4e4"/>
+<text x="62.0" y="278.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">40</text>
+<line x1="70.0" y1="216.0" x2="440.0" y2="216.0" stroke="#e4e4e4"/>
+<text x="62.0" y="220.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">60</text>
+<line x1="70.0" y1="158.0" x2="440.0" y2="158.0" stroke="#e4e4e4"/>
+<text x="62.0" y="162.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">80</text>
+<line x1="70.0" y1="100.0" x2="440.0" y2="100.0" stroke="#e4e4e4"/>
+<text x="62.0" y="104.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">100</text>
+<text x="116.2" y="410.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">22</text>
+<text x="116.2" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0.9 s at 1500 rpm</text>
+<text x="208.8" y="410.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">37</text>
+<text x="208.8" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">1.5 s</text>
+<text x="301.2" y="410.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">53</text>
+<text x="301.2" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">2.1 s</text>
+<text x="393.8" y="410.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">whole record</text>
+<text x="393.8" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">240 to 330</text>
+<text x="255.0" y="450.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">revolutions in the record</text>
+<line x1="100.2" y1="383.3" x2="100.2" y2="349.4" stroke="#257de0" stroke-width="2"/>
+<line x1="192.8" y1="366.2" x2="192.8" y2="321.0" stroke="#257de0" stroke-width="2"/>
+<line x1="285.2" y1="344.2" x2="285.2" y2="289.1" stroke="#257de0" stroke-width="2"/>
+<line x1="377.8" y1="241.5" x2="377.8" y2="134.2" stroke="#257de0" stroke-width="2"/>
+<polyline fill="none" stroke="#257de0" stroke-width="1.6" stroke-linejoin="round" points="100.2,373.2 192.8,348.6 285.2,320.4 377.8,176.3"/>
+<circle cx="100.2" cy="373.2" r="5" fill="#257de0"><title>UORED, lab, 22 revolutions: 4 of 69</title></circle>
+<circle cx="192.8" cy="348.6" r="5" fill="#257de0"><title>UORED, lab, 37 revolutions: 11 of 77</title></circle>
+<circle cx="285.2" cy="320.4" r="5" fill="#257de0"><title>UORED, lab, 53 revolutions: 18 of 75</title></circle>
+<circle cx="377.8" cy="176.3" r="5" fill="#257de0"><title>UORED, lab, full revolutions: 14 of 19</title></circle>
+<circle cx="458.0" cy="112.0" r="5" fill="#257de0"></circle>
+<text x="470.0" y="116.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">UORED, lab</text>
+<line x1="116.2" y1="355.8" x2="116.2" y2="297.8" stroke="#f47230" stroke-width="2"/>
+<line x1="208.8" y1="340.4" x2="208.8" y2="276.9" stroke="#f47230" stroke-width="2"/>
+<line x1="301.2" y1="315.8" x2="301.2" y2="247.0" stroke="#f47230" stroke-width="2"/>
+<line x1="393.8" y1="269.1" x2="393.8" y2="144.1" stroke="#f47230" stroke-width="2"/>
+<polyline fill="none" stroke="#f47230" stroke-width="1.6" stroke-linejoin="round" points="116.2,332.0 208.8,312.7 301.2,283.7 393.8,196.7"/>
+<circle cx="116.2" cy="332.0" r="5" fill="#f47230"><title>HUST, lab, 22 revolutions: 12 of 60</title></circle>
+<circle cx="208.8" cy="312.7" r="5" fill="#f47230"><title>HUST, lab, 37 revolutions: 16 of 60</title></circle>
+<circle cx="301.2" cy="283.7" r="5" fill="#f47230"><title>HUST, lab, 53 revolutions: 22 of 60</title></circle>
+<circle cx="393.8" cy="196.7" r="5" fill="#f47230"><title>HUST, lab, full revolutions: 10 of 15</title></circle>
+<circle cx="458.0" cy="134.0" r="5" fill="#f47230"></circle>
+<text x="470.0" y="138.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">HUST, lab</text>
+<line x1="132.2" y1="390.0" x2="132.2" y2="385.0" stroke="#00b894" stroke-width="2"/>
+<line x1="224.8" y1="390.0" x2="224.8" y2="381.1" stroke="#00b894" stroke-width="2"/>
+<line x1="317.2" y1="390.0" x2="317.2" y2="376.6" stroke="#00b894" stroke-width="2"/>
+<polyline fill="none" stroke="#00b894" stroke-width="1.6" stroke-linejoin="round" points="132.2,390.0 224.8,390.0 317.2,390.0"/>
+<circle cx="132.2" cy="390.0" r="5" fill="#00b894"><title>factory, 22 revolutions: 0 of 220</title></circle>
+<circle cx="224.8" cy="390.0" r="5" fill="#00b894"><title>factory, 37 revolutions: 0 of 122</title></circle>
+<circle cx="317.2" cy="390.0" r="5" fill="#00b894"><title>factory, 53 revolutions: 0 of 79</title></circle>
+<circle cx="458.0" cy="156.0" r="5" fill="#00b894"></circle>
+<text x="470.0" y="160.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">factory</text>
+<text x="640.0" y="36.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Damaged races: named</text>
+<text x="640.0" y="56.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">the same pieces, laboratory only</text>
+<text x="640.0" y="84.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">%</text>
+<line x1="690.0" y1="390.0" x2="1060.0" y2="390.0" stroke="#e4e4e4"/>
+<text x="682.0" y="394.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="690.0" y1="332.0" x2="1060.0" y2="332.0" stroke="#e4e4e4"/>
+<text x="682.0" y="336.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">20</text>
+<line x1="690.0" y1="274.0" x2="1060.0" y2="274.0" stroke="#e4e4e4"/>
+<text x="682.0" y="278.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">40</text>
+<line x1="690.0" y1="216.0" x2="1060.0" y2="216.0" stroke="#e4e4e4"/>
+<text x="682.0" y="220.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">60</text>
+<line x1="690.0" y1="158.0" x2="1060.0" y2="158.0" stroke="#e4e4e4"/>
+<text x="682.0" y="162.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">80</text>
+<line x1="690.0" y1="100.0" x2="1060.0" y2="100.0" stroke="#e4e4e4"/>
+<text x="682.0" y="104.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">100</text>
+<text x="736.2" y="410.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">22</text>
+<text x="736.2" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0.9 s at 1500 rpm</text>
+<text x="828.8" y="410.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">37</text>
+<text x="828.8" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">1.5 s</text>
+<text x="921.2" y="410.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">53</text>
+<text x="921.2" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">2.1 s</text>
+<text x="1013.8" y="410.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">whole record</text>
+<text x="1013.8" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">240 to 330</text>
+<text x="875.0" y="450.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">revolutions in the record</text>
+<line x1="728.2" y1="159.2" x2="728.2" y2="100.0" stroke="#257de0" stroke-width="2"/>
+<line x1="820.8" y1="180.6" x2="820.8" y2="100.0" stroke="#257de0" stroke-width="2"/>
+<line x1="913.2" y1="225.9" x2="913.2" y2="100.0" stroke="#257de0" stroke-width="2"/>
+<line x1="1005.8" y1="213.1" x2="1005.8" y2="100.0" stroke="#257de0" stroke-width="2"/>
+<polyline fill="none" stroke="#257de0" stroke-width="1.6" stroke-linejoin="round" points="728.2,100.0 820.8,100.0 913.2,100.0 1005.8,100.0"/>
+<circle cx="728.2" cy="100.0" r="5" fill="#257de0"><title>Madrid, 22 revolutions: 15 of 15</title></circle>
+<circle cx="820.8" cy="100.0" r="5" fill="#257de0"><title>Madrid, 37 revolutions: 10 of 10</title></circle>
+<circle cx="913.2" cy="100.0" r="5" fill="#257de0"><title>Madrid, 53 revolutions: 5 of 5</title></circle>
+<circle cx="1005.8" cy="100.0" r="5" fill="#257de0"><title>Madrid, full revolutions: 6 of 6</title></circle>
+<circle cx="1078.0" cy="112.0" r="5" fill="#257de0"></circle>
+<text x="1090.0" y="116.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">Madrid</text>
+<line x1="744.2" y1="151.3" x2="744.2" y2="118.6" stroke="#f47230" stroke-width="2"/>
+<line x1="836.8" y1="127.3" x2="836.8" y2="105.2" stroke="#f47230" stroke-width="2"/>
+<line x1="929.2" y1="120.6" x2="929.2" y2="102.6" stroke="#f47230" stroke-width="2"/>
+<line x1="1021.8" y1="133.1" x2="1021.8" y2="100.0" stroke="#f47230" stroke-width="2"/>
+<polyline fill="none" stroke="#f47230" stroke-width="1.6" stroke-linejoin="round" points="744.2,131.4 836.8,112.1 929.2,107.2 1021.8,100.0"/>
+<circle cx="744.2" cy="131.4" r="5" fill="#f47230"><title>HUST, 22 revolutions: 107 of 120</title></circle>
+<circle cx="836.8" cy="112.1" r="5" fill="#f47230"><title>HUST, 37 revolutions: 115 of 120</title></circle>
+<circle cx="929.2" cy="107.2" r="5" fill="#f47230"><title>HUST, 53 revolutions: 117 of 120</title></circle>
+<circle cx="1021.8" cy="100.0" r="5" fill="#f47230"><title>HUST, full revolutions: 30 of 30</title></circle>
+<circle cx="1078.0" cy="134.0" r="5" fill="#f47230"></circle>
+<text x="1090.0" y="138.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">HUST</text>
+</svg>

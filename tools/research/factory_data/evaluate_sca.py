@@ -50,21 +50,23 @@ def scores(row, mode="remove"):
 
 class Learner:
     """Speed bands and their healthy level: the first LEARN valid records of
-    each band. A record joins a band within +-5 % of its first speed."""
+    each band. A record joins a band within +-5 % of its first speed and with
+    the same sampling rate, because the level depends on the bandwidth."""
 
     def __init__(self):
         self.bands = []
 
-    def band(self, rpm, open_new=True):
+    def band(self, row, open_new=True):
+        rpm = float(row["rpm"])
         for b in self.bands:
-            if abs(rpm/b["rpm"]-1) <= BAND:
+            if abs(rpm/b["rpm"]-1) <= BAND and row["fs"] == b["fs"]:
                 return b
         if open_new:
-            self.bands.append(dict(rpm=rpm, scores=[], rms=[], labels=[]))
+            self.bands.append(dict(rpm=rpm, fs=row["fs"], scores=[], rms=[], labels=[]))
             return self.bands[-1]
 
     def learn(self, row):
-        b = self.band(float(row["rpm"]))
+        b = self.band(row)
         if len(b["scores"]) < LEARN:
             b["scores"].append(scores(row))
             b["rms"].append(float(row["rms"]))
@@ -105,7 +107,7 @@ def run_sequence(rows, foreign=None):
         else:
             verdict["package_r"] = [k for k in KEYS if r[f"keep_suspect_{k}"] == "1"]
             row["ok"] = 1
-            b = foreign.band(float(r["rpm"]), False) if foreign else own.band(float(r["rpm"]))
+            b = foreign.band(r, False) if foreign else own.band(r)
             ref = reference(b)
             reasons = r["usable"]
             if ref and float(r["rms"]) < ext_checks.LIMITS["low_ratio"]*ref["rms"]:

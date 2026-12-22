@@ -1,0 +1,5 @@
+case,file,side,speed_factor,records,outer,inner,ball_hint
+9,train,DS,1.0,477,164,2,82
+9,train,DS,1.002,477,162,2,5
+2,train,DS,1.0,124,7,60,54
+2,train,DS,1.002,124,3,2,0

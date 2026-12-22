@@ -34,6 +34,10 @@ PICTURES = {
     "docs/research/figures/rail-measurement-ranges.svg": "every value is printed",
     "docs/research/figures/rail-vivid-tradeoff.svg": "every value is printed",
     "docs/research/figures/2026-12-18/branch-timeline.svg": "dots are stacked for display, positions are not exact",
+    "docs/research/figures/factory-data/machines.svg": "one mark per measurement in ten rows, the reader mixes up two rows",
+    "docs/research/figures/factory-data/motor-history.svg": "date axis with month names; every dot carries its date and value",
+    "docs/research/figures/factory-data/record-length.svg": "the step 'whole record' is not read; every dot carries its counts",
+    "docs/research/figures/factory-data/rolling-elements.svg": "date axis in one half; every dot carries its value",
     "docs/research/figures/wheel-phase-and-track-position.svg": "schematic signal",
 }
 # Bars whose generator draws them 2 px shorter than their value, as a gap to the neighbour.

@@ -2,14 +2,15 @@
 
 [Project overview](../README.md) · [Illustrated explanation](firmware/order-analysis-explained.md) · [Design note](firmware/order-analysis-design.md) · [Diagnosis demo](diagnosis-demo.md) · [Interval mode](firmware/intervallbetrieb-und-betriebsarten.md)
 
-> **Status, 2026-12-21: research result, nothing in the firmware.** The accuracy numbers come from two sources: **simulations** (synthetic bearing impacts laid over a recording of a still sensor on the bench) and, since 2026-12-21, **public recordings of real damaged bearings from four lab test rigs** ([real-bearing test](research/real-bearing-data.md), [improvements on held-out records](research/bearing-detection-improvements.md)). **Our own sensor has not measured a damaged bearing, and no machine of the target application has been tested yet.** The page takes 5 to 10 minutes; the links lead to the full studies.
+> **Status, 2026-12-22: research result, nothing in the firmware.** The accuracy numbers come from three sources: **simulations** (synthetic bearing impacts laid over a recording of a still sensor on the bench), **public recordings of real damaged bearings from six lab test rigs** ([real-bearing test](research/real-bearing-data.md), [improvements on held-out records](research/bearing-detection-improvements.md)) and, since 2026-12-22, **public recordings from nine machines of a pulp mill** ([factory test](research/factory-bearing-data.md)). **Our own sensor has not measured a damaged bearing on a machine, and no machine of the target application has been tested yet.** The page takes 5 to 10 minutes; the links lead to the full studies.
 
 **In short:**
 
 - **A damaged spot makes the bearing tick.** Every time a ball rolls over the spot there is a short impact. The impacts repeat at a fixed rate per shaft revolution, and **each bearing part has its own rate**: outer race, inner race, rolling element and cage.
 - **The node listens for that rate.** It takes the envelope of one vibration axis and the shaft speed from a speed pulse. It then looks for a line at each part's rate in an order spectrum, an "order" being one event per shaft revolution. The part whose line pattern is present is reported as the **suspect**.
 - **In simulation it is sensitive.** On the default bearing of the study it found an even train of **0.02 g** impacts on the outer race, inner race and rolling elements in every valid 10.65 s window. It named **no wrong part in 1,064 test windows** and raised **no alarm in 464 healthy windows**. The cage, and a rolling element fault inside a narrow load zone, need **0.08 g**.
-- **On real damaged bearings the races are found, but healthy bearings are not quiet.** With a measured speed (1 pulse per revolution is enough) it found most inner and outer race faults on four public lab data sets, for example 79 and 74 of 80 on Paderborn (CC BY-NC). Ball and cage faults were mostly missed. Every data set also had **false calls on healthy bearings** (up to 19 of 20), so a fixed threshold is not enough: the node needs a healthy reference learned on its machine ([section 3.4](#34-real-damaged-bearings-four-public-data-sets)).
+- **On real damaged bearings the races are found, but healthy bearings are not quiet.** With a measured speed (1 pulse per revolution is enough) it found most inner and outer race faults on four public lab data sets, for example 79 and 74 of 80 on Paderborn (CC BY-NC). Ball and cage faults were mostly missed. All four sets also had **false calls on healthy bearings** (up to 19 of 20) ([section 3.4](#34-real-damaged-bearings-four-public-data-sets)).
+- **Healthy factory machines were quieter than the lab rigs.** 0 false race alarms in 421 measurements on three machines, but with records of only 1.3 to 2 s. Wrong bearing orders or a speed that is 0.2 % off did more harm than the rules ([section 3.6](#36-factory-machines-and-more-bearing-types)).
 - **Naming the part is harder on some bearing types.** If a bearing order lies close to a whole shaft order, faults like looseness can look like a bearing fault. Revised rules (package R, merged 2026-12-21) cut wrong names from 1,127 to 166 of 5,670 simulated windows on nine geometries, at the cost of slightly more missed faults (428 instead of 385 windows). A configuration check flags the bearing types that remain risky.
 - **It names the part, not the place.** It cannot say where on the race the spot is, which ball is damaged or how large the damage is. The historical data from Herr Kabelitz or a prototype on a target machine must show how it behaves on real machines.
 
@@ -86,7 +87,7 @@ The node decides in three steps ([contract](../tools/research/order_analysis/con
 
 ## 3. How accurate is it?
 
-There are two levels. **Event detection** says "something changed" without knowing what. **Bearing diagnosis** names the part. The event detection numbers are from simulations; its only real impact data is a 4 min knock recording, replayed in Python as a regression case. The bearing diagnosis has simulation figures (sections 3.2 and 3.3) and a test on public recordings of real damaged bearings (sections 3.4 and 3.5). The limits in section 3.6 are prototype rules, calculations and the sensor's bandwidth.
+There are two levels. **Event detection** says "something changed" without knowing what. **Bearing diagnosis** names the part. The event detection numbers are from simulations; its only real impact data is a 4 min knock recording, replayed in Python as a regression case. The bearing diagnosis has simulation figures (sections 3.2 and 3.3) and a test on public recordings of real damaged bearings (sections 3.4 to 3.6). The limits in section 3.7 are prototype rules, calculations and the sensor's bandwidth.
 
 ### 3.1 Event detection: stage A with rule B
 
@@ -155,8 +156,8 @@ The rules were built on the default bearing. A second review on four other geome
 The Ottawa combined fault was found in 12 of 12. On CWRU and UORED the damaged race was rarely the only suspect (CWRU never, UORED outer race 2 of 10, inner race never); on Paderborn it was alone in 79 (outer) and 61 (inner) of 80. **Paderborn is under a non-commercial licence (CC BY-NC 4.0)**: its numbers may inform research, not a product, until the licence is clarified with KAt (Paderborn University).
 
 - **Inner and outer race work with a speed signal.** One pulse per revolution was enough under four varying speed profiles (Ottawa); 2 to 16 pulses changed nothing. The exception, the Ottawa outer race, is explained: its line lies at 3.33 to 3.45 orders, below the window around the kinematic 3.572, probably cage slip in a lightly loaded bearing ([improvements, section 2.6](research/bearing-detection-improvements.md#26-the-ottawa-outer-race-explained-try-on-machine-data)).
-- **Rolling element and cage are weak.** Ball faults were found mostly beside another suspect or not at all, cage faults never.
-- **Healthy false calls are the open problem.** Every data set raised suspects on healthy bearings, against 0 of 464 in the bench simulation. Causes: shaft and mains lines that land in a bearing window, and on UORED unreliable file speeds. A fixed 16 dB threshold is not enough; the node needs a **healthy reference learned on the target machine**.
+- **Rolling element and cage are weak.** Ball faults were found mostly beside another suspect or not at all, cage faults never. On two later sets with regular damage and right orders the hint works ([section 3.6](#36-factory-machines-and-more-bearing-types)).
+- **Healthy false calls are the open problem.** Every data set raised suspects on healthy bearings, against 0 of 464 in the bench simulation. Causes: shaft and mains lines that land in a bearing window, and on UORED unreliable file speeds. A fixed 16 dB threshold is not enough on these rigs. The factory machines were quieter, and there a learned healthy reference brought no gain ([section 3.6](#36-factory-machines-and-more-bearing-types)).
 - **The speed must be measured.** With the mean speed instead of the encoder pulses, Ottawa found nothing (0 of 48 faulty records). The tacholess estimate from the vibration signal was invalid in most real records and is no substitute for the speed input.
 
 ### 3.5 What the improvements change
@@ -178,40 +179,58 @@ A follow-up study tested fixes on **held-out** records (repeat measurements of t
 
 - **The Paderborn gain is one line:** 100 Hz, twice the 50 Hz mains, which sits on order 4.000 at 1500 rpm on one healthy bearing and was known before the split. The CWRU, Ottawa and UORED "alone" gains and the UORED healthy change follow from the low-confidence rule, not from a measured gain in detection.
 - **Not solved:** the UORED and CWRU healthy false calls, ball and cage faults.
-- **Try on machine data:** an alarm only on a rise over the learned healthy level of the same machine and speed band ([section 2.4](research/bearing-detection-improvements.md#24-two-step-verdict-rise-over-the-learned-healthy-level-and-the-pattern-try-on-machine-data)), the right design but not provable on the public data, and a mask for mains harmonics.
-- **Speed requirement:** removing the shaft-locked part needs the speed to **±0.5 %** (mean, and under 0.5 % drift within the cycle), or pulses ([section 2.7](research/bearing-detection-improvements.md#27-speed-handling)).
+- **Try on machine data:** an alarm only on a rise over the learned healthy level of the same machine and speed band ([section 2.4](research/bearing-detection-improvements.md#24-two-step-verdict-rise-over-the-learned-healthy-level-and-the-pattern-try-on-machine-data)), not provable on the lab data, and a mask for mains harmonics. **Tried since on factory machines:** the learned level removed no false alarm and delayed one real alarm by 8 days, so it should not be a condition for the alarm ([section 3.6](#36-factory-machines-and-more-bearing-types)).
+- **Speed requirement:** removing the shaft-locked part needs the speed to **±0.5 %** (mean, and under 0.5 % drift within the cycle), or pulses ([section 2.7](research/bearing-detection-improvements.md#27-speed-handling)). For bearings with an order near a whole number this is too loose: 0.2 % caused false alarms on a 6310 ([section 3.6](#36-factory-machines-and-more-bearing-types)).
 - **Cost:** about 25 ms more per axis and cycle; about 386 instead of 388 days in the energy model.
 
-### 3.6 Limits of speed, input and setup
+### 3.6 Factory machines and more bearing types
+
+Public recordings from a pulp mill (nine machines, ten bearing changes) and from two more test rigs, HUST and Madrid. The rules of section 3.5 were used unchanged, under a protocol written first. Details, intervals and limits: [factory test](research/factory-bearing-data.md).
+
+| Question | Result |
+| --- | --- |
+| Healthy factory machines, 2 to 4 kHz, race alarms | **0 of 421** measurements, 3 machines, records of 1.3 to 2 s |
+| The same in a lower band (exploratory), five machines | 9 of 1,736, none after a vote of 3 of 5 |
+| Damaged race reported before the bearing change | 1 of 1 at 2 to 4 kHz (10 days before), 3 of 5 test machines in the lower band |
+| Pump with a real ball fault | hint in 6 of 23 measurements, no lasting report |
+| HUST, five ball bearing types | single race faults 10 of 10, single ball faults 3 of 4 as a hint, **healthy bearings 3 of 5 with a false race alarm** |
+| Madrid, spherical roller bearing 22205 | races 6 of 6 with corrected orders, **0 of 6 with the orders of another maker** |
+
+- **The input decides.** Use the maker's orders of the exact bearing and a measured speed.
+- **Short records make the rules quieter.** The false alarm rate for 10.65 s on such machines is still unknown.
+- **Ball faults are missed for three reasons:** the damage leaves no pattern (Ottawa), the orders are wrong (HUST 6206), or the record is too short to separate a ball line from a shaft line (pump). No better rule was found.
+
+### 3.7 Limits of speed, input and setup
 
 | Limit | Value |
 | --- | --- |
 | Speed range, 10.65 s window | **96 rpm** (17 revolutions per window) to **2000 rpm** with today's envelope module. 5682 rpm with a 2.5 kHz envelope; not tested above 3000 rpm |
 | At 96 rpm | inner race in every valid window, outer race in part of them, rolling element rarely, cage never |
 | Speed change within the window | up to a factor of 2.4 (tested up to 1.86) |
-| Slip and geometry error | within ±2.5 % of the order |
-| Speed accuracy | ±2 % with package R; **±0.5 %** with the shaft-locked part removed (section 3.5) |
+| Slip and geometry error | within ±2.5 % of the order. The same size from another maker can be 6 to 9 % off ([section 3.6](#36-factory-machines-and-more-bearing-types)) |
+| Speed accuracy | ±2 % with package R; **±0.5 %** with the shaft-locked part removed (section 3.5), estimated ±0.1 % when a bearing order lies near a whole number (section 3.6) |
 | Speed sensor | 1 pulse per revolution is enough, also on real data; edge jitter up to 1.5 % of the interval; at most 0.3 % missing pulses. No diagnosis without it (section 3.4) |
 | Sensor bandwidth | useful up to about 6 kHz, so early faults that ring at 10–30 kHz are out of reach |
 
 Sources: [explainer, section 5.5](firmware/order-analysis-explained.md#55-speed-range-and-pulses-per-revolution), [design note, section 5](firmware/order-analysis-design.md#5-limits).
 
-### 3.7 How sure can we be?
+### 3.8 How sure can we be?
 
 | Confidence | Statement | Why |
 | --- | --- | --- |
 | **High** | Speed changes do not blur the result as long as the speed pulse works | Line width 1.6 steps at every simulated ramp; this follows from the method. On real data the Ottawa inner race was found under four speed profiles with 1 pulse per revolution |
 | **High** | Bad input is rejected, not misread | Windows with bad pulses are `invalid`; the result never mixes them in. The adopted unusable-cycle check rejected 0 of 172 clean held-out records |
-| **High** (lab rigs) | A damaged inner or outer race is found when the speed is measured | Simulation: 0 wrong of 1,064 on the default bearing. Real: CWRU 5 of 5, Ottawa inner race 12 of 12, UORED 17 of 20, Paderborn (CC BY-NC) 153 of 160. Often beside another suspect, and the Ottawa outer race was missed because its order was shifted (section 3.4) |
+| **High** (lab rigs) | A damaged inner or outer race is found when the speed is measured and the orders are right | Simulation: 0 wrong of 1,064 on the default bearing. Real: CWRU 5 of 5, Ottawa inner race 12 of 12, UORED 17 of 20, Paderborn (CC BY-NC) 153 of 160, HUST single faults 30 of 30, Madrid 6 of 6. Often beside another suspect, and the Ottawa outer race was missed because its order was shifted (section 3.4) |
+| **Medium** | A damaged race on a factory machine is reported before the bearing is changed | 7 of 9 damaged races, 4 to 116 days before; 6 of the 7 in a lower band, 3 of them on the machines used to choose that band. Fault labels come from envelope spectra, so only the time to the change counts |
 | **Medium** | A fault of about 0.02 g is found on a real machine | Assumes a resonance in the 2–4 kHz band and a bench-like background; at low speed impacts are weaker. The lab rigs found their race faults in that band, at unknown impact sizes |
 | **Medium** | Rule B ignores a knocking process but still reports a growing fault | Synthetic and one 4 min recording; single impacts must then be 5 to 20 times the learned ones |
-| **Low** | A healthy machine stays quiet | 0 of 464 on bench noise, but false calls on every real data set: CWRU 1 of 1, Ottawa 1 of 12, UORED 19 of 20, Paderborn (CC BY-NC) 40 of 80. Needs a healthy reference learned on the target machine (section 3.5) |
-| **Low** | Rolling element and cage faults are found, or told apart | Real: ball 1 of 2, 0 of 12 and 7 of 10 (mostly beside another suspect), cage 0 of 10. Reported at low confidence only, never as an alarm on their own ([explainer, section 7.2](firmware/order-analysis-explained.md#72-cage-or-rolling-element)) |
+| **Low to medium** | A healthy machine stays quiet | For: 0 of 421 race alarms on three factory machines, with short records. Against: false calls on nearly every lab set, CWRU 1 of 1, Ottawa 1 of 12, UORED 19 of 20, Paderborn (CC BY-NC) 40 of 80 with package R; HUST 3 of 5 bearings with the adopted rules. Not measured with 10.65 s records on a factory machine |
+| **Low** | Rolling element and cage faults are found, or told apart | Real: ball 1 of 2, 0 of 12 and 7 of 10 (mostly beside another suspect), HUST 3 of 4 bearings, the pump 6 of 23 measurements; cage 0 of 10. Reported at low confidence only, never as an alarm on their own ([explainer, section 7.2](firmware/order-analysis-explained.md#72-cage-or-rolling-element)) |
 | **Low** | Which part on a bearing with a `whole` warning | Up to 71 of 702 wrong in simulation; on the real 6203 (Paderborn) whole-order lines caused the false calls, which the adopted change removes. The setup must show the warning |
 | **Not possible** | Diagnosis without a speed signal | Mean speed instead of pulses: 0 of 48 faulty records found; the tacholess estimate was invalid in most real records |
 | **Not possible** | Where on the race the spot is, which ball is damaged, how large the damage is | The method names a part. The inner race turns with the shaft; an outer race position is only known from a configured load zone. The score is a contrast, not a size |
 
-**What would raise the confidence:** the public lab recordings were the first real test. The next is the about ten years of historical acceleration data from Herr Kabelitz, the **first test on target machines**: healthy score distributions, the false call rate of an alarm on a rise over the learned healthy level, and detection rates where damages or bearing changes are documented. The import is ready ([design note, section 9](firmware/order-analysis-design.md#9-historical-data)). After that, a test rig or prototype with seeded outer race, inner race and rolling element faults; the target is the right part in at least 90 % of valid cycles and never a wrong one ([test rig protocol](firmware/order-analysis-design.md#102-test-rig-with-a-shaft-and-bearings)).
+**What would raise the confidence:** the public lab and factory recordings were the first real tests. The next is the about ten years of historical acceleration data from Herr Kabelitz, the **first test on target machines**: healthy score distributions, the false call rate of an alarm on a rise over the learned healthy level, and detection rates where damages or bearing changes are documented. The import is ready ([design note, section 9](firmware/order-analysis-design.md#9-historical-data)). After that, a test rig or prototype with seeded outer race, inner race and rolling element faults; the target is the right part in at least 90 % of valid cycles and never a wrong one ([test rig protocol](firmware/order-analysis-design.md#102-test-rig-with-a-shaft-and-bearings)).
 
 ## 4. Try it and read on
 
@@ -220,6 +239,7 @@ Sources: [explainer, section 5.5](firmware/order-analysis-explained.md#55-speed-
 - **[Shaker replay](diagnostics/shaker-replay.md):** simulated damage and public recordings played into our own sensor, with a drawing of the set-up. The [first series](diagnostics/shaker-results.md) kept the diagnosis of 34 of 36 recordings.
 - **[Artificial damage in real recordings](diagnostics/artificial-damage.md):** how weak damage may be before it is missed, and why a physical bearing model was rejected.
 - **[Real damaged bearings](research/real-bearing-data.md):** the test on CWRU, Ottawa, UORED and Paderborn (CC BY-NC) recordings, per record.
+- **[Factory machines](research/factory-bearing-data.md):** nine pulp mill machines and two more test rigs, false alarms, lead times and the reasons for missed ball faults.
 - **[Detection improvements](research/bearing-detection-improvements.md):** fixes tested on held-out records, what was adopted, dropped and left for machine data.
 - **[Design note](firmware/order-analysis-design.md):** method, limits, speed sensor requirements, ESP32-S3 estimate (about 0.9 s and 0.6 MiB per axis and window) and work packages.
 - **[Prototype and result format](../tools/research/order_analysis/):** Python code, CSV results and the `bearing/1` [contract](../tools/research/order_analysis/contract.md).

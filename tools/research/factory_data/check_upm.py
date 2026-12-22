@@ -46,12 +46,13 @@ def main(data):
             else:
                 y, limits = chain.rd.shifted(x - x.mean(), r["fs"], band)
             # 3 x BPFI = 25 orders: ask the chain for a longer spectrum by a dummy order
-            orders = dict(r["orders"], FTF=27/1.1)
+            table = chain.UPM_STANDIN
+            orders = dict(table, FTF=27/1.1)
             env, rev = chain.spectrum(chain.analyse(y, r["rpm"], orders, limits))
             for part in ("BPFO", "BPFI"):
-                score, at, each = comb(env, rev, r["orders"][part])
-                rows.append(dict(id=r["id"], band=f"{band[0]}-{band[1]}", part=part, table=r["orders"][part],
-                                 comb_at=round(at, 3), off_pct=round(100*(at/r["orders"][part]-1), 2),
+                score, at, each = comb(env, rev, table[part])
+                rows.append(dict(id=r["id"], band=f"{band[0]}-{band[1]}", part=part, table=table[part],
+                                 comb_at=round(at, 3), off_pct=round(100*(at/table[part]-1), 2),
                                  mean_db=round(score, 1), harmonics=" ".join(map(str, each))))
     write(chain.HERE/"results"/"upm_orders.csv", rows)
     for r in rows:

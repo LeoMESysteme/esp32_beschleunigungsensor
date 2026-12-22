@@ -2,8 +2,8 @@
 
     python -I length_check.py <docs/lokal/datasets>
 
-Laboratory records, full (at most 10.65 s) and cut into pieces of 53 and 37
-revolutions, the length of the records of cases 5 and 4. Same rule
+Laboratory records, full (at most 10.65 s) and cut into pieces of 53, 37 and
+22 revolutions, the length of the records of cases 5, 4 and 11. Same rule
 (`planned`). Up to four pieces per record. Writes results/length_check.csv
 and length_summary.csv.
 """
@@ -35,7 +35,7 @@ def main(data):
     rows = []
     for name, bearing, rid, parts, orders, x, fs, rpm in records(data):
         x = windows(x, fs)[0]
-        for revs in (0, 53, 37):
+        for revs in (0, 53, 37, 22):
             n = round((revs*60/rpm + 2*rd.TRIM + .01)*fs) if revs else len(x)
             pieces = [x[i:i+n] for i in range(0, len(x)-n+1, n)][:4]
             for i, piece in enumerate(pieces):

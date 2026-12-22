@@ -370,22 +370,22 @@ case,machine,file,side,bearing,run,set,rule,records_used,records,valid,months,fa
 10,10,train,DS,SKFNU 316 ECP,primary,main,hint,all,117,117,3.58,0,0.0,0,0,0.0,0.0,
 10,10,train,DS,SKFNU 316 ECP,primary,main,hint,after learning,117,107,3.38,0,0.0,0,0,0.0,0.0,
 11,8/11,test,DS,SKF6228,primary,main,package_r,all,191,191,3.29,51,26.7,35,9,2.74,8.52,BSF:51
-11,8/11,test,DS,SKF6228,primary,main,package_r,after learning,191,180,3.12,50,27.8,35,9,2.88,8.97,BSF:50
-11,8/11,test,DS,SKF6228,primary,main,planned,all,191,111,1.97,0,0.0,0,0,0.0,0.0,
-11,8/11,test,DS,SKF6228,primary,main,planned,after learning,191,100,1.77,0,0.0,0,0,0.0,0.0,
-11,8/11,test,DS,SKF6228,primary,main,two_step,all,191,111,1.97,0,0.0,0,0,0.0,0.0,
-11,8/11,test,DS,SKF6228,primary,main,two_step,after learning,191,100,1.77,0,0.0,0,0,0.0,0.0,
-11,8/11,test,DS,SKF6228,primary,main,level,all,191,111,1.97,0,0.0,0,0,0.0,0.0,
-11,8/11,test,DS,SKF6228,primary,main,level,after learning,191,100,1.77,0,0.0,0,0,0.0,0.0,
-11,8/11,test,DS,SKF6228,primary,main,hint,all,191,111,1.97,1,0.9,0,0,0.0,0.51,BSF:1
-11,8/11,test,DS,SKF6228,primary,main,hint,after learning,191,100,1.77,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,package_r,after learning,191,170,2.96,47,27.6,35,9,3.04,8.79,BSF:47
+11,8/11,test,DS,SKF6228,primary,main,planned,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,planned,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,two_step,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,two_step,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,level,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,level,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,hint,all,191,191,3.29,30,15.7,24,3,0.91,3.65,BSF:30
+11,8/11,test,DS,SKF6228,primary,main,hint,after learning,191,170,2.96,27,15.9,24,3,1.01,3.38,BSF:27
 11,8/11,test,FS,SKF6226,primary,main,package_r,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,package_r,after learning,191,180,3.12,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,planned,all,191,188,3.25,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,planned,after learning,191,177,3.09,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,two_step,all,191,188,3.25,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,two_step,after learning,191,177,3.09,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,level,all,191,188,3.25,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,level,after learning,191,177,3.09,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,hint,all,191,188,3.25,0,0.0,0,0,0.0,0.0,
-11,8/11,test,FS,SKF6226,primary,main,hint,after learning,191,177,3.09,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,package_r,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,planned,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,planned,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,two_step,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,two_step,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,level,all,191,191,3.29,1,0.5,0,0,0.0,0.3,level:1
+11,8/11,test,FS,SKF6226,primary,main,level,after learning,191,170,2.96,1,0.6,0,0,0.0,0.34,level:1
+11,8/11,test,FS,SKF6226,primary,main,hint,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,hint,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,

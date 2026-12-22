@@ -3,8 +3,7 @@
     python -I check_hust.py <docs/lokal/datasets>
 
 For each single fault the strongest comb (three harmonics) within +-8 % of
-the table value, and the largest contrast of the inner race order for healthy
-and damaged bearings. Added after the result. Writes results/hust_orders.csv.
+the table value. Added after the result. Writes results/hust_orders.csv.
 """
 import sys
 from pathlib import Path

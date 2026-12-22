@@ -6,6 +6,8 @@ agitator.csv     machine 2/9 as one history: month by month, both bearings
 agitator.json    the lasting outer race alarm of the drive side bearing
 rejected.csv     records rejected as unusable per bearing sequence and reason
 part_b_test.json part B on the test machines only (criterion P7)
+part_b_band_a.json  the same with band A, if records_sca_test_A.csv exists
+speed_check.csv  with --data: machine 2/9 with its nominal speed raised by 0.2 %
 """
 from collections import Counter, OrderedDict, defaultdict
 import json
@@ -74,16 +76,41 @@ def rejected():
     return out
 
 
-def part_b_test():
+def part_b_test(source="lower", name="lower", target="part_b_test"):
     test = {"1", "3", "6", "8/11", "10"}
-    _, faults, quiet = main(OUT/"records_sca_lower.csv", "lower")
+    _, faults, quiet = main(OUT/f"records_sca_{source}.csv", name)
     out = {k.replace(" | all", ""): v for k, v in summarise(quiet, test).items() if k.endswith("| all")}
     for rule in ("package_r", "planned", "two_step", "level"):
         f = [r for r in faults if r["rule"] == rule and r["run"] == "primary" and r["machine"] in test]
         k = sum(int(r["found"]) for r in f)
         out[f"found | {rule}"] = dict(found=k, of=len(f), ci=[round(v, 1) for v in wilson(k, len(f))],
                                       cases={r["case"]: f"{r['named']}/{r['labelled']}" for r in f})
-    (OUT/"part_b_test.json").write_text(json.dumps(out, indent=1)+"\n", newline="\n")
+    (OUT/f"{target}.json").write_text(json.dumps(out, indent=1)+"\n", newline="\n")
+    return out
+
+
+def speed_check(data):
+    """The motor of cases 2 and 9 has no speed signal, only 1162 rpm."""
+    import chain
+    from run_records import lower_band
+    out = []
+    for case, part in (("9", "train"), ("2", "train")):
+        for s in chain.load_sca(data, int(case), part):
+            if s["side"] != "DS":
+                continue
+            for factor in (1., 1.002):
+                count = Counter()
+                for x, rpm, label, fs in zip(s["x"], s["rpm"], s["label"], s["fs"]):
+                    if label < 0:
+                        continue
+                    m = chain.measure(x, fs, rpm*factor, s["orders"], lower_band(5120, "C"))
+                    if m["state"] == "ok" and not m["usable"]:
+                        count["records"] += 1
+                        for k in ("BPFO", "BPFI", "BSF"):
+                            count[k] += m[f"remove_suspect_{k}"]
+                out.append(dict(case=case, file=part, side="DS", speed_factor=factor, records=count["records"], outer=count["BPFO"],
+                                inner=count["BPFI"], ball_hint=count["BSF"]))
+    write(OUT/"speed_check.csv", out)
     return out
 
 
@@ -96,3 +123,13 @@ if __name__ == "__main__":
             print(*r.values())
     for k, v in part_b_test().items():
         print(k, v)
+    if (OUT/"records_sca_test_A.csv").exists():
+        for k, v in part_b_test("test_A", "band_a", "part_b_band_a").items():
+            if "planned" in k:
+                print("band A", k, v)
+        for leftover in ("records", "healthy", "faults"):
+            (OUT/f"band_a_{leftover}.csv").unlink()
+        (OUT/"band_a_summary.json").unlink()
+    if "--data" in sys.argv:
+        for r in speed_check(sys.argv[sys.argv.index("--data")+1]):
+            print(r)

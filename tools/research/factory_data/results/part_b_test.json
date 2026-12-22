@@ -61,8 +61,8 @@
   "machines": 5,
   "bearings": 11,
   "false_records": 9,
-  "valid": 1653,
-  "record_pct": 0.54,
+  "valid": 1736,
+  "record_pct": 0.52,
   "record_ci": [
    0.3,
    1.0
@@ -70,7 +70,7 @@
   "machine_mean_pct": 0.8,
   "episodes": 0,
   "machine_months": 22.9,
-  "bearing_months": 39.7,
+  "bearing_months": 41.1,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -101,9 +101,9 @@
    },
    "8/11": {
     "false": 1,
-    "valid": 789,
+    "valid": 872,
     "episodes": 0,
-    "months": 6.93,
+    "months": 6.96,
     "episodes_per_month": 0.0
    },
    "10": {
@@ -119,16 +119,16 @@
   "machines": 5,
   "bearings": 11,
   "false_records": 7,
-  "valid": 1653,
-  "record_pct": 0.42,
+  "valid": 1736,
+  "record_pct": 0.4,
   "record_ci": [
    0.2,
-   0.9
+   0.8
   ],
   "machine_mean_pct": 0.67,
   "episodes": 0,
   "machine_months": 22.9,
-  "bearing_months": 39.7,
+  "bearing_months": 41.1,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -159,9 +159,9 @@
    },
    "8/11": {
     "false": 1,
-    "valid": 789,
+    "valid": 872,
     "episodes": 0,
-    "months": 6.93,
+    "months": 6.96,
     "episodes_per_month": 0.0
    },
    "10": {
@@ -176,17 +176,17 @@
  "main | level": {
   "machines": 5,
   "bearings": 11,
-  "false_records": 1,
-  "valid": 1653,
-  "record_pct": 0.06,
+  "false_records": 2,
+  "valid": 1736,
+  "record_pct": 0.12,
   "record_ci": [
    0.0,
-   0.3
+   0.4
   ],
-  "machine_mean_pct": 0.09,
+  "machine_mean_pct": 0.11,
   "episodes": 0,
   "machine_months": 22.9,
-  "bearing_months": 39.7,
+  "bearing_months": 41.1,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -216,10 +216,10 @@
     "episodes_per_month": 0.0
    },
    "8/11": {
-    "false": 0,
-    "valid": 789,
+    "false": 1,
+    "valid": 872,
     "episodes": 0,
-    "months": 6.93,
+    "months": 6.96,
     "episodes_per_month": 0.0
    },
    "10": {
@@ -234,18 +234,18 @@
  "main | hint": {
   "machines": 5,
   "bearings": 11,
-  "false_records": 57,
-  "valid": 1653,
-  "record_pct": 3.45,
+  "false_records": 86,
+  "valid": 1736,
+  "record_pct": 4.95,
   "record_ci": [
-   2.7,
-   4.4
+   4.0,
+   6.1
   ],
-  "machine_mean_pct": 1.51,
-  "episodes": 7,
+  "machine_mean_pct": 2.04,
+  "episodes": 10,
   "machine_months": 22.9,
-  "bearing_months": 39.7,
-  "episodes_per_machine_month": 0.2,
+  "bearing_months": 41.1,
+  "episodes_per_machine_month": 0.29,
   "machines_with_episode": 1,
   "machines_ci": [
    3.6,
@@ -274,11 +274,11 @@
     "episodes_per_month": 0.0
    },
    "8/11": {
-    "false": 56,
-    "valid": 789,
-    "episodes": 7,
-    "months": 6.93,
-    "episodes_per_month": 1.01
+    "false": 85,
+    "valid": 872,
+    "episodes": 10,
+    "months": 6.96,
+    "episodes_per_month": 1.44
    },
    "10": {
     "false": 0,

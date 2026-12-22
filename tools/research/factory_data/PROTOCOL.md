@@ -132,3 +132,10 @@ The main evaluation (questions 1 to 3) scores the unchanged rules on all records
   - **K3, broad band:** 2× spin ≥ 16 dB in all three bands 0.5–2, 2–4 and 4–6 kHz. Reason: an impact is broad, a foreign line often narrow.
 - 2026-12-22, **question 4 closed without a test.** Damaged ball bearings found on the tuning part (of 6) and healthy records with a false hint (of 29): plain hint 5 and 18, K1 3 and 10, K2 5 and 20, K3 2 and 3 (`ball_candidates.csv`). None finds more bearings than the hint, so none can pass. The test records were not scored with any candidate.
   - After that: a check of the HUST order table (`check_hust.py`), because the only missed ball bearing is the 6206, and the paper's ball diameter of 9.0 mm for it is unusual.
+- 2026-12-22, **after the independent review** ([review](results/review.md)), with all results known:
+  - **Corrected above:** part A records have 21 to 53 revolutions, not 37 to 53. The 12.8 kHz records of case 11 have only 21 to 22. `length_check.py` now also uses 22.
+  - **Corrected above:** the single episode of machine 2/9 that runs into the next fault explains 161 of its 303 false records and 1 of its 14 episodes, not all of them. The others have other causes, see the report.
+  - **Correction of the evaluation:** a speed band now also needs the same sampling rate. Before, 80 of 81 records of case 11 (drive side, 5.12 kHz) were rejected, because their level was compared with one learned at 12.8 kHz.
+  - **Table fault:** the column `alone` is empty for double faults. **Reproduction:** `check_upm.py` uses the stand-in orders again, `run_records.py --standin` writes the first Madrid run.
+  - **Added:** part B with band A on the test machines, and the speed of machine 2/9 raised by 0.2 % (`posthoc.py`).
+  - **Record lengths:** the limits above leave out case 7, whose first records last 4.0 s.

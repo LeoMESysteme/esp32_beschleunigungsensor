@@ -57,8 +57,10 @@ def windows(x, fs):
     return [x] if len(x) <= n else [x[i:i+n] for i in range(0, len(x)-n+1, n)]
 
 
-def lab(data, name):
+def lab(data, name, standin=False):
     for r in (chain.load_hust if name == "hust" else chain.load_upm)(data):
+        if standin:
+            r["orders"] = dict(chain.UPM_STANDIN)
         for w, x in enumerate(windows(r["x"], r["fs"])):
             row = {k: v for k, v in r.items() if k not in ("x", "orders", "parts")}
             yield dict(row, parts=" ".join(r["parts"]), window=w,
@@ -84,9 +86,10 @@ if __name__ == "__main__":
     p.add_argument("--band", choices=("node", "A", "B", "C"), default="node")
     p.add_argument("--cases", type=int, nargs="*")
     p.add_argument("--name", default="")
+    p.add_argument("--standin", action="store_true", help="Madrid with the orders of the first run")
     a = p.parse_args()
     if a.set != "sca":
-        write(RESULTS/f"records_{a.set}.csv", list(lab(a.data, a.set)))
+        write(RESULTS/f"records_{a.set}{'_standin' if a.standin else ''}.csv", list(lab(a.data, a.set, a.standin)))
     else:
         cases = a.cases or ((4, 5, 11) if a.band == "node" else ())
         jobs = [(a.data, c, f, a.band) for c in cases for f in ("train", "test")]
