@@ -1,0 +1,21 @@
+{
+ "step_outer": {
+  "rms_change_db": -0.004,
+  "strongest_order_2_to_6": 3.589
+ },
+ "step_inner": {
+  "rms_change_db": -0.005,
+  "strongest_order_2_to_6": 4.419
+ },
+ "step_ball": {
+  "rms_change_db": -0.007,
+  "strongest_order_2_to_6": 4.317
+ },
+ "orders": {
+  "BPFO": 3.585,
+  "BPFI": 5.415,
+  "BSF": 2.357,
+  "FTF": 0.398
+ },
+ "no_fault_rms_g_above_500hz": 0.008959284691793511
+}

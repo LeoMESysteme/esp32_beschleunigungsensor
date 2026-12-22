@@ -1,0 +1,256 @@
+dataset,record,condition,fault,expected,suspects,healthy_rms,rms,strength_db,found
+CWRU,106,1772 rpm,inner race 0.007 in,BPFI,BPFI+BSF,0.02091,0.25706,21.77,1
+CWRU,131,1773 rpm,outer race 0.007 in at 6 o'clock,BPFO,BPFO+BPFI+FTF,0.02091,0.58211,28.89,1
+CWRU,145,1774 rpm,outer race 0.007 in at 3 o'clock,BPFO,BPFO+BPFI+FTF,0.02091,0.84061,32.08,1
+CWRU,210,1774 rpm,inner race 0.021 in,BPFI,BPFI+BSF+FTF,0.02091,0.42973,26.25,1
+CWRU,223,1774 rpm,ball 0.021 in,BSF,BPFI,0.02091,0.12114,15.13,0
+CWRU,235,1771 rpm,outer race 0.021 in at 6 o'clock,BPFO,BPFO+FTF,0.02091,0.53467,28.15,1
+CWRU,3007,1750 rpm,ball 0.028 in,BSF,BPFO+BSF,0.02091,2.13413,40.18,1
+Ottawa,B-A-1,profile A,ball,BSF,,0.00389,0.00473,-3.2,0
+Ottawa,B-A-2,profile A,ball,BSF,BPFO,0.00389,0.00494,-2.13,0
+Ottawa,B-A-3,profile A,ball,BSF,,0.00389,0.00493,-2.15,0
+Ottawa,B-B-1,profile B,ball,BSF,,0.00407,0.00495,-3.19,0
+Ottawa,B-B-2,profile B,ball,BSF,,0.00407,0.00457,-5.88,0
+Ottawa,B-B-3,profile B,ball,BSF,BPFO,0.00407,0.00621,1.23,0
+Ottawa,B-C-1,profile C,ball,BSF,,0.00376,0.00474,-2.31,0
+Ottawa,B-C-2,profile C,ball,BSF,,0.00376,0.00476,-2.2,0
+Ottawa,B-C-3,profile C,ball,BSF,,0.00376,0.00429,-5.26,0
+Ottawa,B-D-1,profile D,ball,BSF,,0.00339,0.00521,1.33,0
+Ottawa,B-D-2,profile D,ball,BSF,,0.00339,0.00451,-1.17,0
+Ottawa,B-D-3,profile D,ball,BSF,FTF,0.00339,0.00906,7.88,0
+Ottawa,C-A-1,profile A,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00389,0.01127,8.69,1
+Ottawa,C-A-2,profile A,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00389,0.01172,9.07,1
+Ottawa,C-A-3,profile A,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00389,0.01158,8.96,1
+Ottawa,C-B-1,profile B,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00407,0.01016,7.19,1
+Ottawa,C-B-2,profile B,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00407,0.01156,8.5,1
+Ottawa,C-B-3,profile B,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00407,0.01103,8.02,1
+Ottawa,C-C-1,profile C,"inner, outer and ball",BPFO BPFI BSF,BPFI,0.00376,0.00778,5.15,1
+Ottawa,C-C-2,profile C,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00376,0.00816,5.69,1
+Ottawa,C-C-3,profile C,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00376,0.00948,7.29,1
+Ottawa,C-D-1,profile D,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00339,0.00958,8.43,1
+Ottawa,C-D-2,profile D,"inner, outer and ball",BPFO BPFI BSF,BPFO+BPFI,0.00339,0.01025,9.1,1
+Ottawa,C-D-3,profile D,"inner, outer and ball",BPFO BPFI BSF,BPFI,0.00339,0.01038,9.23,1
+Ottawa,I-A-1,profile A,inner race,BPFI,BPFO+BPFI+BSF,0.00389,0.01134,8.75,1
+Ottawa,I-A-2,profile A,inner race,BPFI,BPFI+BSF,0.00389,0.01108,8.52,1
+Ottawa,I-A-3,profile A,inner race,BPFI,BPFI+BSF,0.00389,0.01169,9.05,1
+Ottawa,I-B-1,profile B,inner race,BPFI,BPFI+BSF,0.00407,0.00912,6.04,1
+Ottawa,I-B-2,profile B,inner race,BPFI,BPFI,0.00407,0.01028,7.31,1
+Ottawa,I-B-3,profile B,inner race,BPFI,BPFI,0.00407,0.01128,8.25,1
+Ottawa,I-C-1,profile C,inner race,BPFI,BPFI,0.00376,0.01154,9.25,1
+Ottawa,I-C-2,profile C,inner race,BPFI,BPFI,0.00376,0.01082,8.61,1
+Ottawa,I-C-3,profile C,inner race,BPFI,BPFI+BSF,0.00376,0.0097,7.52,1
+Ottawa,I-D-1,profile D,inner race,BPFI,BPFI,0.00339,0.01104,9.82,1
+Ottawa,I-D-2,profile D,inner race,BPFI,BPFI,0.00339,0.01116,9.92,1
+Ottawa,I-D-3,profile D,inner race,BPFI,BPFI,0.00339,0.01113,9.9,1
+Ottawa,O-A-1,profile A,outer race,BPFO,BPFI+BSF,0.00389,0.00268,,0
+Ottawa,O-A-2,profile A,outer race,BPFO,BPFI,0.00389,0.00234,,0
+Ottawa,O-A-3,profile A,outer race,BPFO,BPFI+BSF,0.00389,0.00254,,0
+Ottawa,O-B-1,profile B,outer race,BPFO,,0.00407,0.00234,,0
+Ottawa,O-B-2,profile B,outer race,BPFO,,0.00407,0.00236,,0
+Ottawa,O-B-3,profile B,outer race,BPFO,BPFI,0.00407,0.0025,,0
+Ottawa,O-C-1,profile C,outer race,BPFO,BPFI,0.00376,0.00237,,0
+Ottawa,O-C-2,profile C,outer race,BPFO,BPFI,0.00376,0.00276,,0
+Ottawa,O-C-3,profile C,outer race,BPFO,BPFI,0.00376,0.00271,,0
+Ottawa,O-D-1,profile D,outer race,BPFO,BPFI,0.00339,0.0032,,0
+Ottawa,O-D-2,profile D,outer race,BPFO,BPFI,0.00339,0.00273,,0
+Ottawa,O-D-3,profile D,outer race,BPFO,BPFI,0.00339,0.00282,,0
+UORED,B_11_1,developing,ball,BSF,BPFO+BPFI+BSF,6.74781,30.84219,12.99,1
+UORED,B_11_2,faulty,ball,BSF,BPFO+BPFI+BSF,6.74781,29.11263,12.46,1
+UORED,B_12_1,developing,ball,BSF,BPFI,7.10989,13.57438,4.22,0
+UORED,B_12_2,faulty,ball,BSF,BSF,7.10989,22.65433,9.62,1
+UORED,B_13_1,developing,ball,BSF,BPFO+BSF,24.99912,35.11343,-0.12,1
+UORED,B_13_2,faulty,ball,BSF,BPFO+BSF,24.99912,34.9031,-0.23,1
+UORED,B_14_1,developing,ball,BSF,BPFI+BSF,1.68191,9.36872,14.78,1
+UORED,B_14_2,faulty,ball,BSF,FTF,1.68191,9.81308,15.19,0
+UORED,B_15_1,developing,ball,BSF,BSF,1.97459,7.07985,10.74,1
+UORED,B_15_2,faulty,ball,BSF,,1.97459,14.85987,17.45,0
+UORED,C_16_1,developing,cage,FTF,BSF,0.53413,14.53881,28.69,0
+UORED,C_16_2,faulty,cage,FTF,,0.53413,37.36141,36.89,0
+UORED,C_17_1,developing,cage,FTF,,1.39606,46.53486,30.45,0
+UORED,C_17_2,faulty,cage,FTF,,1.39606,33.62298,27.63,0
+UORED,C_18_1,developing,cage,FTF,BSF,0.33518,2.81261,18.41,0
+UORED,C_18_2,faulty,cage,FTF,BSF,0.33518,4.41062,22.36,0
+UORED,C_19_1,developing,cage,FTF,,0.49354,1.88544,11.33,0
+UORED,C_19_2,faulty,cage,FTF,,0.49354,4.31906,18.78,0
+UORED,C_20_1,developing,cage,FTF,BPFO+BSF,1.0507,11.43484,20.7,0
+UORED,C_20_2,faulty,cage,FTF,BPFO,1.0507,13.49457,22.15,0
+UORED,I_1_1,developing,inner race,BPFI,BPFI+BSF,2.47435,21.40664,18.68,1
+UORED,I_1_2,faulty,inner race,BPFI,BPFI+BSF,2.47435,14.1598,15.02,1
+UORED,I_2_1,developing,inner race,BPFI,BPFO+BPFI+BSF,4.75742,34.35955,17.09,1
+UORED,I_2_2,faulty,inner race,BPFI,BPFI+BSF,4.75742,11.11077,6.49,1
+UORED,I_3_1,developing,inner race,BPFI,BPFI+BSF,2.20793,11.59869,14.25,1
+UORED,I_3_2,faulty,inner race,BPFI,BPFI+BSF,2.20793,11.70828,14.33,1
+UORED,I_4_1,developing,inner race,BPFI,BPFO+BPFI+BSF,2.6669,20.48458,17.63,1
+UORED,I_4_2,faulty,inner race,BPFI,BPFO+BPFI+BSF,2.6669,21.25146,17.96,1
+UORED,I_5_1,developing,inner race,BPFI,BPFI+BSF,6.49517,26.80663,12.05,1
+UORED,I_5_2,faulty,inner race,BPFI,BPFO+BPFI+BSF,6.49517,49.64832,17.59,1
+UORED,O_10_1,developing,outer race,BPFO,BPFO+BPFI+BSF,2.39272,14.3949,15.46,1
+UORED,O_10_2,faulty,outer race,BPFO,BPFO+FTF,2.39272,18.34852,17.62,1
+UORED,O_6_1,developing,outer race,BPFO,BPFO,7.30382,12.64935,3.01,1
+UORED,O_6_2,faulty,outer race,BPFO,BPFO,7.30382,12.83572,3.2,1
+UORED,O_7_1,developing,outer race,BPFO,,1.93933,3.3363,2.92,0
+UORED,O_7_2,faulty,outer race,BPFO,,1.93933,3.44723,3.34,0
+UORED,O_8_1,developing,outer race,BPFO,BPFO+BSF,1.24063,3.8914,9.46,1
+UORED,O_8_2,faulty,outer race,BPFO,,1.24063,3.52977,8.51,0
+UORED,O_9_1,developing,outer race,BPFO,BPFO+BPFI+BSF+FTF,2.98481,6.4649,5.67,1
+UORED,O_9_2,faulty,outer race,BPFO,BPFO+BPFI+BSF,2.98481,6.50045,5.73,1
+Paderborn,N09_M07_F10_KA04_1,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06856,,1
+Paderborn,N09_M07_F10_KA04_10,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06842,,1
+Paderborn,N09_M07_F10_KA04_11,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06861,,1
+Paderborn,N09_M07_F10_KA04_12,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.0683,,1
+Paderborn,N09_M07_F10_KA04_13,N09_M07_F10,"outer ring, pitting",BPFO,,0.09483,0.08566,,0
+Paderborn,N09_M07_F10_KA04_14,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.0671,,1
+Paderborn,N09_M07_F10_KA04_15,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06877,,1
+Paderborn,N09_M07_F10_KA04_16,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.0692,,1
+Paderborn,N09_M07_F10_KA04_17,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06871,,1
+Paderborn,N09_M07_F10_KA04_18,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06871,,1
+Paderborn,N09_M07_F10_KA04_19,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06868,,1
+Paderborn,N09_M07_F10_KA04_2,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.0679,,1
+Paderborn,N09_M07_F10_KA04_20,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06888,,1
+Paderborn,N09_M07_F10_KA04_3,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06934,,1
+Paderborn,N09_M07_F10_KA04_4,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06816,,1
+Paderborn,N09_M07_F10_KA04_5,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06814,,1
+Paderborn,N09_M07_F10_KA04_6,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06642,,1
+Paderborn,N09_M07_F10_KA04_7,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06696,,1
+Paderborn,N09_M07_F10_KA04_8,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06816,,1
+Paderborn,N09_M07_F10_KA04_9,N09_M07_F10,"outer ring, pitting",BPFO,BPFO,0.09483,0.06811,,1
+Paderborn,N15_M01_F10_KA04_1,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.20938,1.93,1
+Paderborn,N15_M01_F10_KA04_10,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.21837,2.52,1
+Paderborn,N15_M01_F10_KA04_11,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.22276,2.78,1
+Paderborn,N15_M01_F10_KA04_12,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.23347,3.39,1
+Paderborn,N15_M01_F10_KA04_13,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.222,2.74,1
+Paderborn,N15_M01_F10_KA04_14,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.2278,3.08,1
+Paderborn,N15_M01_F10_KA04_15,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.23094,3.25,1
+Paderborn,N15_M01_F10_KA04_16,N15_M01_F10,"outer ring, pitting",BPFO,,0.13083,0.22149,2.71,0
+Paderborn,N15_M01_F10_KA04_17,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.2212,2.69,1
+Paderborn,N15_M01_F10_KA04_18,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.2284,3.11,1
+Paderborn,N15_M01_F10_KA04_19,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.22447,2.89,1
+Paderborn,N15_M01_F10_KA04_2,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.22195,2.74,1
+Paderborn,N15_M01_F10_KA04_20,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.22523,2.93,1
+Paderborn,N15_M01_F10_KA04_3,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.2126,2.15,1
+Paderborn,N15_M01_F10_KA04_4,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.2253,2.93,1
+Paderborn,N15_M01_F10_KA04_5,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.22038,2.64,1
+Paderborn,N15_M01_F10_KA04_6,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.22776,3.08,1
+Paderborn,N15_M01_F10_KA04_7,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.23088,3.25,1
+Paderborn,N15_M01_F10_KA04_8,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.22751,3.06,1
+Paderborn,N15_M01_F10_KA04_9,N15_M01_F10,"outer ring, pitting",BPFO,BPFO,0.13083,0.22671,3.02,1
+Paderborn,N15_M07_F04_KA04_1,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.19983,0.65,1
+Paderborn,N15_M07_F04_KA04_10,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20477,1.03,1
+Paderborn,N15_M07_F04_KA04_11,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20786,1.27,1
+Paderborn,N15_M07_F04_KA04_12,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20968,1.4,1
+Paderborn,N15_M07_F04_KA04_13,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.2044,1.01,1
+Paderborn,N15_M07_F04_KA04_14,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20599,1.13,1
+Paderborn,N15_M07_F04_KA04_15,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20697,1.2,1
+Paderborn,N15_M07_F04_KA04_16,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.2074,1.23,1
+Paderborn,N15_M07_F04_KA04_17,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20964,1.39,1
+Paderborn,N15_M07_F04_KA04_18,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20917,1.36,1
+Paderborn,N15_M07_F04_KA04_19,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20566,1.1,1
+Paderborn,N15_M07_F04_KA04_2,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20752,1.24,1
+Paderborn,N15_M07_F04_KA04_20,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20697,1.2,1
+Paderborn,N15_M07_F04_KA04_3,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.2063,1.15,1
+Paderborn,N15_M07_F04_KA04_4,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20566,1.1,1
+Paderborn,N15_M07_F04_KA04_5,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20566,1.1,1
+Paderborn,N15_M07_F04_KA04_6,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20697,1.2,1
+Paderborn,N15_M07_F04_KA04_7,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20856,1.32,1
+Paderborn,N15_M07_F04_KA04_8,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20603,1.13,1
+Paderborn,N15_M07_F04_KA04_9,N15_M07_F04,"outer ring, pitting",BPFO,BPFO,0.13594,0.20435,1.0,1
+Paderborn,N15_M07_F10_KA04_1,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21399,2.21,1
+Paderborn,N15_M07_F10_KA04_10,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.22015,2.59,1
+Paderborn,N15_M07_F10_KA04_11,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21211,2.08,1
+Paderborn,N15_M07_F10_KA04_12,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21842,2.49,1
+Paderborn,N15_M07_F10_KA04_13,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.2209,2.64,1
+Paderborn,N15_M07_F10_KA04_14,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21679,2.38,1
+Paderborn,N15_M07_F10_KA04_15,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21838,2.48,1
+Paderborn,N15_M07_F10_KA04_16,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.2204,2.61,1
+Paderborn,N15_M07_F10_KA04_17,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21919,2.53,1
+Paderborn,N15_M07_F10_KA04_18,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.22042,2.61,1
+Paderborn,N15_M07_F10_KA04_19,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21948,2.55,1
+Paderborn,N15_M07_F10_KA04_2,N15_M07_F10,"outer ring, pitting",BPFO,,0.13117,0.21184,2.06,0
+Paderborn,N15_M07_F10_KA04_20,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21881,2.51,1
+Paderborn,N15_M07_F10_KA04_3,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.20881,1.86,1
+Paderborn,N15_M07_F10_KA04_4,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21191,2.07,1
+Paderborn,N15_M07_F10_KA04_5,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21193,2.07,1
+Paderborn,N15_M07_F10_KA04_6,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21149,2.04,1
+Paderborn,N15_M07_F10_KA04_7,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.22007,2.59,1
+Paderborn,N15_M07_F10_KA04_8,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21819,2.47,1
+Paderborn,N15_M07_F10_KA04_9,N15_M07_F10,"outer ring, pitting",BPFO,BPFO,0.13117,0.21402,2.21,1
+Paderborn,N09_M07_F10_KI18_1,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06553,,1
+Paderborn,N09_M07_F10_KI18_10,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06148,,1
+Paderborn,N09_M07_F10_KI18_11,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06175,,1
+Paderborn,N09_M07_F10_KI18_12,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06187,,1
+Paderborn,N09_M07_F10_KI18_13,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06044,,1
+Paderborn,N09_M07_F10_KI18_14,N09_M07_F10,"inner ring, pitting",BPFI,,0.09483,0.06073,,0
+Paderborn,N09_M07_F10_KI18_15,N09_M07_F10,"inner ring, pitting",BPFI,,0.09483,0.06114,,0
+Paderborn,N09_M07_F10_KI18_16,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06129,,1
+Paderborn,N09_M07_F10_KI18_17,N09_M07_F10,"inner ring, pitting",BPFI,,0.09483,0.06082,,0
+Paderborn,N09_M07_F10_KI18_18,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.05979,,1
+Paderborn,N09_M07_F10_KI18_19,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06121,,1
+Paderborn,N09_M07_F10_KI18_2,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06617,,1
+Paderborn,N09_M07_F10_KI18_20,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06077,,1
+Paderborn,N09_M07_F10_KI18_3,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06508,,1
+Paderborn,N09_M07_F10_KI18_4,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06315,,1
+Paderborn,N09_M07_F10_KI18_5,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06332,,1
+Paderborn,N09_M07_F10_KI18_6,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06219,,1
+Paderborn,N09_M07_F10_KI18_7,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06236,,1
+Paderborn,N09_M07_F10_KI18_8,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06212,,1
+Paderborn,N09_M07_F10_KI18_9,N09_M07_F10,"inner ring, pitting",BPFI,BPFI,0.09483,0.06218,,1
+Paderborn,N15_M01_F10_KI18_1,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20129,1.36,1
+Paderborn,N15_M01_F10_KI18_10,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20159,1.38,1
+Paderborn,N15_M01_F10_KI18_11,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20441,1.59,1
+Paderborn,N15_M01_F10_KI18_12,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20132,1.36,1
+Paderborn,N15_M01_F10_KI18_13,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20234,1.44,1
+Paderborn,N15_M01_F10_KI18_14,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20221,1.43,1
+Paderborn,N15_M01_F10_KI18_15,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20243,1.44,1
+Paderborn,N15_M01_F10_KI18_16,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20258,1.45,1
+Paderborn,N15_M01_F10_KI18_17,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20139,1.37,1
+Paderborn,N15_M01_F10_KI18_18,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20168,1.39,1
+Paderborn,N15_M01_F10_KI18_19,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20003,1.26,1
+Paderborn,N15_M01_F10_KI18_2,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20205,1.41,1
+Paderborn,N15_M01_F10_KI18_20,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20377,1.54,1
+Paderborn,N15_M01_F10_KI18_3,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20311,1.49,1
+Paderborn,N15_M01_F10_KI18_4,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20292,1.48,1
+Paderborn,N15_M01_F10_KI18_5,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20207,1.42,1
+Paderborn,N15_M01_F10_KI18_6,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20336,1.51,1
+Paderborn,N15_M01_F10_KI18_7,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20375,1.54,1
+Paderborn,N15_M01_F10_KI18_8,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20212,1.42,1
+Paderborn,N15_M01_F10_KI18_9,N15_M01_F10,"inner ring, pitting",BPFI,BPFI,0.13083,0.20129,1.36,1
+Paderborn,N15_M07_F04_KI18_1,N15_M07_F04,"inner ring, pitting",BPFI,,0.13594,0.19262,0.03,0
+Paderborn,N15_M07_F04_KI18_10,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19155,-0.06,1
+Paderborn,N15_M07_F04_KI18_11,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19365,0.13,1
+Paderborn,N15_M07_F04_KI18_12,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.194,0.16,1
+Paderborn,N15_M07_F04_KI18_13,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19562,0.3,1
+Paderborn,N15_M07_F04_KI18_14,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19499,0.24,1
+Paderborn,N15_M07_F04_KI18_15,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.1969,0.41,1
+Paderborn,N15_M07_F04_KI18_16,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19676,0.39,1
+Paderborn,N15_M07_F04_KI18_17,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19527,0.27,1
+Paderborn,N15_M07_F04_KI18_18,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19304,0.07,1
+Paderborn,N15_M07_F04_KI18_19,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.1941,0.17,1
+Paderborn,N15_M07_F04_KI18_2,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19235,0.01,1
+Paderborn,N15_M07_F04_KI18_20,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19654,0.38,1
+Paderborn,N15_M07_F04_KI18_3,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19641,0.36,1
+Paderborn,N15_M07_F04_KI18_4,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19303,0.07,1
+Paderborn,N15_M07_F04_KI18_5,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.1933,0.09,1
+Paderborn,N15_M07_F04_KI18_6,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19548,0.29,1
+Paderborn,N15_M07_F04_KI18_7,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19498,0.24,1
+Paderborn,N15_M07_F04_KI18_8,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19383,0.14,1
+Paderborn,N15_M07_F04_KI18_9,N15_M07_F04,"inner ring, pitting",BPFI,BPFI,0.13594,0.19169,-0.05,1
+Paderborn,N15_M07_F10_KI18_1,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21088,2.0,1
+Paderborn,N15_M07_F10_KI18_10,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20994,1.94,1
+Paderborn,N15_M07_F10_KI18_11,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20996,1.94,1
+Paderborn,N15_M07_F10_KI18_12,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21188,2.07,1
+Paderborn,N15_M07_F10_KI18_13,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20725,1.75,1
+Paderborn,N15_M07_F10_KI18_14,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20899,1.87,1
+Paderborn,N15_M07_F10_KI18_15,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20725,1.75,1
+Paderborn,N15_M07_F10_KI18_16,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20753,1.77,1
+Paderborn,N15_M07_F10_KI18_17,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20968,1.92,1
+Paderborn,N15_M07_F10_KI18_18,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20716,1.75,1
+Paderborn,N15_M07_F10_KI18_19,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.20681,1.72,1
+Paderborn,N15_M07_F10_KI18_2,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21294,2.14,1
+Paderborn,N15_M07_F10_KI18_20,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.2068,1.72,1
+Paderborn,N15_M07_F10_KI18_3,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21624,2.35,1
+Paderborn,N15_M07_F10_KI18_4,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21751,2.43,1
+Paderborn,N15_M07_F10_KI18_5,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21065,1.98,1
+Paderborn,N15_M07_F10_KI18_6,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21393,2.2,1
+Paderborn,N15_M07_F10_KI18_7,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21503,2.27,1
+Paderborn,N15_M07_F10_KI18_8,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21397,2.2,1
+Paderborn,N15_M07_F10_KI18_9,N15_M07_F10,"inner ring, pitting",BPFI,BPFI,0.13117,0.21363,2.18,1

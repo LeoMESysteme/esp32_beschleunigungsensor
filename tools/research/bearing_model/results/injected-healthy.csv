@@ -1,0 +1,10 @@
+dataset,rule,healthy,any_suspect,BPFO_named,BPFI_named,BSF_named,FTF_named
+CWRU,keep,1,1,0,1,0,0
+Ottawa,keep,12,1,1,1,0,0
+UORED,keep,20,19,12,10,16,3
+Paderborn,keep,40,21,0,0,21,0
+CWRU,remove,1,1,0,1,0,0
+Ottawa,remove,12,1,1,1,0,0
+UORED,remove,20,19,12,10,16,3
+Paderborn,remove,40,0,0,0,0,0
+Paderborn,two-step,40,0,0,0,0,0
