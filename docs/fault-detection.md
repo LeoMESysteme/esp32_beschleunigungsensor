@@ -208,7 +208,7 @@ There are no results from a real machine yet. Each table says how its numbers we
 | Question | Result | Obtained by |
 | --- | --- | --- |
 | Does a quiet sensor stay quiet? | **0 events** in 70 min | Bench |
-| And for a whole day? | **12 peak events** in 24 h, causes unknown. Device and reference model agreed in all 86,741 windows ([log](research/fault-detection-visualization-brief.md#3-current-limits-and-bench-results)) | Bench |
+| And for a whole day? | **12 peak events** in 24 h, and 10 events in a second run of 20 h, causes unknown. In the first run device and reference model agreed in all 86,741 windows ([log](research/fault-detection-visualization-brief.md#3-current-limits-and-bench-results)) | Bench |
 | What is the smallest impact it finds on a quiet machine? | **0.4 m/s²** | Replay with added impacts ([explained](firmware/impact-threshold-explained.md#56-the-bench-recordings)) |
 | Does it stay quiet when someone knocks every 3 s? | **No: 14 events** in 135 s | Bench, 2026-12-16 |
 | Does it notice slow growth? | **No.** The band takes in 83 to 100 % of the rise | Replay with an added rise ([research](firmware/fehlererkennung-verbessern.md#2-does-a-slowly-worsening-machine-look-normal)) |

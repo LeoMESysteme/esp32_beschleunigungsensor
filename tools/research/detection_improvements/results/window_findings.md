@@ -11,6 +11,7 @@
 | Result | No. 5 s finds the same race faults as the full record (21 of 21), but in simulation it misses a weak outer race fault that 10.65 s finds in 8 of 9 windows |
 | Outcome | Nothing changed: **keep 10.65 s, 10 kHz, 2–4 kHz and one axis**. 5 s (644 instead of 388 days, calculated) and three axes: try on machine data |
 | Rebuild | `window_length.py`, `window_sim.py`, `window_band.py`, `window_axes.py` ([commands](#reproduce)) |
+| Battery days | From the energy model of 2026-12-21 (388 days for the default). The [present model](../../../../docs/firmware/interval-energy-budget.md) gives 434; compare the variants, not the totals |
 | Corrected 2026-12-22 | extra suspects of the CWRU measuring points, Ottawa and UORED records found at 4 s, reason for trying 5 s |
 
 Terms: *Tune part* and *test part* are the records used for choosing parameters and the records held out for scoring ([split](../../../../docs/research/bearing-detection-improvements.md#11-data-and-the-held-out-split)). *Found* means the damaged part is among the suspects, *alone* that it is the only suspect. *Package R* is the rule set that every variant is compared with ([rules](../../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). In the tables *w* and *m* count records with a wrong part and missed records.

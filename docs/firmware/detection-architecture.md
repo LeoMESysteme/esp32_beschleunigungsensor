@@ -23,8 +23,8 @@ This page explains how the node, the gateway (CAN Edge on the Raspberry Pi) and 
 **The analysis in short:**
 
 - **The dilemma.** Detection must be sensitive enough to see damage early, quiet enough not to flood the server with raw data on a running train, and configurable for very different mounts (machine, car body, bogie, axlebox). Today one adaptive band per channel does all of this at once, and it cannot.
-- **A trigger is a reason to record, not a confirmed fault.** Separating the two is the core idea: the node decides quickly what raw data to keep, and the gateway decides slowly what is a fault.
-- **Proposed shape (from the draft concept):** four tiers. Continuous compact features, periodic spectra and control clips independent of triggers, fast local events with merged pre/post intervals, and gateway diagnosis against a fixed health reference.
+- **A trigger is a reason to record, not a confirmed fault.** Separating the two is the core idea: the node decides quickly what raw data to keep, and a slower diagnosis decides what is a fault. In this analysis the gateway did that; since 2026-12-21 it is the node's job.
+- **Proposed shape (from the draft concept):** four tiers. Continuous compact features, periodic spectra and control clips independent of triggers, fast local events with merged pre/post intervals, and diagnosis against a fixed health reference (drafted for the gateway, decided for the node).
 - **Data volume is dominated by raw data.** Monitoring costs about 21 GB per year and sensor at 16 h/day in today's frames. Every raw second costs 60 times a monitoring second, so the raw share, not the trigger count, sets the budget.
 - **Still open:** how a trigger storm is limited, and which numbers a real vehicle recording gives ([section 5](#5-open-questions)).
 
@@ -58,7 +58,7 @@ Operating states make both worse: at standstill, at 40 km/h and at 160 km/h the 
 | Event raw data at 10 kHz from a 26 s PSRAM ring (262,144 samples, 1.5 MiB), pre 0–10 s, post in quiet windows, max length | Implemented; consecutive events never resend a sample | [Events](ereigniserkennung.md#5-events) |
 | Presets `machine`, `rail-carbody`, `rail-bogie`, `rail-axlebox` | Implemented, rail thresholds not yet from vehicle data | [Presets](einsatzprofile.md#1-presets) |
 | Learned band saved in NVS, armed again after restart | Implemented | [Saved settings](einsatzprofile.md#3-saved-settings-and-band) |
-| Learned set: hybrid of the newest hour exact plus hourly log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.4 MB | Implemented | [Compact learned set](../research/compact-learned-set.md#recommendation) |
+| Learned set: hybrid of the newest hour exact plus hourly log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.3 MiB (both with scratch) | Implemented | [Compact learned set](../research/compact-learned-set.md#recommendation) |
 | Adoption of lasting changes and notices | Stage B, planned | [Learning rules](baseline-v2-design.md#5-learning-rules) |
 | Fixed health reference and health ratio | Stage C, planned | [Reference and health](baseline-v2-design.md#6-reference-and-health) |
 | Frequency-band energies in shadow mode | Prototype on branches, not on `main` | [Our assessment](fehlererkennung-verbessern.md#our-assessment) |
@@ -120,6 +120,9 @@ The important property: **tiers 1 and 2 keep diagnostic evidence even when tier 
 
 ### 3.3 Trigger means "record", not "fault"
 
+> [!NOTE] Since the decision of 2026-12-21
+> The separation stays, but the node makes the diagnosis itself. Sections 3.3 to 3.5 give the reasoning of 2026-12-11, in which the gateway did it. Gateway limits come back only if rail needs them.
+
 Separate three outcomes, because they need different reactions:
 
 | Outcome | Example on a train | Reaction |
@@ -137,7 +140,7 @@ The two baselines have different jobs ([design, section 2](baseline-v2-design.md
 - The **adaptive band** follows normal change so that it does not trigger forever. It must absorb drift; that is its job.
 - The **fixed health reference** never learns on its own. It is taken from an approved healthy state, per operating state, and only replaced on purpose (after maintenance). A slow drift shows as a rising health ratio or an EWMA or CUSUM statistic against it.
 
-Open: whether the reference lives on the node (fast, works offline) or on the gateway (has states and history), or both with the gateway as owner.
+This was open on 2026-12-11: node (fast, works offline), gateway (has states and history), or both. **Decided on 2026-12-21:** on the node, with approval over the return channel ([section 5](#5-open-questions)).
 
 ### 3.5 Operating-state context
 
@@ -149,7 +152,7 @@ Several triggers close together must not send the same samples twice. Each trigg
 
 Example from the draft concept: triggers at 12, 15 and 24 s with pre = post = 10 s request [2, 22), [5, 25) and [14, 34). Merged, that is [2, 34): 32 s instead of 60 s, 1.92 MB instead of 3.60 MB of 10 kHz XYZ int16 payload.
 
-The firmware already never resends a sample across consecutive events ([events](ereigniserkennung.md#5-events)). What is missing: control clips through the same planner, explicit gap records, and an event that outlasts the 26 s ring must stream continuously instead of being held.
+The firmware already never resends a sample across consecutive events ([events](ereigniserkennung.md#5-events)). Long events already stream while they run. If the link is too slow, overwritten samples show as a gap in the sample index. What is missing: control clips through the same planner and explicit gap records.
 
 ### 3.7 Periodic control clips
 
@@ -206,6 +209,7 @@ Assumptions: 16 operating hours per day, 365 days, no control clips, decimal GB,
 | 30 | 3.28 % | 63.1 | 43.5 | 15.4 % | 217 | 196 |
 | 120 | 12.5 % | 181 | 160 | 48.7 % | 642 | 616 |
 
+- **Take the 2 + 2 s columns as a lower limit.** The table uses clips of 4 s. With these settings the firmware's clips last about 5 s at least, because the second that triggered counts too ([events](ereigniserkennung.md#5-events)).
 - **Control clips** of 4 s every 10 min add `d` = 0.67 %. With 6 triggers per hour at 2 + 2 s that gives 38.2 GB today or 18.8 GB compact.
 - **A continuous 10 kHz raw stream** would be 1.26 TB per year at 16 h/day and 1.89 TB at 24 h/day.
 - **One spectrum set per minute** adds 8.8 GB per year at 16 h/day.

@@ -80,7 +80,10 @@ stateDiagram-v2
 | `learning` | Every finite window value | Nothing |
 | `armed` | Continuous mode: every value inside the end lines. Fixed mode: nothing | Events |
 | `event` | Nothing. Band and thresholds are **held** (`holding`) | The running event |
-| `off` | Every finite window value | Nothing |
+| `off` | Every finite window value, also in fixed mode | Nothing |
+
+> [!WARNING] `trigger off` does not pause learning
+> While triggers are off, the node learns everything, faults included, and even a frozen band changes. After `trigger on` it can be armed at once with what it saw meanwhile. Run `baseline reset` before you rely on the band again.
 
 The shell command `events` shows the phase, the learning progress and the active event. The [live view](../live-view.md) shows the same information from the data port.
 
@@ -118,16 +121,18 @@ The four lines follow from these numbers and three settings:
 | Floor peak | 0.5 m/s² | 0 or more | `trigger floor peak 0.5` |
 | Floor kurtosis | 6 | 0 or more | `trigger floor kurt 6` |
 
+The settings `pre`, `post` and `max` shape an event, not the band. They follow in [section 5](#5-events).
+
 - **The band starts at the edges of the normal swing.** A slow load cycle lies inside it and is learned instead of reported. `k` only adds a margin outside.
 - **The floor is the lowest possible trigger.** It keeps a very quiet machine from reporting tiny changes. On the quiet bench the floor decides, not the band.
 - **Drops** catch a machine that stops or runs empty. A channel can only drop when drops are on (default) and its center is at or above a floor greater than zero. Otherwise both drop lines are −infinity.
-- **Before the first band** the trigger is infinite, so nothing is reported.
+- **During learning nothing is reported.** The lines you see from about 12 s on are provisional. They count once the node is armed.
 - **Presets** set all of this for a mounting position ([table](einsatzprofile.md#1-presets)).
 
 <details>
 <summary>How and when the band is recomputed</summary>
 
-- The firmware keeps the newest 3,600 accepted values per channel exactly. Older hours are kept as histograms ([the learned set, explained](../research/hybrid-lernset.md)).
+- The firmware keeps the newest 3,600 accepted values per channel exactly. Older hours are kept as histograms. With a horizon above 3,600 values, only the current, unfinished block is read exactly; all finished blocks come from their histograms ([the learned set, explained](../research/hybrid-lernset.md)).
 - After every 10 learned windows a low-priority `band` task on core 0 computes a new band. In continuous mode it uses the last `horizon` values, in fixed mode the values of the learning time, in both cases at most 24 h.
 - A result applies exactly two windows after the request, so `events.py` can replay it window by window. A late result applies when it arrives and counts as `late` in `events`.
 - During an event a new band waits and applies at the first window after the event.
@@ -143,7 +148,8 @@ The four lines follow from these numbers and three settings:
 
 - **Learning time:** 30 s to 7 days, default 1 h (`trigger learn 10m`). The node arms after the learning time **and** at least 30 learned windows. The learning time should cover everything that is normal, for example several full load cycles.
 - **Horizon:** how far the continuous band looks back, 1 min to 24 h, default 1 h (`trigger horizon 6h`). It counts accepted values, so it covers more clock time when windows are left out.
-- **Start again:** `trigger learn`, `trigger mode` and `baseline reset` start learning anew. The data port offers the same settings as `LEARN`, `MODE`, `HORIZON`, `K` and `RESET` ([data port commands](../usb-schnittstellen.md#42-control-commands-on-the-data-port)).
+- **Start again:** `baseline reset` starts learning anew. So does a **new** value of `trigger learn` or `trigger mode`; the same value again does nothing.
+- **Use the shell for these settings.** The data port has commands for them too, but the firmware on `main` drops every line longer than 8 characters without an answer. `MODE`, `HORIZON` and long `LEARN` lines therefore have no effect ([which ones work](../usb-schnittstellen.md#42-control-commands-on-the-data-port)). The fix is on branch `feature/xyz-setup`.
 
 > [!WARNING] A continuous band follows a slow fault
 > A value that creeps up stays inside the end lines, is learned and moves the trigger up with it. In a replay the band took in 83 to 100 % of a slow rise and reported nothing ([research](fehlererkennung-verbessern.md#2-does-a-slowly-worsening-machine-look-normal)). Choose "Slow rise" in the figure of section 3 on the website to see it. The planned answer is a [fixed health reference](baseline-v2-design.md#6-reference-and-health), which is not in the firmware.
@@ -152,12 +158,14 @@ The four lines follow from these numbers and three settings:
 
 1. **Start.** A window value beyond its trigger or drop trigger starts an event. If several channels cross at once, the one that lies the most spreads beyond its threshold names the event.
 2. **Fast path.** Every 100 ms the node also compares the peak of the last 1,000 samples with the peak trigger. This reports a short impact without waiting for the end of the second. It only looks for rises.
-3. **During the event** band and thresholds are held, and a new crossing extends the event.
+3. **During the event** band and thresholds are held. Every window with a value outside the end lines restarts the count of quiet windows.
 4. **End.** The event ends as soon as one of these is true:
-   - `post` windows in a row (default 2) had every channel between its end lines and no 100 ms peak above the peak end line.
-   - The event lasted `max` seconds (default 30).
+   - `post` windows in a row (default 2, 1 to 60) had every channel between its end lines and no 100 ms peak above the peak end line.
+   - The event has lasted `max` seconds (default 30, 1 to 600). This is checked at the end of each window.
    - The recording stopped.
 5. **Raw data.** The node keeps the last 26 s of the 10 kHz signal in memory. An event sends it from `pre` seconds before the trigger (default 2, at most 10) to the end of the event, as RAW stream 1. Consecutive events never send the same sample twice.
+
+**How long is a clip?** With the defaults an event from a window check lasts at least 5 s: 2 s before, the second that triggered and two quiet seconds. An event from the fast path lasts at least 4.1 to 5 s, depending on when in its second the impact came.
 
 The EVENT frame carries the channel, the value, the band center and MAD, the threshold and the raw range ([frame layout](../usb-schnittstellen.md#41-raw-mode-frame-format-v1)). After every window the data port also sends the band that judged it ([band group](../usb-schnittstellen.md#baseline-status)), so a viewer draws exactly the lines the node used.
 
@@ -166,14 +174,17 @@ The EVENT frame carries the channel, the value, the band center and MAD, the thr
 Settings and the learned band are saved in flash ([details](einsatzprofile.md#3-saved-settings-and-band)):
 
 - A saved band is restored only if range, learning time, mode, horizon and quantile are unchanged. The node is then armed from the first window, and the band header sets state bit 5 (value 32).
-- Learning continues in the background. A new band replaces the restored one only after a full new learning time.
-- A learning reset (`baseline reset`, `trigger learn`, `trigger mode`) also erases the saved band. `store forget` erases settings and band; the defaults apply after the next restart.
+- In continuous mode learning goes on in the background. A new band replaces the restored one after a full new learning time. In fixed mode the restored band stays until learning is started anew.
+- `store forget` erases settings and band; the defaults apply after the next restart. **Restart right after it:** a running node can save its band again.
+
+> [!WARNING] A learning reset does not erase the saved band
+> `baseline reset` discards the band in use. The copy in flash is replaced only when the node has armed again and saves the new band. If the node restarts before that with unchanged settings, the **old band is back and armed**. After a reset, keep the node running until `events` shows the phase `armed` and `store` a new write of the band. This was read in the code ([node_store.cpp](../../main/node_store.cpp)), not tested on the board.
 
 ## 7. Check a recording against the reference model
 
 [`scripts/events.py`](../../scripts/events.py) is a second implementation of the same rules in Python. It replays the STATS frames of a recording and compares every event, threshold and band with what the device sent.
 
-1. Start learning anew on the shell, for example with `trigger learn 2m`. The model assumes that learning started with the recording.
+1. On the shell, set the learning time, for example `trigger learn 2m`, then start anew with `baseline reset`. The model assumes that learning started with the recording.
 2. Record:
 
    ```powershell

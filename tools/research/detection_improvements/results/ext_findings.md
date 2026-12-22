@@ -26,7 +26,7 @@ Detection improvement study, prefix `ext_`, 2026-12-21. Code: `ext_checks.py` (p
 | 3 | **Severity / trend** `trend_quantities()` | UORED, same bearings: RMS in 2-4 kHz rises healthy to faulty in 20 of 20 bearings, Spearman 0.74 [0.71, 0.79] (test part 0.83 [0.79, 0.93]); the score in dB does not follow the stage (0.27 [0.01, 0.51]) | about 1 ms, 20 bytes plus the learned values | **try on machine data**; report amplitudes, not only scores |
 | 4 | **Unbalance / misalignment** `shaft_lines()` | no labelled fault exists; healthy spread only: 1x repeats within 2 to 9 dB (5th to 95th percentile), 2x within 3 to 11 dB | none | **try on machine data** |
 
-Battery days: tuned firmware, LoRa SF7, 7 Ah, 10 min interval, `interval_energy/budget.py`; all four checks together cost about 28 ms and change 388 days to 386 (1296 to 1293 at 1 h). CPU times use the per-operation times of `order_analysis/budget.py`; the operation counts are assumed, nothing was measured on the board (`ext_cost.py`, `ext_cost.csv`).
+Battery days: tuned firmware, LoRa SF7, 7 Ah, 10 min interval, `interval_energy/budget.py`; all four checks together cost about 28 ms and change 388 days to 386 (1296 to 1293 at 1 h). *Note of 2026-12-22:* these days come from the energy model of 2026-12-21. The [present model](../../../../docs/firmware/interval-energy-budget.md) gives 434 days for the same case; the difference between the variants matters here, not the total. CPU times use the per-operation times of `order_analysis/budget.py`; the operation counts are assumed, nothing was measured on the board (`ext_cost.py`, `ext_cost.csv`).
 
 ## 1. Unusable-cycle rejection
 
