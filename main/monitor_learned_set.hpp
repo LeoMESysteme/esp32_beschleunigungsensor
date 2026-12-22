@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "impact_rule.hpp"
+
 namespace monitor::learned_set {
 
 inline constexpr uint32_t hour_windows = 3600;
@@ -30,6 +32,8 @@ struct Block {
 struct History {
     void append(float value);
     void copy_raw(uint32_t at, uint32_t offset, float *to, uint32_t count) const;
+    // The value `back` places before the newest one, for back < hour_windows. Writer only.
+    float newest(uint32_t back) const;
     const Block &block(uint32_t number) const;
 
     uint32_t seen;
@@ -46,11 +50,14 @@ struct Stats {
     float spread;
     float lo;
     float hi;
+    impact::Cluster cluster;  // members 0 unless requested and active
 };
 
 struct Snapshot {
     void prepare(uint32_t seen, uint32_t count);
-    Stats stats(float q);
+    // With `cluster`, also the impact cluster statistics of impact_rule.hpp. The exact part is
+    // sorted in place.
+    Stats stats(float q, bool cluster = false);
 
     std::array<float, hour_windows> raw;
     std::array<Block, max_blocks> blocks;  // newest first

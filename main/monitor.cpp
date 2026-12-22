@@ -60,6 +60,7 @@ struct BandJob {
     uint32_t apply_at;    // window count at which the result applies
     uint32_t basis;       // learned windows at the request
     float quantile;
+    bool cluster;  // rule B: also the impact cluster statistics
     std::array<uint32_t, channels> seen;
     std::array<uint32_t, channels> count;  // newest values to use from that position
 };
@@ -203,7 +204,7 @@ void band_task_main(void *)
                 result.complete = false;
                 break;
             }
-            result.stats[channel] = band_scratch.stats(job.quantile);
+            result.stats[channel] = band_scratch.stats(job.quantile, job.cluster);
             result.size = std::min(result.size, job.count[channel]);
         }
         portENTER_CRITICAL(&band_lock);
@@ -264,12 +265,20 @@ void update_thresholds()
         const float floor = active.floor[channel % features];
         if (!baseline_valid || !std::isfinite(entry.center)) {
             entry.on = entry.off = std::numeric_limits<float>::infinity();
+            entry.body_on = entry.body_off = entry.split = std::numeric_limits<float>::infinity();
             entry.drop_on = entry.drop_off = none;
             continue;
         }
         const float margin = active.k * entry.spread;
-        entry.on = std::max(entry.hi + margin, floor);
-        entry.off = std::max(entry.hi + 0.5f * margin, off_floor_ratio * floor);
+        const auto lines =
+            impact::fit(entry.center, entry.spread, std::max(entry.hi + margin, floor),
+                        std::max(entry.hi + 0.5f * margin, off_floor_ratio * floor), active.k,
+                        floor, active.impact_z, channel % features, entry.cluster);
+        entry.on = lines.on;
+        entry.off = lines.off;
+        entry.body_on = lines.body_on;
+        entry.body_off = lines.body_off;
+        entry.split = lines.split;
         // A quiet machine below the floor cannot drop further in any useful way.
         const bool drops = active.drop && floor > 0.0f && entry.center >= floor;
         entry.drop_on = drops ? entry.lo - margin : none;
@@ -283,7 +292,9 @@ void request_band(uint32_t window_number)
     if (band_job_open || band_task == nullptr) {
         return;
     }
-    BandJob job{generation, window_number + apply_delay, learned, active.quantile, {}, {}};
+    BandJob job{
+        generation, window_number + apply_delay, learned, active.quantile, active.impact_z > 0, {},
+        {}};
     const uint32_t limit = horizon();
     for (size_t channel = 0; channel < channels; ++channel) {
         job.seen[channel] = learned_history[channel].seen;
@@ -335,6 +346,7 @@ bool take_band(uint32_t window_number)
         entry.spread = stats.spread;
         entry.lo = stats.lo;
         entry.hi = stats.hi;
+        entry.cluster = stats.cluster;
     }
     baseline_valid = true;
     band_basis = result.job.basis;
@@ -384,7 +396,8 @@ bool take_restore()
     const uint32_t target = std::max(active.learn_s, min_learned);
     if (saved.learn_s != active.learn_s || saved.fixed != active.fixed ||
         saved.horizon_s != active.horizon_s || saved.quantile != active.quantile ||
-        saved.basis < target || saved.size < min_learned || learned != 0) {
+        saved.basis < target || saved.size < min_learned || learned != 0 ||
+        saved.impact_z != active.impact_z) {
         return false;
     }
     for (size_t channel = 0; channel < channels; ++channel) {
@@ -393,6 +406,8 @@ bool take_restore()
         entry.spread = saved.band[channel][1];
         entry.lo = saved.band[channel][2];
         entry.hi = saved.band[channel][3];
+        entry.cluster = saved.cluster[channel];
+        entry.run = {0, saved.longest[channel]};
     }
     baseline_valid = true;
     restored = true;
@@ -438,7 +453,9 @@ void start_event(size_t channel, float value, uint64_t index, uint64_t now_us, u
                       value,
                       entry.center,
                       entry.spread / sigma_per_mad,
-                      (flags & flag_drop) ? entry.drop_on : entry.on,
+                      (flags & flag_drop)        ? entry.drop_on
+                      : (flags & flag_sustained) ? entry.body_on
+                                                 : entry.on,
                       index,
                       now_us,
                       first,
@@ -466,7 +483,10 @@ void end_event(uint64_t index, uint64_t now_us, uint8_t flags)
     emit({event_end, static_cast<uint8_t>(event_flags | flags),
           static_cast<uint8_t>(event_channel / features),
           static_cast<uint8_t>(event_channel % features), event_id, event_largest, entry.center,
-          entry.spread / sigma_per_mad, (event_flags & flag_drop) ? entry.drop_off : entry.off,
+          entry.spread / sigma_per_mad,
+          (event_flags & flag_drop)        ? entry.drop_off
+          : (event_flags & flag_sustained) ? entry.body_off
+                                           : entry.off,
           index, now_us, first, index});
 }
 
@@ -500,6 +520,46 @@ bool strongest(const std::array<float, channels> &values, size_t &best, bool &dr
         }
     }
     return found;
+}
+
+// Rule B while learning: every finite value is in the learned set, so the longest run above the
+// new body trigger is found in it, as the replay does over all windows. The exact hour covers
+// them all up to 3,600 learned windows. Beyond that, or when `keep` is set because lines moved
+// while armed, a learned run is never shortened: the longer of the old and the new value stays.
+void rescan_runs(bool keep)
+{
+    for (size_t channel = 0; channel < channels; ++channel) {
+        auto &entry = baseline[channel];
+        const auto &history = learned_history[channel];
+        const uint32_t count = std::min(history.seen, learned_set::hour_windows);
+        impact::Run scan{0, 0};
+        uint8_t longest = 0;
+        for (uint32_t back = count; back-- > 0;) {
+            impact::advance(scan, history.newest(back), entry.body_on);
+            longest = std::max(longest, scan.run);
+        }
+        const bool partial = keep || history.seen > count;
+        entry.run.longest = partial ? std::max(entry.run.longest, longest) : longest;
+    }
+}
+
+// Channel of a sustained rise: the one furthest beyond its longest learned run.
+size_t longest_rise()
+{
+    size_t best = 0;
+    int best_excess = std::numeric_limits<int>::min();
+    for (size_t channel = 0; channel < channels; ++channel) {
+        const auto &entry = baseline[channel];
+        if (!window_channel(channel) || !impact::sustained(entry.run, std::isfinite(entry.split))) {
+            continue;
+        }
+        const int excess = int{entry.run.run} - int{entry.run.longest};
+        if (excess > best_excess) {
+            best = channel;
+            best_excess = excess;
+        }
+    }
+    return best;
 }
 
 void finish_chunk(uint64_t chunk_first, uint64_t now_us)
@@ -582,7 +642,7 @@ void process_impact(const Impact &impact)
 
 Settings default_settings()
 {
-    return {true, 3.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f, true, false, 3600, 0.99f};
+    return {true, 3.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f, true, false, 3600, 0.99f, 4.0f};
 }
 
 Settings settings()
@@ -819,7 +879,9 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         restart_rhythm = active.rhythm_threshold != requested.rhythm_threshold ||
                          (active.rhythm_threshold > 0 && active.enabled != requested.enabled);
         // A new learning time or mode starts learning anew, like `baseline reset`.
-        relearn = active.learn_s != requested.learn_s || active.fixed != requested.fixed;
+        // So does rule B: the learned set was admitted under other end lines.
+        relearn = active.learn_s != requested.learn_s || active.fixed != requested.fixed ||
+                  active.impact_z != requested.impact_z;
         recompute =
             active.horizon_s != requested.horizon_s || active.quantile != requested.quantile;
         active = requested;
@@ -846,13 +908,21 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         rhythm.accept(outputs - 1);
     }
     const uint32_t window_number = windows_seen;
+    const bool armed_before = ready();
     // The band and thresholds that judged the first window of an event stay until it ends. A
     // band computed meanwhile applies at the first window after the event.
-    if ((phase != Phase::event && take_band(window_number)) || changed) {
+    const bool new_band = phase != Phase::event && take_band(window_number);
+    if (new_band || changed) {
         band_dirty = true;
     }
     if (band_dirty && phase != Phase::event) {
         update_thresholds();
+    }
+    // The body lines moved: the learned runs are measured again against them. While armed, or
+    // after a change of k, a floor or the quantile, without shortening a learned run.
+    if (baseline_valid && active.impact_z > 0 && phase != Phase::event &&
+        ((new_band && !armed_before) || changed)) {
+        rescan_runs(armed_before);
     }
     if (recompute && !(active.fixed && ready())) {
         request_band(window_number);
@@ -878,13 +948,28 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     }
     mean_valid = true;
 
+    // Rule B: runs above the body trigger, counted in every window once a band exists.
+    std::array<uint8_t, channels> ended{};
+    bool sustained = false;
+    if (baseline_valid) {
+        for (size_t c = 0; c < channels; ++c) {
+            auto &entry = baseline[c];
+            ended[c] = impact::advance(entry.run, values[c], entry.body_on);
+            sustained = sustained || (active.impact_z > 0 && window_channel(c) &&
+                                      impact::sustained(entry.run, std::isfinite(entry.split)));
+        }
+    }
+
     if (phase == Phase::event) {
         bool quiet = !loud_chunk;
         if (!(event_flags & flag_rhythm_mask)) {
             for (size_t channel = 0; channel < channels; ++channel) {
                 const auto &entry = baseline[channel];
-                quiet = quiet && (!window_channel(channel) || (values[channel] <= entry.off &&
-                                                               values[channel] >= entry.drop_off));
+                const float off = (event_flags & flag_sustained) && channel == event_channel
+                                      ? entry.body_off
+                                      : entry.off;
+                quiet = quiet && (!window_channel(channel) ||
+                                  (values[channel] <= off && values[channel] >= entry.drop_off));
             }
             event_largest = (event_flags & flag_drop)
                                 ? std::min(event_largest, values[event_channel])
@@ -904,7 +989,15 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         if (armed && strongest(values, channel, drop)) {
             start_event(channel, values[channel], stats.first_index, stats.done_us,
                         drop ? flag_drop : uint8_t{0});
+        } else if (armed && sustained) {
+            start_event(longest_rise(), values[longest_rise()], stats.first_index, stats.done_us,
+                        flag_sustained);
         } else if (!armed || !active.fixed) {
+            // A run that ended outside an event is learned.
+            for (size_t c = 0; c < channels && baseline_valid; ++c) {
+                auto &run = baseline[c].run;
+                run.longest = std::max(run.longest, ended[c]);
+            }
             // Learning: every finite value. Armed in continuous mode: values inside the end lines.
             bool any = false;
             for (size_t c = 0; c < channels; ++c) {

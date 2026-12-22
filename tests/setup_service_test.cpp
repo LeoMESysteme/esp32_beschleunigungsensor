@@ -631,7 +631,7 @@ void presets_show_their_values()
             assert(has(read, key + R"(:{"set":)" + value + ","));
             from = end + 1;
         }
-        assert(count == 16);  // range, spectrum and every monitor setting
+        assert(count == 17);  // range, spectrum and every monitor setting
     }
 }
 

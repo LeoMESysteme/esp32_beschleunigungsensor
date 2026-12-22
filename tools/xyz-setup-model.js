@@ -179,6 +179,11 @@ const GROUPS = {
       up: "rare strong windows count as normal", down: "only the usual level counts as normal",
       steps: [0.9, 0.95, 0.97, 0.98, 0.985, 0.99, 0.995, 0.998, 0.999], shell: (v) => `trigger quantile ${Number((v * 100).toFixed(4))}`,
     },
+    "monitor.impact_z": {
+      label: "Recurring impacts", text: zeroIsOff((v) => `${n(v)} σ`), help: "Rule B: lets impacts that recur in normal operation stay below the trigger.",
+      more: "For machines that knock or clatter in normal operation. The node learns how strong these impacts usually are and triggers only on a clearly harder one, or when the level between the impacts rises for longer than it did while learning. A single impact must then be several times the learned impact level. Off uses the plain normal range. A change starts the learning anew.",
+      up: "only much harder impacts count", down: "weaker extra impacts count too", steps: [0, 2, 3, 4, 5, 6, 8], shell: (v) => (v > 0 ? `trigger impact ${v}` : "trigger impact off"),
+    },
     "monitor.floor_rms": {
       label: "Min. trigger, RMS", help: "The RMS trigger is never below this vibration level.",
       more: "RMS is the average strength of the vibration. On a very quiet machine the learned range is tiny, and this limit stops false events.",

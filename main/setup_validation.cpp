@@ -72,6 +72,10 @@ constexpr Field FIELDS[] = {
      true, false, Effect::next_window,
      [](const Values &v) -> Value { return double(v.monitor.k); },
      [](Values &v, const Value &to) { v.monitor.k = real(to); }},
+    {"monitor.impact_z", Kind::number, "sigma", 0.0, double(limits::impact_z_max), {},
+     true, false, Effect::next_window,
+     [](const Values &v) -> Value { return double(v.monitor.impact_z); },
+     [](Values &v, const Value &to) { v.monitor.impact_z = real(to); }},
     {"monitor.floor_rms", Kind::number, "m/s2", double(limits::floor_min), {}, {},
      true, false, Effect::next_window,
      [](const Values &v) -> Value { return double(v.monitor.floor[0]); },
@@ -273,8 +277,16 @@ Error check(const Field &field, Value &value)
         }
         return Error::not_allowed;
     }
-    return value.type == Value::Type::number ? check_number(field, value.number)
-                                             : Error::wrong_type;
+    if (value.type != Value::Type::number) {
+        return Error::wrong_type;
+    }
+    const Error error = check_number(field, value.number);
+    // Rule B is off (0) or has a margin of 2 to 8.
+    if (error == Error::none && std::string_view(field.key) == "monitor.impact_z" &&
+        value.number > 0 && value.number < double(limits::impact_z_min)) {
+        return Error::out_of_range;
+    }
+    return error;
 }
 
 bool valid(const monitor::Settings &settings)
@@ -466,6 +478,9 @@ size_t explain(const Problem &problem, std::span<char> out, double scale, const 
                     text.add("%g", option.number);
                 }
             }
+        } else if (std::string_view(field->key) == "monitor.impact_z") {
+            text.add(" 0 (off) or %.7g to %.7g", double(limits::impact_z_min) * scale,
+                     field->max.number * scale);
         } else if (field->max.type == Value::Type::none) {
             text.add(" at least %.7g", field->min.number * scale);
         } else {

@@ -355,7 +355,7 @@ void autonomous_boot_is_opt_in_and_takes_effect_only_after_restore()
 {
     new_node();
     assert(!setup::boot_autonomous());
-    assert(has(ask(R"({"op":"describe","requestId":"boot-describe"})"), R"("settingsFormat":4)"));
+    assert(has(ask(R"({"op":"describe","requestId":"boot-describe"})"), R"("settingsFormat":5)"));
     assert(has(ask(R"({"op":"read","requestId":"boot-read"})"),
                R"("acquisition.autostart":{"set":false)"));
     assert(has(apply("boot-bad", 0, R"({"acquisition.autostart":1})"), "wrongType"));

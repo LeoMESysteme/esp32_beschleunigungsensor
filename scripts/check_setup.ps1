@@ -34,6 +34,7 @@ $tests = [ordered]@{
     'envelope_test.cpp'          = @('envelope.cpp')
     'health_trend_test.cpp'      = @('health_trend.cpp')
     'impact_rhythm_test.cpp'     = @('impact_rhythm.cpp')
+    'impact_rule_test.cpp'       = @('impact_rule.cpp', 'monitor_learned_set.cpp')
     'machine_frame_test.cpp'     = @('settings_slots.cpp')
     'preview_session_test.cpp'   = @('acquisition.cpp')
     'raw_stream_test.cpp'        = @('raw_stream.cpp', 'acquisition.cpp', 'frame_builder.cpp')
@@ -50,6 +51,7 @@ $arguments = @{
     'bearing_test.cpp'       = @(Join-Path $root 'tests\fixtures\bearing')
     'envelope_test.cpp'      = @(Join-Path $root 'tests\fixtures\envelope.txt')
     'health_trend_test.cpp'  = @(Join-Path $root 'tests\fixtures\health_trend.txt')
+    'impact_rule_test.cpp'   = @(Join-Path $root 'tests\fixtures\impact_rule.txt')
     'setup_service_test.cpp' = @(Join-Path $root 'tests\fixtures\xyz_setup_v1.json')
     'signal_check_test.cpp'  = @(Join-Path $root 'tests\fixtures\signal')
 }
