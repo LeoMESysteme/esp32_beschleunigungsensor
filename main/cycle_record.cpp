@@ -1,6 +1,7 @@
 #include "cycle_record.hpp"
 
 #include <bit>
+#include <bitset>
 #include <cmath>
 #include <type_traits>
 
@@ -133,6 +134,30 @@ void put_bearing(frames::Writer &w, const BearingSection &b)
     }
 }
 
+// The rules a reader enforces: every section with its own number, every axis once and known.
+bool valid_bearings(const Result &r)
+{
+    std::bitset<256> numbers;
+    for (size_t i = 0; i < r.bearing_count && i < max_bearings; ++i) {
+        const BearingSection &b = r.bearings[i];
+        if (b.axis_count == 0) {
+            continue;  // not sent
+        }
+        if (b.axis_count > b.axes.size() || numbers.test(b.number)) {
+            return false;
+        }
+        numbers.set(b.number);
+        unsigned seen = 0;
+        for (size_t a = 0; a < b.axis_count; ++a) {
+            if (b.axes[a].axis >= b.axes.size() || (seen & (1U << b.axes[a].axis)) != 0) {
+                return false;
+            }
+            seen |= 1U << b.axes[a].axis;
+        }
+    }
+    return true;
+}
+
 // Decodes the data of a bearing section, version 1. `size` is its length.
 bool get_bearing(Reader &in, size_t size, BearingSection &b)
 {
@@ -194,6 +219,9 @@ bool get_bearing(Reader &in, size_t size, BearingSection &b)
 
 size_t encode_frame(const Result &r, uint8_t *buffer, size_t capacity)
 {
+    if (!valid_bearings(r)) {
+        return 0;
+    }
     frames::Writer w(buffer, capacity);
     w.begin(frames::Type::cycle, {r.config_number, r.sequence, r.first_index, r.done_us});
 
@@ -406,6 +434,7 @@ DecodeError decode_frame(const uint8_t *frame, size_t size, Result &out)
         return DecodeError::length;
     }
 
+    std::bitset<256> numbers;
     while (in.offset() < payload) {
         const uint8_t id = in.get<uint8_t>();
         const uint8_t version = in.get<uint8_t>();
@@ -413,13 +442,18 @@ DecodeError decode_frame(const uint8_t *frame, size_t size, Result &out)
         if (!in.ok() || length > payload - in.offset()) {
             return DecodeError::section;
         }
-        if (id == section_id::bearing && version == bearing_section_version &&
-            r.bearing_count < max_bearings) {
+        if (id == section_id::bearing && version == bearing_section_version) {
             Reader section(frame + 4 + in.offset(), length);
-            if (!get_bearing(section, length, r.bearings[r.bearing_count])) {
+            BearingSection bearing;
+            if (!get_bearing(section, length, bearing) || numbers.test(bearing.number)) {
                 return DecodeError::section;
             }
-            ++r.bearing_count;
+            numbers.set(bearing.number);
+            if (r.bearing_count < max_bearings) {
+                r.bearings[r.bearing_count++] = bearing;
+            } else {
+                ++r.extra_bearings;  // at most 73 sections fit into a payload
+            }
         } else if (r.skipped_sections < 255) {
             ++r.skipped_sections;
         }

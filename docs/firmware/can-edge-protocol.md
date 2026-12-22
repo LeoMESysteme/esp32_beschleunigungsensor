@@ -81,15 +81,17 @@ All integers are unsigned and big-endian, `f32` is IEEE 754 big-endian. The enve
 **Splitting the byte stream.** TCP and USB cut frames anywhere.
 
 1. Search for `0xAA`. Read type and length. A length above 4096 is a false start.
-2. Wait for length + 7 bytes, but at most 10 s without a new byte. Check the suffix and the CRC.
+2. Wait for length + 7 bytes, but at most 10 s without a new byte, or 2 s in a session of [section 11](#111-session). Check the suffix and the CRC.
 3. On any error drop only this one `0xAA` and search again from the next byte. A good frame may start inside the damaged one.
-4. **When the connection or file ends, or after those 10 s,** treat an incomplete frame the same way. A damaged length field can otherwise hold back or swallow complete frames that follow. The CAN Edge parser discards its buffer at this point today.
+4. **When the connection or file ends, or after that pause,** treat an incomplete frame the same way. A damaged length field can otherwise hold back or swallow complete frames that follow. The CAN Edge parser discards its buffer at this point today.
 
-The reader counts good frames of type `0xE7`, frames of other types, false starts and dropped bytes. `CycleReader.stream` shows them.
+The reader counts good frames of type `0xE7`, frames of other types, false starts and dropped bytes. `CycleReader.stream` shows them. A frame with a correct CRC that it cannot use is **refused**: `CycleReader.refused` holds its error, its identity and the raw payload.
 
 ## 4. Section bearing
 
-Section ID 1, version 1. One section describes one bearing. The node sends it for every measured cycle when a bearing geometry is configured, also when the diagnosis was not possible. **No section in a measured cycle means: no bearing configured.** A cycle without a measurement (window samples 0) has no section and says nothing about the configuration. The same holds when the reader skipped a section it does not know. The node sends at most two bearings per frame, with different bearing numbers.
+Section ID 1, version 1. One section describes one bearing. The node sends it for every measured cycle when a bearing geometry is configured, also when the diagnosis was not possible. **No section in a measured cycle means: no bearing configured.** A cycle without a measurement (window samples 0) has no section and says nothing about the configuration. The same holds when the reader skipped a section it does not know. 
+
+**Several bearings.** Every section has its own bearing number. A repeated number makes the frame invalid, because the stored points of the two would overwrite each other. The node sends at most two sections. A reader accepts more and checks every one of them, so a damaged third section is an error too.
 
 Offsets count from the start of the section data, so after the 4 bytes ID, version and length.
 
@@ -102,7 +104,7 @@ Offsets count from the start of the section data, so after the 4 bytes ID, versi
 | 2 | u8 | Line length L | 12 |
 | 3 | u8 | Axes | 1 to 3 diagnosed axes |
 | 4 | u8 | Lines per axis | 4 |
-| 5 | u8 | Bearing number | 0 for the first bearing of the measuring point |
+| 5 | u8 | Bearing number | 0 for the first bearing of the measuring point. Different in every section of a frame |
 | 6 | u16 | Method | Bit 0: shaft-locked part of the envelope removed |
 | 8 | u16 | Rules revision | 1, the [scoring rules](../../tools/research/order_analysis/contract.md#scoring-rules) of package R |
 | 10 | u16 | Pulses per revolution | |
@@ -183,12 +185,14 @@ The data length must be exactly H + axes × (A + lines × L).
 | Meaning of a known field changes | New section version, or new layout number for the fixed part | Skips the section or rejects the frame and says so |
 
 - Reserved fields are sent as 0 and ignored.
-- **Body offsets 0 to 23 stay the same in every layout,** from the layout number to the cycle number. So a gateway can name and acknowledge a cycle that it cannot decode.
+- **Body offsets 0 to 23 stay the same in every layout,** from the layout number to the cycle number. So a gateway can name and acknowledge a cycle that it cannot decode (`refusal()` in the reader).
+- **A payload below 48 bytes ends before the cycle number** and has no identity. No node sends one. The gateway archives and reports it, cannot acknowledge it, and does not guess.
 - Section IDs 1 to 127 are assigned on this page, 128 to 254 are free for tests. 0 and 255 are not used.
 - A frame with a correct CRC and lengths that do not fit is a fault of the sender. The reader rejects the whole frame and counts it. This includes:
   - a fixed length below 236 or beyond the payload, and more than 8 bands
   - a section that is longer than the payload, and a rest of 1 to 3 bytes
   - a bearing section with entries shorter than today, 0 or more than 3 axes, or an axis that is unknown or repeated
+  - a repeated bearing number
 
 **Checked:** the decoder from before the sections (commit `7e9ef76`) reads the fixed part and the bands of all new test frames, and the frame without a section is identical byte for byte.
 
@@ -198,31 +202,41 @@ The data length must be exactly H + axes × (A + lines × L).
 
 - **Node ID:** the low 32 bits of the factory MAC address, the last eight digits of the `deviceId` of the setup protocol.
 - **Boot ID:** a new random number after every start except waking from deep sleep.
-- **Cycle number:** +1 per cycle within a boot. After a new boot it starts at 1. When the gateway meets a node for the first time, it counts from the first number it sees. The node never sends the same number twice with different content.
+- **Cycle number:** +1 per cycle within a boot. After a new boot it starts at 1. When the gateway meets a node for the first time, it counts from the first number it sees. The number is used once.
 
 | Event | What the gateway sees | What it does |
 | --- | --- | --- |
 | Frame lost on the link | Gap in the sequence number of the connection, gap in the cycle number | Counts it. The gap may fill later |
-| Cycle repeated | Known identity | Drops it and acknowledges it again |
+| Cycle repeated | Known identity | Drops it and acknowledges it again as `stored` |
 | Late cycle | Lower number of a known boot | Stores it at its own time |
 | Node restarted | New boot ID | Numbers missing before the first cycle of the new boot are a gap. Unsent results at the end of the old boot can be lost without a trace in the numbers. `hello` reports them when the node knows |
 | Node silent | No frame for longer than two intervals | Reports the node as missing. The node cannot do this itself. The frame does not contain the interval: CAN Edge takes it from the settings of the input, later from `hello` |
 | Damaged bytes | CRC error | Drops them, see [section 3](#3-frame) |
 
-The gateway must keep the known cycle numbers over its own restart. `CycleTracker` in the reader holds them as plain JSON values.
+The gateway must keep the known cycle numbers over its own restart. `CycleTracker` in the reader holds them as ranges, plain JSON values, and reports gaps as ranges too. A jump in the number therefore costs no memory.
+
+**What stays the same in a repetition.** The body (payload from offset 24) of a cycle is fixed when the cycle ends. The node does not change it later, not even when it learns UTC. The common header is written anew at every sending: the sequence counts the frames of the connection, and with it the CRC changes. The gateway compares node, boot and cycle number only, never the whole frame. If it compares the bodies as well and they differ, it keeps the first one, acknowledges the second and reports a fault of the node.
 
 **Order of sending:** oldest cycle first, the one just measured last. The node keeps a result until it is acknowledged ([section 11](#11-gateway-to-node-proposal)). Without the return direction it can only hope that a closed connection delivered everything.
 
 **Time.** The body has the start of the window in seconds (offset 28) and the age of the last synchronisation (offset 32). CAN Edge stamps windows at their last sample, so the time stamp is start + (window samples − 1) / 10,000 s. With 0 window samples it is the start itself.
 
-A **delivery** is everything a node sends at one contact, oldest first. It ends when the number of results announced in `hello` has arrived, or with the connection. Then the gateway assigns the times, stores the results and acknowledges. All cycles of a delivery use one receive time, that of its last frame. In continuous mode every frame is its own delivery.
+A **delivery** is everything a node sends at one contact, oldest first. On port 5001 every frame is its own delivery. In a session it ends with the **first** of these:
+
+- The number of `0xE7` frames announced in `hello` has arrived in this session. Every frame with a correct CRC counts, also a repeated or refused one. A frame with a wrong CRC does not count.
+- 2 s have passed without a byte. The node waits 5 s, so the `ack` still reaches it.
+- The connection has ended.
+
+Then the gateway assigns the times, stores and acknowledges **what has arrived**. A frame that comes later starts a new delivery of the same session. The receive time of a delivery is that of its last frame.
 
 | Flag bit 0 | Offset 28 | Time stamp | Name in the reader |
 | --- | --- | --- | --- |
 | 1 | UTC, seconds since 1970 | From the frame. The same for every repetition | `node` |
-| 0, field not 0 | The node's own clock since power-on. It runs on in deep sleep | Receive time − (clock of the last cycle of this delivery − clock of this cycle). Only when both have the same boot ID and **neither has UTC** | `clock` |
+| 0, field not 0 | The node's own clock since power-on. It runs on in deep sleep | Receive time of the own clock − (its value − clock of this cycle). Only with the same boot ID | `clock` |
 | Everything else | Nothing usable | Receive time − 1 ms for each later cycle of the delivery, whatever their source | `receipt` |
 
+- **The own clock** and its receive time come from `hello`. It also works when the delivery stays incomplete and when the node has learned UTC in the meantime. Without `hello` the last cycle of the delivery takes its place, and then **neither may have UTC**.
+- When the node sets UTC it keeps the difference to its own clock, so that the own clock goes on without a jump.
 - The own clock works because ESP-IDF keeps the system time on the RTC timer through deep sleep and every reset except power-on, while the high-resolution timer restarts ([system time](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/system/system_time.html)). The default RTC clock source is an RC oscillator that drifts with temperature, so the node should synchronise at every contact.
 - **UTC that lies more than 60 s after the receive time is wrong.** Use `receipt` then.
 - **The 1 ms steps keep the points apart.** InfluxDB overwrites a point with the same series and time stamp. A `receipt` time is only an upper limit. Such a cycle can stand after a younger one that has a better time; within one boot the cycle number gives the order.
@@ -274,9 +288,10 @@ python scripts\cycle_reader.py tests\fixtures\cycle_frames\bearing.bin --points 
 | Function | Use |
 | --- | --- |
 | `decode_payload(payload)` | After `Gsv32FrameParser`, for frames of type `0xE7` |
-| `CycleReader` | Splits the byte stream itself: `feed(data)` and `finish()` at the end of the connection |
-| `CycleTracker` | Duplicates and missing cycles |
-| `delivery_times(records, received_at)` | Time stamp and its source for every cycle of a delivery |
+| `CycleReader` | Splits the byte stream itself: `feed(data)` and `finish()` at the end of the connection. `refused` holds the frames to acknowledge as refused |
+| `refusal(payload, error)` | The same after another parser, when `decode_payload()` raises `FrameError` |
+| `CycleTracker` | Duplicates, and missing cycles as ranges |
+| `delivery_times(records, received_at, clock)` | Time stamp and its source for every cycle of a delivery. `clock` is the own clock from `hello`, if there is one |
 | `points(record, tags, ts, source, payload)` | Points of [section 8](#8-storage-in-can-edge) |
 
 **Test files** in `tests/fixtures/cycle_frames/`, each with the expected JSON. All signals are simulated. The C++ decoder and the Python reader check the same files independently.
@@ -292,6 +307,8 @@ python scripts\cycle_reader.py tests\fixtures\cycle_frames\bearing.bin --points 
 | `future.bin` | 480 | A later node: longer fixed part and entries, a fifth component, unknown codes and three unknown sections |
 | `damaged-crc.bin` | 746 | A damaged frame, then a good one |
 | `split-reads.bin` | 711 | The end of an older frame, then two frames. The tests cut it at many places and byte by byte |
+| `three-bearings.bin` | 603 | Three bearing sections with the numbers 0, 1 and 7 |
+| `refused.bin` | 1822 | Four frames with a correct CRC that every reader must refuse (later layout, repeated bearing number, damaged third section, payload of 47 bytes), then a good one |
 
 In `normal.bin` and the frames made from it, speed and verdict are assigned values, as are the identity, the temperature and the health deviations everywhere.
 
@@ -319,13 +336,15 @@ python tests\test_cycle_reader.py                                  # Python side
 1. The node wakes, measures, computes and then connects to the gateway.
 2. It sends `hello` and its waiting results.
 3. The gateway acknowledges and sends what is waiting for this node, one request at a time.
-4. The gateway sends `done`. The node sleeps. Without `done` it sleeps 5 s after the last message (*assumption*: the gateway must store the results within this time, otherwise they come again).
+4. The gateway sends `done`. The node sleeps. Without `done` it sleeps 5 s after the last message it received or sent (*assumption*: the gateway must store the results within 3 s after the [end of the delivery](#7-loss-duplicates-restarts-and-missing-time), otherwise they come again).
+
+**In continuous mode** the node opens the same session after every shadow cycle, at least once per hour, beside the read-only port 5001. Otherwise a trial of a continuous profile could never get a contact. The gateway drops the results it already has from port 5001 and acknowledges them.
 
 Messages use the same envelope with a second provisional type, `0xE8`, in both directions. The body after the common header is: part number (u8, from 0), number of parts (u8), then a piece of UTF-8 JSON. In the header the sample index is 0 and the uptime is that of the sender. The parts are needed because a reply of the setup protocol can have 8 KB and a payload at most 4096 bytes.
 
 | Message | From | Content |
 | --- | --- | --- |
-| `hello` | node | Protocol version, `deviceId`, boot ID, firmware, `configRev`, profile and version, reference revision, open trial, interval, last failed update, number of waiting results, number of results dropped since the last `ack` |
+| `hello` | node | Protocol version, `deviceId`, boot ID, own clock, firmware, `configRev`, profile and version, reference and candidate with revision and checksum, open trial or how the last one ended, state of the update or why the last one failed, interval, number of waiting results, number of results dropped since the last `ack` |
 | `0xE7` | node | One result per frame |
 | `ack` | gateway | Boot ID and cycle numbers the gateway is finished with, each `stored` or `refused` with a reason. The node deletes both. See below |
 | `time` | gateway | UTC in ms. The node corrects by half the round trip |
@@ -334,12 +353,23 @@ Messages use the same envelope with a second provisional type, `0xE8`, in both d
 | `confirm`, `revert` | gateway | End of a trial |
 | `reference.read`, `reference.approve`, `reference.reject`, `reference.restore` | gateway | [Section 11.4](#114-approval-of-the-healthy-reference) |
 | `learning.start` | gateway | Start learning again, for example after a bearing change |
+| `learning.finish` | gateway | Offer a candidate now, although not all operating states were seen |
 | `update.offer`, `update.cancel` | gateway | [Section 11.5](#115-firmware-update) |
 | `stayAwake` | gateway | Stay connected for up to 10 min, for service |
 | `reply` | node | `requestId`, `ok`, result or error |
 | `done` | gateway | Nothing more is waiting |
 
-**Every frame with a correct CRC gets an `ack`.** The gateway refuses a result that it cannot decode or that is older than its retention, keeps the raw payload where it can, and reports it to a person. Without this rule the node would send the same frame at every contact until its memory is full. `stored` means written to disk, not only held in memory.
+**Every `0xE7` frame with a correct CRC and an identity gets an `ack`:**
+
+| Gateway | `ack` | Node |
+| --- | --- | --- |
+| Result written to disk, now or earlier | `stored` | Deletes the result |
+| Cannot decode it, or it is older than the retention | `refused` with the reason. Before that the gateway archives the raw payload and tells a person | Deletes the result |
+| Cannot write, for example because the disk is full | none | Keeps the result and sends it again |
+| Payload without identity | none | |
+
+- **No result is sent forever.** When a result stays without `ack` in 10 contacts in which the gateway acknowledged another one, the node drops it and counts it in `hello` as dropped. A gateway that acknowledges nothing at all does not trigger this.
+- **A contact** in the following sections is a session in which the node got at least one `ack` (`stored` or `refused`) or `done`.
 
 Every request has a `requestId`, the `deviceId`, an expiry time and `by`, a short ID of the person at the gateway. A repeated `requestId` gets the same reply and changes nothing. The node saves the last 8 executed `requestId`s, so this holds after sleep and power loss too. It checks the expiry only when it has UTC. The gateway always checks it before sending.
 
@@ -348,7 +378,7 @@ Every request has a `requestId`, the `deviceId`, an expiry time and `by`, a shor
 - **Both sides show a certificate** (TLS with client and server certificate). The node trusts only the project's own certificate authority. ESP-TLS supports client certificates ([ESP-TLS](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/protocols/esp_tls.html)).
 - **Certificates must not lock nodes out.** By default ESP-IDF ignores the dates of a certificate (`CONFIG_MBEDTLS_HAVE_TIME_DATE` is off), and a node without UTC could not check them anyway. *Recommended:* leave it so and give the node two trusted authorities, the present and the next one. A new node certificate needs the USB shell, so it is issued for the life of the node. The gateway locks out a single node by its `deviceId`.
 - **The key of the node** is created at production and lies in its factory partition. Flash encryption or the HMAC scheme of NVS encryption has to protect it, otherwise anyone who holds the board can read it.
-- **Port 5001 stays without authentication and read-only.** It accepts no message of this section. In interval mode it is off.
+- **Port 5001 stays without authentication and read-only.** It accepts no message of this section. In interval mode it is off. The authenticated session uses another port, in every mode.
 - **The gateway knows the people, the node knows the gateway.** The gateway checks who may do what and records it. The node records `by` with the change.
 
 | Role | See results | Approve, reject or restore a reference, start learning | Change, confirm or revert a profile, keep awake | Offer or cancel an update | Sign firmware |
@@ -369,38 +399,86 @@ Every request has a `requestId`, the `deviceId`, an expiry time and `by`, a shor
 
 **Trial:**
 
-1. `apply` carries `baseRev` and a trial length, for example 3 contacts. If someone else changed the settings meanwhile, the node answers `staleRevision`.
-2. The node saves the new set beside the old one and uses it from the next cycle.
-3. **`confirm`** comes from the gateway when results with the new `configRev` arrive and look right. It can be automatic for a known profile.
-4. **Without `confirm`** at the end of the last contact of the trial the node returns to the old values. A contact counts when it delivered at least one measured cycle and got its `ack`. A standing machine therefore does not use up the trial.
-5. **Without contact** the node returns 24 h or 6 cycles after the last one, whichever is later. This covers settings that break the connection, and a short outage of the gateway does not undo good settings.
-6. **`revert`** ends the trial at once.
+1. `apply` carries `baseRev` and a number of judged contacts, for example 3. If someone else changed the settings meanwhile, the node answers `staleRevision`.
+2. The node saves the new set, the old set and the counters of the trial, then uses the new set from the next cycle.
+3. Results with the new `configRev` arrive, and the gateway sends **`confirm`** or **`revert`**. Both name the `configRev` of the trial. A `confirm` can be automatic for a known profile. It is allowed at any time of the trial, also while the machine stands.
 
-The trial and its counters are saved, so a power failure does not end or extend it. A rollback is a new `configRev` with the old content, so the number never goes back and always names one content. A request that still waits with the old `baseRev` gets `staleRevision`. The gateway then shows it to a person again and does not adapt it on its own. During a trial the node refuses further changes with `busy`. The two storage slots of `feature/xyz-setup` protect one save against power loss. The trial has to keep the old set in addition.
+**The trial ends with the first of these.** Only `confirm` keeps the new settings:
+
+| Event | Purpose | New settings |
+| --- | --- | --- |
+| `confirm` | Normal end | kept |
+| `revert` | A person or the gateway rejects them | rolled back |
+| The agreed number of **judged contacts** is over without `confirm`. A judged contact has at least one *measured* cycle with the new `configRev` that was acknowledged as `stored` | Results are there and nobody approves them | rolled back |
+| 24 h **without any contact**, at least 6 cycles | The settings broke the connection | rolled back |
+| **14 days** since the start, at least 6 cycles, whatever happened | Upper limit. It also ends a trial in which every cycle is "not measured" | rolled back |
+
+- **A machine that stands still** does not end the trial early. Its contacts are not judged, but they count as contact, so the 24 h start again each time. Only the 14 days go on. When a longer standstill is planned, a person confirms or reverts before it.
+- **A `refused` result counts as contact, not as judged.** The link works, but nobody could look at the result.
+- **Time is counted in started cycles** at the interval of the new settings: 24 h are 144 cycles at 10 min, and 14 days are 2,016. The node saves the count at the start of every cycle, before it uses the new settings. So the limits also hold without UTC, and a node that crashes in every cycle reaches them faster. Every profile must start at least one cycle per hour, also in continuous mode. The node refuses other settings.
+- **The node decides at the end of a session,** so a `confirm` in the same session is in time. It checks the two time limits at the start of a cycle.
+- **A late or repeated `confirm`** gets `noTrial` with the present `configRev`. When this is the number of the trial, the first `confirm` had worked. Otherwise the settings were rolled back: the gateway shows this to a person and does not repeat the `apply` on its own.
+
+**After a rollback** there is a new `configRev` with the old content, so the number never goes back and always names one content. A request that still waits with the old `baseRev` gets `staleRevision`. The gateway then shows it to a person again and does not adapt it on its own.
+
+**During a trial** the node answers `busy` to `apply`, `reference.approve`, `reference.reject`, `reference.restore`, `learning.start`, `learning.finish` and `update.offer`. The same holds for changes over USB, where `confirm` and `revert` work too. The gateway holds such requests back until the trial is over. This is never longer than the 14 days, and `revert` ends it at once.
+
+The two storage slots of `feature/xyz-setup` protect one save against power loss. The trial has to keep the old set in addition.
 
 ### 11.4 Approval of the healthy reference
 
 The node learns what is normal. **It never approves the result itself,** because it could have learned a damaged bearing.
 
-1. When learning has covered the operating states, the node freezes a copy as the candidate, with a revision and a checksum. Learning may go on, but it does not change the candidate.
-2. CAN Edge reads it (`reference.read`): levels per channel and operating state, number of cycles, period, share of rejected cycles, `configRev`.
-3. A machine expert compares it with the history and similar machines and approves or rejects it. `reference.approve` names the revision **and** the checksum. `staleReference` is the answer only when learning was started again or a newer candidate was requested.
-4. The node freezes the reference. From then on the results carry its revision and the deviations from it.
+**A reference belongs to certain settings:** measuring range, window, bands, bearing geometry, pulses per revolution, envelope band and the table of operating states. The node keeps a checksum of them with every reference and candidate, the *settings key*. The interval or the Wi-Fi settings are not part of it.
 
-- **Until then** the health status stays "learning", and no health deviation raises the verdict.
-- **The previous approved reference is kept.** `reference.restore` brings it back.
-- **A new reference is required** after a bearing change (`learning.start`) and after a change of range, bands or geometry. The node then marks the old one as not usable instead of comparing unlike values. A reference belongs to the settings it was learned with: when a trial is rolled back, it is valid again.
+1. When learning has covered the operating states, the node freezes a copy as the **candidate**, with a revision, a checksum and its settings key. Learning stops, and the candidate does not change any more. `hello` announces it. When a machine never reaches some of its operating states, a person ends learning with `learning.finish`. States without data then have no comparison.
+2. CAN Edge reads it (`reference.read`): levels per channel and operating state, number of cycles, period, share of rejected cycles, `configRev`.
+3. A machine expert compares it with the history and similar machines and answers with the revision **and** the checksum:
+   - **`reference.approve`** makes it the reference, but only if its settings key fits the running settings. From then on the results carry its revision and the deviations from it.
+   - **`reference.reject`** deletes it, and learning starts again from zero.
+4. When revision, checksum or settings key do not fit, the node answers `staleReference` and changes nothing. An approval of the reference that is already in use is answered with `ok`.
+
+| Event | Candidate | Reference in use |
+| --- | --- | --- |
+| Nobody answers | Waits without a limit | Stays as it is |
+| `learning.start`, for example after a bearing change | Deleted, learning starts from zero | No longer used. `reference.restore` can bring it back |
+| Trial of settings with another key begins | Kept, but cannot be approved. Learning pauses | Not used: no comparison of unlike values |
+| That trial is rolled back | Valid again, learning goes on | Used again |
+| That trial is confirmed, or the key changes over USB | **Deleted**, learning starts from zero | Kept for a return to the old settings, not used |
+
+- **Without a reference in use** the health status is "learning", and no health deviation raises the verdict. The bearing diagnosis goes on.
+- **The previous approved reference is kept.** `reference.restore` brings it back, also only with a fitting settings key. It does not touch a candidate or running learning.
 
 ### 11.5 Firmware update
 
-1. **Offer.** `update.offer` has version, size, SHA-256 and a path. The node takes the host from its own settings, never from the message.
-2. **Check.** The node accepts only a newer version that fits its 3 MB slot, with enough battery or external power, no open trial and **no waiting results**, because the restart loses those in RTC memory. It checks this and the battery again directly before the restart.
-3. **Download** by HTTPS into the free slot, over several cycles if needed. ESP-IDF can continue a broken download at the last written byte (`ota_resumption`, [HTTPS OTA](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/system/esp_https_ota.html)). Measuring goes on in between.
-4. **Signature.** The image is signed with a key that is not on the gateway. ESP-IDF can check it at every update without hardware Secure Boot (`CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT`). This protects against the network, not against someone who can write the flash. The first firmware on the node must already be signed, and only one key is possible ([signed apps](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/security/secure-boot-v2.html#signed-app-verification-without-hardware-secure-boot)). Hardware Secure Boot is the stronger choice and cannot be undone, so it needs its own decision.
-5. **First start on trial** (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`). The new firmware must recognise the sensor, read the settings, record one window and get one `ack` with `stored`. Then it confirms itself. The machine may stand still, because its cycle is stored too. `refused` does not count: a gateway that cannot read the new frames would lose every later result. **So CAN Edge gets its update before the nodes.** Any reset before the confirmation brings back the old firmware ([app rollback](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/system/ota.html#app-rollback)).
+1. **Offer.** `update.offer` has version, size, SHA-256 and a path. The node takes the host from its own settings, never from the message. It answers at once whether it accepts: version newer than the running one, size fits the 3 MB slot, no open trial. The offer itself is not signed, so this only saves a useless download.
+2. **Download** by HTTPS into the free slot, over several cycles if needed. ESP-IDF can continue a broken download at the last written byte (`ota_resumption`, [HTTPS OTA](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/system/esp_https_ota.html)). Measuring goes on in between.
+3. **Wait for a good moment:** directly after a contact in which every waiting result got its `ack`, because the restart loses those in RTC memory. Also enough battery or external power, and no open trial.
+4. **Check version and signature,** see below, switch to the new slot and restart at once.
+5. **First start on trial** (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`). The new firmware must read the settings, record one window from the sensor, also when the machine stands still, and get one `ack` with `stored`. Then it confirms itself. Any reset before the confirmation brings back the old firmware ([app rollback](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/system/ota.html#app-rollback)).
+
+**The version that counts is the one inside the signed image.** A wrong or hijacked gateway could offer an old, correctly signed firmware under a new version number.
+
+- **Where it stands:** in the application description of the image (`esp_app_desc_t`: `version`, `project_name`, `secure_version`), which the signature covers.
+- **When to check:** `esp_https_ota_get_img_desc()` reads it at the start of the download, *before* the signature is checked. That is good for an early stop only. The check that counts reads the description from the finished slot (`esp_ota_get_partition_description()`). Then `esp_https_ota_finish()` or `esp_ota_set_boot_partition()` verifies the signature over the same flash content and switches the slot.
+- **Rule:** same project name, version of the form `major.minor.patch` and **greater than the running one**, equal to the offered one. Otherwise the node deletes the image and reports why. There is no exception for a request from the gateway. To go back to older code, the release key signs it again under a higher number.
+- **No sleep after the switch.** The bootloader starts the new slot after any reset, and waking from deep sleep is one.
+- **Signature:** the key is not on the gateway. ESP-IDF can check it at every update without hardware Secure Boot (`CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT`). The first firmware on the node must already be signed, and only one key is possible ([signed apps](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/security/secure-boot-v2.html#signed-app-verification-without-hardware-secure-boot)).
+
+**What stays open:**
+
+- **Someone who can write the flash** can install anything, also an old version. Only hardware Secure Boot prevents foreign code. It cannot be undone, so it needs its own decision.
+- **The version rule is a check of the running firmware,** not of the bootloader. The hardware form is anti-rollback (`CONFIG_BOOTLOADER_APP_ANTI_ROLLBACK`): the bootloader refuses images whose `secure_version` is below a counter in the eFuses ([anti-rollback](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/system/ota.html#anti-rollback)). On the ESP32-S3 the counter has 16 steps and never goes back. *Recommended:* decide on it together with Secure Boot, and raise it only for closed security holes.
+- **A gateway can hold back** updates or the `stored` of a new firmware. The node then stays on the version it has, or returns to the one before.
+- **The version number is not set in the project yet.** The build has to take it from the release.
+
+**How an update ends:**
 
 - **No deep sleep before the confirmation.** Waking from deep sleep runs through the bootloader. By default it treats an unconfirmed firmware there like after any other reset and goes back to the old one.
-- **If the gateway is not reachable,** the new firmware tries for 10 min and then goes back. The node reports the failed version in `hello`. The gateway offers the same version again only when a person asks for it, so there is no loop.
+- **The unconfirmed firmware tries for 10 min,** then it goes back. A watchdog covers a firmware that hangs. Until then it answers `busy` to every request that changes something.
+- **`refused` does not count.** A gateway that cannot read the new frames would lose every later result. **So CAN Edge gets its update before the nodes.**
+- **After a failure** the node reports the version and the reason in `hello`. The gateway offers the same version again only when a person asks for it, so there is no loop.
+- **An offer ends** when it is installed, when it fails, with `update.cancel`, with a newer offer, or after 14 days. So a download that never finishes, or a node whose results are never acknowledged, does not wait forever.
 - **The settings must survive the way back.** The new firmware may write a new storage format only after its confirmation.
 
 ### 11.6 Sleep and broken links
@@ -412,9 +490,10 @@ The node learns what is normal. **It never approves the result itself,** because
 | Request expired | The gateway drops it and tells the person |
 | Gateway not reachable | The node keeps the result, sleeps on time and tries again after the next cycle. No extra attempts, they cost battery |
 | Memory for waiting results full | The oldest results are dropped. The gap in the cycle numbers shows it |
+| One frame of a delivery is damaged or missing | The gateway acknowledges the others after 2 s. The node sends the missing one at the next contact |
 | Link breaks before `ack` | The node sends the results again. The gateway drops the known ones |
 | Link breaks after `apply`, before the reply | The gateway repeats the same `requestId` and gets the same reply |
-| Link breaks during a trial | Rules 4 and 5 of [section 11.3](#113-profiles-trial-and-rollback) |
+| Link breaks during a trial | The trial goes on. After 24 h without contact the node returns to the old settings ([section 11.3](#113-profiles-trial-and-rollback)) |
 | Link breaks during a download | It continues at the next contact. The running firmware is not touched |
 | Power fails | Waiting results in RTC memory are lost, saved settings are not |
 

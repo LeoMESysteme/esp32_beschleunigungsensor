@@ -30,14 +30,16 @@ inline constexpr size_t max_frame_bytes = 7 + 24 + fixed_body_bytes + 2 + 2 * (m
                                           max_bearings * bearing_section_bytes(3);
 inline constexpr size_t status_bytes = 45;
 
-// Writes the frame into `buffer`. Returns its size, or 0 if it does not fit.
+// Writes the frame into `buffer`. Returns its size, or 0 if it does not fit or if a reader would
+// have to refuse it: a repeated bearing number, or an axis that is unknown or repeated.
 size_t encode_frame(const Result &result, uint8_t *buffer, size_t capacity);
 
 enum class DecodeError { none, envelope, crc, type, length, layout, section };
 
 // Decodes one complete frame. Skips sections with an unknown ID or version and fields that a
 // later node adds to the fixed part or to a known section. The section list must fill the body
-// exactly. `out` changes only on success.
+// exactly, and every bearing section must be valid and have its own number, also those beyond
+// max_bearings. `out` changes only on success.
 DecodeError decode_frame(const uint8_t *frame, size_t size, Result &out);
 
 // Compact status, big-endian, scaled and saturating. Not available: u8 0xFF, u16 0xFFFF,

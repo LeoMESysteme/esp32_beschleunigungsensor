@@ -350,6 +350,46 @@ Bytes future_frame()
     return f;
 }
 
+// The bearing section of the test frame "bearing" under another number.
+Bytes numbered_section(const Bytes &bearing, uint8_t number)
+{
+    Bytes section(bearing.begin() + static_cast<std::ptrdiff_t>(kSections), bearing.end() - 3);
+    section[cycle::section_header_bytes + 5] = number;
+    return section;
+}
+
+// A frame with a correct CRC and further sections at the end.
+Bytes with_sections(const Bytes &frame, const std::vector<Bytes> &sections, uint8_t cycle_number)
+{
+    Bytes f = frame;
+    for (const Bytes &section : sections) {
+        insert(f, f.size() - 3, section);
+    }
+    f[kBody + 23] = cycle_number;
+    reseal(f);
+    return f;
+}
+
+// Frames with a correct CRC that every reader has to refuse, and a good one after them.
+Bytes refused_frames(const Bytes &normal, const Bytes &bearing)
+{
+    Bytes later_layout = with_sections(normal, {}, 50);
+    later_layout[kBody] = 2;
+    reseal(later_layout);
+    Bytes broken_section = numbered_section(bearing, 2);
+    broken_section[cycle::section_header_bytes + 3] = 9;  // nine axes
+    Bytes no_identity(normal.begin(), normal.begin() + 4 + 47);
+    no_identity.insert(no_identity.end(), {0, 0, frames::suffix});
+    reseal(no_identity);
+
+    Bytes out = later_layout;
+    append(out, with_sections(bearing, {numbered_section(bearing, 0)}, 51));
+    append(out, with_sections(bearing, {numbered_section(bearing, 1), broken_section}, 52));
+    append(out, no_identity);
+    append(out, normal);
+    return out;
+}
+
 struct File {
     const char *name;
     Bytes bytes;
@@ -395,6 +435,9 @@ std::vector<File> simulate()
         {"future", future_frame()},
         {"damaged-crc", damaged},
         {"split-reads", split},
+        {"three-bearings",
+         with_sections(bearing, {numbered_section(bearing, 1), numbered_section(bearing, 7)}, 43)},
+        {"refused", refused_frames(normal, bearing)},
     };
 }
 
@@ -590,7 +633,7 @@ public:
             }
         }
 
-        number("bearings.length", r.bearing_count);
+        number("bearings.length", r.bearing_count + r.extra_bearings);
         for (size_t i = 0; i < r.bearing_count; ++i) {
             bearing("bearings[" + std::to_string(i) + "].", r.bearings[i]);
         }
@@ -753,10 +796,36 @@ bool known(const std::string &path)
 {
     // The C++ reader counts these but does not keep them.
     return path.find(".unknown_sections[") == std::string::npos &&
-           path.find(".lines.code_") == std::string::npos;
+           path.find(".lines.code_") == std::string::npos &&
+           path.find(".bearings[" + std::to_string(cycle::max_bearings) + "]") ==
+               std::string::npos &&
+           (!path.starts_with("refused[") ||
+            (!path.ends_with(".error") && !path.ends_with(".payload")));
 }
 
-void check_file(const std::string &folder, const std::string &name, size_t expected_frames)
+// Node, boot and cycle number stand at the same offsets in every layout.
+void refusal(Flat &out, const std::string &prefix, const Bytes &f)
+{
+    const auto u32 = [&](size_t body_offset) {
+        uint32_t v = 0;
+        for (size_t i = 0; i < 4; ++i) {
+            v = (v << 8) | f[kBody + body_offset + i];
+        }
+        return v;
+    };
+    const bool named = f.size() >= kBody + 24 + 3;
+    char s[9];
+    for (const auto &[key, offset] : {std::pair<const char *, size_t>{"node", 8}, {"boot", 16}}) {
+        if (named) {
+            std::snprintf(s, sizeof s, "%08x", static_cast<unsigned>(u32(offset)));
+        }
+        out[prefix + key] = named ? Value{Value::text, s, 0.0f} : Value{};
+    }
+    out[prefix + "cycle"] = named ? Value{Value::number, std::to_string(u32(20)), 0.0f} : Value{};
+}
+
+void check_file(const std::string &folder, const std::string &name, size_t expected_frames,
+                size_t expected_refused)
 {
     Bytes data;
     Bytes json;
@@ -772,27 +841,32 @@ void check_file(const std::string &folder, const std::string &name, size_t expec
         return;
     }
     const Stream s = split(data);
-    check(s.frames.size() == expected_frames, name + ": number of frames");
     Flat actual;
     const auto number = [&](const char *path, size_t v) {
         actual[path] = {Value::number, std::to_string(v), 0.0f};
     };
-    number("frames.length", s.frames.size());
     number("stream.bytes", data.size());
-    number("stream.cycle_frames", s.frames.size());
     number("stream.other_frames", 0);
-    number("stream.rejected_frames", 0);
     number("stream.bad_frames", s.bad);
     number("stream.discarded_bytes", s.discarded);
-    for (size_t i = 0; i < s.frames.size(); ++i) {
+    size_t good = 0;
+    size_t refused = 0;
+    for (const Bytes &f : s.frames) {
         cycle::Result r;
-        const auto error = decode(s.frames[i], r);
-        check(error == cycle::DecodeError::none, name + ": decode");
-        Flattener(actual, "frames[" + std::to_string(i) + "].").frame(r);
-        if (r.skipped_sections == 0) {
-            check(encode(r) == s.frames[i], name + ": the same bytes after decode and encode");
+        if (decode(f, r) != cycle::DecodeError::none) {
+            refusal(actual, "refused[" + std::to_string(refused++) + "].", f);
+            continue;
+        }
+        Flattener(actual, "frames[" + std::to_string(good++) + "].").frame(r);
+        if (r.skipped_sections == 0 && r.extra_bearings == 0) {
+            check(encode(r) == f, name + ": the same bytes after decode and encode");
         }
     }
+    check(good == expected_frames && refused == expected_refused, name + ": number of frames");
+    number("frames.length", good);
+    number("refused.length", refused);
+    number("stream.cycle_frames", good);
+    number("stream.rejected_frames", refused);
     for (const auto &[path, e] : expected) {
         if (!known(path)) {
             continue;
@@ -1012,15 +1086,34 @@ void test_damaged_sections()
               out.bearing_count == 0,
           "unknown version");
 
-    // Three bearings: the first two are kept, the third is counted.
-    Bytes three = good;
-    const Bytes section(good.begin() + static_cast<std::ptrdiff_t>(kSections), good.end() - 3);
-    insert(three, three.size() - 3, section);
-    insert(three, three.size() - 3, section);
-    reseal(three);
-    check(decode(three, out) == DecodeError::none && out.bearing_count == 2 &&
-              out.skipped_sections == 1,
-          "at most two bearings");
+    // Three bearings: the first two are kept, the third is checked and counted.
+    const auto more = [&](std::vector<Bytes> sections) {
+        return decode(with_sections(good, sections, 1), out);
+    };
+    check(more({numbered_section(good, 1), numbered_section(good, 2)}) == DecodeError::none &&
+              out.bearing_count == 2 && out.extra_bearings == 1 && out.skipped_sections == 0,
+          "at most two bearings are kept");
+    Bytes broken = numbered_section(good, 2);
+    broken[4 + 3] = 4;
+    check(more({numbered_section(good, 1), broken}) == DecodeError::section,
+          "a damaged third section");
+    check(more({numbered_section(good, 0)}) == DecodeError::section, "a repeated bearing number");
+    check(more({numbered_section(good, 1), numbered_section(good, 1)}) == DecodeError::section,
+          "a third section with a repeated number");
+
+    // The encoder does not produce what a reader refuses.
+    r.bearing_count = 2;
+    r.bearings[1] = r.bearings[0];
+    check(encode(r).empty(), "repeated bearing number not encoded");
+    r.bearings[1].number = 1;
+    check(encode(r).size() == 327 + 2 * 148, "two bearings encoded");
+    r.bearings[1].axes[1].axis = r.bearings[1].axes[0].axis;
+    check(encode(r).empty(), "repeated axis not encoded");
+    r.bearings[1].axes[1].axis = 3;
+    check(encode(r).empty(), "unknown axis not encoded");
+    // An empty section is not sent, so its number does not count.
+    r.bearings[1] = cycle::make_bearing(kBearing);
+    check(encode(r) == good, "empty section with the same number");
 }
 
 // What the simulated files must say, independent of the readers.
@@ -1080,6 +1173,7 @@ int main(int argc, char **argv)
     test_limits_and_nan();
     test_damaged_sections();
     test_meaning(folder);
+    check_file(folder, "refused", 1, 4);
     for (const auto &[name, count] : {std::pair<const char *, size_t>{"normal", 1},
                                       {"bearing", 1},
                                       {"bearing-hint", 1},
@@ -1088,8 +1182,9 @@ int main(int argc, char **argv)
                                       {"not-measured", 2},
                                       {"future", 1},
                                       {"damaged-crc", 1},
-                                      {"split-reads", 2}}) {
-        check_file(folder, name, count);
+                                      {"split-reads", 2},
+                                      {"three-bearings", 1}}) {
+        check_file(folder, name, count, 0);
     }
     std::printf("%d checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;

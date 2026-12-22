@@ -220,6 +220,7 @@
       ]
     }
   ],
+  "refused": [],
   "stream": {
     "bytes": 480,
     "cycle_frames": 1,

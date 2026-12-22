@@ -267,6 +267,7 @@
       "unknown_sections": []
     }
   ],
+  "refused": [],
   "stream": {
     "bytes": 531,
     "cycle_frames": 1,

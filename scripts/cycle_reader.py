@@ -20,6 +20,7 @@ As a module:
 
 import argparse
 import base64
+from collections import deque
 from datetime import datetime, timedelta, timezone
 import json
 import math
@@ -63,6 +64,9 @@ BEARING_HEAD = struct.Struct(">6B7H3f")
 BEARING_AXIS = struct.Struct(">4B2H")
 BEARING_LINE = struct.Struct(">4B2f")
 assert (FIXED.size, BEARING_HEAD.size, BEARING_AXIS.size, BEARING_LINE.size) == (236, 32, 8, 12)
+
+
+IDENTITY_END = HEADER.size + 24  # payload bytes up to the end of the cycle number
 
 
 class FrameError(ValueError):
@@ -240,21 +244,40 @@ def decode_payload(payload):
         if length > len(body) - at:
             raise FrameError("section is longer than the payload")
         if (section, version) == (BEARING_ID, BEARING_VERSION):
-            record["bearings"].append(_bearing(body[at:at + length]))
+            bearing = _bearing(body[at:at + length])
+            if any(bearing["number"] == other["number"] for other in record["bearings"]):
+                raise FrameError("repeated bearing number")
+            record["bearings"].append(bearing)
         else:
             record["unknown_sections"].append({"id": section, "version": version, "length": length})
         at += length
     return record
 
 
+def refusal(payload, error):
+    """What a gateway needs to acknowledge a 0xE7 payload as refused and to archive it. The node,
+    boot and cycle number stand at the same place in every layout; a payload that ends before
+    them has none (None)."""
+    node = boot = cycle = None
+    if len(payload) >= IDENTITY_END:
+        node, = struct.unpack_from(">I", payload, HEADER.size + 8)
+        boot, cycle = struct.unpack_from(">II", payload, HEADER.size + 16)
+        node, boot = f"{node:08x}", f"{boot:08x}"
+    return {"error": str(error), "node": node, "boot": boot, "cycle": cycle, "payload": payload}
+
+
 class CycleReader:
-    """Finds cycle frames in a byte stream that arrives in pieces of any size."""
+    """Finds cycle frames in a byte stream that arrives in pieces of any size.
+
+    `refused` collects the frames with a correct CRC that decode_payload() cannot use, see
+    refusal(). Take them out after every feed() and finish(); only the last 100 are kept.
+    """
 
     def __init__(self):
         self._buffer = bytearray()
+        self.refused = deque(maxlen=100)
         self.stream = {"bytes": 0, "cycle_frames": 0, "other_frames": 0, "rejected_frames": 0,
                        "bad_frames": 0, "discarded_bytes": 0}
-        self.last_error = None
 
     def feed(self, data):
         """Adds bytes. Returns the records of all cycle frames that are complete now."""
@@ -303,57 +326,70 @@ class CycleReader:
                     self.stream["cycle_frames"] += 1
                 except FrameError as error:
                     self.stream["rejected_frames"] += 1
-                    self.last_error = str(error)
+                    self.refused.append(refusal(payload, error))
         return records
 
 
 class CycleTracker:
     """Recognises repeated and missing cycles by node, boot and cycle number.
 
+    Per boot it keeps the ranges [first, last] of the numbers seen, so a jump costs no memory.
     `state` holds plain JSON values: save it, so that a restart of the gateway forgets nothing.
     """
 
-    KEEP = 10000  # cycle numbers per boot
+    KEEP = 1000  # ranges per boot
 
     def __init__(self, state=None):
         self.state = state if state is not None else {}
 
     def add(self, record):
         """True for a new cycle, False for a repeated one."""
+        cycle = record["cycle"]
         seen = self.state.setdefault(f"{record['node']}-{record['boot']}", [])
-        if record["cycle"] in seen:
+        after = 0  # index of the first range that starts behind this cycle
+        while after < len(seen) and seen[after][0] <= cycle:
+            after += 1
+        if after and cycle <= seen[after - 1][1]:
             return False
-        seen.append(record["cycle"])
-        seen.sort()
-        del seen[:-self.KEEP]
+        seen.insert(after, [cycle, cycle])
+        for left in (after, after - 1):  # join with the neighbours
+            if 0 <= left < len(seen) - 1 and seen[left][1] + 1 == seen[left + 1][0]:
+                seen[left:left + 2] = [[seen[left][0], seen[left + 1][1]]]
+        if len(seen) > self.KEEP:  # give up the oldest gap
+            seen[:2] = [[seen[0][0], seen[1][1]]]
         return True
 
     def missing(self, node, boot):
-        """Cycle numbers up to the last one seen that never came. A boot starts at 1; for the
-        first boot seen of a node, and after KEEP numbers, counting starts at the first one kept."""
+        """Ranges [first, last] of cycle numbers that never came, up to the last one seen. A boot
+        starts at 1; for the first boot seen of a node, counting starts at its first number."""
         key = f"{node}-{boot}"
         seen = self.state.get(key, [])
-        if not seen:
-            return []
         boots = [name for name in self.state if name.startswith(f"{node}-")]
-        first = 1 if boots[0] != key and len(seen) < self.KEEP else seen[0]
-        return sorted(set(range(first, seen[-1])) - set(seen))
+        gaps = [[left[1] + 1, right[0] - 1] for left, right in zip(seen, seen[1:])]
+        if seen and boots[0] != key and seen[0][0] > 1:
+            gaps.insert(0, [1, seen[0][0] - 1])
+        return gaps
 
 
 AHEAD_S = 60  # a node clock further ahead of the gateway than this is wrong
 
 
-def delivery_times(records, received_at):
+def delivery_times(records, received_at, clock=None):
     """[(UTC time of the last sample of the window, source)] for the records of one delivery, in
     the order they came: everything a node sends at one contact, or one live frame.
 
     node      the node knew UTC: the same result however often and late the frame arrives
-    clock     the node only had its own clock: distance to the last record, measured just before
+    clock     the node only had its own clock: distance to `clock`, the (node, boot, seconds,
+              UTC time of receipt) from the greeting of the node, or without it to the last
+              record, measured just before `received_at`
     receipt   neither: receive time, 1 ms apart so that no point overwrites another
     """
     result = []
+    if clock is None and records:
+        last = records[-1]
+        clock = last["node"], last["boot"], last["time"]["clock_s"], received_at
     for behind, record in zip(range(len(records) - 1, -1, -1), records):
-        time, last = record["time"], records[-1]
+        time = record["time"]
         if time["utc_s"] is not None:
             samples = max(record["window"]["samples"] - 1, 0)  # 0: the start itself
             ts = (datetime.fromtimestamp(time["utc_s"], timezone.utc)
@@ -361,11 +397,10 @@ def delivery_times(records, received_at):
             if ts <= received_at + timedelta(seconds=AHEAD_S):
                 result.append((ts, "node"))
                 continue
-        elif (time["clock_s"] is not None and last["time"]["clock_s"] is not None
-              and (last["node"], last["boot"]) == (record["node"], record["boot"])
-              and last["time"]["clock_s"] >= time["clock_s"]):
-            age = last["time"]["clock_s"] - time["clock_s"]
-            result.append((received_at - timedelta(seconds=age), "clock"))
+        elif (time["clock_s"] is not None and clock[2] is not None
+              and clock[:2] == (record["node"], record["boot"]) and clock[2] >= time["clock_s"]):
+            age = timedelta(seconds=clock[2] - time["clock_s"])
+            result.append((clock[3] - age, "clock"))
             continue
         result.append((received_at - timedelta(milliseconds=behind), "receipt"))
     return result
@@ -458,7 +493,9 @@ def read_all(data, reads=()):
         records += reader.feed(data[at:at + size])
         at += size
     records += reader.finish()
-    return {"frames": records, "stream": reader.stream}, reader.last_error
+    refused = [{**entry, "payload": base64.b64encode(entry["payload"]).decode("ascii")}
+               for entry in reader.refused]
+    return {"frames": records, "refused": refused, "stream": reader.stream}
 
 
 def main(argv=None):
@@ -474,10 +511,10 @@ def main(argv=None):
                 data = file.read()
     except OSError as error:
         parser.exit(1, f"{error}\n")
-    result, last_error = read_all(data)
-    if last_error:
-        print(f"rejected frames: {result['stream']['rejected_frames']}, last: {last_error}",
-              file=sys.stderr)
+    result = read_all(data)
+    if result["refused"]:
+        print(f"refused frames: {result['stream']['rejected_frames']}, last: "
+              f"{result['refused'][-1]['error']}", file=sys.stderr)
     if args.points:
         tracker, frames = CycleTracker(), result["frames"]
         times = delivery_times(frames, datetime.now(timezone.utc))

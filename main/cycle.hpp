@@ -117,7 +117,7 @@ struct BearingAxis {
 };
 
 struct BearingSection {
-    uint8_t number = 0;  // which bearing of the measuring point
+    uint8_t number = 0;  // which bearing of the measuring point, different in every section
     uint16_t method = 0;
     uint16_t rules_revision = bearing_rules_revision;
     uint16_t pulses_per_rev = 0;
@@ -205,6 +205,8 @@ struct Result {
     std::array<BearingSection, max_bearings> bearings{};
     // Decoder only: sections with an unknown ID or version that were skipped.
     uint8_t skipped_sections = 0;
+    // Decoder only: valid bearing sections beyond max_bearings. They are checked, not kept.
+    uint8_t extra_bearings = 0;
 };
 
 // Turns `result` into the report of a cycle without a measurement: no window and every

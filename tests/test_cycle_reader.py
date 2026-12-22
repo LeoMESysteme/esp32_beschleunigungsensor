@@ -21,7 +21,7 @@ import cycle_reader as cr  # noqa: E402
 
 FOLDER = ROOT / "tests/fixtures/cycle_frames"
 NAMES = ("normal", "bearing", "bearing-hint", "rejected", "no-speed", "not-measured", "future",
-         "damaged-crc", "split-reads")
+         "damaged-crc", "split-reads", "three-bearings", "refused")
 NOW = datetime(2026, 12, 22, 20, tzinfo=timezone.utc)
 
 
@@ -30,7 +30,7 @@ def data(name):
 
 
 def records(name):
-    return cr.read_all(data(name))[0]["frames"]
+    return cr.read_all(data(name))["frames"]
 
 
 def payload(name="bearing"):
@@ -48,15 +48,15 @@ class Files(unittest.TestCase):
         for name in NAMES:
             with self.subTest(name):
                 expected = json.loads((FOLDER / f"{name}.json").read_text("utf8"))
-                self.assertEqual(cr.read_all(data(name))[0], expected)
+                self.assertEqual(cr.read_all(data(name)), expected)
 
     def test_any_cut_gives_the_same_records(self):
-        for name in ("split-reads", "damaged-crc", "future"):
+        for name in ("split-reads", "damaged-crc", "future", "refused"):
             content = data(name)
-            expected = cr.read_all(content)[0]
-            self.assertEqual(cr.read_all(content, [1] * len(content))[0], expected)
+            expected = cr.read_all(content)
+            self.assertEqual(cr.read_all(content, [1] * len(content)), expected)
             for cut in range(0, len(content), 7):
-                self.assertEqual(cr.read_all(content, [cut])[0], expected, cut)
+                self.assertEqual(cr.read_all(content, [cut]), expected, cut)
 
     def test_meaning(self):
         x = records("bearing")[0]["bearings"][0]["axes"]["x"]
@@ -99,7 +99,7 @@ class Damage(unittest.TestCase):
         for at in range(len(content)):
             changed = bytearray(content)
             changed[at] ^= 0x5A
-            result = cr.read_all(bytes(changed))[0]
+            result = cr.read_all(bytes(changed))
             self.assertEqual(result["frames"], [], at)
 
     def test_any_payload_raises_only_frame_error(self):
@@ -123,10 +123,34 @@ class Damage(unittest.TestCase):
     def test_other_and_rejected_frames_are_counted(self):
         newer = bytearray(payload("normal"))
         newer[24] = 2
-        result, error = cr.read_all(frame(b"\0" * 30, 0xE4) + frame(bytes(newer)) + data("normal"))
+        result = cr.read_all(frame(b"\0" * 30, 0xE4) + frame(bytes(newer)) + data("normal"))
         self.assertEqual((result["stream"]["other_frames"], result["stream"]["rejected_frames"],
                           result["stream"]["cycle_frames"]), (1, 1, 1))
-        self.assertIn("layout 2", error)
+        self.assertIn("layout 2", result["refused"][0]["error"])
+
+    def test_a_refused_frame_can_be_acknowledged_and_archived(self):
+        reader = cr.CycleReader()
+        self.assertEqual(len(reader.feed(data("refused"))), 1)
+        self.assertEqual([(r["node"], r["boot"], r["cycle"]) for r in reader.refused],
+                         [("1a2b3c4d", "5eed0001", cycle) for cycle in (50, 51, 52)]
+                         + [(None, None, None)])
+        layout, _, _, short = reader.refused
+        self.assertEqual(data("refused")[4:4 + len(layout["payload"])], layout["payload"])
+        self.assertEqual(len(short["payload"]), cr.IDENTITY_END - 1)
+        self.assertEqual(cr.refusal(payload()[:cr.IDENTITY_END], "")["cycle"], 43)
+
+    def test_bearing_numbers_and_later_sections(self):
+        section = payload()[320:]
+        numbered = lambda n: section[:9] + bytes([n]) + section[10:]
+        self.assertEqual([b["number"] for b in records("three-bearings")[0]["bearings"]], [0, 1, 7])
+        with self.assertRaisesRegex(cr.FrameError, "repeated bearing number"):
+            cr.decode_payload(payload() + section)
+        with self.assertRaisesRegex(cr.FrameError, "repeated bearing number"):
+            cr.decode_payload(payload() + numbered(1) + numbered(1))
+        broken = bytearray(numbered(2))
+        broken[7] = 9
+        with self.assertRaises(cr.FrameError):
+            cr.decode_payload(payload() + numbered(1) + broken)
 
     def test_short_numbers_keep_the_32_bits(self):
         for bits in (0x3DCCCCCD, 0x7F7FFFFF, 0x00000001, 0x80000000, 0x4B7FFFFF, 0x3F800001):
@@ -141,13 +165,37 @@ class Storage(unittest.TestCase):
         self.assertTrue(tracker.add(second))
         self.assertTrue(tracker.add(first))  # late
         self.assertFalse(tracker.add(first))
-        self.assertEqual(tracker.missing(first["node"], first["boot"]), [43, 44, 45, 46])
+        self.assertEqual(tracker.missing(first["node"], first["boot"]), [[43, 46]])
         restored = cr.CycleTracker(json.loads(json.dumps(tracker.state)))
         self.assertFalse(restored.add(second))
         # A later boot starts at 1, so its first numbers can be missing too.
         self.assertTrue(restored.add({**first, "boot": "00000002", "cycle": 3}))
-        self.assertEqual(restored.missing(first["node"], "00000002"), [1, 2])
-        self.assertEqual(restored.missing(first["node"], first["boot"]), [43, 44, 45, 46])
+        self.assertEqual(restored.missing(first["node"], "00000002"), [[1, 2]])
+        self.assertEqual(restored.missing(first["node"], first["boot"]), [[43, 46]])
+
+    def test_a_jump_of_the_cycle_number_costs_no_memory(self):
+        record = records("normal")[0]
+        tracker = cr.CycleTracker()
+        for cycle in (1, 0xFFFFFFFF):
+            self.assertTrue(tracker.add({**record, "cycle": cycle}))
+        self.assertEqual(tracker.missing(record["node"], record["boot"]), [[2, 0xFFFFFFFE]])
+
+    def test_ranges_against_a_plain_set(self):
+        record, tracker, seen = records("normal")[0], cr.CycleTracker(), set()
+        for step in range(400):
+            cycle = 1 + step * 7919 % 211 + step // 100
+            self.assertEqual(tracker.add({**record, "cycle": cycle}), cycle not in seen, cycle)
+            seen.add(cycle)
+            gaps = [n for a, b in tracker.missing(record["node"], record["boot"])
+                    for n in range(a, b + 1)]
+            self.assertEqual(gaps, sorted(set(range(min(seen), max(seen))) - seen))
+        # Every second number: the oldest gaps are given up, the list stays short.
+        tracker = cr.CycleTracker()
+        for cycle in range(1, 2 * tracker.KEEP + 101, 2):
+            tracker.add({**record, "cycle": cycle})
+        ranges, = tracker.state.values()
+        self.assertEqual((len(ranges), ranges[0]), (tracker.KEEP, [1, 101]))
+        self.assertFalse(tracker.add({**record, "cycle": 1}))
 
     def test_time(self):
         record = records("normal")[0]
@@ -170,6 +218,15 @@ class Storage(unittest.TestCase):
         self.assertEqual(cr.delivery_times([other, blank, old, new], NOW), [
             (NOW - 3 * ms, "receipt"), (NOW - 2 * ms, "receipt"),
             (NOW - timedelta(seconds=1200), "clock"), (NOW, "clock")])
+        # In a session the node tells its own clock, so a single late cycle gets its time too.
+        told = (old["node"], old["boot"], old["time"]["clock_s"] + 1200, NOW)
+        self.assertEqual(cr.delivery_times([old, record], NOW, told),
+                         [(NOW - timedelta(seconds=1200), "clock"), (expected, "node")])
+        # A frame that comes 4 s late keeps its time, and receipt times of two parts differ.
+        late = NOW + timedelta(seconds=4)
+        self.assertEqual(cr.delivery_times([old], late, told),
+                         [(NOW - timedelta(seconds=1200), "clock")])
+        self.assertEqual(cr.delivery_times([other], late, told), [(late, "receipt")])
         # The clock of the node and UTC are never compared.
         self.assertEqual(cr.delivery_times([old, record], NOW),
                          [(NOW - ms, "receipt"), (expected, "node")])
@@ -201,7 +258,7 @@ class Storage(unittest.TestCase):
 if __name__ == "__main__":
     if "--write" in sys.argv:
         for file_name in NAMES:
-            text = json.dumps(cr.read_all(data(file_name))[0], indent=2, allow_nan=False)
+            text = json.dumps(cr.read_all(data(file_name)), indent=2, allow_nan=False)
             (FOLDER / f"{file_name}.json").write_bytes((text + "\n").encode())
         sys.exit()
     unittest.main()
