@@ -70,17 +70,18 @@
   }
 
   /* --- Light on parts: hover, choice, net --- */
-  function light() {
+  const REST = 150;       // ms the pointer rests on a part before the picture changes; its name shows at once
+  function light(delay = 0) {
     const picked = net ? onNet(net) : chosen ? shapesOf(chosen) : [];
-    show.glow(view, picked, "chosen");
-    const h = over && (over.startsWith("net:") ? onNet(over.slice(4)) : over !== chosen ? shapesOf(over) : []);
-    show.glow(view, h || [], "hover");
+    const h = over && (over.startsWith("net:") ? onNet(over.slice(4)) : over !== chosen ? shapesOf(over) : []) || [];
+    // The part under the pointer joins the chosen one in the same light.
+    show.glow(view, [...new Set([...picked, ...h])], picked.length ? "chosen" : "hover", delay);
     for (const p of pins.children) { p.setAttribute("aria-pressed", p.dataset.id === chosen); p.classList.toggle("lit", p.dataset.id === over); }
   }
   function hover(ref, fromStage) {
     if (ref !== over) {
       over = ref;
-      light();
+      light(REST);
       for (const b of detail.querySelectorAll(".lit")) b.classList.remove("lit");
       if (ref && fromStage) detail.querySelector(`[data-ref="${CSS.escape(ref)}"]`)?.classList.add("lit");
     }

@@ -49,10 +49,11 @@ Two other ways were considered:
 
 ## How it behaves
 
-- **Both themes.** Renders have a transparent background with a shadow. Every SVG figure gets a dark version at build time: the colours are computed, the source files stay as they are. Only the visible version is loaded. A few older photos and KiCad pictures have a light background of their own; they are dimmed in the dark theme.
+- **Loading.** The first paint waits for the scripts and the main picture of a page, so nothing jumps or fades in piece by piece, also after a reload. The bearing turns on from where it was, and an open 3D demonstration stays open.
+- **Both themes.** Renders have a transparent background with a shadow and lie directly on the page. Every SVG figure gets a dark version at build time: the colours are computed, the source files stay as they are. Only the visible version is loaded. A few older photos and KiCad pictures have a light background of their own; they are dimmed in the dark theme.
 - **Live charts.** 42 figures with measured or computed data show the exact values under the pointer, on a tap or with the arrow keys. Pointing at a legend entry fades the other series, a click keeps it. `python site/charts.py [part of a path]` prints what is read from a figure. Drawings, matrices and charts that already print every value stay still.
 - **Zoom.** The board, the copper layers and every enlarged picture use the same control: wheel or two fingers at the pointer, drag, double click, the keys `+`, `-`, `0` and the arrows. The wheel scrolls the page when everything is already in view.
-- **Board overview.** Pointing at a part or at its line in the list brings out both: the part with its pads stays sharp, everything around it becomes soft and a little darker, without a drawn line. The shape comes from the 3D scene. A chosen part or net does the same more strongly. Zooming with the wheel brings up the part next to the pointer. The views (case, top, underside, builds, bare board) fade into each other at the same place of the board.
+- **Board overview.** Pointing at a part or at its line in the list brings out both: the part with its pads stays sharp, everything around it becomes soft and a little darker, without a drawn line. The shape comes from the 3D scene. A chosen part or net does the same more strongly, and a part under the pointer joins it. The picture changes only when the pointer rests for a moment; the name of the part shows at once. Zooming with the wheel brings up the part next to the pointer. The views (case, top, underside, builds, bare board) fade into each other at the same place of the board.
 - **From page to page.** Header, side navigation and board picture stay, the rest fades. Pages behind a link are prepared when the pointer rests on it. This needs a web server; from disk the pages change without a fade.
 - **Previews.** Resting on a link shows title, first sentences and picture of the target, for a part its place on the board.
 - With "reduce motion" in the system settings nothing moves.
@@ -101,13 +102,13 @@ The build replaces names and internal addresses (`REDACT` in `site/config.py`) a
 
 | Measured | Result |
 | --- | --- |
-| Data sent per page, compressed | 130 to 240 kB for most pages, 418 kB (tools), 504 kB (landing page), 816 kB (board with all contact and outline data) |
-| First paint | 0.1 to 0.4 s |
+| Data sent per page, compressed | 130 to 240 kB for most pages, 571 kB (landing page), 715 kB (tools), 867 kB (board with all contact and outline data) |
+| First paint, finished page | 0.1 to 0.4 s, nothing moves afterwards (layout shift 0) |
 | Scrolling the landing page, processor slowed down 4 times | 60 frames per second |
 | Scrolling a docs page with many figures, slowed down 4 times | 56 frames per second |
-| Board: wheel zoom, change of the view, pointing at parts, zoom to a part, slowed down 4 times | 55 to 58 frames per second |
-| Wheel zoom on the copper layers, slowed down 4 times | 59 frames per second |
-| Turning bearing and dragging the interval, slowed down 4 times | 60 frames per second |
+| Board: wheel zoom, change of the view, pointing at parts, zoom to a part, slowed down 4 times | 56 to 59 frames per second |
+| Wheel zoom on the copper layers, slowed down 4 times | 56 frames per second |
+| Turning bearing and dragging the interval, slowed down 4 times | 60 and 51 frames per second |
 | Console errors, also when opened from disk | 0 |
 | Requests to other hosts | 0 |
 

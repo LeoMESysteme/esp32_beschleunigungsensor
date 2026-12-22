@@ -311,7 +311,7 @@ def jpeg_or_png_size(data):
 def image_html(path, alt, page, eager=False, sizes="(min-width: 1100px) 760px, 94vw", cls=""):
     w, h = image_size(path)
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
-    common = f'width="{w}" height="{h}" alt="{esc(alt)}" {load} decoding="async"' + (f' class="{cls}"' if cls else "")
+    common = f'width="{w}" height="{h}" alt="{esc(alt)}" {load} decoding="{"sync" if eager else "async"}"' + (f' class="{cls}"' if cls else "")
     if path.endswith(".svg"):
         return figures.html(path, read(path), alt, (w, h), lambda file: relative(file, page), eager)
     srcset = {k: ", ".join(f"{relative(picture(path, x, k), page)} {min(x, w)}w" for x in WIDTHS) for k in ("avif", "webp")}
@@ -320,7 +320,9 @@ def image_html(path, alt, page, eager=False, sizes="(min-width: 1100px) 760px, 9
             + (f' data-full="{relative(f"renders/{render_name(path)}.avif", page)}"' if render_name(path) else "") + "></picture>")
 
 
-CONVERT = """
+# Width and blur in pixels of the two soft versions of a board picture.
+SOFT = {"soft": (1400, 3.3), "mild": (1800, 1.7)}
+CONVERT = f"BLUR = {dict((k, v[1]) for k, v in SOFT.items())}" + """
 import sys, json
 from PIL import Image, ImageFilter
 from concurrent.futures import ThreadPoolExecutor
@@ -330,8 +332,8 @@ def one(job):
     im = im.convert("RGBA" if "A" in im.mode else "RGB")
     for out, width, kind in jobs:
         if kind in ("soft", "mild"):            # the surroundings of a chosen part; blurred here, a live filter would cost frames
-            small = im.convert("RGBa").resize((width, round(im.height * width / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur({"soft": 1.7, "mild": 1.1}[kind]))
-            small.convert("RGBA").save(out, quality=78, method=5)
+            small = im.convert("RGBa").resize((width, round(im.height * width / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(BLUR[kind]))
+            small.convert("RGBA").save(out, quality=94, method=5)      # they are shown enlarged: no compression blocks
             continue
         small = im if im.width <= width else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
         small.save(out, quality={"avif": 62, "webp": 80}[kind], **({"speed": 6} if kind == "avif" else {"method": 5}))
@@ -354,10 +356,11 @@ def convert_images(paths):
                 if not out.exists() or not stamp.exists() or stamp.read_text() != mark:
                     out.parent.mkdir(parents=True, exist_ok=True)
                     todo.append((str(out), width, kind, stamp, mark))
-        for kind, width in (("soft", WIDTHS[0]), ("mild", WIDTHS[1])) if render_name(path) in BOARD_RENDERS else ():
+        for kind, (width, blur) in SOFT.items() if render_name(path) in BOARD_RENDERS else ():
             out = CACHE / f"renders/{render_name(path)}-{kind}.webp"
-            if not (out.exists() and out.stat().st_mtime > stat.st_mtime):
-                todo.append((str(out), width, kind, out.with_suffix(".webp.stamp"), ""))
+            stamp, mark = out.with_suffix(".webp.stamp"), f"{stat.st_mtime_ns} {stat.st_size} {width} {blur}"
+            if not out.exists() or not stamp.exists() or stamp.read_text() != mark:
+                todo.append((str(out), width, kind, stamp, mark))
         if todo:
             jobs.append((str(source), todo))
     if jobs:
@@ -371,7 +374,7 @@ def convert_images(paths):
     for path in paths:
         if render_name(path):
             copy(HERE / f"renders/{render_name(path)}.avif", f"renders/{render_name(path)}.avif")
-            for kind in ("soft", "mild") if render_name(path) in BOARD_RENDERS else ():
+            for kind in SOFT if render_name(path) in BOARD_RENDERS else ():
                 copy(CACHE / f"renders/{render_name(path)}-{kind}.webp", f"renders/{render_name(path)}-{kind}.webp")
         for width in WIDTHS:
             for kind in ("avif", "webp"):
@@ -453,7 +456,8 @@ STAMPS = {}
 def frame(site, here, title, main, section="", body_class="", scripts=(), drawer=""):
     root = relative("x", here)[:-1]
     bar = "".join(f'<a href="{root}{url}"{" aria-current=true" if key == section else ""}>{label}</a>' for key, url, label in BAR)
-    tags = "".join(f'<script src="{root}{stamp(s)}" defer></script>' for s in dict.fromkeys(("theme/camera.js", "theme/site.js", *scripts)))
+    # The first paint waits for the scripts, so a page never shows half drawn; after a reload the old picture stays until then.
+    tags = "".join(f'<script src="{root}{stamp(s)}" defer blocking="render"></script>' for s in dict.fromkeys(("theme/camera.js", "theme/site.js", *scripts)))
     # Preview pictures of the interactive pages exist for both themes.
     main = re.sub(r'<img src="theme/shots/([\w-]+)\.webp"([^>]*)>', r'<span class="duo"><img class="day" src="theme/shots/\1.webp"\2><img class="night" src="theme/shots/\1.dark.webp"\2></span>', main)
     return fill(site.template, title=esc(title if title == config.TITLE else f"{title} · {config.TITLE}"), root=root, bar=bar, main=main,

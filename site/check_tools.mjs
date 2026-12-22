@@ -142,7 +142,7 @@ test("pages from tools/ keep their markup and scripts", () => {
     for (const name of ["energy-calculator", "firmware-tour", "xyz-live", "diagnosis-demo"]) {
         const old = source(`tools/${name}.html`), now = built(`tools/${name}.html`);
         const body = (t) => t.slice(t.indexOf("</style>", t.lastIndexOf("@scope") > 0 ? t.lastIndexOf("@scope") : 0) + 8);
-        const [a, b] = [level(body(old)), level(body(now).replace(/^[\s\S]*?<\/script>\s*<script src="[^"]*theme\/site\.js[^"]*" defer><\/script>/, "").replace(/ data-root="[^"]*">\s*<div class="site-chrome">[\s\S]*?<\/dialog>\s*<\/div>/, ">"))];
+        const [a, b] = [level(body(old)), level(body(now).replace(/^[\s\S]*?<\/script>\s*<script src="[^"]*theme\/site\.js[^"]*" defer blocking="render"><\/script>/, "").replace("<i id=\"drawn\" hidden></i>\n", "").replace(/ data-root="[^"]*">\s*<div class="site-chrome">[\s\S]*?<\/dialog>\s*<\/div>/, ">"))];
         const at = [...a].findIndex((c, i) => c !== b[i]);
         assert.ok(at < 0 && a.length === b.length, `${name} differs: ${JSON.stringify(a.slice(at - 60, at + 60))} / ${JSON.stringify(b.slice(at - 60, at + 60))}`);
         assert.ok(now.includes('<header class="bar">') && now.includes(" · Vibration sensor node</title>"), name);

@@ -17,7 +17,7 @@
   --hair: light-dark(#d9dde0, #30373c);
   --alert: light-dark(#b3261e, #ff8f84);
   --alert-fill: light-dark(#fbf0ef, #2c1a19);
-  --render: light-dark(#e4e6e8, #1c2125);
+  --render: var(--paper);
   --bar: 52px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -242,6 +242,8 @@ dialog::backdrop { transition: background-color .2s, overlay .2s allow-discrete,
   .ready details::details-content { transition: height .26s var(--ease), opacity .2s, content-visibility .26s allow-discrete; }
   details[open]::details-content { height: auto; opacity: 1; }
 }
+/* A page appears finished: nothing fades into its first state. Pictures that are still loading may. */
+:root.js:not(.ready) :not(.layer, .layer *), :root.js:not(.ready) :not(.layer, .layer *)::before, :root.js:not(.ready) :not(.layer, .layer *)::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* Pictures of the board with labels and part outlines: landing page and board overview */
@@ -257,10 +259,10 @@ dialog::backdrop { transition: background-color .2s, overlay .2s allow-discrete,
 .hit { fill: transparent; stroke: transparent; stroke-width: calc(7px / var(--z)); pointer-events: all; cursor: pointer; }
 /* Blurred surroundings of the parts in focus, drawn in stage.js. The box carries the colours: ground and shade. */
 .lights { position: absolute; inset: 0; background: var(--render); background-clip: text; color: light-dark(rgb(11 15 18 / .15), rgb(11 15 18 / .4)); pointer-events: none; }
-.light { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .42s cubic-bezier(.4, 0, .2, 1); will-change: opacity; }
+.lights { isolation: isolate; }
+.light { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity .44s cubic-bezier(.4, 0, .2, 1); will-change: opacity; }
 .light.on { opacity: 1; }
-.light.hover.on { opacity: .72; }
-.light.chosen { transition-duration: .5s; }
+.light.hover.on { opacity: .8; }
 .leaders { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; transition: opacity .2s; pointer-events: none; }
 .leaders path { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .leaders path.under { stroke: var(--render); stroke-width: 4; opacity: .85; }
@@ -597,8 +599,9 @@ select { width: 100%; padding: 7px 9px; font: 15px var(--text); color: var(--ink
 .still .strong { fill: var(--ink); font-weight: 600; }
 .still { cursor: default; }
 .near b { font-family: var(--din); }
-.demo-frame { max-width: 1240px; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
-.demo-frame iframe { display: block; width: 100%; height: 1180px; border: 0; background: var(--paper); }
+.demo-frame { position: relative; max-width: 1240px; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; transition: height .4s var(--ease); }
+.demo-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--paper); opacity: 0; transition: opacity .3s; }
+.demo-frame.live iframe { opacity: 1; }
 .demo-frame button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--render); }
 .demo-frame img { display: block; width: 100%; height: auto; }
 .demo-frame button .plain { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); padding: 10px 20px; font-size: 18px; background: var(--ink); color: var(--paper); border-color: var(--ink); white-space: nowrap; }

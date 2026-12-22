@@ -4,7 +4,7 @@
 
    const show = BoardStage(scene, root)
    show.layer(name)               element of a view, made on the first call
-   show.glow(name, refs, kind)    everything around the parts becomes soft and darker, a little for "hover", more for "chosen"; [] ends it
+   show.glow(name, refs, kind, delay)   everything around the parts becomes soft and darker, a little for "hover", more for "chosen"; [] ends it
    show.sharpen(name, cam)        lays the full picture over it when the camera needs more pixels than the picture has */
 window.BoardStage = (scene, root = "") => {
   const layers = new Map(), NS = "http://www.w3.org/2000/svg", W = 16000, H = 10000;
@@ -61,11 +61,11 @@ window.BoardStage = (scene, root = "") => {
 
   /* A light is one finished picture: blurred copies of the render with a hole around the parts. It is drawn once, so zooming
      and fading only move and mix textures. */
-  const CW = 1400, CH = 875, spare = document.createElement("canvas"), pictures = new Map(), last = new Map();
+  const CW = 2000, CH = 1250, spare = document.createElement("canvas"), pictures = new Map(), free = [];
   spare.width = CW; spare.height = CH;
   const blurred = (file) => {
     if (!pictures.has(file)) pictures.set(file, Promise.all(["mild", "soft"].map(async (k) => { const i = new Image(); i.src = `${root}renders/${file}-${k}.webp`; await i.decode();
-      return createImageBitmap(i, { resizeWidth: CW, resizeHeight: CH, resizeQuality: "high" }).catch(() => i); })));    // decoded ahead, not at the first highlight
+      return createImageBitmap(i).catch(() => i); })));    // decoded ahead, not at the first highlight
     return pictures.get(file);
   };
   function draw(canvas, view, refs, kind, [mild, soft], ground, dim) {
@@ -73,7 +73,7 @@ window.BoardStage = (scene, root = "") => {
     const sheet = (target, image, falls, shade) => {
       const c = target.getContext("2d");
       c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
-      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingQuality = "high";
       c.fillStyle = ground; c.fillRect(0, 0, CW, CH);
       c.drawImage(image, 0, 0, CW, CH);
       if (shade) { c.globalAlpha = kind === "hover" ? .6 : 1; c.fillStyle = dim; c.fillRect(0, 0, CW, CH); }
@@ -88,30 +88,39 @@ window.BoardStage = (scene, root = "") => {
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over";
     c.drawImage(spare, 0, 0);
   }
-  /* A new light fades in over the old one, which fades out. */
-  show.glow = async (name, refs, kind) => {
+  /* There is one light at a time. The new picture comes up exactly as fast as the old one goes (site.css adds the two), so
+     nothing lies double in between. A delay holds the change back until the pointer rests on a part. */
+  let want = "", timer = 0, last = null;
+  const drop = (g) => { g.dataset.off = 1; g.classList.remove("on"); setTimeout(() => { g.remove(); if (free.length < 2) free.push(g); }, 480); };
+  show.glow = (name, refs, kind, delay = 0) => {
     const layer = layers.get(name), view = BOARD.views[name];
-    if (!layer || !view) return;
-    const box = layer.querySelector(".lights"), found = refs.filter((r) => view.shapes[r]), key = found.join(" ");
-    last.set(kind, [name, refs]);
-    const old = [...box.children].filter((g) => g.dataset.kind === kind && !g.dataset.off);
-    if (old.some((g) => g.dataset.key === key)) return;
-    for (const g of old) { g.dataset.off = 1; g.classList.remove("on"); setTimeout(() => g.remove(), 520); }
-    if (!found.length) return;
-    const g = document.createElement("canvas");
-    g.width = CW; g.height = CH; g.dataset.kind = kind; g.dataset.key = key; g.className = "light " + kind;
-    box.append(g);
-    // Not before the sharp picture is there: the hole must never show an empty place.
-    try {
-      const [images] = await Promise.all([blurred(view.file), layer.querySelector("picture img").decode()]);
-      if (g.dataset.off) return;
-      const look = getComputedStyle(box);
-      draw(g, view, found, kind, images, look.backgroundColor, look.color);
-      g.getBoundingClientRect();
-      g.classList.add("on");
-    } catch (e) { g.remove(); }
+    clearTimeout(timer);
+    if (!layer || !view) { want = ""; return; }
+    const found = refs.filter((r) => view.shapes[r]), key = found.length ? [name, kind, ...found].join(" ") : name;
+    if (delay) { timer = setTimeout(() => light(layer, view, found, kind, key), delay); return; }
+    light(layer, view, found, kind, key);
   };
-  const repaint = () => { for (const g of scene.querySelectorAll(".light")) { g.dataset.off = 1; g.remove(); } for (const [kind, [name, refs]] of last) show.glow(name, refs, kind); };
+  async function light(layer, view, found, kind, key) {
+    const box = layer.querySelector(".lights"), old = [...box.children].filter((g) => !g.dataset.off);
+    want = key; last = [layer, view, found, kind, key];
+    if (old.some((g) => g.dataset.key === key)) return;
+    if (!found.length) return old.forEach(drop);
+    // Not before the sharp picture is there: the hole must never show an empty place.
+    let images;
+    try { [images] = await Promise.all([blurred(view.file), layer.querySelector("picture img").decode()]); } catch (e) { return; }
+    if (want !== key) return;
+    const g = free.pop() || document.createElement("canvas"), look = getComputedStyle(box);
+    if (g.width !== CW) { g.width = CW; g.height = CH; }
+    delete g.dataset.off;
+    g.dataset.key = key; g.className = "light " + kind;
+    draw(g, view, found, kind, images, look.backgroundColor, look.color);
+    const before = [...box.children].filter((o) => !o.dataset.off);
+    box.append(g);
+    g.getBoundingClientRect();
+    g.classList.add("on");
+    before.forEach(drop);
+  }
+  const repaint = () => { for (const g of scene.querySelectorAll(".light")) { g.dataset.off = 1; g.remove(); } if (last) light(...last); };
   new MutationObserver(repaint).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
 

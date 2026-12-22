@@ -11,7 +11,9 @@
   };
   const TURNS = 5, SECONDS = 4.5;               // length of the trace in shaft revolutions, seconds per revolution
   const g = { balls: 9, ball_mm: 8, pitch_mm: 40, angle_deg: 0 };
-  let which = "BPFO", rpm = 1500, phase = 0.35, running = !still.matches, o = D.orders(g), marks = [];
+  // After a reload the bearing turns on from where it was.
+  const kept = { get: (k) => { try { return performance.getEntriesByType("navigation")[0]?.type === "reload" ? +sessionStorage[k] || 0 : 0; } catch (e) { return 0; } }, set: (k, v) => { try { sessionStorage[k] = v; } catch (e) { /* private window */ } } };
+  let which = "BPFO", rpm = 1500, phase = kept.get("phase") || 0.35, running = !still.matches, o = D.orders(g), marks = [];
   const hits = () => which === "BSF" ? 2 * o.BSF : o[which];
 
   const polar = (r, a) => [r * Math.sin(a * 2 * Math.PI), -r * Math.cos(a * 2 * Math.PI)];
@@ -160,13 +162,24 @@
   new ResizeObserver(() => { if ($("trace").clientWidth !== wide) { wide = $("trace").clientWidth; drawTrace(); drawOrders(); pose(); } }).observe($("trace"));
   show(); all(); start();
 
-  // The 3D demonstration is a page of its own (350 KB); it loads only on request.
-  $("demo-start").onclick = () => {
+  // The 3D demonstration is a page of its own (350 KB); it loads only on request, and again after a reload when it was open.
+  const demo = $("demo"), begin = $("demo-start");
+  addEventListener("pagehide", () => kept.set("phase", phase));
+  function open(height) {
     const frame = document.createElement("iframe");
     frame.src = "tools/diagnosis-demo.html?embed=1&lang=en";
     frame.title = "Bearing diagnosis demonstration with generated data";
-    addEventListener("message", (e) => { if (e.source === frame.contentWindow && e.data?.type === "diagnosis-demo:height") frame.style.height = `${Math.min(4000, +e.data.height || 1180)}px`; });
-    $("demo").replaceChildren(frame);
-    frame.focus();
-  };
+    demo.style.height = `${height || demo.offsetHeight}px`;
+    addEventListener("message", (e) => {
+      if (e.source !== frame.contentWindow || e.data?.type !== "diagnosis-demo:height") return;
+      const h = Math.min(4000, +e.data.height || 1180) + 2;
+      demo.style.height = `${h}px`;
+      kept.set("demo", h);
+    });
+    frame.onload = () => { demo.classList.add("live"); setTimeout(() => begin.remove(), 320); };
+    demo.append(frame);
+    return frame;
+  }
+  begin.onclick = () => open().focus();
+  if (kept.get("demo")) open(kept.get("demo")); else kept.set("demo", 0);
 })();

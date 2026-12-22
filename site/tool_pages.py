@@ -188,6 +188,7 @@ a:hover { text-decoration-color: var(--ink); }
 EXTRA = {
     "tools/firmware-tour.html": "@media (max-width: 980px) { body { padding-bottom: 68px; } }",
     "tools/diagnosis-demo.html": ".masthead h1 { font-weight: 300; }\n"
+                                 ".gl { background: var(--sheet); }\n"       # the bearing stands on the page itself
                                  "@media (min-width: 981px) { body:not(.embed) .sheet[data-mode=\"expert\"] { min-height: 960px; } }",
 }
 
@@ -260,7 +261,7 @@ def wrap(site, path, here, text, frame, stamp, relative):
     root = relative("x", here)[:-1]
     bar = re.search(r'<a class="skip".*?</a>\s*<header class="bar">.*?</header>', whole, re.S)[0]
     drawer = re.search(r'<dialog class="drawer".*?</dialog>', whole, re.S)[0]
-    script = re.search(r'<script src="[^"]*theme/site\.js[^"]*" defer></script>', whole)[0]
+    script = re.search(r'<script src="[^"]*theme/site\.js[^"]*" defer[^>]*></script>', whole)[0]
     style = re.search(r"<style>(.*?)</style>", text, re.S)
     rest = text[style.end():]
     canvas = "getContext" in rest
@@ -281,7 +282,10 @@ def wrap(site, path, here, text, frame, stamp, relative):
     head = re.sub(r"<title>.*?</title>", lambda _: title, text[:style.start()], flags=re.S)
     icon = f'<link rel="icon" href="{root}theme/icon.svg" type="image/svg+xml">'
     head = re.sub(r'<link rel="icon"[^>]*>\s*', "", head)
-    return (f'{head}{icon}\n<link rel="stylesheet" href="{root}{stamp("theme/chrome.css")}">\n<style>{tool_style(path, style[1], root)}</style>\n'
+    # The first paint waits for the end of the page, where the scripts of the tool have run.
+    rest = rest.replace("</body>", '<i id="drawn" hidden></i>\n</body>')
+    head += '<link rel="expect" href="#drawn" blocking="render">\n'
+    return (f'{head}{icon}\n<link rel="stylesheet" href="{root}{stamp("theme/chrome.css")}">\n<style>{tool_style(path, style[1], root)}\n:root:not(.ready) :is(*, *::before, *::after) {{ transition: none !important; }}</style>\n'
             f'<script>{EARLY % json.dumps(colours, separators=(",", ":"))}</script>\n{script}{rest}')
 
 

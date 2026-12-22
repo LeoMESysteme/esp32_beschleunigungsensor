@@ -18,6 +18,8 @@
 
   // Groups that are open from the start do not unfold.
   addEventListener("load", () => setTimeout(() => root.classList.add("ready"), 300));
+  // Nor does anything else play its entrance on a page that has just been opened.
+  document.addEventListener("DOMContentLoaded", () => { for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); });
 
   const closeOutside = (d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   $("menu").onclick = () => $("drawer").showModal();

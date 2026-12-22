@@ -16,7 +16,7 @@ ITEMS = [
 def render(here, doc):
     rows = []
     for url, shot, name, text, page, label in ITEMS:
-        rows.append(f'<li><a class="shot" href="{url}" tabindex="-1" aria-hidden="true"><img src="theme/shots/{shot}.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></a>'
+        rows.append(f'<li><a class="shot" href="{url}" tabindex="-1" aria-hidden="true"><img src="theme/shots/{shot}.webp" width="800" height="500" alt="" decoding="sync"></a>'
                     f'<div><h2><a href="{url}">{html.escape(name)}</a></h2><p>{html.escape(text)}</p><p><a href="{doc(page)}">{html.escape(label)}</a></p></div></li>')
     return ('<main id="main" class="tools"><header class="page-head"><div><h1>Tools</h1><p>Interactive pages that run in the browser without a '
             'connection to the internet.</p></div></header><ul class="tool-list">' + "".join(rows) + "</ul></main>")
