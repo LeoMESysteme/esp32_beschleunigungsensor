@@ -7,7 +7,10 @@ The model follows the recording: a recording with baseline v2 band groups (STATU
 docs/firmware/baseline-v2-design.md) is replayed through the v2 band model, which also compares
 every window's band, thresholds and verdict bits with the group the device sent. It takes k, q,
 floors, mode, learning time and horizon from the band header. Older recordings use the v1
-minute-median model and the options below.
+minute-median model and the options below. With impact rule B on (header bit 7,
+docs/firmware/impact-rule-firmware.md) the model also computes the impact and body lines, the
+runs above the body trigger and sustained-rise events. The frames do not carry its setting z:
+pass --impact when the node ran with another value than 4.
 
 The check assumes that the baseline was reset right before the recording (shell:
 `baseline reset`, then open the data port) and that the remaining trigger settings match the
@@ -21,6 +24,7 @@ import argparse
 from collections import deque
 from dataclasses import dataclass, field
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -30,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from scripts import capture_xyz, window_stats  # noqa: E402
-from scripts.learned_set import HybridLearnedSet, RING_WINDOWS  # noqa: E402
+from scripts.learned_set import HOUR_WINDOWS, HybridLearnedSet, RING_WINDOWS  # noqa: E402
 
 F32 = np.float32
 AXES = ("x", "y", "z")
@@ -47,6 +51,7 @@ WINDOW = window_stats.WINDOW_SAMPLES
 RATE = window_stats.OUTPUT_RATE_HZ
 FLAG_FAST, FLAG_MAX, FLAG_SESSION = 1, 2, 4
 FLAG_DROP = 64
+FLAG_SUSTAINED = 128
 RHYTHM_FLAGS = 8 | 16 | 32
 # Thresholds may differ in the last bits: the ESP32-S3 can fuse multiply and add.
 THRESHOLD_RTOL = 1e-6
@@ -67,6 +72,7 @@ class Settings:
     fixed: bool = False
     horizon_s: int = 3600
     quantile: float = 0.99
+    impact_z: float = 0.0  # margin of impact rule B, 0 = stage A alone
 
 
 def median32(values):
@@ -147,7 +153,7 @@ class Baseline:
                 best, best_score, best_drop = channel, score, bool(fall)
         return best, best_drop
 
-    def quiet(self, values):
+    def quiet(self, values, held=None):
         """Every value is back between the drop end and the end threshold."""
         return bool(((values <= self.off) & (values >= self.drop_off)).all())
 
@@ -155,7 +161,7 @@ class Baseline:
     def begin_window(self, number, in_event):
         pass
 
-    def judge(self, values, device_verdicts):
+    def judge(self, values, device_verdicts, device_runs=None):
         return None
 
     def learn_window(self, values, number):
@@ -175,15 +181,71 @@ VERDICT_ABOVE, VERDICT_BELOW, VERDICT_OUTSIDE, VERDICT_LEARNED, VERDICT_IGNORED 
 BAND_RTOL = 1e-6
 
 
-def quantile32(ordered, q):
+def quantile64(ordered, q):
     """numpy `linear` quantile as main/monitor.cpp computes it: float32 values, double weights."""
-    position = (len(ordered) - 1) * float(F32(q))
+    position = (len(ordered) - 1) * q
     lower = int(position)
     below = float(ordered[lower])
     fraction = position - lower
     if fraction <= 0.0 or lower + 1 >= len(ordered):
         return F32(below)
     return F32(below + fraction * (float(ordered[lower + 1]) - below))
+
+
+def quantile32(ordered, q):
+    """Quantile at a level that the firmware holds in float32."""
+    return quantile64(ordered, float(F32(q)))
+
+
+# ---- Impact rule B ------------------------------------------------------------------------
+# The numbers and steps of main/impact_rule.cpp and Snapshot::stats in main/monitor_learned_set.cpp.
+IMPACT_GATE = F32(6.0)
+IMPACT_MIN_MEMBERS = 8
+IMPACT_Z = 4.0  # firmware default
+IMPACT_END_SHARE = 0.75
+RUN_MARGIN = 2
+RUN_LIMIT = 255
+MEMBERS_LIMIT = 65535  # the frame field saturates
+
+
+def impact_cluster(values, center, spread, q):
+    """Cluster statistics (members, A, B, C, body hi) of a learned set, or None without one."""
+    split = F32(center + F32(IMPACT_GATE * spread))
+    ordered = np.sort(np.asarray(values, F32))
+    count = len(ordered)
+    members = count - int(np.searchsorted(ordered, split, side="right"))
+    q = float(F32(q))
+    if members < IMPACT_MIN_MEMBERS or members < (1.0 - q) * count or not split > 0:
+        return None
+    share = members / count
+    return (members, *(quantile64(ordered, level) for level in (
+        1.0 - share / 2, 1.0 - 0.1587 * share, 1.0 - 0.02275 * share, q * (1.0 - share))))
+
+
+def impact_lines(center, spread, stage_on, stage_off, k, floor, z, feature, cluster):
+    """Trigger, end, body trigger and body end of one channel. Feature 0 is RMS."""
+    if not z > 0 or cluster is None:
+        return stage_on, stage_off, stage_on, stage_off
+    members, a, b, c, body_hi = cluster
+    energy = feature == 0  # an impact adds its energy to the background
+    base = float(center) * float(center) if energy else 0.0
+
+    def f(x):
+        return float(x) * float(x) - base if energy else float(x)
+
+    def inverse(y):
+        return F32(math.sqrt(base + y) if energy else y)
+
+    part = f(a)
+    if not (part > 0 and f(b) > 0 and f(c) > 0):
+        return stage_on, stage_off, stage_on, stage_off
+    sigma = max(math.log(f(b) / part), math.log(f(c) / part) / 2)
+    z = float(F32(z))
+    reach = z * (1.0 + (z * z + 1.0) / members) * sigma
+    return (max(stage_on, inverse(part * math.exp(reach))),
+            max(stage_off, inverse(part * math.exp(IMPACT_END_SHARE * reach))),
+            max(F32(body_hi + F32(k * spread)), floor),
+            max(F32(body_hi + F32(F32(F32(0.5) * k) * spread)), F32(OFF_FLOOR_RATIO * floor)))
 
 
 def band_stats(values, q):
@@ -221,6 +283,14 @@ class Band:
         self.drop_on = np.full(CHANNELS, -np.inf, F32)
         self.drop_off = np.full(CHANNELS, -np.inf, F32)
         self.verdicts = np.zeros(CHANNELS, np.uint8)
+        # Rule B. Without an active cluster (None) the body lines equal the ordinary ones.
+        self.clusters = [None] * CHANNELS
+        self.body_on = np.full(CHANNELS, np.inf, F32)
+        self.body_off = np.full(CHANNELS, np.inf, F32)
+        self.runs = np.zeros(CHANNELS, int)  # windows in a row above the body trigger
+        self.longest = np.zeros(CHANNELS, int)  # longest such run that ended outside an event
+        self.ended = np.zeros(CHANNELS, int)  # runs that ended with the judged window
+        self.sent_lines = None  # rule B lines of a restored band, see restore()
 
     # The EVENT frame fields of the v1 model.
     @property
@@ -240,6 +310,15 @@ class Band:
         for c, device in enumerate(group["channels"]):
             for name in ("center", "spread", "lo", "hi"):
                 getattr(self, name)[c] = F32(device[name])
+        if self.settings.impact_z > 0:
+            # The frames carry the lines and the size of the cluster, not its quantiles. The
+            # lines therefore come from the device until the first band learned here.
+            self.sent_lines = [tuple(F32(device[name]) for name in
+                                     ("on", "off", "body_on", "body_off"))
+                               for device in group["channels"]]
+            self.clusters = [(device["members"],) if device["members"] else None
+                             for device in group["channels"]]
+            self.longest = np.array([device["longest"] for device in group["channels"]])
         self.valid = True
         self.restored = True
         self.basis = self.target()
@@ -261,12 +340,16 @@ class Band:
         for c in range(CHANNELS):
             floor = F32(s.floor[c % len(FEATURES)])
             if not self.valid or not np.isfinite(self.center[c]):
-                self.on[c] = self.off[c] = np.inf
+                self.on[c] = self.off[c] = self.body_on[c] = self.body_off[c] = np.inf
                 self.drop_on[c] = self.drop_off[c] = -np.inf
                 continue
             margin = F32(k * self.spread[c])
-            self.on[c] = max(F32(self.hi[c] + margin), floor)
-            self.off[c] = max(F32(self.hi[c] + F32(F32(0.5) * margin)), F32(OFF_FLOOR_RATIO * floor))
+            stage_on = max(F32(self.hi[c] + margin), floor)
+            stage_off = max(F32(self.hi[c] + F32(F32(0.5) * margin)), F32(OFF_FLOOR_RATIO * floor))
+            self.on[c], self.off[c], self.body_on[c], self.body_off[c] = (
+                self.sent_lines[c] if self.sent_lines else
+                impact_lines(self.center[c], self.spread[c], stage_on, stage_off, k, floor,
+                             s.impact_z, c % len(FEATURES), self.clusters[c]))
             if s.drop and floor > 0 and self.center[c] >= floor:
                 self.drop_on[c] = F32(self.lo[c] - margin)
                 self.drop_off[c] = F32(self.lo[c] - F32(F32(0.5) * margin))
@@ -279,23 +362,30 @@ class Band:
             return
         limit = self.horizon()
         stats = []
+        clusters = []
         size = RING_WINDOWS
         for ring in self.rings:
             count = min(len(ring), limit)
             values = ring.values(count) if self.hybrid else list(ring)[len(ring) - count:]
             stats.append(band_stats(values, self.settings.quantile))
+            clusters.append(impact_cluster(values, *stats[-1][:2], self.settings.quantile)
+                            if self.settings.impact_z > 0 and len(values) else None)
             size = min(size, count)
         self.job = {"apply_at": number + APPLY_DELAY, "basis": self.learned, "stats": stats,
-                    "size": size}
+                    "clusters": clusters, "size": size}
         self.since_request = 0
 
     def begin_window(self, number, in_event):
         """Takes a due band unless an event holds the thresholds, as `window()` does."""
+        rescan = False
         if (not in_event and self.job is not None and number >= self.job["apply_at"]
                 and self.restored and self.job["basis"] < self.target()):
             self.job = None  # a restored band stays until a full new learning time replaces it
         if not in_event and self.job is not None and number >= self.job["apply_at"]:
+            rescan = self.settings.impact_z > 0 and not self.ready()
             self.restored = False
+            self.sent_lines = None
+            self.clusters = self.job["clusters"]
             for c, (center, spread, lo, hi) in enumerate(self.job["stats"]):
                 self.center[c], self.spread[c], self.lo[c], self.hi[c] = center, spread, lo, hi
             self.valid = True
@@ -305,11 +395,57 @@ class Band:
             self.dirty = True
         if self.dirty and not in_event:
             self.update_thresholds()
+        if rescan:
+            self.rescan_runs()
 
-    def judge(self, values, device_verdicts):
+    def rescan_runs(self):
+        """While learning, the longest run comes from the learned values of the last hour. With
+        more values than that, a run found earlier is not shortened."""
+        for c, ring in enumerate(self.rings):
+            if self.hybrid:
+                seen, recent = ring.seen, ring.values(min(ring.seen, HOUR_WINDOWS))
+            else:
+                seen, recent = len(ring), np.array(list(ring)[-HOUR_WINDOWS:], F32)
+            run = longest = 0
+            for above in recent > self.body_on[c]:
+                run = min(run + 1, RUN_LIMIT) if above else 0
+                longest = max(longest, run)
+            self.longest[c] = max(longest, self.longest[c]) if seen > HOUR_WINDOWS else longest
+
+    def advance_runs(self, values, device_runs):
+        """Counts the window in the runs above the body trigger, armed or not. Returns the
+        number of decisions within BAND_RTOL of the line, which follow the device."""
+        ambiguous = 0
+        self.ended[:] = 0
+        if not self.valid:
+            return ambiguous
+        for c, value in enumerate(values):
+            above = bool(value > self.body_on[c])
+            if (device_runs is not None and np.isfinite(value) and np.isfinite(self.body_on[c])
+                    and close(value, self.body_on[c], BAND_RTOL)):
+                above = device_runs[c] > 0
+                ambiguous += 1
+            if above:
+                self.runs[c] = min(self.runs[c] + 1, RUN_LIMIT)
+            else:
+                self.ended[c], self.runs[c] = self.runs[c], 0
+        return ambiguous
+
+    def sustained(self):
+        """Channel of a sustained rise, the one furthest beyond its longest learned run, or None."""
+        best = None
+        for c in range(CHANNELS):
+            limit = self.longest[c] + RUN_MARGIN
+            if self.clusters[c] is None or limit >= RUN_LIMIT or self.runs[c] < limit:
+                continue
+            if best is None or self.runs[c] - self.longest[c] > self.runs[best] - self.longest[best]:
+                best = c
+        return best
+
+    def judge(self, values, device_verdicts, device_runs=None):
         """Verdict bits of a window. A value within BAND_RTOL of a threshold takes the device's
         bit, so a last-bit difference does not desynchronise the learned sets."""
-        ambiguous = 0
+        ambiguous = self.advance_runs(values, device_runs) if self.settings.impact_z > 0 else 0
         armed = self.ready()
         for c, value in enumerate(values):
             if not np.isfinite(value):
@@ -336,6 +472,8 @@ class Band:
         armed = self.ready()
         if armed and self.settings.fixed:
             return
+        if self.valid:  # a run that ended outside an event is learned
+            self.longest = np.maximum(self.longest, self.ended)
         learned_any = False
         for c, value in enumerate(values):
             if not self.verdicts[c] & (VERDICT_IGNORED | VERDICT_OUTSIDE):
@@ -365,22 +503,39 @@ class Band:
                 best, best_score, best_drop = c, score, bool(fall)
         return best, best_drop
 
-    def quiet(self, values):
-        return bool(((values <= self.off) & (values >= self.drop_off)).all())
+    def quiet(self, values, held=None):
+        """`held` is the channel of a sustained rise. It ends at its body end line."""
+        off = self.off
+        if held is not None:
+            off = off.copy()
+            off[held] = self.body_off[held]
+        return bool(((values <= off) & (values >= self.drop_off)).all())
 
     def check_band(self, group, values):
         """Compares the device's band group of this window with the model."""
         if group is None:
             raise CheckError("Window without a band group")
-        names = ("center", "spread", "lo", "hi", "on", "off", "drop_on", "drop_off")
+        impact = self.settings.impact_z > 0
+        names = ("center", "spread", "lo", "hi", "on", "off", "drop_on", "drop_off",
+                 *(("body_on", "body_off") if impact else ()))
         for c, device in enumerate(group["channels"]):
             for name in names:
                 model, value = float(getattr(self, name)[c]), float(device[name])
                 same = (np.isnan(model) and np.isnan(value)) or model == value or (
                     np.isfinite(model) and close(value, model, BAND_RTOL))
                 if not same:
+                    hint = (f" with impact z {self.settings.impact_z:g}, see --impact"
+                            if impact and self.clusters[c] is not None else "")
                     raise CheckError(f"Window {group['index']} channel {c} {name}: device {value!r}, "
-                                     f"reference {model!r}")
+                                     f"reference {model!r}{hint}")
+            if impact:
+                cluster = self.clusters[c]
+                expected = {"members": min(cluster[0], MEMBERS_LIMIT) if cluster else 0,
+                            "run": int(self.runs[c]), "longest": int(self.longest[c])}
+                for name, model in expected.items():
+                    if device[name] != model:
+                        raise CheckError(f"Window {group['index']} channel {c} {name}: device "
+                                         f"{device[name]}, reference {model}")
             if device["verdict"] != int(self.verdicts[c]):
                 raise CheckError(f"Window {group['index']} channel {c} verdict: device "
                                  f"{device['verdict']}, reference {int(self.verdicts[c])}")
@@ -448,7 +603,8 @@ def replay(windows, resampled, events, settings, bands=None):
     quiet_min = quiet_max = 0  # quiet windows in a row, with chunk peaks rounded up or down
     means = None
     last_raw_end = 0
-    checked = {"window_triggers": 0, "fast_triggers": 0, "ends": 0, "band_groups": 0}
+    checked = {"window_triggers": 0, "sustained_rises": 0, "fast_triggers": 0, "ends": 0,
+               "band_groups": 0}
     ambiguous = 0
     peak_channels = [axis * len(FEATURES) + 1 for axis in range(len(AXES))]
 
@@ -459,7 +615,8 @@ def replay(windows, resampled, events, settings, bands=None):
         channel = active["axis"] * len(FEATURES) + active["feature"]
         if (device["axis"], device["feature"]) != (active["axis"], active["feature"]):
             raise CheckError(f"Event {device['id']}: end channel differs from the start")
-        check_frame(device, model, channel, "drop_off" if active["flags"] & FLAG_DROP else "off")
+        check_frame(device, model, channel, "drop_off" if active["flags"] & FLAG_DROP
+                    else "body_off" if active["flags"] & FLAG_SUSTAINED else "off")
         if device["raw_end"] != end or device["raw_first"] != active["raw_first"]:
             raise CheckError(f"Event {device['id']}: raw range does not match")
         last_raw_end = end
@@ -512,7 +669,9 @@ def replay(windows, resampled, events, settings, bands=None):
         group = groups.get(index)
         model.begin_window(number, active is not None)
         device_verdicts = [c["verdict"] for c in group["channels"]] if group else None
-        ambiguous += model.judge(values, device_verdicts) or 0
+        device_runs = ([c["run"] for c in group["channels"]] if group and group.get("impact")
+                       else None)
+        ambiguous += model.judge(values, device_verdicts, device_runs) or 0
 
         def compare():
             if bands:
@@ -520,7 +679,9 @@ def replay(windows, resampled, events, settings, bands=None):
                 checked["band_groups"] += 1
 
         if active:
-            stats_quiet = model.quiet(values)
+            held = (active["axis"] * len(FEATURES) + active["feature"]
+                    if active["flags"] & FLAG_SUSTAINED else None)
+            stats_quiet = model.quiet(values, held)
             quiet_min = quiet_min + 1 if stats_quiet and not loud_max else 0
             quiet_max = quiet_max + 1 if stats_quiet and not loud_min else 0
             length = end - active["index"]
@@ -542,19 +703,26 @@ def replay(windows, resampled, events, settings, bands=None):
             continue
 
         channel, drop = model.strongest(values) if model.ready() else (None, False)
+        sustained = False
+        if channel is None and bands and settings.impact_z > 0 and model.ready():
+            channel = model.sustained()
+            sustained = channel is not None
         device = by_start.get(index)
         if channel is not None:
             if not device or device["flags"] & FLAG_FAST:
                 raise CheckError(f"Missed window trigger at {index}, channel {channel}")
             if device["axis"] * len(FEATURES) + device["feature"] != channel or \
                     not close(device["value"], values[channel]) or \
-                    bool(device["flags"] & FLAG_DROP) != drop:
+                    bool(device["flags"] & FLAG_DROP) != drop or \
+                    bool(device["flags"] & FLAG_SUSTAINED) != sustained:
                 raise CheckError(f"Event {device['id']}: wrong channel, direction or value")
-            check_frame(device, model, channel, "drop_on" if drop else "on")
+            check_frame(device, model, channel,
+                        "drop_on" if drop else "body_on" if sustained else "on")
             if device["raw_first"] != expected_raw_first(index, settings, last_raw_end):
                 raise CheckError(f"Event {device['id']}: raw starts at {device['raw_first']}, "
                                  f"expected {expected_raw_first(index, settings, last_raw_end)}")
             checked["window_triggers"] += 1
+            checked["sustained_rises"] += sustained
             active, quiet_min, quiet_max = device, 0, 0
         else:
             if device and not device["flags"] & FLAG_FAST:
@@ -608,6 +776,9 @@ def check(path, settings):
         "baseline": {f"{AXES[c // 3]}_{FEATURES[c % 3]}": {
             "median": float(model.median[c]), "mad": float(model.mad[c]),
             "trigger": float(model.on[c]),
+            **({"body_trigger": float(model.body_on[c]),
+                "cluster": model.clusters[c][0] if model.clusters[c] else 0,
+                "longest_run": int(model.longest[c])} if bands and settings.impact_z > 0 else {}),
             "drop_trigger": float(model.drop_on[c]) if np.isfinite(model.drop_on[c]) else None}
             for c in range(CHANNELS)},
     }
@@ -617,7 +788,8 @@ def band_settings(header, settings):
     """Settings of a v2 recording: the band header carries all band settings."""
     return Settings(True, header["k"], tuple(header["floor"]), header["learn_windows"],
                     settings.pre_s, settings.post_s, settings.max_s, header["drop"],
-                    header["fixed"], header["horizon_windows"], header["quantile"])
+                    header["fixed"], header["horizon_windows"], header["quantile"],
+                    (settings.impact_z or IMPACT_Z) if header.get("impact") else 0.0)
 
 
 def check_event_raw(session, resampled, starts, ends, scale=window_stats.M_S2_PER_COUNT):
@@ -667,9 +839,14 @@ def main():
     verify.add_argument("--max", type=int, default=defaults.max_s)
     verify.add_argument("--no-drop", action="store_true",
                         help="the device ran with trigger drop off")
+    verify.add_argument("--impact", type=float, default=IMPACT_Z, metavar="Z",
+                        help="z of impact rule B on the device (shell: trigger impact), "
+                             "used when the recording reports the rule; default %(default)g")
     args = parser.parse_args()
+    if not 2 <= args.impact <= 8:
+        parser.error("--impact must be 2 to 8")
     settings = Settings(True, args.k, tuple(args.floor), args.learn, args.pre, args.post, args.max,
-                        not args.no_drop)
+                        not args.no_drop, impact_z=args.impact)
     try:
         result = check(args.input, settings)
     except (ValueError, OSError, capture_xyz.CaptureError) as error:

@@ -854,7 +854,7 @@ const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
 const EVENT_HZ = 10000;
 const EVENT_START = 1, EVENT_END = 2;
 const EVENT_FAST = 1, EVENT_MAX_LENGTH = 2, EVENT_SESSION_END = 4;
-const EVENT_EXTRA = 8, EVENT_MISSING = 16, EVENT_STRENGTH = 32, EVENT_DROP = 64;
+const EVENT_EXTRA = 8, EVENT_MISSING = 16, EVENT_STRENGTH = 32, EVENT_DROP = 64, EVENT_SUSTAINED = 128;
 const EVENT_RHYTHM = EVENT_EXTRA | EVENT_MISSING | EVENT_STRENGTH;
 const EVENT_HISTORY_LIMIT = 100;  // event log rows; raw samples are limited by EVENT_SAMPLE_BUDGET
 const EVENT_SAMPLE_BUDGET = 612 * EVENT_HZ;  // 600 s clip, pre-trigger and framing slack
@@ -862,12 +862,15 @@ const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
 // Non-final STATUS once per window: the baseline and trigger settings behind the threshold band.
 const STATUS_FINAL = 1, STATUS_BASELINE = 2, BASELINE_BODY = 101, BASELINE_RHYTHM = 1, BASELINE_DROP = 2;
 const STATUS_BAND_HEADER = 4, STATUS_BAND_CHANNEL = 8, BAND_HEADER_BODY = 48, BAND_CHANNEL_BODY = 60;
-const BAND_HOLDING = 1, BAND_FIXED = 2, BAND_DROP = 8, BAND_RHYTHM = 16, BAND_RESTORED = 32, BAND_HYBRID = 64, BAND_CHANNELS = 9;
+const BAND_HOLDING = 1, BAND_FIXED = 2, BAND_DROP = 8, BAND_RHYTHM = 16, BAND_RESTORED = 32, BAND_HYBRID = 64, BAND_IMPACT = 128, BAND_CHANNELS = 9;
 const BAND_ABOVE = 1, BAND_BELOW = 2, BAND_OUTSIDE_END = 4, BAND_LEARNED = 8, BAND_IGNORED = 32;
 const MIN_LEARN_WINDOWS = 30;
 const PHASE_OFF = 0, PHASE_LEARNING = 1, PHASE_ARMED = 2, PHASE_EVENT = 3;
 const SIGMA_PER_MAD = 1.4826, OFF_FLOOR_RATIO = 0.8, MIN_MINUTES = 2;
 const DROP_ON_RATIO = 0.5, DROP_OFF_RATIO = 0.75;
+// Impact rule B (impact_rule.hpp): a sustained rise lasts this much longer than any learned run.
+// The counters stop at the limit, and the test is off when no longer run can be counted.
+const RUN_MARGIN = 2, RUN_LIMIT = 255;
 // Windows of statistics and baseline frames kept for the trend: one hour plus slack.
 const TREND_HISTORY = 3605;
 /* @shared frame-parser */
@@ -1141,7 +1144,7 @@ function onBandHeader(b, p, index) {
   d.bandGroup = {
     v2: true, index, phase: b[p + 1], state, holding: !!(state & BAND_HOLDING), fixed: !!(state & BAND_FIXED),
     drop: !!(state & BAND_DROP), rhythm: !!(state & BAND_RHYTHM),
-    restored: !!(state & BAND_RESTORED), hybrid: !!(state & BAND_HYBRID),
+    restored: !!(state & BAND_RESTORED), hybrid: !!(state & BAND_HYBRID), impact: !!(state & BAND_IMPACT),
     learned: view.getUint32(4), learnS: view.getUint32(8), horizon: view.getUint32(12), size: view.getUint32(16),
     k: view.getFloat32(20), q: view.getFloat32(24), floor: [0, 1, 2].map((f) => view.getFloat32(28 + 4 * f)),
     adoptions: view.getUint32(40), referenceAge: view.getUint32(44),
@@ -1160,6 +1163,12 @@ function onBandChannel(b, p, index) {
     median: view.getFloat32(20), spread: view.getFloat32(24),
     lo: view.getFloat32(28), hi: view.getFloat32(32),
   };
+  // Impact rule B. Without the rule these bytes are reserved, without a cluster the body lines
+  // equal the trigger and the end.
+  if (band.impact) Object.assign(band.channels[c], {
+    bodyOn: view.getFloat32(48), bodyOff: view.getFloat32(52),
+    members: view.getUint16(56), run: b[p + 58], longest: b[p + 59],
+  });
   if (++band.received === BAND_CHANNELS) {
     d.bandGroup = null;
     d.groupsComplete++;
@@ -1329,6 +1338,9 @@ function describeEvent(e) {
   const fast = e.flags & EVENT_FAST ? " · 100 ms trigger" : "";
   const extra = reasons.length ? ` · ${reasons.join(" · ")}` : "";
   const drop = e.flags & EVENT_DROP;
+  if (e.flags & EVENT_SUSTAINED) {
+    return `#${e.id} ${AXIS_NAMES[e.axis]} ${FEATURE_NAMES[e.feature]} sustained rise at ${e.value.toFixed(3)}${unit} (baseline ${e.median.toFixed(3)}${unit}, longer above the body trigger ${e.threshold.toFixed(3)}${unit} than ever learned)${extra}`;
+  }
   return `#${e.id} ${AXIS_NAMES[e.axis]} ${FEATURE_NAMES[e.feature]} ${drop ? "dropped to " : ""}${e.value.toFixed(3)}${unit} (baseline ${e.median.toFixed(3)}${unit}, ${drop ? "drop trigger below" : "trigger at"} ${e.threshold.toFixed(3)}${unit})${fast}${extra}`;
 }
 
@@ -3400,6 +3412,15 @@ function stageRule(band, channel) {
     const ends = Number.isFinite(c.dropOff) ? `between ${fmt(c.dropOff)} and ${fmt(c.off)}` : `below ${fmt(c.off)}`;
     const cycle = S.source?.kind === "sim" && bandArmed(band) ? S.source.base.channels[channel].fit : null;
     const range = cycle ? `expected range at this point in the <b>${Math.round(1 / cycle.frequency)} s learned cycle</b>` : "learned normal range";
+    // Rule B: with a learned cluster of impact windows the margin does not follow from k.
+    if (c.members) {
+      const rise = c.longest + RUN_MARGIN < RUN_LIMIT
+        ? `, or after ${c.longest + RUN_MARGIN} windows in a row above the <b>body trigger ${fmt(c.bodyOn)}</b> (now ${c.run}, longest learned ${c.longest}; such an event ends below the body end ${fmt(c.bodyOff)})` : "";
+      return `${lead}<b>Recurring impacts are learned</b>, ${fmtInt(c.members)} of ${fmtInt(band.size)} windows. `
+        + `An event starts above the <b>trigger ${fmt(c.on)}</b>, which lies above these impacts${rise}${drop}. `
+        + `It ends when all channels return inside their end lines, here ${ends}. `
+        + `The learned range is <b>${fmt(c.lo)} to ${fmt(c.hi)}</b>.`;
+    }
     return `${lead}An event starts above the <b>trigger ${fmt(c.on)}</b>${drop}. `
       + `It ends when all channels return inside their end lines, here ${ends}. `
       + `The ${range} is <b>${fmt(c.lo)} to ${fmt(c.hi)}</b>, from ${band.size} one-second windows. `
@@ -3567,7 +3588,7 @@ function eventSpans(ctx, x, rate, top, bottom, right, leftEdge = -Infinity) {
       // Near the right edge the label goes left of the line so it stays readable. A fast-path
       // start (100 ms chunk) carries a small bolt at its exact sub-second position.
       const fast = !!(event.flags & EVENT_FAST);
-      const text = `#${event.id}${event.flags & EVENT_DROP ? " drop" : ""}${fast ? " · 100 ms" : ""}`;
+      const text = `#${event.id}${event.flags & EVENT_DROP ? " drop" : event.flags & EVENT_SUSTAINED ? " rise" : ""}${fast ? " · 100 ms" : ""}`;
       ctx.font = FONT_B; ctx.fillStyle = BAD; ctx.textBaseline = "top";
       const width = ctx.measureText(text).width + (fast ? 10 : 0), left = x0 + width + 6 > right;
       // An event that started left of the plot is labelled at the left edge while it is in view.
@@ -3760,6 +3781,8 @@ function drawStage() {
       { text: "Normal high", v: cur.hi, color: INK_3 },
       { text: "Normal low", v: cur.lo, color: INK_3 },
     );
+    const sent = d.band.channels[channel];
+    if (sent?.members) labels.push({ text: "Body trigger", v: sent.bodyOn, color: armed ? WARN : INK_3 });
   }
   if (last) labels.push({ text: "Now", v: last.v, color: "#15191e", bold: true });
   // A trigger outside the frame is named at the edge, with an arrow. The other lines just leave.
@@ -4135,7 +4158,7 @@ const SUB_DOT = '<span class="sub"> · </span>';
 // Rows by topic. A row that is not listed here would not show, so add new labels to a group.
 const ROW_GROUPS = {
   det: [["State", "Phase", "Holding"], ["Learning", "Learning mode", "Band", "Learned", "Set size", "Late updates"],
-    ["Trigger rule", "k", "Quantile", "Floors", "Drop triggers", "Rhythm"]],
+    ["Trigger rule", "k", "Quantile", "Floors", "Drop triggers", "Impact rule", "Rhythm"]],
   node: [["Operation", "Sensor", "Profile", "Preset", "Output", "Wi-Fi", "Events"],
     ["Health", "Core 1", "DSP load", "Internal RAM", "PSRAM", "Ring buffer", "Errors"], ["Recording and storage", "Raw clip", "Store"]],
 };
@@ -4181,6 +4204,12 @@ function healthSummary(list, have) {
 const shellSource = () => (shell.port && shell.at ? shell.port.kind === "sim" ? "simulated" : "shell" : null);
 const progRule = (share) => `<span class="prog" aria-hidden="true"><i style="transform:scaleX(${Math.max(0, Math.min(1, share)).toFixed(3)})"></i></span>`;
 
+// Rule B in words: whether it is on and which channels have learned recurring impacts.
+function impactText(band) {
+  if (!band.impact) return "off";
+  const found = band.channels.flatMap((ch, c) => (ch.members ? [`${AXIS_NAMES[Math.floor(c / 3)]} ${FEATURE_NAMES[c % 3]}`] : []));
+  return found.length ? `on, impacts learned on ${found.length === BAND_CHANNELS ? "all channels" : found.join(", ")}` : "on, no recurring impacts learned";
+}
 function renderDetector(force) {
   const d = S.dev, band = d.band, v = shell.values, sh = shellSource(), rows = [];
   const lamp = (p) => `<i class="lamp" data-phase="${p}"></i>${p}`;
@@ -4199,6 +4228,7 @@ function renderDetector(force) {
     if (band.v2) defsRow(rows, "Quantile", band.q.toFixed(3), s); else dash("Quantile", s);
     defsRow(rows, "Floors", `RMS ${band.floor[0].toFixed(3)} m/s²<span class="sub"> · </span>peak ${band.floor[1].toFixed(3)} m/s²<span class="sub"> · </span>kurtosis ${band.floor[2].toFixed(1)}`, s);
     defsRow(rows, "Drop triggers", band.drop ? "on" : "off", s);
+    if (band.v2) defsRow(rows, "Impact rule", impactText(band), s);
     defsRow(rows, "Rhythm", band.rhythm ? "on" : "off", s);
     if (band.v2) defsRow(rows, "Holding", band.holding ? "yes, thresholds held during the event" : "no", s); else dash("Holding", s);
   } else if (sh && v.phase) {
@@ -4395,6 +4425,7 @@ const HELP = {
   Quantile: ["Edge of the normal range. With 0.99 the range covers the learned values from the 1 % to the 99 % point."],
   Floors: ["Lowest possible trigger per feature. It keeps a very quiet machine from triggering on tiny changes."],
   "Drop triggers": ["Whether a value that falls too low also starts an event, for example when the machine stops."],
+  "Impact rule": ["For machines with recurring impacts. If the learned windows hold a cluster of impacts, the trigger moves above it, and a second line watches the windows between the impacts.", "A <b>sustained rise</b> is an event that starts when the signal stays above that second line longer than ever learned."],
   Rhythm: ["Optional mode for a regular impact such as a press stroke. It reports extra and missing impacts and unusual strength."],
 
   Sensor: ["State of the IIS3DWB and the ID it answers with.", "Expected ID: 0x7B. It proves that the wiring works."],
@@ -4609,6 +4640,10 @@ function windowHtml({ index, channel }, pinned) {
   if (ch) {
     h += row("Trigger", fmt(ch.on)) + row("End", fmt(ch.off));
     if (Number.isFinite(ch.dropOn)) h += row("Drop trigger", fmt(ch.dropOn)) + row("Drop end", fmt(ch.dropOff));
+    if (ch.members) {
+      h += row("Body trigger", fmt(ch.bodyOn)) + row("Body end", fmt(ch.bodyOff));
+      h += row("Above body trigger", `${ch.run} in a row, longest learned ${ch.longest}`);
+    }
     const level = ch.verdict & (BAND_ABOVE | BAND_BELOW) ? " bad" : ch.verdict & BAND_OUTSIDE_END ? " warn" : "";
     h += `<p class="verdict${level}">${verdictWords(ch.verdict, band).replace(/^./, (s) => s.toUpperCase())}</p>`;
   } else h += '<p class="verdict">No band for this window</p>';
@@ -4761,6 +4796,7 @@ let evLogKey = "";
 const BOLT_SVG = '<svg viewBox="0 0 7 11" fill="currentColor" aria-hidden="true"><path d="M4.5 0 0 6.2h3L2 11l5-6.4H4L6 0z"/></svg>';
 function eventReason(e) {
   if (e.flags & EVENT_RHYTHM) return `Rhythm: ${rhythmReasons(e.flags).map((r) => r.replace(/^Impact strength out of range$/, "strength").replace(/ impact$/, "").toLowerCase()).join(", ")}`;
+  if (e.flags & EVENT_SUSTAINED) return "Sustained rise";
   return e.flags & EVENT_DROP ? "Below drop trigger" : "Above trigger";
 }
 // The quiet time before the end: the shell's post setting, else read from the band verdicts
@@ -4775,6 +4811,11 @@ function eventPost(e) {
     if (!band) continue;
     seen = true;
     if (band.channels.some((ch) => ch && ch.verdict & (BAND_ABOVE | BAND_BELOW | BAND_OUTSIDE_END))) loud = i + ws;
+    // A sustained rise ends at the body end line of its channel, which the verdicts do not cover.
+    if (e.flags & EVENT_SUSTAINED) {
+      const value = d.statsByIndex.get(i)?.axes[e.axis][TREND_FEATURES[e.feature].stat];
+      if (value > band.channels[e.axis * 3 + e.feature]?.bodyOff) loud = i + ws;
+    }
   }
   if (!seen) return null;
   if (loud === null) loud = Math.floor(e.index / ws) * ws + ws;
@@ -5153,6 +5194,7 @@ function drawEvent(now) {
     // A peak trigger is one value per window (or 100 ms chunk): mark the threshold around the
     // window mean on the triggering axis, without drawing anything the device did not send.
     if (axis === event.axis && event.feature === 1 && !(event.flags & (EVENT_RHYTHM | EVENT_DROP)) && event.threshold > 0) {
+      const line = event.flags & EVENT_SUSTAINED ? "body trigger" : "trigger";
       const ws = Math.round(S.dev.windowS * event.rate) || event.rate;
       const st = S.dev.statsByIndex.get(Math.floor(event.index / ws) * ws);
       const meanG = st && Number.isFinite(st.axes[axis][0]) ? st.axes[axis][0] / 9.80665 : center;
@@ -5167,7 +5209,7 @@ function drawEvent(now) {
       }
       ctx.setLineDash([]);
       if (labelY !== null) {
-        const text = `trigger ±${event.threshold.toFixed(3)} m/s² (peak, per window)`;
+        const text = `${line} ±${event.threshold.toFixed(3)} m/s² (peak, per window)`;
         ctx.font = FONT; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
         ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineJoin = "round";
         ctx.strokeText(text, left + p.pw - 4, labelY - 2);

@@ -445,7 +445,7 @@ const CAPTURE_STATES = {
   idle: "Idle", starting: "Starting", recording: "Recording", finished: "Finishing", unavailable: "Not possible",
 };
 const TRIGGER_REASONS = {
-  above: "above", below: "below", rhythmMissing: "Expected impact missing", rhythmExtra: "Additional impact", rhythmStrength: "Impact strength changed",
+  above: "above", below: "below", sustained: "sustained above", rhythmMissing: "Expected impact missing", rhythmExtra: "Additional impact", rhythmStrength: "Impact strength changed",
 };
 const FEATURES = { rms: "RMS", peak: "peak", kurtosis: "kurtosis" };
 

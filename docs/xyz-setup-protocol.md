@@ -153,7 +153,7 @@ Every reply starts with the same members:
 - `preview`: `null`, or the preview as in the reply to `preview.start`.
 - `errors`, `losses`: counters of the current or last capture. `eventFrames` counts since boot. `preview` counts windows and event frames a preview did not get because it fell behind, `previewStalls` previews that ended because they took nothing for 5 s, both since boot.
 - `learning`: `phase`, learned windows, `bandSource` (`learned` or `restored` after a restart) and `rhythm`. The phase belongs to the window at `measuredAtUs`. After a capture starts, it still shows the previous capture until the first window is complete.
-- `trigger`: the last event start since boot, also after the event has ended. `reason` is `above`, `below`, `rhythmMissing`, `rhythmExtra` or `rhythmStrength`. Rhythm alarms have no axis, feature or threshold.
+- `trigger`: the last event start since boot, also after the event has ended. `reason` is `above`, `below`, `sustained` (a sustained rise of [impact rule B](firmware/impact-rule-firmware.md); `threshold` is then the body trigger), `rhythmMissing`, `rhythmExtra` or `rhythmStrength`. Rhythm alarms have no axis, feature or threshold.
 - `window`: RMS, peak and kurtosis of the last complete 1 s window for X, Y and Z. Kurtosis is `null` without variance.
 
 RMS and peak are in m/s².

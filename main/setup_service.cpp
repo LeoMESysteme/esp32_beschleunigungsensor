@@ -1056,6 +1056,7 @@ private:
                            : rhythm & monitor::flag_rhythm_extra    ? "rhythmExtra"
                            : rhythm & monitor::flag_rhythm_strength ? "rhythmStrength"
                            : event.flags & monitor::flag_drop       ? "below"
+                           : event.flags & monitor::flag_sustained  ? "sustained"
                                                                     : "above");
         out_.put("axis", channel ? Value(AXES[event.axis]) : Value());
         out_.put("feature", channel ? Value(FEATURES[event.feature]) : Value());

@@ -83,6 +83,49 @@ test("monitoring accepts device measurements without a continuous RAW stream", (
   assert.equal(view.S.dev.eventRaw, 1);
 });
 
+test("decodes impact rule B and names a sustained rise", () => {
+  function band(state) {
+    const { view, feed } = openSession("monitoring");
+    const stats = Buffer.alloc(84), header = Buffer.alloc(48);
+    stats.writeUInt32BE(10000);
+    header.set([4, 3, state, 1]);
+    feed(0xe2, 0, stats);
+    feed(0xe4, 0, header);
+    for (let c = 0; c < 9; c++) {
+      const body = Buffer.alloc(60);
+      body.set([8, c, 4, 255]);
+      // main/frame_builder.cpp, band_channel(): body trigger, body end, cluster, run, longest.
+      body.writeFloatBE(0.75, 48);
+      body.writeFloatBE(0.5, 52);
+      body.writeUInt16BE(c === 1 ? 1200 : 0, 56);
+      body.set([5, 3], 58);
+      feed(0xe4, 0, body);
+    }
+    return { view, feed };
+  }
+  const { view, feed } = band(128 | 8);
+  assert.equal(view.S.dev.band.impact, true);
+  const { bodyOn, bodyOff, members, run, longest } = view.S.dev.band.channels[1];
+  assert.deepEqual([bodyOn, bodyOff, members, run, longest], [0.75, 0.5, 1200, 5, 3]);
+  assert.equal(view.S.dev.band.channels[0].members, 0);
+
+  const body = Buffer.alloc(40);
+  body.set([1, 128, 0, 1]);
+  body.writeUInt32BE(1, 4);
+  body.writeFloatBE(0.875, 8);
+  body.writeFloatBE(0.25, 12);
+  body.writeFloatBE(0.75, 20);
+  feed(0xe6, 0, body);
+  const label = view.describeEvent(view.S.dev.history[0]);
+  assert.match(label, /X peak sustained rise at 0\.875 m\/s²/);
+  assert.match(label, /body trigger 0\.750 m\/s²/);
+
+  // Without the rule the bytes are reserved and must not reach the view.
+  const off = band(8).view.S.dev.band;
+  assert.equal(off.impact, false);
+  assert.equal(off.channels[1].members, undefined);
+});
+
 test("skips the versioned start of a preview or a joined stream", () => {
   const { view, feed } = openSession("monitoring");
   // main/frame_builder.cpp: a STATUS that is not final, flags 32, layout 1, 48 bytes.

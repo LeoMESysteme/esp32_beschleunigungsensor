@@ -163,7 +163,7 @@ All fields are big-endian, as everywhere in the protocol. Bodies shorter than 41
 | --- | --- | --- |
 | 0 | 1 | Flags `4` |
 | 1 | 1 | Phase: 0 off, 1 learning, 2 armed, 3 event |
-| 2 | 1 | State bits: 0 holding, 1 fixed mode, 2 reference valid, 3 drops on, 4 rhythm mode, 5 band restored after a restart, 6 hybrid learned set (clear on older exact-set recordings) |
+| 2 | 1 | State bits: 0 holding, 1 fixed mode, 2 reference valid, 3 drops on, 4 rhythm mode, 5 band restored after a restart, 6 hybrid learned set (clear on older exact-set recordings), 7 [impact rule B](impact-rule-firmware.md) on |
 | 3 | 1 | Version of this layout, `1` |
 | 4 | 4 | Learned windows since reset (`u32`) |
 | 8 | 4 | Learning time in windows (`u32`) |
@@ -194,7 +194,7 @@ All fields are big-endian, as everywhere in the protocol. Bodies shorter than 41
 | 36 | 4 | Reference center (`f32`, NaN when none) |
 | 40 | 4 | Health ratio (`f32`, NaN when none) |
 | 44 | 4 | Pending windows (`u32`) |
-| 48 | 12 | Reserved, zero |
+| 48 | 12 | Zero while rule B is off. With rule B: body trigger and body end (`f32` each), cluster size (`u16`), run and longest learned run (`u8` each), see [impact rule B](impact-rule-firmware.md#3-shell-setup-protocol-and-data-port) |
 
 The window value itself stays in STATS.
 

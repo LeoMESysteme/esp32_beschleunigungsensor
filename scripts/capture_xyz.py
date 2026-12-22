@@ -52,8 +52,11 @@ BASELINE_RHYTHM, BASELINE_DROP = 1, 2
 STATUS_BAND_HEADER, STATUS_BAND_CHANNEL = 4, 8
 BAND_HEADER_BODY = struct.Struct(">BBBBIIIIff3fII")
 BAND_CHANNEL_BODY = struct.Struct(">BBBB10fI12x")
+# Impact rule B in the last 12 bytes of a channel, zero while the rule is off: body trigger,
+# body end, cluster size, run above the body trigger and longest learned run.
+BAND_IMPACT_BODY = struct.Struct(">48x2fHBB")
 BAND_HOLDING, BAND_FIXED, BAND_REFERENCE, BAND_DROP, BAND_RHYTHM = 1, 2, 4, 8, 16
-BAND_RESTORED, BAND_HYBRID = 32, 64
+BAND_RESTORED, BAND_HYBRID, BAND_IMPACT = 32, 64, 128
 VERDICT_ABOVE, VERDICT_BELOW, VERDICT_OUTSIDE, VERDICT_LEARNED, VERDICT_PENDING, VERDICT_IGNORED = (
     1, 2, 4, 8, 16, 32)
 BAND_CHANNELS = 9
@@ -409,7 +412,7 @@ class Session:
             "holding": bool(state & BAND_HOLDING), "fixed": bool(state & BAND_FIXED),
             "drop": bool(state & BAND_DROP), "rhythm": bool(state & BAND_RHYTHM),
             "restored": bool(state & BAND_RESTORED),
-            "hybrid": bool(state & BAND_HYBRID),
+            "hybrid": bool(state & BAND_HYBRID), "impact": bool(state & BAND_IMPACT),
             "learned_windows": learned, "learn_windows": learn, "horizon_windows": horizon,
             "set_size": size, "k": k, "quantile": quantile, "floor": list(floors),
             "adoptions": adoptions, "reference_age_s": reference_age,
@@ -435,6 +438,15 @@ class Session:
             "drop_off": drop_off, "center": center, "spread": spread, "lo": lo, "hi": hi,
             "reference": reference, "ratio": ratio, "pending": pending,
         }
+        if group["impact"]:
+            body_on, body_off, members, run, longest = BAND_IMPACT_BODY.unpack(frame.body)
+            # The body lines leave out the impacts, so they never lie above the ordinary ones.
+            for name, body, line in (("trigger", body_on, on), ("end", body_off, off)):
+                if math.isfinite(line) and not body <= line * (1 + 1e-6) + 1e-9:
+                    raise CaptureError(f"Band channel {channel} at {frame.index}: body {name} "
+                                       f"{body} above the {name} {line}")
+            group["channels"][channel].update(
+                body_on=body_on, body_off=body_off, members=members, run=run, longest=longest)
         if all(c is not None for c in group["channels"]):
             self.bands.append(group)
             self.band_group = None

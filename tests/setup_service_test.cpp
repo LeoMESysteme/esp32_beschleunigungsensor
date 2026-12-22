@@ -344,6 +344,8 @@ void trigger_reasons_have_names()
     assert(has(ask(request), R"("reason":"above")"));
     node.trigger.flags = monitor::flag_drop;
     assert(has(ask(request), R"("reason":"below")"));
+    node.trigger.flags = monitor::flag_sustained;
+    assert(has(ask(request), R"("reason":"sustained")"));
     node.trigger.flags = monitor::flag_rhythm_missing;
     assert(has(ask(request), R"("reason":"rhythmMissing","axis":null,"feature":null)"));
     node.status.active_id = 0;

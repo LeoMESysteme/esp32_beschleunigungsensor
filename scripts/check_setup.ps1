@@ -119,7 +119,12 @@ function Invoke-Parallel([object[]]$Commands) {
                 $start.UseShellExecute = $false
                 $start.RedirectStandardOutput = $true
                 $start.RedirectStandardError = $true
-                $process = [Diagnostics.Process]::Start($start)
+                try {
+                    $process = [Diagnostics.Process]::Start($start)
+                } catch {
+                    $results[$command.Name] = @{ ExitCode = -1; Output = @("did not start: $($_.Exception.GetBaseException().Message)") }
+                    continue
+                }
                 # Read both streams all the time, so that a full pipe never blocks a program.
                 $running += @{ Name = $command.Name; Process = $process
                     Out = $process.StandardOutput.ReadToEndAsync(); Err = $process.StandardError.ReadToEndAsync() }
@@ -145,8 +150,12 @@ function Get-Build([string]$Name, [string]$Exe, [string[]]$Sources) {
 }
 
 $failed = @()
+$passed = 0
 function Write-Result([string]$Label, [string]$Name, $Result) {
+    # A missing result is a failure, never a pass.
+    if (-not $Result) { $Result = @{ ExitCode = -1; Output = @('no result') } }
     if ($Result.ExitCode -eq 0) {
+        $script:passed++
         if ($Label) { Write-Host "ok      $Label" }
         return
     }
@@ -177,16 +186,25 @@ try {
         $mode = if ($UpdateFixtures) { '--write-golden' } else { '--golden' }
         # The replay checks the windows against the recorded frames in both modes.
         $runs += @(foreach ($golden in $goldens) {
-            @{ Name = $golden.Clip; Label = "golden $($golden.Clip)"; File = Join-Path $out 'xyz_replay.exe'
+            @{ Name = "$($golden.Clip) $($golden.Options)"; Label = "golden $($golden.Clip)"; File = Join-Path $out 'xyz_replay.exe'
                 Arguments = @(Join-Path $root $golden.Clip) + $golden.Options + @($mode, (Join-Path $root $golden.Expected), '--quiet') }
         })
     }
     $ran = Invoke-Parallel $runs
     foreach ($run in $runs) { Write-Result $run.Label $run.Name $ran[$run.Name] }
+} catch {
+    # Without this, an error inside try would continue at the message that all tests passed.
+    Write-Host "check_setup: aborted at line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)" -ForegroundColor Red
+    exit 1
 } finally {
     if (-not $Keep) { Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue }
 }
 
 if ($failed) { exit 1 }
+$expected = $builds.Count + $tests.Count + $goldens.Count
+if ($passed -ne $expected) {
+    Write-Host "check_setup: $passed of $expected builds and runs passed" -ForegroundColor Red
+    exit 1
+}
 Write-Host "check_setup: $($tests.Count) host tests and $($goldens.Count) golden replays passed" -ForegroundColor Green
 exit 0

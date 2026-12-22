@@ -1,6 +1,6 @@
 # Impact rule B in the firmware
 
-Design note of 2026-12-19 for porting the recommended stage A rule for recurring impacts to the firmware. The rule, its numbers and its limits are in the impact threshold study (`docs/firmware/impact-threshold-study.md` on `main`, sections 5, 8, 9 and 10) and its explainer (`impact-threshold-explained.md`, also on `main`; this branch starts from `feature/xyz-setup`, which predates both). This note fixes what the firmware stores, sends and accepts. It does not repeat the study.
+Design note of 2026-12-19 for porting the recommended stage A rule for recurring impacts to the firmware. The rule, its numbers and its limits are in the [impact threshold study](impact-threshold-study.md), sections 5, 8, 9 and 10, and its [explainer](impact-threshold-explained.md). This note fixes what the firmware stores, sends and accepts. It does not repeat the study.
 
 Owner decision of 2026-12-18: option B (`cluster_z4_run_v2` in `tools/research/impact_threshold/rules.py`, `z` = 4) is the default for slowly developing damage. The rule and its parameters stay configurable per preset, so a node can run:
 
@@ -76,11 +76,15 @@ Differences from the replay of the study, chosen for the node:
 | Shell | `trigger impact <z>` (2 to 8) and `trigger impact off`. `trigger` and `baseline` print the setting. `baseline` prints per channel the cluster size, body trigger, body end, run and longest run when the rule is on |
 | Setup protocol | Field `monitor.impact_z` in describe, read, validate and apply, with effect `next_window` like `monitor.learn_s` |
 | Band header STATUS | State bit 7 (128): impact rule on. Layout version stays 1 |
-| Channel STATUS | Offsets 48 to 59, reserved today: body trigger (`f32`, 48), body end (`f32`, 52), cluster size (`u16`, 56, 0 without a cluster), run (`u8`, 58), longest run (`u8`, 59). Trigger and end at offsets 4 and 8 report the lines that judged the window. During a sustained-rise event the end of its channel is the body end |
+| Channel STATUS | Offsets 48 to 59, reserved today: body trigger (`f32`, 48), body end (`f32`, 52), cluster size (`u16`, 56, 0 without a cluster), run (`u8`, 58), longest run (`u8`, 59). Trigger and end at offsets 4 and 8 stay the ordinary lines, also during a sustained-rise event. That event ends at the body end line (offset 52) of its channel |
 | EVENT | Flag bit 7 (128): started by a sustained rise. The threshold field then carries the body trigger, the end frame the body end |
 | INFO | Unchanged. The value of `z` is read with the settings (`trigger`, setup read) |
 
-`capture_xyz.py`, `events.py check` and the XYZ Live view follow in a later step (study, section 10, steps 4 and 5). Until then they treat the new bytes as reserved and do not model the rule: `events.py check` reports differences on a recording with the rule on.
+The PC tools read these fields since 2026-12-22 (study, section 10, steps 4 and 5):
+
+- `capture_xyz.py` decodes them when state bit 7 is set, and refuses a body line above the ordinary line of its channel.
+- `events.py check` computes the lines, the clusters, the runs and the sustained-rise events and compares them with every band group and event. The frames do not carry `z`. The check assumes 4; pass `--impact 3` when the node ran with `trigger impact 3`. After a restart with a saved band, the lines come from the first band group until the first new band, because the frames do not carry the cluster quantiles.
+- XYZ Live shows whether the rule is on, the channels with learned impacts, the body trigger, the current and the longest learned run, and names a sustained rise in the event log and the plots.
 
 ## 4. Order of the work
 
@@ -96,6 +100,8 @@ Differences from the replay of the study, chosen for the node:
 
 - Learned sets with the lines `rules.fit_channel` gives for them, for RMS, peak and kurtosis, with and without an active cluster.
 - Window rows and the event starts of `rules.replay` for the rules `stage_a`, `cluster_z4_run_v2`, the same with `z` = 3, and `q999_k10`, on synthetic cases of the study (regular and jittered impacts, a load step for the sustained rise) and on the bench knock recording of 2026-12-16.
+
+`tests/test_impact_rule_events.py` runs the Python model of `events.py` over the same file.
 
 `tests/impact_rule_test.cpp` computes the lines with the firmware code (`learned_set::Snapshot`, `impact::fit`) and replays the rows with the firmware's run counter. The replay loop itself is a copy of `rules.replay` in the test, not `monitor.cpp`, which needs FreeRTOS. The test checks:
 
@@ -118,4 +124,4 @@ Board, XIAO ESP32S3 on the bench without a vibration source, firmware `2fdc541`,
 | `trigger impact off`, `1`, `9`, `4` | Off starts learning anew with stage A; 1 and 9 are refused (`use 0 (off) or 2 to 8 sigma`); 4 turns the rule on and learns anew |
 | Restart (flash of `44ff4ed`) | `z` 4 and the learning time kept, revision 124; the layout 2 band was restored and armed at once at the next capture |
 
-Not checked on the board: the quiet bench forms no impact cluster, so all channels kept the stage A lines and no sustained rise could occur. The cluster lines, a sustained-rise event and the knock check of the study (section 10, acceptance) need a person and an impact or vibration source at the sensor. `events.py check` and the XYZ Live view do not model rule B yet (study, section 10, steps 4 and 5).
+Not checked on the board: the quiet bench forms no impact cluster, so all channels kept the stage A lines and no sustained rise could occur. The cluster lines, a sustained-rise event and the knock check of the study (section 10, acceptance) need a person and an impact or vibration source at the sensor. `events.py check` and the XYZ Live view model rule B since 2026-12-22, tested with the reference fixture and synthetic frames only: no recording of a node with a learned impact cluster exists yet.

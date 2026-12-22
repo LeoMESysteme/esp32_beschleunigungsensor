@@ -164,7 +164,7 @@ On the data port:
 - EVENT flags 8 = extra impact, 16 = missing impact, 32 = strength alarm. The start index is the detected peak sample, or the predicted sample for a missing impact. The baseline, MAD and threshold fields are zero.
 - A further reason during an open clip is added to its end flags.
 - The band header sets state bit 4 while the mode is on.
-- `capture_xyz.py verify` checks frame and sample integrity. `events.py check` models only the ordinary triggers.
+- `capture_xyz.py verify` checks frame and sample integrity. `events.py check` models the ordinary triggers and [impact rule B](impact-rule-firmware.md), not the rhythm mode.
 
 </details>
 
