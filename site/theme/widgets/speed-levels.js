@@ -1,4 +1,4 @@
-/* figure: hardware/v1/verification/speed-levels.svg, height 500, phone 840
+/* figure: hardware/v1/verification/speed-levels.svg, height 514, phone 877
    Encoder levels against the thresholds of the speed input. Same computation as hardware/v1/verification/speed_levels.py. */
 (() => {
   "use strict";
@@ -52,7 +52,7 @@
     kit.layout(host, {
       title: "Does my encoder fit the speed input?",
       controls: [type, highs, lows, divider], picture: [plot.element], results: [facts.element],
-      note: "Computed for −40 to 85 °C and 1 % resistors. The thresholds at 3.3 V are interpolated from the datasheet, the levels of the encoder types are assumed, and nothing is measured. Rev A has 22k / 33k fitted.",
+      note: "Computed for −40 to 85 °C, 1 % resistors and exactly 3.3 V supply. The thresholds at 3.3 V are interpolated from the datasheet, the levels of the encoder types are assumed, and nothing is measured. Rev A has 22k / 33k fitted. An open collector also needs R20 to R22, D8 and D9, which are not fitted.",
     });
     draw();
   });

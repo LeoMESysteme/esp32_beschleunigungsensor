@@ -103,21 +103,26 @@ At 25 °C the estimated positive copper path from P2 through the BAT_IN, BAT_REC
 
 ### Which encoder fits the speed input
 
-**With the fitted divider (22 kΩ / 33 kΩ) the speed inputs read 5 V and open-collector encoders reliably.** Encoders with 3.3 V or 24 V outputs need other resistors at R16 to R19. The encoder is not chosen yet, so get its datasheet first.
+**With the fitted divider (22 kΩ / 33 kΩ) the speed inputs reliably read only encoders with 5 V push-pull outputs.** Encoders with 3.3 V or 24 V outputs need other resistors at R16 to R19. The encoder is not chosen yet, so get its datasheet first.
+
+- **An encoder supplied by the board does not fit as built.** P1 supplies 3.3 V, so a push-pull encoder fed from it has 3.3 V outputs, and those may miss the threshold by 0.19 V. It needs 22 kΩ / 100 kΩ.
+- **A 5 V encoder needs its own 5 V supply** with a common ground. Never connect that supply to contact 1 of P1, see [point 8 of the circuit review](#circuit-review-of-2026-12-22).
+- **Open-collector encoders need parts that neither build has:** R20 to R22, D8 and D9. Their pull-up uses USB 5 V, so they work only with USB connected, on the bench and not on battery.
 
 Each input divides the encoder voltage and compares it in a Schmitt trigger (U5, U6). Below the lower threshold it reads low, above the upper one high. In between the result depends on part, temperature and history.
 
-![Encoder levels against the switching thresholds for three dividers: the fitted 22 kΩ / 33 kΩ suits 5 V and open collector, 22 kΩ / 100 kΩ suits 3.3 V, 5 V and open collector, 39 kΩ / 10 kΩ suits only 24 V HTL](speed-levels.svg)
+![Encoder levels against the switching thresholds for three dividers: the fitted 22 kΩ / 33 kΩ suits 5 V and, with the pull-up parts added, open collector, 22 kΩ / 100 kΩ suits 3.3 V, 5 V and open collector, 39 kΩ / 10 kΩ suits only 24 V HTL](speed-levels.svg)
 
-The cells give the margin of the high level and of the low level. A negative number means that pulses can get lost. All values are computed for −40 to 85 °C with 1 % resistors.
+The cells give the margin of the high level and of the low level. A negative number means that pulses can get lost. All values are computed for −40 to 85 °C with 1 % resistors and a supply of exactly 3.3 V, without leakage currents.
 
 | Encoder (assumed levels) | 22 kΩ / 100 kΩ | 22 kΩ / 33 kΩ (fitted) | 39 kΩ / 10 kΩ |
 | --- | --- | --- | --- |
 | 3.3 V push-pull | +0.65 / +0.78 V | −0.19 / +1.20 V | −6.26 / +4.28 V |
 | 5 V push-pull | +1.75 / +0.68 V | +0.91 / +1.10 V | −5.16 / +4.18 V |
-| Open collector, pulled up to USB 5 V | +1.33 / +0.68 V | +0.42 / +1.10 V | −5.67 / +4.18 V |
+| Open collector, pulled up to USB 5 V (R20 to R22, D8, D9 added) | +1.33 / +0.68 V | +0.42 / +1.10 V | −5.67 / +4.18 V |
 | 24 V HTL | +17.75 / −0.82 V | +16.91 / −0.40 V | +10.84 / +2.68 V |
 
+- With a supply of 3.0 to 3.6 V the fitted divider misses by more: 0.41 V for 3.3 V encoders and 0.54 V for 24 V HTL. Leakage of D6 and U5 can take up to 0.07 V more from the high level. The verdicts stay the same, and 22 kΩ / 100 kΩ keeps about 0.4 V for 3.3 V encoders.
 - 22 kΩ / 100 kΩ would cover 3.3 V, 5 V and open collector with one population. This is a result of the computation, not a decision.
 - HTL is the 24 V push-pull output of industrial encoders. Its low level may be as high as 2 V.
 - The encoder levels are the [assumptions of the SPICE page](spice.md#assumptions). The thresholds of the 74LVC1G17 at 3.3 V are [interpolated from its datasheet](../../../docs/todo/modular-sensor-pcb-v1.1-parts.md#thresholds-at-the-connector-40-to-85-c). Measure them on the first board.
@@ -131,7 +136,7 @@ Before release, verify power isolation around R1, battery back-feed and GPIO3 bo
 
 ### Circuit review of 2026-12-22
 
-A second review compared the schematic and board with the datasheets. Pin maps, pad order on both sides and the TPS63031 circuit agree. These points are open. Currents marked "estimated" are calculated, not measured. Point 7 was added when this page was revised.
+A second review compared the schematic and board with the datasheets. Pin maps, pad order on both sides and the TPS63031 circuit agree. These points are open. Currents marked "estimated" are calculated, not measured. Points 7 and 8 were added when this page was revised.
 
 | # | Finding | Proposed fix |
 | --- | --- | --- |
@@ -142,6 +147,7 @@ A second review compared the schematic and board with the datasheets. Pin maps, 
 | 5 | **USB with R1 fitted** lets U3 and the XIAO regulator drive the same rail. | Never connect USB with R1 fitted, or add a power mux |
 | 6 | Unused ADS1234 inputs float. SD NAND has 1.1 µF, its datasheet recommends 2.2 µF. | Ground the inputs, raise the capacitor |
 | 7 | **A reversed 24 V encoder signal is not limited.** The TVS diodes D4 and D5 sit directly at P1 and conduct in forward direction. No resistor lies before them (R16 and R17 follow behind). | Resistor or resettable fuse between P1 and the TVS, or a polarised encoder cable |
+| 8 | **Contact 1 of P1 (`ENC_3V3`) has no protection.** Only C14 and the output of the switch U4 are on this net. An encoder supply of 24 V there is far above the 6 V that U4 withstands ([TPS22919, page 4](https://www.ti.com/lit/ds/symlink/tps22919.pdf#page=4)). | Mark contact 1 as an output in the harness and warn at the connector. A later revision can add a clamp |
 
 ---
 

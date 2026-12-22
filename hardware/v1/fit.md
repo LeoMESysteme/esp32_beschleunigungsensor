@@ -8,7 +8,7 @@ The carrier, its cables and the antenna fit the model. Four points need a trial 
 
 | Point | What the model says | What to do |
 | --- | --- | --- |
-| Two board corners at the USB end | 0.007 mm to the case wall at the boss seat, 0.05 mm at the board top | Cut the corners back or try a real board. A normal routing tolerance of ±0.1 mm already collides |
+| Two board corners at the USB end | Less than 0.01 mm to the case wall at the boss seat, 0.05 mm at the board top | Cut the corners back or try a real board. A normal routing tolerance of ±0.1 mm already collides |
 | USB-C opening | The opening on the present drawing is about 1.05 mm too low. The height tolerance is only about ±0.12 mm | [Move the opening up](#usb-c-access), measure the receptacle first |
 | Antenna | Fits after one corner is cut. It lies 3.5 mm below the ground planes | [Test the radio range](#antenna) before ordering boards |
 | M8 socket and leads | The case wall is thinner than the socket needs. The leads have 7 to 8 mm of slack for soldering | [Washer, spot-face and a trial](#cable-entries) |
@@ -22,7 +22,7 @@ The XIAO touches the case model at the USB end (0.016 mm³ overlap). A [real XIA
 Dimensions are in millimetres. In top view, x increases towards USB and y away from the cable wall. The origin is the upper left of the **original 54.50 × 29.50 study frame**. The new straight left PCB edge lies at **x = 7.00**. Subtract 7.00 from study x coordinates to measure from this board edge. Height z starts at the boss seat, with the carrier top at z = 1.60.
 
 - The four-layer PCB spans **47.50 × 29.50**. The left tab has been removed for the M8. Both long edges are straight, at y = 0 and y = 29.50. The free USB corners have R1.50 fillets.
-- **Tight corners.** The board corners at (48.28, 0) and (48.28, 29.50), beside the column cutouts, lie almost on the rounded transition between column and side wall. The gap is computed from the [case slices](verification/outline-study/columns.json) of the outline study: 0.007 at the boss seat, 0.05 at the board top. `fit.json` lists the pair board and case with a gap of 0, because the board rests on the bosses, and so hides this spot.
+- **Tight corners.** The board corners at (48.28, 0) and (48.28, 29.50), beside the column cutouts, lie almost on the rounded transition between column and side wall. The gap to the case model is less than 0.01 at the boss seat and 0.05 at the board top. Real cases differ from the model by about −0.1 to +0.04 ([two measurements](verification/outline-study/outline-study.md#method)), so the corners may collide. `fit.json` lists the pair board and case with a gap of 0, because the board rests on the bosses, and so hides this spot.
 - H1 and H2 are at (9.75, 4.75) and (9.75, 24.75). Check the M2.5 hardware, contact with the right bosses and retention under vibration.
 - Use [the generated outline](tools/carrier_rev_a.py) and [board](carrier/carrier.kicad_pcb) for exact geometry. The case comes from the GSV-32L4 mechanical reference. The [layout study](verification/layout-study-esp32s3/layout-study.md) records the trial with the physical Hammond 1551WHFL.
 

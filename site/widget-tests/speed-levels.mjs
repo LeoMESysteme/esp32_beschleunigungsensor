@@ -12,7 +12,7 @@ test("speed levels: thresholds of the part selection and the fitted divider of t
 });
 test("speed levels: margins as in the table of the verification page, assumed levels as on the SPICE page", () => {
     const page = source("hardware/v1/verification/README.md"), spice = source("hardware/v1/verification/spice.md");
-    const rows = { v3: "3.3 V push-pull", v5: "5 V push-pull", oc: "Open collector, pulled up to USB 5 V", htl: "24 V HTL" };
+    const rows = { v3: "3.3 V push-pull", v5: "5 V push-pull", oc: "Open collector, pulled up to USB 5 V (R20 to R22, D8, D9 added)", htl: "24 V HTL" };
     for (const [key, name] of Object.entries(rows)) {
         const cells = page.split("\n").find((l) => l.startsWith(`| ${name} |`)).split("|").slice(2, 5);
         ["low", "fitted", "htl"].forEach((d, i) => {
