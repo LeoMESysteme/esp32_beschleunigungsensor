@@ -7,7 +7,7 @@
 
 ## 1. Wire, build and flash
 
-Wire the sensor for 3.3 V and SPI mode 0. The firmware does not use INT1. It can stay open, and an existing wire from JP2/14 to XIAO D1 / GPIO2 does no harm. INT1 selects the sensor's interface at power-up, so it must be low or open during power-up. [Wiring table](../hardware/verdrahtung.md)
+Wire the sensor for 3.3 V and SPI mode 0. The firmware does not use INT1. It can stay open, and an existing wire from JP2/14 to XIAO D1 / GPIO2 does no harm. ST requires INT1 to be low or open while the sensor powers up ([datasheet, page 4](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=4)). [Wiring table](../hardware/verdrahtung.md)
 
 Run these commands from the project directory in an **ESP-IDF 6.0.2** shell. The flash port is the ROM USB-Serial/JTAG device. COM5 is an example. If the running firmware already uses USB-OTG, type `download` on the shell port, or hold **BOOT**, press **RESET**, release **BOOT**. Then find the ROM port in Windows Device Manager.
 
@@ -34,17 +34,16 @@ The FIFO batches only XYZ, with a threshold of 64 entries. Each burst starts at 
 
 ## 3. Record and verify on Windows
 
-Install `pyserial==3.5` in the Python environment used for recording. ESP-IDF 6.0.2 typically includes this version. Replace COM12 with your data port. A one-hour recording uses about 605 MB. Pick a fresh output filename for each run.
+Install `pyserial==3.5` in the Python environment used for recording. ESP-IDF 6.0.2 typically includes this version. Replace COM12 with your data port. A one-hour recording in full rate takes about 720 MB, in monitoring about 3.6 MB (computed from the frame sizes). Pick a fresh output filename for each run.
 
 ~~~powershell
 python scripts/capture_xyz.py record COM12 smoke.xyz --seconds 10
 python scripts/capture_xyz.py record COM12 development.xyz --seconds 300
 python scripts/capture_xyz.py record COM12 endurance.xyz --seconds 3600
 python scripts/capture_xyz.py verify endurance.xyz --min-seconds 3600
-python -B -m unittest discover -s tests -v
 ~~~
 
-The verifier checks CRCs, contiguous sample indices, the final sample count and elapsed device time. It also checks that the device reported FIFO reads and no errors, and the measured rate agrees with the sensor-trim estimate within 1%. The hardware test evidence is a completed file plus the verifier's report. An interrupted or invalid file remains under its `.partial` name.
+The verifier checks CRCs, contiguous sample indices, the final sample count and elapsed device time. It also checks that the device reported FIFO reads and no errors, and the measured rate agrees with the sensor-trim estimate within 1%. The hardware test evidence is a completed file plus the verifier's report. An interrupted or invalid file remains under its `.partial` name. The [troubleshooting tables](../glossar-fehlersuche.md#recording-and-verification) list every message. The unit tests of the recorder are described under [Setup](../setup.md#check-that-it-works).
 
 ### Recording format
 
@@ -73,3 +72,9 @@ ST DS12569 Rev. 8, table 3, uses 3.0 V and 25 °C as default test conditions. It
 | Signal bandwidth | 6.3 kHz typical at the 3 dB point |
 
 Mount the sensor rigidly and record its orientation and the calibration for each axis when absolute amplitude matters. Keep the unmodified counts and the measurement range with the recording; the INFO frame of every recording carries the range. The other ranges have their own sensitivity and noise figures in the same table. [IIS3DWB datasheet, table 3](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)
+
+## Related pages
+
+- [Quickstart](../quickstart.md): the guided path with expected results
+- [Data path](datenpfad-und-verarbeitung.md): what happens to a block after the sensor
+- [Troubleshooting](../glossar-fehlersuche.md): symptoms, causes and fixes

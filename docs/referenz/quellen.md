@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Wiring diagrams](../hardware/anschlussbilder.md) · [Firmware bring-up](../firmware/erste-inbetriebnahme.md)
 
-**Sources checked:** December 2, 2026. Local PDFs are unmodified manufacturer copies.
+This page lists the manufacturer documents behind the wiring, the firmware and the enclosure, with a local copy where one exists. Local PDFs are unmodified manufacturer copies. Links checked on 2026-12-02, checksums on 2026-12-22.
 
 ## STMicroelectronics
 
@@ -39,11 +39,20 @@ Seeed links this schematic from the XIAO ESP32S3 resources. The PDF title is “
 
 The wiring diagrams use the Seeed Studio XIAO ESP32S3 pin assignments. SPI, C++ and console details were checked against the ESP32-S3 documentation for ESP-IDF 6.0.2.
 
+## BOPLA
+
+| Document | Project reference | Local copy | Manufacturer |
+| --- | --- | --- | --- |
+| Euromas X XT 090604 WL · Drawing | Rail enclosure under study | [PDF](pdf/BOPLA_EuromasX_XT090604WL_Zeichnung.pdf) | [Links in the rework plan](../todo/modular-sensor-pcb-v1.1.md#7-rail-enclosure-bopla-euromas-x-xt-090604-wl) |
+| Euromas X WL · Series base drawing | Legend of the dimensions a, b and c | [PDF](pdf/BOPLA_EuromasX_WL_Basiszeichnung.pdf) | [Links in the rework plan](../todo/modular-sensor-pcb-v1.1.md#7-rail-enclosure-bopla-euromas-x-xt-090604-wl) |
+
 ## Local PDF SHA-256 checksums
 
-Paths are relative to this reference page.
+Paths are relative to this reference page. Check a file in PowerShell with `Get-FileHash <file>`.
 
 ```text
+53c12ede6baeab9e92867ecd7c49861e8cdfc7988338fa1972aac52687a1c0f8  pdf/BOPLA_EuromasX_WL_Basiszeichnung.pdf
+515283346bacafff823bbe72bea32e366c9001d9f6c2f5e0b33d4338b6426dcd  pdf/BOPLA_EuromasX_XT090604WL_Zeichnung.pdf
 6f3561dab702d24ea18156326e109bfc8f16329a84065b5c85b54f3e30880a54  pdf/DB_steval-mki208v1k.pdf
 f116b5d9f1fdce126e9a63d8450388eb11295d8322d831502fbc9729442b72e4  pdf/Espressif_ESP32-S3-DevKitC-1_V1.1_Schaltplan.pdf
 15993097cd695d177af352f4664ca91290a99c833f51d122d1165ef222f9923c  pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf

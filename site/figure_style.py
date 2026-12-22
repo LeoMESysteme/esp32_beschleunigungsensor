@@ -34,6 +34,7 @@ TOKENS = GREYS | HUES
 # wiring picture it is the colour of the wire.
 KINDS = {
     "docs/assets/system-overview.svg": "diagram",
+    "docs/assets/fault-places.svg": "diagram",
     "docs/assets/fault-detection/": "diagram",
     "docs/assets/hybrid-": "diagram",
     "docs/firmware/figures/impact-threshold/study-flow.svg": "diagram",
