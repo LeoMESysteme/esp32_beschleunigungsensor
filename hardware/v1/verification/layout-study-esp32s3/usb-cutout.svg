@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 456" width="1130" height="456" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1225 456" width="1225" height="456" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>USB-C plug through a 13 x 7 mm cut (first round, superseded)</title>
+<desc>Section and outside view of the end wall. With the XIAO 1.81 mm from the wall the plug overmold enters a 13.0 x 7.0 mm cut by 2.2 mm. The 9 x 3.4 mm cut passes only the plug shell in this estimate.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="10" y="24" font-size="17" font-weight="700" fill="#1f2933">USB-C through the end wall: XIAO moved +1.80 mm, through-cut 13 x 7 mm</text>
 <text x="10" y="44" font-size="12" fill="#55606b">Left: section x-z at y = 14.75 with a plug of the largest allowed overmold (12.35 x 6.5) mated. Right: outer wall face. mm.</text>

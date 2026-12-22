@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 873" width="846" height="873" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>A  XIAO ESP32S3 without the Wio-SX1262 (main variant)</title>
+<desc>XIAO moved +1.80 mm (PCB end 1.81 mm from the inner end wall, 0.25 mm to the columns); F2 unchanged; USB cut 13 x 7. Top view with block sizes, first round of the study.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="10.0" y="24.0" font-size="17.0" text-anchor="start" fill="#1f2933" font-weight="700">A  XIAO ESP32S3 without the Wio-SX1262 (main variant)</text>
 <text x="10.0" y="44.0" font-size="12.0" text-anchor="start" fill="#55606b">XIAO moved +1.80 mm (PCB end 1.81 mm from the inner end wall, 0.25 mm to the columns); F2 unchanged; USB cut 13 x 7</text>

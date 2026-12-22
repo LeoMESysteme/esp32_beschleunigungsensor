@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 873" width="846" height="873" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>C  ESP32-S3-MINI-1U soldered to the carrier</title>
+<desc>Module 15.4 x 15.4 mm (2 MB PSRAM at most); own mid-mount USB-C in the 9 x 3.4 hole, LDO, boot/reset; USB end re-cut. Top view with block sizes, first round of the study.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="10.0" y="24.0" font-size="17.0" text-anchor="start" fill="#1f2933" font-weight="700">C  ESP32-S3-MINI-1U soldered to the carrier</text>
 <text x="10.0" y="44.0" font-size="12.0" text-anchor="start" fill="#55606b">Module 15.4 x 15.4 mm (2 MB PSRAM at most); own mid-mount USB-C in the 9 x 3.4 hole, LDO, boot/reset; USB end re-cut</text>

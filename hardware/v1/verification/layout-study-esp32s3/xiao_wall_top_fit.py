@@ -2,7 +2,7 @@
 
 Run with FreeCAD's console:  freecadcmd xiao_wall_top_fit.py   (FreeCAD 26.3)
 
-Case: Hammond 1551WH bottom from the STEP model with the 9 x 3.4 mm shell cut of Herr Kabelitz's machining drawing
+Case: Hammond 1551WH bottom from the STEP model with the 9 x 3.4 mm shell cut of the machining drawing
 (centred y 14.75, z 4.45, corner radius 1.0 assumed). XIAO at +1.80 mm (model clearance) and with its PCB end 0.1 mm
 from the inner wall (physical test). Writes column sections at PCB height and at component height (4.85 mm), the
 XIAO outline and the clearances to xiao_wall_top.json. Changes no other file. Model frame: FreeCAD y = -carrier y.

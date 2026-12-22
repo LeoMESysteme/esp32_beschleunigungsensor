@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 866 634" width="866" height="634" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Variant A, carrier underside, first round</title>
+<desc>Underside seen from above with the boss keepouts. 1227 mm2 are usable. SD NAND, its load switch, the power input protection and the speed inputs could move down and free 298 mm2 on top.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="10" y="24" font-size="17" font-weight="700" fill="#1f2933">A, carrier underside (seen through the board from above)</text>
 <text x="10" y="44" font-size="12" fill="#55606b">FreeCAD (underside_fit.py): 4.0 mm from the carrier underside to the floor everywhere except the bosses; parts up to 3.0 mm high</text>
