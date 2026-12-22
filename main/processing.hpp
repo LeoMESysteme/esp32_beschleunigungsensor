@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "moments.hpp"
+#include "resampler.hpp"
 #include "xyz_capture.hpp"
 
 // Resamples the 26.667 kHz sensor stream to 10 kHz, computes statistics per window and a
@@ -11,8 +13,6 @@
 // scripts/window_stats.py is the reference model and must stay in step with this code.
 namespace processing {
 
-inline constexpr uint32_t interp = 3;
-inline constexpr uint32_t decim = 8;
 inline constexpr uint32_t output_rate_hz = 10000;
 inline constexpr uint32_t window_samples = 10000;
 
@@ -22,15 +22,6 @@ inline constexpr size_t fft_hop = fft_size / 2;
 inline constexpr size_t spectrum_bins = fft_size / 2 + 1;
 inline constexpr uint32_t max_spectrum_interval_s = 3600;
 inline constexpr uint32_t default_spectrum_interval_s = 1;
-
-struct AxisStats {
-    float mean;
-    float min;
-    float max;
-    float rms;
-    float peak;
-    float kurtosis;  // NaN for a window without variance
-};
 
 // Parts of the processing time, measured with the CPU cycle counter.
 enum class Part : size_t { resampler, statistics, spectrum, monitor };

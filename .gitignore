@@ -3,6 +3,7 @@
 /sdkconfig
 /sdkconfig.old
 /managed_components/
+/build-host/
 
 # IDE and local Obsidian state
 /.vscode/

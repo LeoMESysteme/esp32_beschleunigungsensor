@@ -1,0 +1,13 @@
+name,state,reason,rpm,repaired,revolutions,BPFO_order,BPFO_score_db,BPFO_confidence,BPFO_suspect,BPFO_owner,BPFI_order,BPFI_score_db,BPFI_confidence,BPFI_suspect,BPFI_owner,BSF_order,BSF_score_db,BSF_confidence,BSF_suspect,BSF_owner,FTF_order,FTF_score_db,FTF_confidence,FTF_suspect,FTF_owner
+rule outer race at the shaft order,0,,0.0,0,149,3.5,40.665,1.0,1,-1,4.5,35.133,0,0,0,3.9375,8.289,0,0,-1,0.4375,3.144,0,0,-1
+rule inner race in a load zone; races one order apart,0,,0.0,0,149,3.5,37.35,0,0,1,4.5,38.981,1.0,1,-1,3.9375,16.708,0,0,4,0.4375,1.759,0,0,-1
+rule rolling element harmonics with cage sidebands,0,,0.0,0,149,5.352402,36.102,0,0,2,7.647598,32.003,0,0,2,2.486661,41.763,1.0,1,-1,0.411723,36.544,0,0,2
+rule impacts once per revolution,0,,0.0,0,149,4.0,36.73,0,0,4,6.0,36.653,0,0,4,2.4,7.865,0,0,-1,0.4,4.187,0,0,-1
+rule impacts twice per revolution,0,,0.0,0,149,4.0,41.195,0,0,4,6.0,40.528,0,0,4,2.4,7.099,0,0,-1,0.4,0,0,0,-1
+example BPFI,0,,0.0,0,49,3.6,6.44,0,0,-1,5.4,37.301,1.0,1,-1,2.4,4.211,0,0,-1,0.4,5.254,0,0,-1
+example BPFO,0,,0.0,0,49,3.6,36.642,1.0,1,-1,5.4,6.004,0,0,-1,2.4,3.842,0,0,-1,0.4,0,0,0,-1
+example BSF,0,,0.0,0,49,3.6,4.744,0,0,-1,5.4,9.261,0,0,-1,2.4,33.436,1.0,1,-1,0.4,3.804,0,0,-1
+example degraded,0,,0.0,1,49,3.6,36.645,0.75,1,-1,5.4,6.004,0,0,-1,2.4,3.844,0,0,-1,0.4,0,0,0,-1
+example FTF,0,,0.0,0,49,3.6,19.773,0,0,3,5.4,6.282,0,0,-1,2.4,20.613,0,0,3,0.4,20.613,0.663,1,-1
+example healthy,0,,0.0,0,49,3.6,7.06,0,0,-1,5.4,6.02,0,0,-1,2.4,7.019,0,0,-1,0.4,3.351,0,0,-1
+example load_zone,0,,0.0,0,49,3.6,36.642,1.0,1,-1,5.4,6.004,0,0,-1,2.4,3.842,0,0,-1,0.4,0,0,0,-1

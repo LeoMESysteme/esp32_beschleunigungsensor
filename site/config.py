@@ -60,6 +60,7 @@ NAV = [
         ("docs/bearing-diagnosis.md", "Bearing diagnosis at a glance"),
         ("docs/firmware/order-analysis-explained.md", "Order analysis, explained"),
         ("docs/firmware/order-analysis-design.md", "Order analysis design"),
+        ("docs/firmware/bearing-core.md", "Bearing core in C++"),
         ("docs/research/real-bearing-data.md", "Real damaged bearings"),
         ("docs/research/bearing-detection-improvements.md", "Accuracy improvements"),
         ("docs/diagnostics/shaker-replay.md", "Shaker replay"),

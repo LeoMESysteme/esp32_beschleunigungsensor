@@ -1,0 +1,91 @@
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+// Portable FFT and Welch accumulator for three axes. Used by the cycle processor and the PC
+// replay. The firmware's 1 s spectrum (spectrum.cpp) uses ESP-DSP with the same conventions;
+// the replay compares both on recordings. scripts/window_stats.py is the reference model.
+namespace processing {
+
+// In-place radix-2 FFT of n complex values, interleaved re, im. n is a power of two.
+// Twiddles are computed in double and stored as float, like ESP-DSP's tables.
+class Fft {
+public:
+    explicit Fft(size_t n);
+    size_t size() const
+    {
+        return n_;
+    }
+    void transform(float *data) const;
+
+private:
+    size_t n_;
+    std::vector<float> twiddles_;  // cos, -sin of 2*pi*k/n for k < n/2
+    std::vector<uint32_t> reversed_;
+};
+
+// Welch power sums with a periodic Hann window, segments of fft_size advanced by hop.
+// A segment is taken when the sample with count c is pushed, c >= fft_size and
+// (c - fft_size) % hop == 0, where c counts the samples from the alignment origin, this one
+// included. The firmware aligns to the session start; the cycle to its window start.
+class WelchAccumulator {
+public:
+    WelchAccumulator(size_t fft_size, size_t hop);
+
+    size_t fft_size() const
+    {
+        return fft_.size();
+    }
+    size_t hop() const
+    {
+        return hop_;
+    }
+    size_t bins() const
+    {
+        return fft_.size() / 2 + 1;
+    }
+    uint16_t segments() const
+    {
+        return segments_;
+    }
+
+    // Forgets the samples and the sums.
+    void reset();
+    // Forgets the sums only, as at the end of an averaging period.
+    void clear_sums();
+    void push(const std::array<float, 3> &value, uint64_t count);
+
+    // Mean |X|^2 of one bin over the segments.
+    double mean_power(size_t axis, size_t bin) const;
+    // Peak amplitude as in the SPECTRUM frame: a sine of amplitude a shows as a.
+    float amplitude(size_t axis, size_t bin) const;
+    // Mean square of the bins [first, end), one-sided Parseval sum: 2 / (N * sum hann^2) per
+    // bin, which is 16 / (3 N^2) for the periodic Hann window. DC and Nyquist count once.
+    double mean_square(size_t axis, size_t first, size_t end) const;
+    // Mean square of the velocity in (m/s)^2 for the bins [first, end), bin 0 excluded.
+    double velocity_mean_square(size_t axis, size_t first, size_t end, double rate_hz) const;
+    // Strongest bin from bin 2 upwards, as the firmware's spectrum summary.
+    size_t strongest_bin(size_t axis) const;
+
+private:
+    void transform_segment();
+
+    Fft fft_;
+    size_t hop_;
+    std::vector<float> hann_;
+    double hann_sum_ = 0.0;
+    double hann_square_sum_ = 0.0;
+    std::array<std::vector<float>, 3> ring_;
+    size_t pos_ = 0;
+    std::vector<float> work_;
+    std::array<std::vector<double>, 3> power_;
+    uint16_t segments_ = 0;
+};
+
+// Bin of a band edge: ceil(hz * fft_size / rate), the rule of the D3 band values.
+size_t edge_bin(double hz, size_t fft_size, double rate_hz);
+
+}  // namespace processing
