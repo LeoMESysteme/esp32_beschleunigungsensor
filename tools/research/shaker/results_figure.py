@@ -8,7 +8,7 @@ import math
 import sys
 from pathlib import Path
 
-INK, SOFT, GRID = "#191919", "#666666", "#e4e4e4"
+INK, SOFT, GRID, SHADE = "#191919", "#666666", "#e4e4e4", "#f3f3f3"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 W, H = 1200, 470
 
@@ -67,7 +67,7 @@ def main(folder, target):
     a = Panel(64, 320, "Growing outer race damage", "Outer race score of every 10.65 s window", (0, 122), (0, 50),
               (0, 40, 80, 120), (0, 10, 20, 30, 40, 50), "time in the file, s", "dB")
     x0, x1 = a.px(2.05), a.px(42.05)
-    a.o.append(f'<rect x="{x0:.1f}" y="{a.y}" width="{x1-x0:.1f}" height="{a.h}" fill="{SOFT}" opacity=".08"/>' + text(x0 + 6, a.y + 78, "nearly healthy", 12, SOFT))
+    a.o.append(f'<rect x="{x0:.1f}" y="{a.y}" width="{x1-x0:.1f}" height="{a.h}" fill="{SHADE}"/>' + text(x0 + 6, a.y + 78, "nearly healthy", 12, SOFT))
     a.level(16, "suspect from 16 dB")
     mid = lambda r: float(r["from_s"]) + 5.3                # noqa: E731
     a.line([(mid(r), float(r["model_BPFO_db"])) for r in auto], AQUA, True)
@@ -95,7 +95,7 @@ def main(folder, target):
     c = Panel(862, 316, "What the set-up passes on", "Table over drive, 1 = 0 dB, mean of three runs", (50, 4500), (-20, 5),
               (100, 300, 1000, 3000), (-20, -15, -10, -5, 0, 5), "frequency, Hz", "dB", log=True)
     x0, x1 = c.px(2000), c.px(4000)
-    c.o.append(f'<rect x="{x0:.1f}" y="{c.y}" width="{x1-x0:.1f}" height="{c.h}" fill="{SOFT}" opacity=".08"/>' + text(x0 + 4, c.y + 16, "2–4 kHz", 12, SOFT))
+    c.o.append(f'<rect x="{x0:.1f}" y="{c.y}" width="{x1-x0:.1f}" height="{c.h}" fill="{SHADE}"/>' + text(x0 + 4, c.y + 16, "2–4 kHz", 12, SOFT))
     for name, color in (("response-mean", BLUE), ("response-tracked-mean", ORANGE)):
         r = [(float(q["hz"]), 20*math.log10(float(q["magnitude"]))) for q in rows(folder/f"{name}.csv")]
         c.line([(f, max(-20, v)) for f, v in r if f >= 50], color)
