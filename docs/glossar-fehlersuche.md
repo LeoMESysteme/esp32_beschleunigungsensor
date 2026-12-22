@@ -78,6 +78,7 @@ The firmware never skips samples silently. Any of the four counters **ends the r
 | Typed text is invisible | Firmware older than 2026-12-13, which had no echo | Flash the current firmware, or switch on local echo |
 | Every typed character appears twice | The shell and the terminal both echo | Switch off local echo (`--echo` in miniterm) |
 | Data port is open, but nothing arrives | The output is set to Wi-Fi | `output` shows it. Close the data port and type `output usb` |
+| A setting that a program sends on the data port, such as `MODE FIXED` or `LEARN 3600`, has no effect and gives no answer | The data port drops lines of more than 8 characters ([known limit](usb-schnittstellen.md#42-control-commands-on-the-data-port)) | Set it on the shell: `trigger mode fixed`, `trigger learn 1h` |
 | Range, mode or triggers differ from the defaults | Settings are saved in flash and survive a reflash | `store` shows them. `preset machine` sets range, triggers and spectrum back, `store forget` and a restart everything except Wi-Fi |
 
 ### Sensor and wiring
