@@ -20,7 +20,6 @@ PICTURES = {
     "docs/assets/chain-capture-ring.svg": "schematic",
     "docs/assets/competitors/positioning.svg": "sorted by judgement, no scale",
     "docs/assets/opt-catalogue.svg": "sorted by judgement, no scale",
-    "docs/diagnostics/shaker-results.svg": "no axis found so far, stays a picture",
     "docs/firmware/figures/order-analysis/order-map.svg": "every position is printed",
     "docs/firmware/figures/order-analysis/confusion.svg": "table, every value is printed",
     "docs/firmware/figures/order-analysis/detection-matrix.svg": "table, every value is printed",
