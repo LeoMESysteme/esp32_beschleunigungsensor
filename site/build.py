@@ -27,6 +27,7 @@ DIST = Path(os.environ.get("SITE_DIST", HERE / "dist")).resolve()
 CACHE = HERE / "cache"
 sys.path.insert(0, str(HERE))
 import config
+import figures
 from mermaid import key as mermaid_key
 
 IMAGE_PYTHON = os.environ.get("IMAGE_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe")
@@ -269,8 +270,14 @@ def sections(tokens, title):
 
 # --- Pictures -------------------------------------------------------------------------
 
+def render_name(path):
+    """hardware/v1/renders/photo-x.jpg is shown as the render x of site/renders, which has no background of its own."""
+    found = re.fullmatch(r"hardware/v1/renders/photo-([\w-]+)\.jpg", path)
+    return found and (HERE / f"renders/{found[1]}.avif").exists() and found[1]
+
+
 def picture(path, width, kind="webp"):
-    return f"{posixpath.splitext(path)[0]}-{width}.{kind}"
+    return f"{'renders/' + render_name(path) if render_name(path) else posixpath.splitext(path)[0]}-{width}.{kind}"
 
 
 SIZES = {}
@@ -305,20 +312,26 @@ def image_html(path, alt, page, eager=False, sizes="(min-width: 1100px) 760px, 9
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     common = f'width="{w}" height="{h}" alt="{esc(alt)}" {load} decoding="async"' + (f' class="{cls}"' if cls else "")
     if path.endswith(".svg"):
-        return f'<img src="{relative(path, page)}" {common}>'
+        return figures.html(path, read(path), alt, (w, h), lambda file: relative(file, page), eager)
     srcset = {k: ", ".join(f"{relative(picture(path, x, k), page)} {min(x, w)}w" for x in WIDTHS) for k in ("avif", "webp")}
     return (f'<picture><source type="image/avif" srcset="{srcset["avif"]}" sizes="{sizes}">'
-            f'<img src="{relative(picture(path, WIDTHS[-1]), page)}" srcset="{srcset["webp"]}" sizes="{sizes}" {common}></picture>')
+            f'<img src="{relative(picture(path, WIDTHS[-1]), page)}" srcset="{srcset["webp"]}" sizes="{sizes}" {common}'
+            + (f' data-full="{relative(f"renders/{render_name(path)}.avif", page)}"' if render_name(path) else "") + "></picture>")
 
 
 CONVERT = """
 import sys, json
-from PIL import Image
+from PIL import Image, ImageFilter
 from concurrent.futures import ThreadPoolExecutor
 def one(job):
     src, jobs = job
-    im = Image.open(src).convert("RGB")
+    im = Image.open(src)
+    im = im.convert("RGBA" if "A" in im.mode else "RGB")
     for out, width, kind in jobs:
+        if kind == "soft":                      # the surroundings of a chosen part; blurred here, a live filter would cost frames
+            small = im.convert("RGBa").resize((width, round(im.height * width / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.6))
+            small.convert("RGBA").save(out, quality=78, method=5)
+            continue
         small = im if im.width <= width else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
         small.save(out, quality={"avif": 62, "webp": 80}[kind], **({"speed": 6} if kind == "avif" else {"method": 5}))
 with ThreadPoolExecutor(4) as pool:
@@ -330,7 +343,8 @@ def convert_images(paths):
     """AVIF and WebP in two widths, cached by the source's content date and size."""
     jobs = []
     for path in sorted(paths):
-        stat, todo = (ROOT / path).stat(), []
+        source = HERE / f"renders/{render_name(path)}.avif" if render_name(path) else ROOT / path
+        stat, todo = source.stat(), []
         for width in WIDTHS:
             for kind in ("avif", "webp"):
                 out = CACHE / picture(path, width, kind)
@@ -339,8 +353,11 @@ def convert_images(paths):
                 if not out.exists() or not stamp.exists() or stamp.read_text() != mark:
                     out.parent.mkdir(parents=True, exist_ok=True)
                     todo.append((str(out), width, kind, stamp, mark))
+        soft = CACHE / f"renders/{render_name(path)}-soft.webp"
+        if render_name(path) and not (soft.exists() and soft.stat().st_mtime > stat.st_mtime):
+            todo.append((str(soft), WIDTHS[0], "soft", soft.with_suffix(".webp.stamp"), ""))
         if todo:
-            jobs.append((str(ROOT / path), todo))
+            jobs.append((str(source), todo))
     if jobs:
         if not Path(IMAGE_PYTHON).exists():
             sys.exit("No Python with Pillow found. Set IMAGE_PYTHON.")
@@ -350,25 +367,13 @@ def convert_images(paths):
             for *_, stamp, mark in todo:
                 stamp.write_text(mark)
     for path in paths:
+        if render_name(path):
+            copy(HERE / f"renders/{render_name(path)}.avif", f"renders/{render_name(path)}.avif")
+            copy(CACHE / f"renders/{render_name(path)}-soft.webp", f"renders/{render_name(path)}-soft.webp")
         for width in WIDTHS:
             for kind in ("avif", "webp"):
                 copy(CACHE / picture(path, width, kind), picture(path, width, kind))
     return len(jobs)
-
-
-def light_only(svg):
-    """Figures are drawn on white paper; a second look for dark systems would ignore the theme switch of the site."""
-    at = svg.find("@media (prefers-color-scheme")
-    while at >= 0:
-        depth, end = 0, svg.index("{", at)
-        while True:
-            depth += {"{": 1, "}": -1}.get(svg[end], 0)
-            end += 1
-            if not depth:
-                break
-        svg = svg[:at] + svg[end:]
-        at = svg.find("@media (prefers-color-scheme")
-    return svg
 
 
 # --- Output ---------------------------------------------------------------------------
@@ -445,10 +450,68 @@ STAMPS = {}
 def frame(site, here, title, main, section="", body_class="", scripts=(), drawer=""):
     root = relative("x", here)[:-1]
     bar = "".join(f'<a href="{root}{url}"{" aria-current=true" if key == section else ""}>{label}</a>' for key, url, label in BAR)
-    tags = "".join(f'<script src="{root}{stamp(s)}" defer></script>' for s in ("theme/site.js", *scripts))
+    tags = "".join(f'<script src="{root}{stamp(s)}" defer></script>' for s in dict.fromkeys(("theme/camera.js", "theme/site.js", *scripts)))
+    # Preview pictures of the interactive pages exist for both themes.
+    main = re.sub(r'<img src="theme/shots/([\w-]+)\.webp"([^>]*)>', r'<span class="duo"><img class="day" src="theme/shots/\1.webp"\2><img class="night" src="theme/shots/\1.dark.webp"\2></span>', main)
     return fill(site.template, title=esc(title if title == config.TITLE else f"{title} · {config.TITLE}"), root=root, bar=bar, main=main,
                 body=body_class, scripts=tags, drawer=drawer, name=config.TITLE,
                 css=stamp("theme/site.css"), font=stamp("theme/fonts/inter-latin.woff2"))
+
+
+# Before the first paint: place and open groups of the side navigation as on the page before.
+KEEP_SIDE = ("<script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);"
+             "o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}"
+             "let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script>")
+
+
+def build_previews(site, groups, data):
+    """What the preview of a link shows: per page and section the heading, the first sentences and a picture."""
+    out = {}
+    for name, listed in groups:
+        for source, _ in listed:
+            here, body, parts = page_url(source), site.data[source]["body"], {}
+            starts = [(m.start(), m[2]) for m in re.finditer(r'<h([1-4]) id="([^"]+)">', body)]
+            for i, (at, anchor) in enumerate(starts):
+                level = int(body[at + 2])
+                end = next((a for a, _ in starts[i + 1:] if int(body[a + 2]) <= level), len(body)) if level > 1 else len(body)
+                part = body[at:end]
+                heading = "" if level == 1 else plain_html(re.search(r">(.*?)</h", part, re.S)[1])
+                texts = (plain_html(p) for p in re.findall(r"<(?:p|li)>(.*?)</(?:p|li)>", part, re.S))
+                words = next((t for t in texts if len(t) > 45 and not t.startswith("Status")), "")
+                found = re.search(r'<img [^>]*?src="([^"]+)"', part[:9000 if level == 1 else None])
+                pic = posixpath.normpath(posixpath.join(posixpath.dirname(here), unquote(found[1]))).replace("-1800.webp", "-900.webp") if found else ""
+                entry = [heading, shorten(words, 210), *([pic] if pic else [])]
+                parts[anchor] = entry
+                if level == 1 or i == 0:
+                    parts[""] = entry
+            out[here] = [site.data[source]["title"], name, parts]
+    places = {}
+    for item in data["items"]:
+        places[item["id"]] = ["USB-C" if item["id"] == "USB" else f'{item["id"]} {item["name"]}', item["words"][0], "overview", [item["x"], item["y"], item["zoom"] * 1.5]]
+    for ref, part in data["parts"].items():
+        view = data["views"]["top" if part["side"] == "F" else "bottom"]
+        if shape := view["shapes"].get(ref):
+            l, t, r, b = (v / 16000 for v in shape[1:])
+            nets = sorted({n for _, n in part["pads"] if n})
+            places["part-" + ref] = [f'{ref} {part["value"]}', "Nets: " + ", ".join(nets[:8]) if nets else "", view["file"], [round((l + r) / 2, 4), round((t + b) / 2 * 1.6, 4), round(max(1.6, min(7, .34 / max(r - l, b - t))), 2)]]
+    places[""] = ["", "Every connector and part of the carrier with contacts, wires and nets.", "overview", [.5, .5, 1]]
+    out["board.html"] = ["Board overview", "Interactive", places]
+    for url, title, text, shot in (("energy.html", "Energy calculator", "Battery runtime and data volume for your interval, radio and battery.", "energy"),
+                                   ("bearing.html", "Bearing diagnosis", "Why a damaged part has its own rhythm, and how the node names it.", "bearing"),
+                                   ("hardware/v1/layout.html", "Copper layers", "Copper layers, pads and nets of the carrier and the earlier vibration board.", "layers"),
+                                   ("tools/firmware-tour.html", "Firmware tour", "Steps through boot, sensor setup, one block and the USB frame.", "tour"),
+                                   ("tools/xyz-live.html", "Live view", "Shows the stream of a connected node: signal, spectrum and position.", "live"),
+                                   ("tools/hybrid-lernset.html", "Learned set", "How the node keeps the newest hour exactly and older hours as a histogram.", "learned")):
+        out[url] = [title, "Interactive", {"": ["", text, f"theme/shots/{shot}.webp"]}]
+    write("previews.js", "PREVIEWS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+
+
+def plain_html(text):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", text))).strip()
+
+
+def shorten(text, limit):
+    return text if len(text) <= limit else text[:text.rindex(" ", 0, limit)].rstrip(" ,;:") + " …"
 
 
 def build_pages(site, groups, dates):
@@ -464,11 +527,11 @@ def build_pages(site, groups, dates):
         side = (f'<nav class="live" aria-label="Interactive"><p>Interactive</p><ul>{live}</ul></nav>' if live else "") + toc_html(page["headings"])
         date = f"Changed {dates[source]} · " if source in dates else ""
         lang = ' lang="de"' if source in config.GERMAN else ""
-        main = (f'<div class="docs"><nav class="side" aria-label="Documentation">{nav}</nav>'
+        main = (f'<div class="docs"><nav class="side" aria-label="Documentation">{nav}</nav>{KEEP_SIDE}'
                 f'<main id="main"{lang}><p class="where">{esc(group_of[source])}</p><article>{page["body"]}</article>'
                 f'<footer class="page-end"><p>{date}Source <code>{esc(source)}</code></p><nav class="steps" aria-label="Neighbouring pages">{steps}</nav></footer></main>'
                 f'<div class="aside">{side}</div></div>')
-        write(here, frame(site, here, page["title"], main, "documentation", "is-docs", drawer=nav))
+        write(here, frame(site, here, page["title"], main, "documentation", "is-docs", ("theme/figures.js",) if "data-live=" in page["body"] else (), nav))
 
 
 def build_sources(site):
@@ -521,8 +584,12 @@ def base36(n):
 
 
 def build_tools(site):
-    """Offline pages of the repository, unchanged but for links to pages of this site."""
+    """Offline pages of the repository with the header and the themes of this site, and links to its pages."""
+    import tool_pages
+    write("theme/chrome.css", tool_pages.chrome(stylesheet()))
     for path in config.TOOLS:
+        if path in tool_pages.REBUILT:
+            continue
         text, here = read(path), config.MOVED.get(path, path)
         if path.endswith(".html"):
             def link(m):
@@ -535,11 +602,8 @@ def build_tools(site):
                     return m[1] + relative(site.sources[target], here) + m[3]
                 return m[0]
             text = re.sub(r'((?:href=)?["\'])((?:\.\./)*[\w./-]+\.(?:md|py)(?:#[\w-]*)?)(["\'])', link, text)
+            text = tool_pages.wrap(site, path, here, text, frame, stamp, relative)
         write(here, text)
-    layers = (ROOT / "hardware/v1/layout.html").read_text("utf8")
-    for name in config.DOWNLOADS:
-        if posixpath.basename(name) in layers:
-            site.files.add(name)
 
 
 def section_of(site, source, heading):
@@ -553,6 +617,7 @@ def section_of(site, source, heading):
 
 def build_custom(site):
     import board
+    import tool_pages
     import tools_page
     data = board.collect(read)
     write("theme/board-data.js", "BOARD=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")))
@@ -582,17 +647,19 @@ def build_custom(site):
     intro = re.search(r"<p>(.*?)</p>", site.data["README.md"]["body"], re.S)[1]
     write("index.html", frame(site, "index.html", config.TITLE, include(
         "home.html", intro=intro, ways=section_of(site, "README.md", "find-your-way"), pins=board.pins(data, link=True),
-        stage=board.stage(image_html, eager=True)), "home", "is-home", ("theme/labels.js", "theme/home.js")))
+        stage=board.stage(image_html, eager=True)), "home", "is-home", ("theme/labels.js", "theme/board-data.js", "theme/stage.js", "theme/home.js")))
     write("board.html", frame(site, "board.html", "Board overview", include(
-        "board.html", stage=board.stage(image_html, eager=True), warning=board.warning(site)), "board", "is-wide",
-        ("theme/labels.js", "theme/board-data.js", "theme/board.js")))
+        "board.html", stage=board.stage(image_html, eager=True), warning=board.warning(site), pins=board.pins(data), film=board.film()), "board", "is-wide",
+        ("theme/labels.js", "theme/board-data.js", "theme/camera.js", "theme/stage.js", "theme/board.js")))
     write("energy.html", frame(site, "energy.html", "Energy calculator", include("energy.html"), "energy", "is-wide",
                                ("theme/energy-model.js", "theme/volume.js", "theme/energy.js")))
     write("bearing.html", frame(site, "bearing.html", "Bearing diagnosis", include("bearing.html"), "bearing", "is-wide",
                                 ("tools/diagnosis-data.js", "theme/bearing-rules.js", "theme/bearing.js")))
+    tool_pages.build(site, frame, write, relative, read, HERE / "pages", data["parts"])
     write("tools.html", frame(site, "tools.html", "Tools", tools_page.render(HERE, doc), "tools", "is-wide"))
     for shot in (HERE / "pages/shots").glob("*.webp"):
         copy(shot, f"theme/shots/{shot.name}")
+    return data
 
 
 def check_links(site):
@@ -624,12 +691,14 @@ def main():
             dates[line] = day
     groups = nav_groups(site)
     build_tools(site)
-    build_custom(site)
+    data = build_custom(site)
     build_pages(site, groups, dates)
+    build_previews(site, groups, data)
     build_sources(site)
     build_search(site, groups)
     for path in site.svgs:
-        write(path, light_only(redact((ROOT / path).read_text("utf8"))))
+        for name, text in figures.files(path, read(path)).items():
+            write(name, text)
     for path in site.files:
         write(path, read(path) if path.endswith(".csv") else (ROOT / path).read_bytes())
     for path in (HERE / "theme").rglob("*"):

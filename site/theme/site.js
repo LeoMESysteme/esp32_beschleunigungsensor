@@ -4,19 +4,34 @@
   "use strict";
   const $ = (id) => document.getElementById(id), root = document.documentElement, base = document.body.dataset.root;
 
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   $("tone").onclick = () => {
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.theme = root.dataset.theme; } catch (e) { /* private window */ }
+    const dark = isDark();
+    const turn = () => { root.dataset.theme = dark ? "light" : "dark"; };
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(turn); else turn();
+    try { localStorage.theme = dark ? "light" : "dark"; } catch (e) { /* private window */ }
   };
+
+  // A page that comes back from the history takes the theme chosen in the meantime.
+  addEventListener("pageshow", (e) => { try { if (e.persisted && localStorage.theme) root.dataset.theme = localStorage.theme; } catch (x) { /* private window */ } });
 
   const closeOutside = (d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   $("menu").onclick = () => $("drawer").showModal();
   closeOutside($("drawer"));
 
-  // The current page in the middle of the side navigation.
-  const here = document.querySelector(".docs > .side [aria-current]");
-  if (here) here.closest(".side").scrollTop = here.offsetTop - innerHeight / 2;
+  // The side navigation keeps its place and its open groups from page to page (the start is in frame.html).
+  const side = document.querySelector(".docs > .side");
+  if (side) addEventListener("pagehide", () => {
+    try { sessionStorage.side = JSON.stringify([side.scrollTop, [...side.children].map((d) => +d.open)]); } catch (e) { /* private window */ }
+  });
+
+  // Pictures that are not there yet come up softly in the place that is kept for them.
+  for (const img of document.querySelectorAll("main img:not(.layer img)")) if (!img.complete) {
+    img.classList.add("late");
+    const done = () => img.classList.remove("late");
+    img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true });
+  }
 
   for (const block of document.querySelectorAll("article .code")) {
     const b = document.createElement("button");
@@ -46,35 +61,115 @@
     for (const h of heads) if (h) watch.observe(h);
   }
 
-  // Pictures: first click fits the window, second click shows them in full size.
-  document.addEventListener("click", (e) => {
-    const link = e.target.closest("a[data-zoom]"), img = e.target.closest("article img"), wide = e.target.closest(".diagram > button");
-    if (e.ctrlKey || e.metaKey || e.shiftKey || !(link || img || wide) || (img && img.closest("a:not([data-zoom])"))) return;
-    e.preventDefault();
-    const d = document.createElement("dialog"), big = wide ? wide.parentNode.querySelector("svg").cloneNode(true) : new Image();
+  /* Enlarged pictures and diagrams: they grow out of the page into a stage with wheel zoom, drag and pinch. */
+  window.enlarge = (what, label, from) => {
+    const d = document.createElement("dialog");
     d.className = "zoomed";
-    d.setAttribute("aria-label", wide ? "Diagram" : img ? img.alt : link.textContent);
-    if (wide) d.style.setProperty("--w", wide.parentNode.style.getPropertyValue("--w"));
-    else if (link) big.src = link.href;
-    else {
-      const best = img.srcset && img.srcset.split(",").pop().trim().split(" ")[0];
-      big.src = best || img.currentSrc || img.src;
-      big.alt = img.alt;
-    }
-    big.setAttribute("tabindex", "0");
-    big.onclick = () => d.classList.toggle("full");
-    big.onkeydown = (k) => { if (k.key === "Enter") d.classList.toggle("full"); };
-    d.append(big);
-    closeOutside(d);
-    d.onclose = () => d.remove();
+    d.setAttribute("aria-label", label || "Picture");
+    d.innerHTML = '<div class="room" tabindex="0"><div class="sheet"></div></div><form method="dialog"><button class="plain">Close</button></form>';
+    const [room, form] = d.children, sheet = room.firstChild;
+    sheet.append(what);
     document.body.append(d);
     d.showModal();
+    room.focus({ preventScroll: true });
+    if (window.Camera) Camera(room, sheet, { max: 12 });
+    const grow = (back) => {
+      const a = from && from.isConnected && from.getBoundingClientRect(), b = room.getBoundingClientRect();
+      if (calm.matches || !a || !a.width || a.bottom < 0 || a.top > innerHeight) return null;
+      const k = Math.min(1, Math.max(a.width / b.width, a.height / b.height));
+      const small = { transform: `translate(${a.x + a.width / 2 - b.x - b.width / 2}px,${a.y + a.height / 2 - b.y - b.height / 2}px) scale(${k})`, opacity: back ? 0 : .2 };
+      return room.animate(back ? [{ transform: "none", opacity: 1 }, small] : [small, { transform: "none", opacity: 1 }], { duration: back ? 200 : 300, easing: "cubic-bezier(.2,.8,.2,1)" });
+    };
+    const ready = what.decode ? what.decode().catch(() => {}) : Promise.resolve();
+    room.style.opacity = 0;
+    ready.then(() => { room.style.opacity = ""; grow(); });
+    const close = () => { d.classList.add("off"); const a = grow(true); if (a) a.finished.then(() => d.close()); else d.close(); };
+    d.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+    form.onsubmit = (e) => { e.preventDefault(); close(); };
+    // A click on the free space closes; a click on the picture does not, it may be the start of a drag.
+    room.addEventListener("click", (e) => { if (e.target === room || e.target === sheet) close(); });
+    d.onclose = () => { d.remove(); if (from && from.focus) from.focus({ preventScroll: true }); };
+  };
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[data-zoom]"), img = e.target.closest("article img"), wide = e.target.closest(".diagram > button");
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !(link || img || wide) || (img && img.closest("a:not([data-zoom])"))) return;
+    e.preventDefault();
+    if (wide) return enlarge(wide.parentNode.querySelector("svg").cloneNode(true), "Diagram", wide.parentNode);
+    const big = new Image(), best = img && img.srcset && img.srcset.split(",").pop().trim().split(" ")[0];
+    big.src = img ? img.dataset.full || best || img.currentSrc || img.src : isDark() ? link.href.replace(/(?<!\.dark)\.svg$/, ".dark.svg") : link.href;
+    if (img) big.alt = img.alt;
+    enlarge(big, img ? img.alt : link.textContent, img || link);
   });
-  for (const box of document.querySelectorAll(".diagram")) if (box.scrollWidth > box.clientWidth + 1) {
+  for (const box of document.querySelectorAll(".diagram")) {
     const button = document.createElement("button");
     button.className = "plain";
     button.textContent = "Enlarge";
     box.append(button);
+  }
+
+  /* Pages that are probably next: fetched when the pointer rests on a link. Chrome and Edge do it by the rules in frame.html. */
+  const inner = (a) => a && a.href && a.origin === location.origin && !a.hasAttribute("download") && /\.html$|\/$/.test(a.pathname) ? a : null;
+  if (location.protocol !== "file:" && !(HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules"))) {
+    const got = new Set();
+    document.addEventListener("pointerover", (e) => {
+      const a = inner(e.target.closest?.("a"));
+      if (!a || got.has(a.pathname) || a.pathname === location.pathname) return;
+      got.add(a.pathname);
+      const l = document.createElement("link");
+      l.rel = "prefetch"; l.href = a.pathname;
+      document.head.append(l);
+    }, { passive: true });
+  }
+
+  /* Preview of a link: title, first sentences and picture of the page or section, for a part its place on the board. */
+  if (matchMedia("(hover: hover)").matches) {
+    const home = new URL(base || "./", location.href).href;
+    let peek, timer = 0, shown = null, loading = null;
+    const data = () => loading ||= new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = base + "previews.js"; s.onload = ok; s.onerror = no;
+      document.head.append(s);
+    });
+    const text = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+    function content(a) {
+      const url = a.href.split("?")[0], [file, anchor = ""] = url.slice(home.length).split("#"), page = url.startsWith(home) && window.PREVIEWS[decodeURI(file)];
+      if (!page) return "";
+      const [title, group, parts] = page, own = parts[decodeURIComponent(anchor)] || parts[""];
+      if (!own) return "";
+      const [head, words, at] = [own[0], own[1], own[3]], pic = own[2] && isDark() ? own[2].replace(/(shots\/[\w-]+)(\.webp)$/, "$1.dark$2").replace(/(?<!\.dark)\.svg$/, ".dark.svg") : own[2];
+      let art = "";
+      if (at) art = `<div class="shot"><img src="${base}renders/${pic}.avif" alt="" style="width:${(at[2] * 100).toFixed(0)}%;left:${(50 - at[0] * at[2] * 100).toFixed(1)}%;top:${(50 - at[1] * at[2] * 100).toFixed(1)}%"></div>`;
+      else if (pic) art = `<div class="shot fit"><img src="${base}${pic}" alt=""></div>`;
+      return `${art}<p class="from">${text(head ? title : group)}</p><b>${text(head || title)}</b>${words ? `<p>${text(words)}</p>` : ""}`;
+    }
+    function open(a) {
+      const html = content(a);
+      if (!html || !a.isConnected) return;
+      if (!peek) { peek = document.createElement("div"); peek.className = "peek"; peek.setAttribute("aria-hidden", "true"); document.body.append(peek); }
+      peek.innerHTML = html;
+      const r = [...a.getClientRects()].find((q) => spot[1] >= q.top - 2 && spot[1] <= q.bottom + 2) || a.getBoundingClientRect();
+      const w = peek.offsetWidth, h = peek.offsetHeight, below = r.bottom + h + 16 < innerHeight || r.top < h + 70;
+      peek.style.left = Math.max(12, Math.min(innerWidth - w - 24, r.left)) + "px";
+      peek.style.top = (below ? r.bottom + 8 : r.top - h - 8) + "px";
+      peek.classList.toggle("up", !below);
+      peek.getBoundingClientRect();
+      peek.classList.add("on");
+      shown = a;
+    }
+    let spot = [0, 0];
+    const hide = () => { clearTimeout(timer); shown = null; if (peek) peek.classList.remove("on"); };
+    document.addEventListener("pointerover", (e) => {
+      const a = e.pointerType === "mouse" && inner(e.target.closest?.("a"));
+      if (a === shown && a) return;
+      clearTimeout(timer);
+      if (shown) hide();
+      if (!a || a.closest(".bar, .side, .toc, .drawer, .search, .steps, .try-list, .tool-list, .pin, .skip") || a.querySelector("img")) return;
+      data().catch(() => {});
+      timer = setTimeout(() => data().then(() => { if (a.matches(":hover")) open(a); }, () => {}), 380);
+    });
+    document.addEventListener("pointermove", (e) => { spot = [e.clientX, e.clientY]; }, { passive: true });
+    for (const t of ["pointerdown", "keydown", "scroll", "wheel"]) addEventListener(t, hide, { passive: true, capture: true });
+    addEventListener("pagehide", hide);
   }
 
   // Search: the index is loaded when the search opens for the first time.

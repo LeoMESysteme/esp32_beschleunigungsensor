@@ -1,3 +1,4 @@
+"use strict";
 /* Zoom and pan for the board views and the copper layers.
 
    const cam = Camera(stage, scene, { max: 12, moved(cam, settled) {} })
@@ -5,11 +6,11 @@
    cam.x, cam.y, cam.z            place now; x and y in stage pixels, z = 1 shows the whole scene
    cam.to(x, y, z, ms)            fly there, cam.show(l, t, w, h, fill) fits a box given in 0..1 of the scene, cam.home()
    cam.by(factor, clientX, clientY)
+   home   middle and zoom of the first view, [.5, .5, 1] by default; cam.settle() ends a movement at once
 
    Wheel, pinch, drag, double click, and the keys + - 0 and the arrows when the stage has the focus. A page scroll that runs over
    the stage stays a page scroll, and so does the wheel towards "smaller" when everything is already visible. */
-window.Camera = (stage, scene, { max = 8, moved = () => {} } = {}) => {
-  "use strict";
+window.Camera = (stage, scene, { max = 8, moved = () => {}, home = () => [.5, .5, 1] } = {}) => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), fingers = new Map();
   const cam = { x: 0, y: 0, z: 1, goal: { x: 0, y: 0, z: 1 } };
   let frame = 0, last = 0, flight = null, W = 1, H = 1;
@@ -20,7 +21,7 @@ window.Camera = (stage, scene, { max = 8, moved = () => {} } = {}) => {
     scene.style.setProperty("--z", cam.z);
     // While it moves the picture is a texture; at rest the browser draws it again at full sharpness.
     scene.style.willChange = settled ? "" : "transform";
-    stage.classList.toggle("near", cam.goal.z > 1.001);
+    stage.classList.toggle("near", cam.goal.z > cam.homeZ() * 1.001);
     moved(cam, settled);
   }
   function step(now) {
@@ -55,7 +56,9 @@ window.Camera = (stage, scene, { max = 8, moved = () => {} } = {}) => {
     const z = Math.min(max, Math.max(1, Math.min(fill / w, fill / h)));
     cam.to(W / 2 - (l + w / 2) * W * z, H / 2 - (t + h / 2) * H * z, z, ms);
   };
-  cam.home = (ms) => cam.to(0, 0, 1, ms);
+  cam.homeZ = () => home()[2];
+  cam.home = (ms) => { const [u, v, z] = home(); cam.to(W * (.5 - u * z), H * (.5 - v * z), z, ms); };
+  cam.settle = () => { flight = null; cancelAnimationFrame(frame); frame = 0; Object.assign(cam, cam.goal); paint(true); };
   cam.by = (factor, cx, cy, ms = 0) => {
     const b = stage.getBoundingClientRect(), g = cam.goal, z = Math.min(max, Math.max(1, g.z * factor));
     const px = cx === undefined ? W / 2 : cx - b.left, py = cy === undefined ? H / 2 : cy - b.top;
@@ -72,7 +75,7 @@ window.Camera = (stage, scene, { max = 8, moved = () => {} } = {}) => {
   stage.addEventListener("wheel", (e) => {
     const rested = e.timeStamp - since > 220;
     since = e.timeStamp;
-    if (rested || !mode) mode = e.ctrlKey || e.deltaY < 0 || cam.goal.z > 1.001 ? "zoom" : "page";
+    if (rested || !mode) mode = e.ctrlKey || e.deltaY < 0 || cam.goal.z > cam.homeZ() * 1.001 ? "zoom" : "page";
     if (mode === "page" && !e.ctrlKey) return;
     e.preventDefault();
     const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1);

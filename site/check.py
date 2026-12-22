@@ -23,6 +23,7 @@ ROOT = HERE.parent
 DIST = Path(os.environ.get("SITE_DIST", HERE / "dist")).resolve()
 sys.path.insert(0, str(HERE))
 import board    # noqa: E402
+import check_figures  # noqa: E402
 import config   # noqa: E402
 
 KICAD = Path(os.environ.get("KICAD_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe"))
@@ -165,46 +166,37 @@ def check_board():
     return f"{len(parts)} parts, {count} comparisons with README, circuit board and bill of materials"
 
 
-MEASURE = """
-import json, sys
-from PIL import Image
-out = {}
-for name, path, left, top, mm, height in json.loads(sys.argv[1]):
-    im = Image.open(path).convert("L")
-    im = im.resize((1800, round(im.height * 1800 / im.width)), Image.LANCZOS)
-    def edge(points):                              # largest step of brightness along a line of points
-        v = [sum(im.getpixel((min(1799, x + a * dy), y + a * dx)) for a in range(-4, 5)) for x, y, dx, dy in points]
-        steps = [abs(v[i + 3] - v[i - 3]) for i in range(3, len(v) - 3)]
-        limit = max(steps) * .5
-        return next(i for i, s in enumerate(steps) if s >= limit) + 3
-    y, x = round(top + height * mm * .62), round(left + 14 * mm)
-    bottom = round(top + height * mm)
-    out[name] = [left - 40 + edge([(round(left) - 40 + i, y, 1, 0) for i in range(80)]) - left,
-                 -40 + edge([(x, round(top) - 40 + i, 0, 1) for i in range(80)]),
-                 40 - edge([(x, bottom + 40 - i, 0, 1) for i in range(80)])]
-print(json.dumps(out))
-"""
-
-
 def check_views():
-    if not KICAD.exists():
-        return "skipped, KiCad 10 not found"
-    jobs = [[name, str(ROOT / path), left, top, mm, board.BOARD[1]] for name, (path, left, top, mm) in board.VIEWS.items()]
-    done = subprocess.run([str(KICAD), "-c", MEASURE, json.dumps(jobs)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if done.returncode:
-        errors.append("board views: " + done.stderr.strip().splitlines()[-1])
-        return "failed"
-    worst = 0
-    for name, offsets in json.loads(done.stdout).items():
-        worst = max(worst, *map(abs, offsets))
-        if max(map(abs, offsets)) > 12:             # 0.5 mm
-            errors.append(f"board view {name}: outline is off by {offsets} pixels at 1800 pixels width")
-    return f"{len(jobs)} pictures, board outline within {worst / 23.87:.2f} mm"
+    """Outlines of the renders against the pads of the circuit board: the middle of a fitted part lies over its pads."""
+    data, worst, count = board_data(), 0, 0
+    for name, view in data["views"].items():
+        if name == "case":                          # seen at an angle, leads and case hide parts
+            continue
+        for ref, (_, left, top, right, bottom) in view["shapes"].items():
+            part = data["parts"].get(ref)
+            if not part or ref == "U1":             # the USB receptacle of the module is a shape of its own
+                continue
+            x, y = board.project(view["back"], (left + right) / 2 / board.UNITS, (top + bottom) / 2 / board.UNITS * 1.6)
+            x0, y0, x1, y1 = part["box"]
+            off = max(abs(x - (x0 + x1) / 2), abs(y - (y0 + y1) / 2))
+            worst, count = max(worst, off), count + 1
+            if off > .35:
+                errors.append(f"board view {name}: outline of {ref} is {off:.2f} mm beside its pads")
+        missing = [r for r, p in data["parts"].items() if p["side"] == view["face"] and r not in view["shapes"] and not r.startswith("H")]
+        if missing:
+            errors.append(f"board view {name}: no outline for {missing}")
+    lost = {n for i in data["items"] for n in i["with"]} - set(data["views"]["case"]["shapes"]) - {"P4"}
+    if lost:
+        errors.append(f"open case: no outline for {sorted(lost)}")
+    for file in {v["file"] for v in data["views"].values()} | {s["file"] for s in data["scenes"]}:
+        if not (HERE / f"renders/{file}.avif").exists():
+            errors.append(f"site/renders/{file}.avif is missing, run site/render.py {file}")
+    return f"{count} outlines within {worst:.2f} mm of their pads"
 
 
 def check_scripts():
     environment = {**os.environ, "PYTHON": sys.executable}
-    done = subprocess.run(["node", "--test", "site/check.mjs", "tests/test_energy_calculator.mjs", "tests/test_diagnosis_data.mjs"], cwd=ROOT, env=environment,
+    done = subprocess.run(["node", "--test", "site/check.mjs", "site/check_tools.mjs", "tests/test_energy_calculator.mjs", "tests/test_diagnosis_data.mjs"], cwd=ROOT, env=environment,
                           capture_output=True, text=True, encoding="utf8", stdin=subprocess.DEVNULL)
     if done.returncode:
         errors.append("node tests failed:\n" + done.stdout[-3000:])
@@ -213,7 +205,7 @@ def check_scripts():
 
 
 if __name__ == "__main__":
-    checks = {"Pages": check_pages, "Content": check_content, "Board data": check_board, "Board views": check_views, "Scripts": check_scripts}
+    checks = {"Figures": lambda: check_figures.run(DIST, errors), "Pages": check_pages, "Content": check_content, "Board data": check_board, "Board views": check_views, "Scripts": check_scripts}
     with ThreadPoolExecutor() as pool:
         for name, result in zip(checks, [pool.submit(f) for f in checks.values()]):
             print(f"{name}: {result.result()}")

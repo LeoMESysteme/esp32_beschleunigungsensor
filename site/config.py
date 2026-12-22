@@ -140,14 +140,16 @@ INTERACTIVE = {
     "docs/research/hybrid-lernset.md": [("tools/hybrid-lernset.html", "Learned set")],
 }
 
-# Offline pages that are copied as they are (with the files they load) and only get their .md links rewritten.
+# Offline pages of the repository and the files they load. site/tool_pages.py gives them the header and the themes of the site
+# or, for the copper layers and the learned set, builds a new page at the same address.
 TOOLS = ("tools/energy-calculator.html", "tools/diagnosis-demo.html", "tools/diagnosis-data.js", "tools/diagnosis-examples.js",
          "tools/firmware-tour.html", "tools/xyz-live.html", "hardware/v1/layout.html", "docs/research/hybrid-lernset.html")
 MOVED = {"docs/research/hybrid-lernset.html": "tools/hybrid-lernset.html"}   # the page of hybrid-lernset.md has the same name
 
 # Own documents that a page may offer as a download. Manufacturer PDFs, STEP and GLB files stay in the repository:
 # datasheets are the makers' copyright and the assembly models contain parts for internal use only.
-DOWNLOADS = ("hardware/v1/carrier/carrier.pdf", "hardware/v1/vibration/vibration.pdf", "hardware/v1/carrier/bom.csv")
+DOWNLOADS = ("hardware/v1/carrier/carrier.pdf", "hardware/v1/vibration/vibration.pdf", "hardware/v1/carrier/bom.csv",
+             "hardware/v1/vibration/bom.csv")
 
 # Text files that a docs page links to are shown with syntax colours up to this size.
 SOURCE_TYPES = (".py", ".cpp", ".hpp", ".c", ".h", ".ps1", ".yml", ".csv", ".cir", ".lib", ".ucf", ".defaults", ".json", ".mjs",

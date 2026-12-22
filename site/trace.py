@@ -3,7 +3,8 @@
     python trace.py FOLDER VIEW ... > shapes.json
 
 Every pixel of a number picture belongs to the front-most part. The border of each part is followed along the pixel edges,
-smoothed over the stair steps and thinned out. Values are per mille of the picture width.
+smoothed over the stair steps and thinned out. A picture is UNITS wide; paths use whole numbers and relative steps.
+"to" turns board millimetres (x, y, 1) into picture coordinates 0..1 (divide by the third value), one matrix per board face.
 """
 import json
 import sys
@@ -12,6 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+UNITS = 16000
 SMALLEST = 30                       # pixels; smaller islands are slivers between other parts
 
 
@@ -71,15 +73,23 @@ def area(p):
 
 
 def path(points, scale):
-    xy = np.round(points * scale, 2)
-    return "M" + "L".join(f"{x:g} {y:g}" for x, y in xy) + "Z"
+    xy = np.round(points * scale).astype(int)
+    steps = [s for s in np.diff(xy, axis=0) if s.any()]
+    return f"M{xy[0][0]} {xy[0][1]}l" + " ".join(f"{x} {y}" for x, y in steps) + "z"
+
+
+def matrix(corners):
+    """Projection of a plane from four pairs (x, y, u, v)."""
+    rows = [row for x, y, u, v in corners for row in ([x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y])]
+    h = np.linalg.solve(np.array(rows, float), np.array([w for *_, u, v in corners for w in (u, v)], float))
+    return [float(f"{v:.8g}") for v in (*h, 1)]
 
 
 def view(folder, name):
     about = json.loads((folder / f"{name}.json").read_text("utf8"))
     rgb = np.asarray(Image.open(folder / f"{name}-numbers.png").convert("RGB")).astype(int)
     number = np.where(rgb[..., 2] > 127, np.round(rgb[..., 0] / 17) + 16 * np.round(rgb[..., 1] / 17), 0).astype(int)
-    scale, out = 1000 / number.shape[1], {}
+    scale, out = UNITS / number.shape[1], {}
     for i, label in enumerate(about["names"], 1):
         ys, xs = np.nonzero(number == i)
         if len(ys) < SMALLEST:
@@ -94,7 +104,7 @@ def view(folder, name):
             parts.append(path(thin(soft, .8) + (x0, y0), scale))
         if parts:
             out[label] = "".join(parts)
-    return {"plane": about["plane"], "shapes": out}
+    return {"to": {face: matrix(c) for face, c in about["plane"].items()}, "shapes": out}
 
 
 if __name__ == "__main__":

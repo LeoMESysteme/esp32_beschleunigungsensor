@@ -12,21 +12,22 @@ import io
 import json
 import math
 import re
+from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
 V1 = "hardware/v1/"
 README, FIT, VERIFY = V1 + "README.md", V1 + "fit.md", V1 + "verification/README.md"
 
-# Board views: picture, left and upper board edge in picture pixels and pixels per millimetre at the board surface, width
-# of the picture. Measured on the rendered board outline; check.py measures it again.
+# Pictures of the stage: render (site/renders, made by render.py), docs picture with the same view, board face, text.
 VIEWS = {
-    "top": (V1 + "renders/photo-carrier-top.jpg", 312.2, 211, 23.87),
-    "dms": (V1 + "renders/photo-carrier-dms-top.jpg", 312.2, 211, 23.87),
-    "bottom": (V1 + "renders/photo-carrier-bottom.jpg", 297.2, 201, 24.45),
-    "copper-top": (V1 + "renders/photo-layout-top.jpg", 305.8, 194, 24.97),
-    "copper-bottom": (V1 + "renders/photo-layout-bottom.jpg", 305.8, 194, 24.97),
+    "case": ("overview", V1 + "renders/photo-overview.jpg", "F", "Render of the open enclosure from above with battery, speed and sensor cables at the carrier"),
+    "top": ("carrier-top", V1 + "renders/photo-carrier-top.jpg", "F", "Render of the carrier from above, SPI build"),
+    "dms": ("carrier-dms-top", V1 + "renders/photo-carrier-dms-top.jpg", "F", "Render of the carrier from above, DMS build"),
+    "bottom": ("carrier-bottom", V1 + "renders/photo-carrier-bottom.jpg", "B", "Render of the underside of the carrier"),
+    "bare-top": ("layout-top", V1 + "renders/photo-layout-top.jpg", "F", "Render of the bare board from above, copper visible"),
+    "bare-bottom": ("layout-bottom", V1 + "renders/photo-layout-bottom.jpg", "B", "Render of the underside of the bare board, copper visible"),
 }
-PIXELS = (1800, 1125)
-BOARD = (7.0, 29.5)                 # x of the left board edge, height of the board in mm
+UNITS = 16000                       # width of a picture in the outlines, see trace.py
 SCENES = [
     (V1 + "renders/photo-enclosure-closed.jpg", "Closed", "The closed case with the M8 cable, battery and speed cable.", FIT, "Enclosure fit"),
     (V1 + "renders/photo-enclosure-top.jpg", "Straight from above", "The open case without perspective. The leads clear the lid by 0.92 mm.", FIT + "#nominal-clearances", "Nominal clearances"),
@@ -35,8 +36,10 @@ SCENES = [
     (V1 + "renders/photo-m8-socket.jpg", "M8 socket", "The six-pole Binder socket for the external sensor.", FIT + "#cable-entries", "Cable entries"),
     (V1 + "renders/photo-p4-detail.jpg", "Leads at P4", "Each lead is soldered into the hole with its contact number.", FIT + "#cable-entries", "Cable entries"),
 ]
-OVERVIEW = V1 + "renders/photo-overview.jpg"
-PICTURES = [OVERVIEW, *(v[0] for v in VIEWS.values()), *(s[0] for s in SCENES)]
+OVERVIEW = VIEWS["case"][1]
+PICTURES = [*(v[1] for v in VIEWS.values()), *(s[0] for s in SCENES)]
+# What lights up for a connection beside the part of the same name.
+TOGETHER = {"P1": ["P1", "P1 cable"], "P2": ["P2", "P2 cable"], "P4": ["m8-socket", "P4 cable", "P4"], "ANT": ["antenna"], "XIAO": ["U1", "USB"]}
 
 # Connections view: label, short name, picture targets, zoom, explanation, links. Facts come from the linked pages.
 CONNECTIONS = [
@@ -111,7 +114,7 @@ def footprints(text):
         if not ref or not at:
             continue
         x, y, turn = float(at[1]), float(at[2]), math.radians(float(at[3] or 0))
-        pads, box = [], []
+        pads, box, outline = [], [], []
         for pad in re.findall(r'\n\t\t\(pad .*?\n\t\t\)', block, re.S):
             number = re.match(r'\s*\(pad "([^"]*)"', pad)[1]
             px, py, pa = re.search(r"\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)", pad).groups()
@@ -121,13 +124,74 @@ def footprints(text):
             cx = x + float(px) * math.cos(turn) + float(py) * math.sin(turn)
             cy = y - float(px) * math.sin(turn) + float(py) * math.cos(turn)
             box += [(cx - w / 2, cy - h / 2), (cx + w / 2, cy + h / 2)]
+            kind, ratio = re.search(r'\(pad "[^"]*" \w+ (\w+)', pad)[1], re.search(r"\(roundrect_rratio ([\d.]+)\)", pad)
+            radius = min(w, h) * (.5 if kind in ("circle", "oval") else float(ratio[1]) if ratio else 0)
+            outline.append(rounded(cx - 100, cy - 80, w, h, radius))
             net = re.search(r'\(net \d+ "([^"]*)"\)', pad)
             if number:
                 pads.append([number, "" if not net or net[1].startswith("unconnected") else net[1].lstrip("/")])
         if box:
             xs, ys = [p[0] - 100 for p in box], [p[1] - 80 for p in box]
-            out[ref[1]] = {"pads": pads, "box": [round(v, 2) for v in (min(xs), min(ys), max(xs), max(ys))],
+            out[ref[1]] = {"pads": pads, "outline": outline, "box": [round(v, 2) for v in (min(xs), min(ys), max(xs), max(ys))],
                            "side": "B" if '(layer "B.Cu")' in block[:400] else "F"}
+    return out
+
+
+def rounded(x, y, w, h, r):
+    """Rectangle with round corners as points."""
+    points = []
+    for sx, sy, start in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        turns = range(0, 91, 18 if r > .5 else 30) if r else (0,)
+        points += [(x + sx * (w / 2 - r) + r * math.cos(math.radians(start + a)), y + sy * (h / 2 - r) + r * math.sin(math.radians(start + a))) for a in turns]
+    return points
+
+
+def project(m, x, y):
+    """Board millimetres to picture coordinates 0..1."""
+    w = m[6] * x + m[7] * y + m[8]
+    return (m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w
+
+
+def inverse(m):
+    a, b, c, d, e, f, g, h, i = m
+    out = [e * i - f * h, c * h - b * i, b * f - c * e, f * g - d * i, a * i - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d]
+    return [float(f"{v / out[8]:.8g}") for v in out]
+
+
+def path(points):
+    xy = [(round(u * UNITS), round(v * UNITS)) for u, v in points]        # both axes in picture widths
+    steps = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(xy, xy[1:])]
+    return f"M{xy[0][0]} {xy[0][1]}l" + " ".join(f"{x} {y}" for x, y in steps if x or y) + "z"
+
+
+def bounds(d):
+    """Box around a path of relative steps: left, top, right, bottom."""
+    xs, ys = [], []
+    for start, steps in re.findall(r"M([\d-]+ [\d-]+)l([^z]*)z", d):
+        x, y = map(int, start.split())
+        xs.append(x), ys.append(y)
+        numbers = list(map(int, steps.split()))
+        for dx, dy in zip(numbers[::2], numbers[1::2]):
+            x, y = x + dx, y + dy
+            xs.append(x), ys.append(y)
+    return [min(xs), min(ys), max(xs), max(ys)]
+
+
+def outlines(boards, parts):
+    """For every view the visible outline of each part; where the part is not fitted, its pads."""
+    traced, out = json.loads((HERE / "renders/shapes.json").read_text("utf8")), {}
+    for name, (render, docs, face, text) in VIEWS.items():
+        view = traced[render]
+        to = view["to"][face]
+        shapes = {k: d for k, d in view["shapes"].items() if k not in ("board", "case", "screws")}
+        pads = {}
+        for ref in [*parts, *(["P4"] if name != "case" else [])]:      # in the case its holes are under the leads
+            if ref in boards and boards[ref]["side"] == face and not re.match(r"H\d", ref):
+                pads[ref] = "".join(path([(u, v * 5 / 8) for u, v in (project(to, x, y) for x, y in pad)]) for pad in boards[ref]["outline"])
+                shapes.setdefault(ref, pads[ref])
+        mm = round((project(to, 31, 15)[0] - project(to, 30, 15)[0]) * UNITS)
+        out[name] = {"file": render, "alt": text, "face": face, "to": to, "back": inverse(to), "mm": mm,
+                     "pads": {k: d for k, d in pads.items() if shapes[k] != d and k != "U1"}, "shapes": {k: [d, *bounds(d)] for k, d in shapes.items()}}
     return out
 
 
@@ -159,12 +223,10 @@ def collect(read):
     for ref, name, targets, zoom, words, links in CONNECTIONS:
         x, y = (sum(at[t][i] for t in targets) / len(targets) for i in (0, 1))
         pin = at["M8 left"] if ref == "P4" else at[targets[0]]
-        items.append({"id": ref, "name": name, "x": round(x, 4), "y": round(y, 4), "pin": pin, "zoom": zoom, "words": words,
+        items.append({"id": ref, "name": name, "x": round(x, 4), "y": round(y, 4), "pin": pin, "zoom": zoom, "words": words, "with": TOGETHER.get(ref, [ref]),
                       "links": [[page_link(t), label] for t, label in links], "table": tables.get(ref)})
-    views = {name: {"file": path[:-4], "x": left / PIXELS[0] * 100, "y": top / PIXELS[1] * 100, "mm": [mm / PIXELS[0] * 100, mm / PIXELS[1] * 100]}
-             for name, (path, left, top, mm) in VIEWS.items()}
-    scenes = [{"file": path[:-4], "name": name, "text": text, "link": [page_link(t), label]} for path, name, text, t, label in SCENES]
-    return {"items": items, "parts": parts, "views": views, "scenes": scenes, "board": BOARD}
+    scenes = [{"file": path.rsplit("photo-", 1)[1][:-4], "name": name, "text": text, "link": [page_link(t), label]} for path, name, text, t, label in SCENES]
+    return {"items": items, "parts": parts, "views": outlines(boards, parts), "scenes": scenes}
 
 
 def net_of(part, number):
@@ -191,8 +253,14 @@ def pins(data, link=False):
     return "".join(out)
 
 
+def film():
+    """Buttons for the pictures of the case."""
+    return "".join(f'<li><button type="button" data-shot="shot-{i}"><img src="renders/{path.rsplit("photo-", 1)[1][:-4]}-900.webp" width="900" height="562" alt="" loading="lazy" decoding="async"><span>{html.escape(name)}</span></button></li>'
+                   for i, (path, name, *_) in enumerate(SCENES))
+
+
 def stage(image_html, eager):
-    return image_html(OVERVIEW, "Render of the open enclosure from above with battery, speed and sensor cables at the carrier", "board.html",
+    return image_html(OVERVIEW, VIEWS["case"][3], "board.html",
                       eager=eager, sizes="(min-width: 1100px) 68vw, 100vw")
 
 

@@ -8,8 +8,8 @@ ITEMS = [
     ("bearing.html", "bearing", "Bearing diagnosis", "The rhythm of a damaged part, fault frequencies for any bearing and the 3D demonstration.", "docs/bearing-diagnosis.md", "Bearing diagnosis at a glance"),
     ("tools/firmware-tour.html", "tour", "Firmware tour", "Steps through boot, sensor setup, one block and the USB frame, with the source line for every wire.", "docs/firmware-tour.md", "About the tour"),
     ("tools/xyz-live.html", "live", "Live view", "Shows the stream of a connected node: signal, spectrum and position. Chrome or Edge for the USB connection, with a simulator to try it.", "docs/live-view.md", "How to use it"),
-    ("hardware/v1/layout.html", "layers", "Copper layers", "Copper layers, pads and nets of the carrier and the earlier vibration board.", "hardware/v1/README.md", "Carrier Rev A"),
-    ("tools/hybrid-lernset.html", "learned", "Learned set", "How the node keeps the newest hour exactly and older hours as a histogram.", "docs/research/hybrid-lernset.md", "Explanation"),
+    ("hardware/v1/layout.html", "layers", "Copper layers", "Tracks, pads and planes of the carrier and the earlier vibration board. Every net can be followed through all layers.", "hardware/v1/README.md", "Carrier Rev A"),
+    ("tools/hybrid-lernset.html", "learned", "Learned set", "How the node keeps the newest hour exactly and older hours as histograms, and how wide their bins are.", "docs/research/hybrid-lernset.md", "Explanation"),
 ]
 
 

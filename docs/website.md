@@ -47,11 +47,20 @@ Two other ways were considered:
 - [git-pages](https://codeberg.org/git-pages/git-pages) works like GitHub Pages for many repositories. It needs its own DNS names, and its documentation does not say how it reads private repositories. Forgejo has a [ready-made webhook](https://codeberg.org/forgejo/docs/src/branch/next/docs/user/repository/git-pages-webhook.md) for it from version 18; the server runs 15.0.6. Worth it when more projects want pages.
 - GitHub Pages is [readable for everyone](https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site) unless the organisation has Enterprise Cloud. **Do not put the full site there:** it contains planning, the competitor analysis and research for internal use, and results from the Paderborn bearing data are for non-commercial use only.
 
+## How it behaves
+
+- **Both themes.** Renders have a transparent background with a shadow, figures exist in a light and a dark version, and the preview pictures too. The switch in the header changes all of them.
+- **Zoom.** The board, the copper layers and every enlarged picture use the same control: wheel or two fingers at the pointer, drag, double click, the keys `+`, `-`, `0` and the arrows. The wheel scrolls the page when everything is already in view.
+- **Board overview.** Every part has its exact outline from the 3D scene. Pointing at a part or at its line in the list lights up both. Zooming with the wheel brings up the part next to the pointer. A chosen part or net stays sharp, the rest becomes soft and darker. The views (case, top, underside, builds, bare board) fade into each other at the same place of the board.
+- **From page to page.** Header, side navigation and board picture stay, the rest fades. Pages behind a link are prepared when the pointer rests on it. This needs a web server; from disk the pages change without a fade.
+- **Previews.** Resting on a link shows title, first sentences and picture of the target, for a part its place on the board.
+- With "reduce motion" in the system settings nothing moves.
+
 ## Interactive pages
 
 | Page | Data from |
 | --- | --- |
-| Board overview | Tables of the [hardware page](../hardware/v1/README.md), nets and pads of `carrier.kicad_pcb`, `bom.csv`, wire colours of `3d/wire_shapes.py`, label positions of `renders/photo-overview.json` |
+| Board overview | Tables of the [hardware page](../hardware/v1/README.md), nets and pads of `carrier.kicad_pcb`, `bom.csv`, wire colours of `3d/wire_shapes.py`, label positions of `renders/photo-overview.json`, outlines from the Blender scene (`site/renders/shapes.json`) |
 | Energy calculator | Model block of `tools/energy-calculator.html`, taken over unchanged. Data volume as in the [architecture review](research/detection-architecture-review.md#41-yearly-data-volume) |
 | Bearing diagnosis | `orders()` of `tools/diagnosis-data.js`; examples and warnings of the [geometry study](firmware/order-analysis-explained.md#71-other-geometries) |
 | Other tools | The offline pages in `tools/`, unchanged except for their links |
@@ -65,6 +74,7 @@ Two other ways were considered:
 | New Markdown page | Appears under "More pages" at the end of the navigation until it is added to `NAV` in `site/config.py` |
 | Look and behaviour | `site/theme/` |
 | Text of the board overview | `site/board.py` |
+| Renders and part outlines after a change of the board | `hardware/v1/tools/render_blender.py` for the GLB export, then `site/render.py` (about two hours without a graphics card; `--shapes` renews only the outlines in a minute) |
 | New or changed Mermaid diagram | `site/mermaid.py` draws it with the Mermaid copy of VS Code and Edge. The build names pages with missing drawings |
 | Preview pictures of the interactive pages | `site/shots.py` after a build |
 | Characters missing in the font | `site/font.py` with the Python of FreeCAD |
@@ -78,7 +88,7 @@ The body font is a subset of [Inter](https://rsms.me/inter/) under the SIL Open 
 - a dead link, anchor, picture or search result on any page
 - a request to another host
 - names, account folders, internal server addresses, manufacturer documents, STEP or GLB files in the output
-- board data that differs from the README, the circuit board or the bill of materials, or a board view whose outline moved by more than 0.5 mm
+- board data that differs from the README, the circuit board or the bill of materials, or a part outline more than 0.35 mm beside its pads
 - interactive pages that differ from their source, through `site/check.mjs` and the tests of the energy and bearing models
 
 The build replaces names and internal addresses (`REDACT` in `site/config.py`) and leaves out `docs/lokal/`. Links to files that are not part of the site appear as plain text with the note "Only in the repository".

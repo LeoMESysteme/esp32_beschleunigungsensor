@@ -64,7 +64,7 @@ def owner(o, groups):
             return label
     if o in groups["s"]:
         at = groups["s"].index(o)
-        return ("P1 cable", "P2 cable", "P4 cable", "antenna")[at] if at < 4 else o.name.split("|")[0]
+        return ("P4 cable", "P1 cable", "P2 cable", "antenna")[at] if at < 4 else o.name.split("|")[0]
     mesh, chain = o, []
     while o.parent:
         o = o.parent
