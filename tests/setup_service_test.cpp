@@ -448,6 +448,7 @@ void validate_reads_all_kinds_of_values()
                R"("changed":["monitor.k","monitor.drop"],"effect":"nextWindow","invalidates":[])"));
     assert(has(validate(R"("changes":{})"), R"("changed":[],"effect":null,"invalidates":[])"));
     assert(has(validate(R"("changes":{"monitor.mode":"fixed"})"), R"("invalidates":["baseline"])"));
+    assert(has(validate(R"("changes":{"monitor.impact_z":0})"), R"("invalidates":["baseline"])"));
     for (const char *value : {"null", "[1]", "{\"a\":1}", "\"3\"", "true"}) {
         const std::string reply = validate(R"("changes":{"monitor.k":)" + std::string(value) + "}");
         assert(has(reply, R"("error":"wrongType")"));

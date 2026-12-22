@@ -609,7 +609,8 @@ public:
 
         const monitor::Settings &from = state_.set.monitor;
         const monitor::Settings &to = candidate.monitor;
-        const bool learning = from.learn_s != to.learn_s || from.fixed != to.fixed;
+        const bool learning = from.learn_s != to.learn_s || from.fixed != to.fixed ||
+                              from.impact_z != to.impact_z;
         const bool rhythm = from.rhythm_threshold > 0 &&
                             (learning || from.rhythm_threshold != to.rhythm_threshold ||
                              from.enabled != to.enabled);

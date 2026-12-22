@@ -181,7 +181,7 @@ When the change would be accepted:
 | `configRev` | Revision the check was made against |
 | `changed` | Keys whose set value would become a different one |
 | `effect` | When the last of these changes applies: `now`, `nextWindow` or `nextCapture`. `null` when nothing changes |
-| `invalidates` | `baseline`: `monitor.learn_s` or `monitor.mode` starts learning anew at the next window. After a change of `range_g` the node goes on with its band, but does not load a band saved at the old range after a restart. `rhythm`: the impact rhythm must be trained again |
+| `invalidates` | `baseline`: `monitor.learn_s`, `monitor.mode` or `monitor.impact_z` starts learning anew at the next window. After a change of `range_g` the node goes on with its band, but does not load a band saved at the old range after a restart. `rhythm`: the impact rhythm must be trained again |
 
 #### Errors of one setting
 
