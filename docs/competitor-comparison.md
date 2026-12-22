@@ -58,7 +58,9 @@ This page compares the node with eight groups of products for condition monitori
 
 **Wired DIN-rail systems** (last column) already have what no compact node has: pulse inputs for speed and, on the ifm VSE, bearing damage frequencies for inner race, outer race and rolling elements (s) [S19]. The VSE100 costs about €1,100 before sensors and measures 114 × 50 × 105 mm [S18]. These units sit in a control cabinet and need 24 V or PoE and separate sensors.
 
-### 2.2 Power, radio, openness and product
+<a id="22-power-radio-openness-and-product"></a>
+
+### 2.2 Power, radio, data access and price
 
 | Capability | **Us** | SKF Axios, IMx-1 | Schaeffler OPTIME | ABB, Siemens | Emerson AMS Wireless | Banner QM30VT3 | ifm VVB30x | Augury, Petasense | Wired: ifm VSE, SKF IMx-8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -99,6 +101,8 @@ A battery life means little without its interval. The figure puts each claim nex
 ![Grid of analysis on the device against data access. Names the bearing part from a speed input: only the wired ifm VSE and our unbuilt target. Learned baseline or bearing indicators on the device: Augury with a cloud; our node today, Banner, Emerson and ifm VVB30x without one. Diagnosis elsewhere: SKF Axios, Schaeffler, ABB, Siemens and Petasense, all with a cloud.](assets/competitors/positioning.svg)
 
 *Figure 3. Positioning by the author, a judgement derived from the rows "Learns normal behaviour", "Names the damaged bearing part", "Physical speed input" and "Data access without vendor cloud". The top-right cell holds only a wired DIN-rail unit and our unbuilt target. The figure says nothing about robustness, battery or field proof, where we are behind.*
+
+<a id="4-where-we-are-better"></a>
 
 ## 4. Where we are better, or could be
 
