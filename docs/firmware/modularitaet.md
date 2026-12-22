@@ -47,6 +47,23 @@ What is hard-wired, and where:
 - The STATS body (3 axes × 6 values) and the EVENT axis field ([frame_builder.cpp](../../main/frame_builder.cpp)).
 - Two large source files with several jobs: `monitor.cpp` (927 lines: band, events, fast path, raw ring) and `shell_commands.cpp` (784 lines).
 
+### If you add something
+
+What has to change together. The tests of the website compare several of these places with the source and stop when one is missing.
+
+| You add … | In the firmware | Also change |
+| --- | --- | --- |
+| **A shell command** | The branch in `Session::execute` and the line in `help`, both in [`shell_commands.cpp`](../../main/shell_commands.cpp). Replies start with `ok`, `busy` or `error` | The table in [USB interfaces](../usb-schnittstellen.md#shell-commands). Every new `busy` or `error` text in [Troubleshooting](../glossar-fehlersuche.md#replies-of-the-shell) (tested) |
+| **A saved setting** | `settings_record` and `apply_settings` in [`node_store.cpp`](../../main/node_store.cpp), with a **new layout tag**. Read the old layout too, as the code does for layout 1; otherwise every node falls back to its defaults after the update | [What is saved](einsatzprofile.md#3-saved-settings-and-band) |
+| **A trigger setting** | `Settings` and its limits in [`monitor`](../../main/monitor.cpp), `trigger` in the shell, the saved record, the table in `presets.cpp` | The reference model [`events.py`](../../scripts/events.py), the tables in [Event detection](ereigniserkennung.md#3-the-band-and-its-thresholds) |
+| **A preset** | One row in [`presets.cpp`](../../main/presets.cpp) | The table in [Deployment profiles](einsatzprofile.md#1-presets) (tested), then `generate_interface_diagrams.py` |
+| **A value in a frame, or a frame type** | [`frame_builder.cpp`](../../main/frame_builder.cpp). Prefer a new type or STATUS flag, because decoders check the length of the known ones | [`capture_xyz.py`](../../scripts/capture_xyz.py), the live view `tools/xyz-live.html`, the field list in [`generate_interface_diagrams.py`](../../scripts/generate_interface_diagrams.py), the [frame format](../usb-schnittstellen.md#41-raw-mode-frame-format-v1), and the reader in CAN Edge |
+| **A computed value** | [`processing`](../../main/processing.cpp) | The reference model [`window_stats.py`](../../scripts/window_stats.py) |
+| **A source file** | `SRCS` in [`CMakeLists.txt`](../../main/CMakeLists.txt), new IDF components under `PRIV_REQUIRES` | `LAYERS` in [`generate_module_map.py`](../../scripts/generate_module_map.py) |
+| **A pin** | [`iis3dwb.cpp`](../../main/iis3dwb.cpp) | [Wiring table](../hardware/verdrahtung.md), [XIAO pinout](../hardware/xiao-esp32s3-pinout.md), `CONNECTIONS` in `generate_wiring_diagrams.py` |
+
+Finish with a line in the [changelog](../../CHANGELOG.md) and `scripts\check.ps1`.
+
 ## 2. Target structure
 
 Planned, not built.

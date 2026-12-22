@@ -71,7 +71,7 @@ ST DS12569 Rev. 8, table 3, uses 3.0 V and 25 °C as default test conditions. It
 | Output data rate | 26,667 Hz nominal, ±1% typical and ±2% characterized accuracy |
 | Signal bandwidth | 6.3 kHz typical at the 3 dB point |
 
-Mount the sensor rigidly and record its orientation and the calibration for each axis when absolute amplitude matters. Keep the unmodified counts and the measurement range with the recording; the INFO frame of every recording carries the range. The other ranges have their own sensitivity and noise figures in the same table. [IIS3DWB datasheet, table 3](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)
+Mount the sensor rigidly and record its [orientation](../hardware/verdrahtung.md#axis-directions) and the calibration for each axis when absolute amplitude matters. Keep the unmodified counts and the measurement range with the recording; the INFO frame of every recording carries the range. The other ranges have their own sensitivity and noise figures in the same table. [IIS3DWB datasheet, table 3](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)
 
 ## Related pages
 

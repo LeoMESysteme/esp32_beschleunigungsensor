@@ -42,6 +42,7 @@ KINDS = {
     "docs/assets/iis3dwb-xiao-wiring.svg": "wires",
     "docs/assets/mkigibv2-dil24.svg": "wires",
     "docs/assets/xiao-esp32s3-pinout.svg": "wires",
+    "docs/assets/sensor-axes.svg": "wires",
     "hardware/v1/verification/layout-study-esp32s3/": "drawing",
     "hardware/v1/verification/outline-study/": "drawing",
     "hardware/v1/verification/sensorkopf.svg": "drawing",

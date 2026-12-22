@@ -79,6 +79,22 @@ stateDiagram-v2
 - **A dead client is found** after about 19 s without an answer (TCP keepalive: 10 s idle, then three probes 3 s apart), or earlier when a frame is stuck for 0.5 s. Then the port is free again.
 - A client may close its sending side and keep reading. The node closes such a socket after 5 s without data to send.
 
+### Run without a PC at the node
+
+The node needs a PC only once, to set it up. After that a USB power supply is enough. *The parts were tested on the bench, a long run on a power supply was not.*
+
+1. [Join the network](#join-a-network) over the USB shell.
+2. Type `mode monitor`, then `output tcp`. **Expected replies:** `ok mode monitor` and `ok output tcp`.
+3. Wait 3 seconds and type `store`. **Expected reply:** the first line shows `Settings saved`.
+4. Move the USB cable to the power supply. The node joins the network and offers port 5001 again, now and after every restart.
+5. Connect the client. **Expected result:** INFO arrives first, with the monitoring profile.
+
+It still **measures, learns and triggers only while a client is connected**. The CAN Edge gateway is planned as this client; until then use the [recorder](#record-over-tcp). To change a setting, connect a PC to the USB shell again.
+
+### Several nodes
+
+Each node has its own name `iis3dwb-xxxxxx.local`, so several of them can work in one network. A client connects to each one separately. The data does not contain which node sent it: put the six digits into the file name. On USB you find the same digits in the [port list](usb-schnittstellen.md#2-recognise-the-ports). *Not tried with two nodes at once.*
+
 ### Security
 
 > [!WARNING] Only for a trusted network

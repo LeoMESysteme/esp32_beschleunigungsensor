@@ -20,6 +20,7 @@ Carrier Rev A is the circuit board of the sensor node. It carries a **Seeed XIAO
 | Speed | Two inputs, fitted for 5 V signals from an encoder with its own supply. [An encoder fed with 3.3 V by the board needs other resistors](verification/README.md#which-encoder-fits-the-speed-input) |
 | Memory | SD NAND on the SPI bus of the sensor, with its own chip select |
 | Supply | USB-C on the bench. The battery path is fitted but separated by the open link R1 |
+| Temperature | **Up to 65 °C ambient**, limited by the processor with its built-in PSRAM ([ESP32-S3R8, −40 to 65 °C](../../docs/firmware/interval-energy-sources.md#esp32-s3-chip)). The IIS3DWB goes to 105 °C ([datasheet, page 6](../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=6)). The heat inside the closed case is not measured |
 | Radio | Wi-Fi of the XIAO with an antenna on the case floor. No LoRa module |
 
 The parts on the board decide which sensor works. Changing the cable alone does not switch between the two builds.

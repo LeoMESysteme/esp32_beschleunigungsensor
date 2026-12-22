@@ -172,6 +172,8 @@ python scripts/capture_xyz.py verify smoke.xyz --min-seconds 10
 | --- | --- |
 | Understand ports, shell commands and data formats | [USB interfaces](usb-schnittstellen.md) |
 | Watch the vibration live in the browser | [Live view](live-view.md) |
+| Open the recording: play it, or turn it into a table for Excel, MATLAB or Python | [Replay in the live view](live-view.md#replay-a-recording) · [Turn a recording into a table](usb-schnittstellen.md#47-turn-a-recording-into-a-table) |
+| Put the node on a real machine | [First day on a machine](firmware/einsatzprofile.md#first-day-on-a-machine) |
 | Record over Wi-Fi | [Wi-Fi and TCP](wifi-tcp.md) |
 | Understand how events are found | [How fault detection works](fault-detection.md) |
 | Show values in GSVmulti | [GSVmulti](firmware/gsvmulti.md) |
