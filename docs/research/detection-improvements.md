@@ -1,267 +1,651 @@
 # Improving vibration fault detection
 
-[Project overview](../../README.md) · [Improving fault detection, in plain words](../firmware/fehlererkennung-verbessern.md) · [Event detection](../firmware/ereigniserkennung.md) · [Baseline v2 design](../firmware/baseline-v2-design.md) · [Deployment profiles](../firmware/einsatzprofile.md)
+[Project overview](../../README.md) · [Improving fault detection, in plain words](../firmware/fehlererkennung-verbessern.md) · [Event detection](../firmware/ereigniserkennung.md) · [Baseline v2 design](../firmware/baseline-v2-design.md) · [Deployment profiles](../firmware/einsatzprofile.md) · [Bearing diagnosis](../bearing-diagnosis.md) · [Glossary](../glossar-fehlersuche.md#glossary)
 
-**Research decision report · 11 December 2026 · Baseline v2 Stage A**
+**Status: research report of 2026-12-11, checked against the firmware and the scripts on 2026-12-22. None of the detectors it recommends is in the firmware yet.**
 
-> [!NOTE]
-> **How to read this report.** This is the detailed reference. New to signal processing? Start with the [plain-language summary and the project's assessment](../firmware/fehlererkennung-verbessern.md).
->
-> - **Measured** means an offline replay of recordings or public datasets with the scripts in `scripts/research/`, not a test on the device.
-> - **Calculated** means a formula or cost model for the ESP32-S3 that still needs a measurement on the board.
-> - **Literature** means published specifications, tests and standards. **Proposed** means a setting or test input chosen for this study.
-> - The samples are small, so read the results as a direction, not as thresholds. [Strength of the evidence](../firmware/fehlererkennung-verbessern.md#how-strong-is-the-evidence)
-> - Stage names follow the [design note](../firmware/baseline-v2-design.md#9-stages-and-acceptance): the fixed health reference is stage C.
+This report asks which faults the present detector (baseline v2, stage A) misses and which methods would find them. It compares detectors on bench recordings, on public recordings of bearings and rail tracks, and on faults added to a quiet recording. It estimates what each method costs on the ESP32-S3 and lists what a rail installation needs. New to signal processing? Read the [plain-language summary](../firmware/fehlererkennung-verbessern.md) first.
+
+## Key numbers
+
+| Question | Result | Evidence |
+| --- | --- | --- |
+| [Does one frequency band show a bearing fault that RMS, peak and kurtosis miss?](#induced-faults-on-real-bearing-rigs) | Yes: 56 of 56 fault windows against 6 of 56 (CITEF rig) | Measured replay |
+| [How much earlier does a band react to a growing narrowband fault?](#injected-narrowband-fault) | 2 s against 18 s at the strongest level. At weaker levels stage A never reacts | Measured replay, injected fault |
+| [Does the learning band follow a slow drift?](#slow-drift-and-adaptation) | Yes: it absorbs 83 to 100 % of the rise in 3 h and raises no alarm with the default floor | Measured replay, injected drift |
+| [Does a fixed reference catch that drift?](#slow-drift-and-adaptation) | Yes: an EWMA warns after 39 to 89 s, with no alarm in 616 s of quiet data | Measured replay, injected drift |
+| [Is one band enough for two operating states?](#injected-state-changes) | No: pooled, it misses 4 of 4 small faults. One band per state finds 4 of 4, with 4.5 false episodes per hour | Measured replay, injected states |
+| [Can a vibration threshold find track features?](#measured-track-position-replay) | Not alone: 9 of 9 sites cost 1,234 unmatched alarms per hour | Measured replay, one rail pass |
+| [What do band energies cost on the node?](#detector-comparison) | 0.3 to 1.0 ms per window once the spectrum exists. The spectrum takes 58 ms (measured) | Calculated |
+| [How much memory does a learned channel need?](#memory-for-learned-history) | 337.5 KiB on 2026-12-11. About 49 KiB with today's learned set | Calculated from the code |
+| [Is ±16 g enough on an axlebox?](#railway-installation-and-signals) | No: published wheel-flat peaks reach 23.8 to 93.1 g | Literature |
+
+**How to read the evidence**
+
+- **Measured replay:** recordings or public data sets, replayed offline with the scripts in [`scripts/research/`](../../scripts/research/). This is not a test on the device.
+- **Calculated:** a formula or cost model for the ESP32-S3 that still needs a measurement on the board.
+- **Literature:** published specifications, tests and standards.
+- **Proposed:** a setting or test input chosen for this study.
+- The samples are small. Read the results as a direction, not as thresholds. [Strength of the evidence](../firmware/fehlererkennung-verbessern.md#how-strong-is-the-evidence)
+
+## What has changed since 2026-12-11
+
+The measurements below are unchanged. These later decisions and changes affect the conclusions:
+
+| Topic | In this report | Since then |
+| --- | --- | --- |
+| Learned history | 24 h of float32 values, 337.5 KiB per channel | [Hybrid learned set](compact-learned-set.md#recommendation), in the firmware: about 485 KiB for all nine channels including scratch |
+| Free PSRAM | 3.1 MB | 5,074 KiB, measured 2026-12-16 over TCP at full rate ([resources](../firmware/ressourcen-und-optimierung.md#full-rate-tcp-resources)) |
+| Target application | Continuous monitoring, rail and machines | 2026-12-18: [interval mode](../firmware/intervallbetrieb-und-betriebsarten.md) on a machine, with speed and load inputs on the node. Not implemented. Continuous mode stays for bench and training runs |
+| Envelope and order analysis | On the gateway first | Planned [on the node](../firmware/order-analysis-design.md), computed from PSRAM after each measurement |
+| Who detects | Node and gateway share the work | 2026-12-21: the node evaluates everything locally. CAN Edge does remote monitoring, long-term evaluation and a return channel for settings and updates ([decision](detection-architecture-review.md#6-recommended-decision), [TODO](../../TODO.md)) |
+| Impact trigger | Keep the stage A rule | 2026-12-18: a [rule for recurring impacts](../firmware/impact-threshold-study.md#decision-needed) was chosen as the default. Not in the firmware yet |
+| Real bearing data | CITEF and CWRU | Four public data sets with order analysis: [real bearing data](real-bearing-data.md), [improvements](bearing-detection-improvements.md) |
+
+Dated notes repeat the change where it matters in the text.
+
+## Terms used here
+
+- **RMS, peak, kurtosis:** the vibration level, the largest deviation and the spikiness of a 1 s window. Together they are the **time features**. [The nine channels](../firmware/ereigniserkennung.md#1-the-nine-channels)
+- **Welch band energy:** the energy of the averaged spectrum inside a chosen frequency band.
+- **Carrier:** the high frequency at which a structure rings after each impact. The fault shows in how often the ringing repeats.
+- **Envelope:** the outline of the ringing. Its spectrum shows the repetition rate. It is computed by **rectification** (absolute value and low-pass) or with the **Hilbert** transform.
+- **EWMA:** a moving average that slowly forgets old values. **CUSUM** adds up small deviations. **Page–Hinkley** does the same against a running mean. **Mann–Kendall** checks whether later values tend to be higher than earlier ones.
+- **Mahalanobis distance:** one distance over all features that takes into account which ones usually move together.
+- **`q`, `k`, floor:** the quantile, the margin in spreads and the smallest trigger level of the learned band. [Thresholds](../firmware/ereigniserkennung.md#3-the-band-and-its-thresholds)
+- **Episode:** neighbouring alarms merged into one. **Unmatched:** outside every marked event. It may still have a real, unmarked cause.
+- **Order:** events per shaft or wheel revolution.
+- **Axlebox:** the housing of a wheelset bearing. **Bogie:** the frame that carries the wheelsets. **Hunting:** a lateral oscillation of the bogie. **Chainage:** the distance along the track.
+
+The [plain-language page](../firmware/fehlererkennung-verbessern.md#methods-in-plain-words) explains every method with an everyday comparison.
 
 ## Recommendation
 
-1. **Keep the local impact trigger and add a few spectral band scores in shadow mode.** On CITEF's rail-inspired bearing rig, a single carrier band flagged all 56 held-out fault windows, compared with 6 of 56 for the time-domain band. Start by logging a few interpretable band values and the operating context. Keep the existing event limits while collecting representative runs.
-2. **Learn by operating state and keep a separate, fixed health reference.** In the quiet-trace drift replay, continuous Stage A absorbed about 83–100% of the injected change over three hours and raised no alarm with the default RMS floor. Start with a per-state EWMA, shown as a health notice. Calibrate its false-alarm rate on service data before enabling operator alerts.
-3. **Put order tracking, track-position correlation and diagnostic labels on CAN Edge first.** A variable-rate impact replay benefits from wheel phase. In two real Rail-VIVID passes, lowering a vibration threshold alone gave too many unmatched candidates for a useful track alarm. Preserve raw snippets and match recurrence across wheel rotations, vehicles or passes.
-4. **Validate the mounting point and measurement range first for axleboxes.** The IIS3DWB is a candidate for carbody and many bogie measurements. Full-scale wheel-flat experiments exceeded ±16 g. Use a high-range reference accelerometer alongside the node on the intended axlebox before choosing the deployed sensor.
+The recommendations of 2026-12-11, with later decisions as notes:
 
-For a node with only its accelerometer, prioritize local impact capture, selected frequency bands and a fixed health comparison. Use repeating impacts as a diagnostic hint and assign a likely cause only when the vibration supports it. [Accelerometer-only operation](#accelerometer-only-operation)
+1. **Keep the local impact trigger and add a few spectral bands in shadow mode** (logged, without alarms). On CITEF's rail-inspired bearing rig a single carrier band flagged all 56 held-out fault windows, the time features 6 of 56. Log a few interpretable band values with the operating context, and keep the event limits while representative runs are collected.
+2. **Learn per operating state and keep a separate, fixed health reference.** Continuous stage A absorbed about 83 to 100 % of a slow drift over three hours and raised no alarm with the default RMS floor. Start with one EWMA per state, shown as a health notice. Calibrate its false-alarm rate on service data before it alerts an operator.
+3. **Put order tracking, track-position matching and diagnostic labels on CAN Edge first.** Impacts at a varying rate are easier to find with the wheel phase. On two real rail passes, a lower vibration threshold alone gave too many unmatched alarms. Keep raw snippets and match recurrence across wheel turns, vehicles or passes.
+4. **Validate the mounting point and the range first for axleboxes.** The IIS3DWB is a candidate for the car body and many bogie measurements. Full-scale wheel-flat tests exceeded ±16 g. Mount a high-range reference accelerometer next to the node on the intended axlebox before choosing the sensor.
 
-The detection and false-alarm results below are **offline measurements**. Resource numbers marked **calculated** are models for the ESP32-S3. **Literature** identifies published specifications, tests and standards. **Proposed** identifies design settings or targets for field validation.
+> [!NOTE] Later decisions
+> - **To 1:** the stage A impact rule raises false events on recurring impacts of varying strength ([known limit](../firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength), 2026-12-16). Its replacement was chosen on 2026-12-18 and is not in the firmware yet.
+> - **To 3:** bearing diagnosis by envelope and order analysis is now planned on the node, which gets its own speed input. Track-position matching still needs data from outside the node.
 
-| Evidence | Decision it supports |
-| --- | --- |
-| Five local XYZ recordings | Preserve fast capture and validate parser, window timing and replay against the existing signal chain. |
-| Synthetic signals on a real quiet recording | Separate sensitivity to a narrowband carrier, rotation-locked impacts, drift and normal state changes. |
-| CITEF and CWRU bearing rigs | Compare features on real, seeded bearing faults at fixed operating points. |
-| Rail-VIVID controlled field passes | Measure surveyed-site coverage and the cost of lowering thresholds for track screening. |
+For a node with only its accelerometer, prioritise local impact capture, selected frequency bands and a fixed health comparison. Use repeating impacts as a hint, and name a cause only when the vibration supports it. [Accelerometer-only operation](#accelerometer-only-operation)
 
 ## Baseline and evaluation
 
-The Stage A window detector uses RMS, peak and kurtosis on each axis. Each channel learns a median, a spread of 1.4826 × MAD and outer quantiles at 1−q and q. The upper trigger is `max(hi + k × spread, floor)`. The lower trigger is active only when the floor is positive and the center is at or above it. During an event the thresholds are held. Otherwise the continuous learner adds values that lie inside the release lines. The horizon limits the number of **accepted values per channel**, so it can span more time than its nominal length when the learner excludes windows. [Design note](../firmware/baseline-v2-design.md#4-definitions) · [Firmware](../../main/monitor.cpp) · [Reference model](../../scripts/events.py)
+**The detector under test.** Stage A computes RMS, peak and kurtosis per axis for each 1 s window. Each of the nine channels learns:
 
-The **calculated** native-to-processed rate is 26.667 kHz → 10 kHz, with a 4.5 kHz filter pass edge, 5 kHz Nyquist and approximately 2.53 ms FIR group delay. Standard Welch uses 4096 samples, a periodic Hann window and 50% overlap. Its bins are 2.44 Hz apart. Each segment belongs to the window in which it ends, so adjacent window scores can share input. The full capture computes spectra. The monitoring capture used here disables spectra and has only STATS plus event snippets. [Node concept](../firmware/sensorknoten-konzept.md#4-signal-chain-26667-khz-to-10-khz) · [Python reference](../../scripts/window_stats.py) · [Processing code](../../main/processing.cpp)
+- a center: the median
+- a spread: 1.4826 × MAD (median absolute deviation)
+- a normal range from `lo` to `hi`: the quantiles 1 − q and q
 
-- **Measured replay conventions.** The existing parser verifies the full XYZ sessions including framing and CRC. A research adapter accepts the later provisional EVENT kind and checks its association with a confirmed start. Raw replays use the stored resampler coefficients and nominal sample-index time. Fixed-window comparisons reuse `events.band_stats` at q=.99 and k=3. They score every raw threshold decision and merge neighbouring alarms into episodes for the metrics. The separate scalar drift replay models Stage A learning, recomputation and hold. It agrees with the existing reference on a focused cross-check.
-- **Calibration.** Local fixed comparisons omit the initial window and use the first 30 usable windows, or the first 59 for taps. Added scores have a zero floor in the prototype. The external bearing thresholds are relative to each rig's healthy run and omit the first and last windows for edge effects. The same 1 s CITEF and CWRU features are computed after rate conversion to a nominal node input and replay through the project FIR. The external data use native amplitude units and one channel per rig. There is no emulated clipping, sensor noise or mount transfer. The number of training windows is much smaller than a production calibration.
-- **Counting.** Hit rate is hit intervals per labelled interval, hit records per fault record or flagged fault windows per evaluated fault window, as indicated. Latency uses the first scored window/chunk end and is relative to the replay marker. Bearing rig records contain the fault from the start. Their result is the time to the first flag in a file, so it cannot measure advance warning. Quiet rates use merged alarm episodes per evaluation hour. An alarm gap of more than 2 s starts a new episode in the XYZ/rig comparison. Duration follows the nominal window clock. Extrapolated rates from seconds of negative exposure have high uncertainty.
-- **Ground truth.** Tap and provisional markers come from the firmware and are proxies for externally applied impacts. Match intervals run from 0.1 s before to 1.5 s after a marked start. Unmatched episodes are outside these intervals. The noise capture has deliberately low thresholds and no independent fault truth. Rail-VIVID has surveyed sites and its own spatial matching convention. These sources support comparisons on the given examples. Field recall, false alarms and end-to-end notification latency still need measurement.
+The upper trigger is `max(hi + k × spread, floor)`. The lower trigger is active only when drops are on, the floor is positive and the center is at or above it. Thresholds are held during an event. Otherwise the continuous mode learns every value inside the end lines. The horizon limits the number of **accepted values per channel**, so it can span more time than its nominal length when windows are excluded. [Design note](../firmware/baseline-v2-design.md#4-definitions) · [Firmware](../../main/monitor.cpp) · [Reference model](../../scripts/events.py)
+
+> [!NOTE] Learned set since the hybrid
+> The thresholds are the same today. Up to a horizon of 3,600 values the learned set is still exact. Older hours are now histograms, which moves center, `lo` and `hi` by at most 0.3 % and the spread by at most 4 %. All replays here use the exact set. [Accuracy](compact-learned-set.md#recommendation)
+
+**The signal chain.** The values are **calculated** from the filter and match the firmware constants of 2026-12-22:
+
+- 26.667 kHz is resampled to 10 kHz (Nyquist frequency 5 kHz). The filter passes up to 4.5 kHz and delays by 2.53 ms.
+- The Welch spectrum uses 4096 samples, a periodic Hann window and 50 % overlap. Bins are 2.44 Hz apart.
+- A segment belongs to the window in which it ends, so neighbouring window scores can share input.
+- Only the full profile computes the spectrum. The monitoring profile sends STATS, STATUS and event snippets.
+
+[Node concept](../firmware/sensorknoten-konzept.md#4-signal-chain-26667-khz-to-10-khz) · [Python reference](../../scripts/window_stats.py) · [Processing code](../../main/processing.cpp) · [Spectrum code](../../main/spectrum.cpp)
+
+**How the replays work**
+
+- **Input.** The project parser checks each XYZ recording, including framing and CRC. Some recordings come from a test firmware with an extra *provisional* event notice. It is not part of the firmware on `main`. A research adapter accepts it and checks that a confirmed start follows. Raw replays use the stored filter coefficients and the nominal sample time.
+- **Decision rule.** Fixed-window comparisons use `events.band_stats` with q = 0.99 and k = 3. They score every threshold decision and then merge neighbouring alarms into episodes.
+- **Drift replay.** It models stage A learning, recomputation and hold for one channel. It agreed with the reference model in a focused cross-check.
+
+**Calibration**
+
+- Local comparisons skip window 0 and learn from the next 30 windows, or 59 for the tap recording. The 100 ms peak limits are the exception: they include window 0.
+- Added scores have a zero floor in the prototype.
+- The bearing rigs use limits relative to each rig's healthy run. The first and last window are left out because of edge effects.
+- The rig data are converted to the node's nominal input rate and pass through the project filter. They keep their own amplitude units and use one channel per rig. Clipping, sensor noise and the mounting are not emulated.
+- A production calibration would use many more training windows.
+
+**Counting**
+
+- **Hit rate** counts hit intervals per marked interval, or flagged fault windows per evaluated fault window, as stated.
+- **Delay** runs from the marker to the end of the first flagged window or chunk.
+- **Rig records contain the fault from the start.** Their result is the time to the first flag in a file, not an advance warning.
+- **False alarms** are merged episodes per evaluation hour. In the XYZ and rig comparisons a gap of more than 2 s starts a new episode.
+- Rates extrapolated from seconds of quiet data are very uncertain.
+
+**Ground truth**
+
+- Tap markers come from the firmware's own events. They stand in for the real impacts. A match runs from 0.1 s before to 1.5 s after a marked start.
+- The noise recording used deliberately low thresholds and has no independent truth.
+- Rail-VIVID has surveyed sites and its own spatial matching.
+- Field recall, field false alarms and the end-to-end notification delay still need measurement.
 
 ### Local captures
 
-**Measured**, unless a rate is derived from counts and exposure. Entries in the detector columns show hits over marked impacts, then unmatched episodes. A dash indicates missing coverage. The Mahalanobis column uses the time features and four Welch bands per axis.
+**Measured.** "Hits" counts found over marked impacts, followed by unmatched episodes.
 
-| Capture | Complete 1 s windows | Recorded events | Fixed Stage A window | Stage A 100 ms peak | Welch bands | Mahalanobis |
-| --- | ---: | ---: | --- | --- | --- | --- |
-| `stage3-quiet60-20261204.xyz` | 60 | 0 | 0 episodes | 0 episodes | 0 episodes | 3 episodes |
-| `stage3-tap-20261204.xyz` | 300 | 10 | 9/10 · 3 | 9/10 · 1 | 10/10 · 7 | 10/10 · 8 |
-| `v2a-quiet-70min.xyz` | 4216 | 0 | 0 episodes | — | — | — |
-| `prov-quiet-default-120min.xyz` | 7228 | 2 | 2/2 · 0 | — | — | — |
-| `prov-noise-150s.xyz` | 150 | 26 | 0 flagged windows | 0 flagged chunks | 11 flagged windows | 96 flagged windows |
+| Recording | 1 s windows | Recorded events | Stage A window |
+| --- | ---: | ---: | --- |
+| `stage3-quiet60-20261204.xyz` | 60 | 0 | 0 episodes |
+| `stage3-tap-20261204.xyz` | 300 | 10 | 9/10, 3 unmatched |
+| `v2a-quiet-70min.xyz` | 4216 | 0 | 0 episodes |
+| `prov-quiet-default-120min.xyz` | 7228 | 2 | 2/2, 0 unmatched |
+| `prov-noise-150s.xyz` | 150 | 26 | 0 flagged windows |
 
-On taps, the **calculated** unmatched-episode rates over 224 s of unmarked nominal exposure are 48.2/h for Stage A windows, 16.1/h for the fast peak, 112.5/h for Welch and 128.6/h for Mahalanobis. The **measured** detections were 0.1–1.0 s, 0.1 s, 0–1.2 s and 0–1.0 s respectively relative to recorded start after removing the 0.1 s matching allowance. The fast-path replay scores after its chunk completes. The recorded starts mark the old detector's chunk, not the moment of contact, so they do not give the latency from contact to the ESP. The long quiet Stage A recording passed the original `events.py check` with all 4216 band groups matched, zero events and zero ambiguous decisions. [Reference replay](../../scripts/events.py) · [Benchmark](../../scripts/research/replay.py)
+Three recordings hold continuous raw data, so the other detectors could run on them. The Mahalanobis score uses the time features and four Welch bands per axis.
+
+| Recording | 100 ms peak | Welch bands | Mahalanobis |
+| --- | --- | --- | --- |
+| `stage3-quiet60` | 0 episodes | 0 episodes | 3 episodes |
+| `stage3-tap` | 9/10, 1 unmatched | 10/10, 7 unmatched | 10/10, 8 unmatched |
+| `prov-noise-150s` | 0 flagged chunks | 11 flagged windows | 96 flagged windows |
+
+On the tap recording:
+
+| Detector | Unmatched per hour (calculated from 224 s) | Delay after the recorded start (measured) |
+| --- | ---: | --- |
+| Stage A window | 48.2 | 0.1 to 1.0 s |
+| 100 ms peak | 16.1 | 0.1 s |
+| Welch bands | 112.5 | 0 to 1.2 s |
+| Mahalanobis | 128.6 | 0 to 1.0 s |
+
+The recorded start marks the chunk of the old detector, not the moment of contact. The delays are therefore not the time from contact to the ESP. The 70 min recording passed `events.py check`: all 4216 band groups matched, with no event and no ambiguous decision. [Reference replay](../../scripts/events.py) · [Benchmark](../../scripts/research/replay.py)
 
 ### Induced faults on real bearing rigs
 
-**Measured** on these held-out records. Each cell shows flagged windows over evaluated fault windows. All methods flagged at least one window in each of the two CITEF fault runs and all three CWRU fault runs. First flags in those runs came at the end of window 2, the first scored window. There is no basis to rank the methods by lead time from these pre-seeded records.
+**Measured** on held-out records. The four frequency-selective scores gave identical counts, so they share a column: Welch carrier energy, rectified broadband envelope, Hilbert broadband envelope, and rectified envelope at the component bands.
 
-| Method | CITEF small F1 | CITEF large F4 | CITEF held-out healthy, 28 s | CWRU inner / ball / outer | CWRU healthy at 1 HP, 8 s |
-| --- | ---: | ---: | --- | --- | --- |
-| Stage A-like time band | 4/28 | 2/28 | 1 episode (129/h) | 3/3 · 3/3 · 3/3 | 1 episode (450/h) |
-| Welch carrier energy | 28/28 | 28/28 | 0 episodes | 3/3 · 3/3 · 3/3 | 0 episodes |
-| Rectified broadband envelope | 28/28 | 28/28 | 0 episodes | 3/3 · 3/3 · 3/3 | 0 episodes |
-| Hilbert broadband envelope | 28/28 | 28/28 | 0 episodes | 3/3 · 3/3 · 3/3 | 0 episodes |
-| Rectified envelope at component bands | 28/28 | 28/28 | 0 episodes | 3/3 · 3/3 · 3/3 | 0 episodes |
-
-CITEF separates two repeats of the same healthy condition at 500 rpm. The tested 1.8–4.0 kHz carrier is a subset of the paper's 1.8–6.1 kHz band. The component score looks near 45 Hz and its second harmonic. The authors report the rolling-element frequency at 45.03 Hz. CWRU runs use the drive-end channel with 0 HP training and fault files and a 1 HP healthy file. The paper-supported component orders and the 1797 rpm condition imply approximately 107, 141 and 162 Hz. The normal calibration has only 3 interior windows, and each seeded fault test has 3 evaluated windows. The CWRU result is a sensitivity check under a load mismatch. [CITEF data and paper](https://zenodo.org/records/3898942) · [CITEF frequency analysis](https://www.mdpi.com/1424-8220/20/12/3493) · [CWRU fault frequencies](https://engineering.case.edu/bearingdatacenter/bearing-information)
-
-### Semi-synthetic narrowband fault, wheel impacts and state changes
-
-The raw trials add deterministic acceleration to the native X counts on the measured 60 s quiet recording **before** the project FIR. Each trial uses the same 30 clean calibration windows and shares the same noise background. Results are **measured in replay**.
+| Record | Stage A-like time features | Each of the four frequency-selective scores |
+| --- | --- | --- |
+| CITEF, small fault F1 | 4 of 28 windows | 28 of 28 windows |
+| CITEF, large fault F4 | 2 of 28 windows | 28 of 28 windows |
+| CITEF healthy, 28 s | 1 episode (129/h) | 0 episodes |
+| CWRU inner race, ball, outer race | 3 of 3 windows each | 3 of 3 windows each |
+| CWRU healthy at 1 HP, 8 s | 1 episode (450/h) | 0 episodes |
 
 ![On CITEF's bearing rig, the carrier band flags 56 of 56 fault windows compared with 6 for the time band. On the strongest injected modulation Welch flags at 2 seconds, both envelopes at 3 and Stage A at 18.](figures/bearing-detection.svg)
 
-The **proposed test input** uses a 2700 Hz carrier and 105 Hz modulation at 60% depth, with a 27 s amplitude ramp. Rows show **measured** seconds from ramp onset. A dash means no flag by the end of observation. The 2680–2720 Hz score uses prior knowledge of the injected carrier. Field resonance selection needs independent calibration.
+*Left: the two CITEF fault runs. Right: the injected fault of the [next section](#injected-narrowband-fault) at 0.18 m/s².*
 
-| Final carrier amplitude (m/s²) | Stage A window | Stage A fast peak | Welch 2400–3200 Hz | Welch 2680–2720 Hz | Rectified 102–108 Hz | Hilbert 102–108 Hz |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.002 | — | — | — | — | — | — |
-| 0.005 | — | — | — | 25 | — | — |
-| 0.012 | — | — | 23 | 16 | 25 | 25 |
-| 0.030 | — | — | 9 | 7 | 12 | 16 |
-| 0.180 | 18 | — | 2 | 2 | 3 | 3 |
+- **No ranking by lead time.** Every method flagged at least one window in each of the two CITEF and three CWRU fault runs. The first flag came at the end of window 2, the first scored window, because the faults were there from the start.
+- **CITEF** uses two repeats of the same healthy condition at 500 rpm, one to learn and one to test. The tested carrier of 1.8 to 4.0 kHz is part of the paper's 1.8 to 6.1 kHz band. The component score looks near 45 Hz and its second harmonic. The authors report the rolling-element frequency at 45.03 Hz.
+- **CWRU is only a sensitivity check.** It uses the drive-end channel, with training and fault files at 0 HP and a healthy file at 1 HP. At 1797 rpm the published orders give about 107 Hz (outer race), 141 Hz (rolling element) and 162 Hz (inner race). Only 3 windows were available to learn from and 3 to test per fault.
 
-At the strongest setting, the **calculated** lead over Stage A was 16 s for Welch and 15 s for both envelope paths. At 0.005–0.030 m/s², Stage A never fired and there is no measured finite lead against it. The zero-injection control had zero episodes from all five scores and the fast peak over 29 s. Clean exposure in each injected trial is only 1 s. The separate control is the quiet reference for that comparison. Every method's threshold was fit with the same robust rule on its own noise distribution and floor, so each method is compared at its own noise threshold.
+[CITEF data and paper](https://zenodo.org/records/3898942) · [CITEF frequency analysis](https://www.mdpi.com/1424-8220/20/12/3493) · [CWRU fault frequencies](https://engineering.case.edu/bearingdatacenter/bearing-information)
 
-The **proposed impact input** rings at 1150 Hz once per turn, with phase sweeping approximately 8–20 turns/s. At 0.09 m/s² the **measured** hit counts were 0/3 for Stage A, 2/3 for Welch carrier energy (4 and 5 s) and 3/3 for synchronous 1× demodulation of the rectified carrier (1 s each). None gave an unmatched episode during 10 s of unlabelled exposure. At 0.18 m/s² both spectral approaches detected 3/3 at 1 s, and Stage A detected 0/3. At 0.35 m/s² the Stage A window also detected 3/3 at 1 s, Welch had two additional episodes and order tracking had zero. The fast peak did not detect any of these small injected pulses. Angular phase in this experiment is exact. A field system needs measured phase or a speed-derived phase with uncertainty.
+> [!NOTE] More real bearings since 2026-12-21
+> A [later test](real-bearing-data.md) ran the envelope order analysis on four public data sets. It found most race faults, but also raised false calls on healthy bearings. A fixed threshold is therefore not enough, and the node needs a healthy reference of its own machine.
 
-Normal-state changes were **measured in a feature-domain replay** over the 70 min quiet recording. Every 90 s the scenario switches between unscaled quiet windows and 4× RMS/peak on all axes. Kurtosis is held at its measured value because uniform scaling preserves it. A second replay adds +8% X RMS to four 30 s intervals within the high state. Each state has 90 calibration windows.
+### Semi-synthetic narrowband fault, wheel impacts and state changes
 
-| Fixed reference | Unmatched episodes on healthy changes (4036 s) | Hits on small high-state faults | Unmatched episodes with injected faults (3916 s) |
+These trials add an artificial fault to a real quiet recording. The two raw-data trials add the signal to the native X counts of the 60 s recording, **before** the project filter. Every trial uses the same 30 clean windows to learn and the same background noise. The results are **measured in replay**.
+
+#### Injected narrowband fault
+
+The **proposed** test signal is a 2700 Hz carrier, modulated at 105 Hz with 60 % depth. Its amplitude rises over 27 s. The table shows the seconds from the start of the rise to the first flag. "none" means no flag by the end.
+
+| Final amplitude (m/s²) | Stage A window | Welch 2400–3200 Hz | Welch 2680–2720 Hz | Envelope at 105 Hz, rectified / Hilbert |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.002 | none | none | none | none / none |
+| 0.005 | none | none | 25 | none / none |
+| 0.012 | none | 23 | 16 | 25 / 25 |
+| 0.030 | none | 9 | 7 | 12 / 16 |
+| 0.180 | 18 | 2 | 2 | 3 / 3 |
+
+- The 100 ms peak path never flagged at any amplitude.
+- At the strongest level the lead over stage A is 16 s for Welch and 15 s for both envelopes. Below that, stage A never fired, so there is no lead to state.
+- The narrow 2680 to 2720 Hz band uses prior knowledge of the injected carrier. In the field the band must be chosen from an independent calibration.
+- The envelope columns score 102 to 108 Hz.
+- A control run without a fault gave no episode from any score over 29 s. Each fault trial itself has only 1 s of clean data after learning.
+- Every threshold came from the same rule, applied to that method's own noise and floor.
+
+#### Injected wheel impacts at a varying rate
+
+The **proposed** signal rings at 1150 Hz once per turn, while the rate rises from about 8 to 20 turns per second. There are three marked intervals. The order score measures the rectified carrier once per turn and gets the exact wheel phase.
+
+| Impact size (m/s²) | Stage A window | Welch carrier band | Order score with exact phase |
+| ---: | --- | --- | --- |
+| 0.09 | 0 of 3 | 2 of 3, after 4 and 5 s | 3 of 3, after 1 s |
+| 0.18 | 0 of 3 | 3 of 3, after 1 s | 3 of 3, after 1 s |
+| 0.35 | 3 of 3, after 1 s | 3 of 3, plus 2 unmatched episodes | 3 of 3, no unmatched episode |
+
+At 0.09 m/s² no method gave an unmatched episode in the 10 s outside the marked intervals. The 100 ms peak path found none of these small impacts. A field system does not have the exact phase. It needs a measured phase, or one derived from the speed with a stated uncertainty.
+
+#### Injected state changes
+
+This replay works on the **feature values** of the 70 min quiet recording. Every 90 s the scenario switches between the measured level and four times that RMS and peak on all axes. Kurtosis stays as measured, because uniform scaling does not change it. A second run adds 8 % to the X RMS in four 30 s intervals of the high state. Each state has 90 windows to learn from.
+
+| Fixed reference | False episodes on healthy changes (4036 s) | Small faults found | Unmatched episodes in the fault run (3916 s) |
 | --- | ---: | --- | ---: |
-| Idle reference applied everywhere | 22 (19.62/h) | 4/4 while already flagging the high state | 26 (23.90/h) |
-| Pooled idle and high state | 0 (0/h) | 0/4 | 0 (0/h) |
-| One reference per supplied state | 5 (4.46/h) | 4/4, after 1 s each | 5 (4.60/h) |
+| Idle reference used everywhere | 22 (19.62/h) | 4 of 4, but the high state already alarmed | 26 (23.90/h) |
+| One reference for both states | 0 | 0 of 4 | 0 |
+| One reference per given state | 5 (4.46/h) | 4 of 4, after 1 s each | 5 (4.60/h) |
 
-Train each state through repeated healthy transitions, use entry/exit hysteresis on speed and load, and apply a transition state or a bounded grace period. Record the original transition while suspending state training during it. A new or stale context state should preserve the fast alarm and collect diagnostic evidence with low confidence.
+What follows for the design:
+
+- Train each state through repeated healthy transitions.
+- Use separate entry and exit limits (hysteresis) on speed and load.
+- Add a transition state or a limited grace period. Record the transition, but do not learn from it.
+- When the state is new or out of date, keep the fast alarm and collect evidence with low confidence.
 
 ### Slow drift and adaptation
 
-**Measured in semi-synthetic replay.** X-axis RMS reference center was 0.049406 m/s² on the measured 70 min run. The first 2400 windows supplied reference statistics, the next 1200 supplied trend calibration and all 3600 seeded the Stage A bands. The remaining 616 s were scored once for quiet alarms and tiled separately as the three-hour carrier. The added slope is linear and expressed as a percentage of the initial reference per hour. The +25% boundary defines a repeatable test point.
+**Measured in semi-synthetic replay.** A linear drift was added to the X RMS of the 70 min quiet recording. Its reference center is 0.049406 m/s².
+
+- The first 2400 windows gave the reference, the next 1200 the trend limits. All 3600 seeded the stage A bands.
+- The remaining 616 s were scored once for quiet alarms. They were then repeated to form a three-hour background.
+- The drift is given in percent of the reference per hour. A rise of 25 % is the test boundary. It is reached after 9000, 3600 and 900 s at the three rates.
 
 ![EWMA warns after 89, 70 and 39 seconds. The adaptive center absorbs about 99–100%, 97% and 83% over one-, ten- and sixty-minute horizons.](figures/drift-warning.svg)
 
-| Detector | Delay at +10 / +25 / +100% per h (s) | Lead to +25% at those rates (s) | Quiet starts in 616 s |
-| --- | --- | --- | ---: |
-| Fixed Stage A, 0.1 m/s² floor | — / — / 3666 | — / — / −2766 | 0 |
-| Fixed Stage A, floor removed | 766 / 310 / 73 | 8234 / 3290 / 827 | 0 |
-| Continuous Stage A, default floor, all tested horizons | — / — / — | — / — / — | 0 |
-| Fixed-reference EWMA, 60 s half-life | 89 / 70 / 39 | 8911 / 3530 / 861 | 0 |
-| Fixed-reference CUSUM | 73 / 44 / 32 | 8927 / 3556 / 868 | 2 (11.69/h) |
-| Page–Hinkley, with running mean | 73 / 44 / 32 | 8927 / 3556 / 868 | 1 (5.84/h) |
-| Mann–Kendall ordinal score | 300 / 300 / 300 | 8700 / 3300 / 600 | 0 |
+Seconds from the start of the drift to the first warning:
 
-At the default floor, the continuous model absorbed **99.0–99.6%, 97.2–97.3% and 83.2–83.4%** of final injected growth in its center for 60, 600 and 3600 accepted-window horizons, respectively, across the three rates. With the floor removed, continuous mode still missed every combination except +100%/h at the 3600-window horizon. That combination triggered at 73 s before the center could follow. The fixed floor is approximately double the quiet RMS. This explains the fixed band's slow response, and it can hide how the adaptation behaves. Tests use an upper-only RMS model with Stage A cadence and threshold math. Other channels or events can hold the learned band longer in service.
+| Detector | +10 %/h | +25 %/h | +100 %/h | Quiet alarms in 616 s |
+| --- | ---: | ---: | ---: | ---: |
+| Stage A, continuous, default floor, all horizons | none | none | none | 0 |
+| Stage A, fixed, default floor 0.1 m/s² | none | none | 3666 | 0 |
+| Stage A, fixed, no floor | 766 | 310 | 73 | 0 |
+| **Fixed reference, EWMA, 60 s half-life** | **89** | **70** | **39** | **0** |
+| Fixed reference, CUSUM | 73 | 44 | 32 | 2 (11.69/h) |
+| Page–Hinkley, running mean | 73 | 44 | 32 | 1 (5.84/h) |
+| Mann–Kendall ordinal score | 300 | 300 | 300 | 0 |
 
-**Calculated** for an ideal steady linear ramp with every window accepted, q=.99, k=3 and a filled horizon of H seconds at 1 Hz. For slope r, the center lags by rH/2, the 99th percentile by approximately 0.01rH and the MAD is approximately rH/4. The trigger therefore stays about **0.732rH above** the current value and the release line about 0.546rH above it. This identity approximates a fully populated 24 h horizon too. The 24 h startup, noise, exclusions and adoption dynamics were outside the three-hour sweep. [Stage A specification](../firmware/baseline-v2-design.md#4-definitions) · [Drift prototype](../../scripts/research/trends.py)
+The lead to the 25 % boundary is the boundary time minus the delay. For the EWMA that is 8911, 3530 and 861 s. The fixed band with its floor warned 2766 s after the boundary at +100 %/h.
 
-Run EWMA in a frozen reference channel for each healthy operating state. CUSUM is attractive when an actionable shift size is known. Page–Hinkley's moving mean is a useful change-point comparator and can follow sufficiently slow drift. For Mann–Kendall, the prototype ranks 12 one-minute block medians using an ordinal score. Significance with serially correlated observations needs modified variance or block resampling. With illustrative limits and 616 s of quiet time, zero observed alerts gives weak evidence about the production rate. [NIST EWMA](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc324.htm) · [NIST CUSUM](https://itl.nist.gov/div898/handbook/pmc/section3/pmc323.htm) · [Page, continuous inspection](https://doi.org/10.1093/biomet/41.1-2.100) · [Hamed and Rao](https://doi.org/10.1016/S0022-1694(97)00125-X)
+**The band follows the fault.** With the default floor, the center took in this share of the injected rise, across the three rates:
+
+| Horizon | Share of the rise absorbed |
+| --- | ---: |
+| 60 windows | 99.0 to 99.6 % |
+| 600 windows | 97.2 to 97.3 % |
+| 3600 windows | 83.2 to 83.4 % |
+
+- **Without the floor** the continuous band still missed every combination except one: +100 %/h with 3600 windows, after 73 s, before the center could follow.
+- **The floor hides part of the effect.** At 0.1 m/s² it is about twice the quiet RMS, which explains the slow response of the fixed band.
+- **The test covers one channel,** the upper RMS trigger. In service, other channels or events can hold the band for longer.
+
+**Why the band cannot catch a ramp (calculated).** Take an ideal linear ramp with slope r, every window accepted, q = 0.99, k = 3 and a full horizon of H seconds:
+
+| Quantity | Position relative to the current value |
+| --- | --- |
+| Center | rH/2 below |
+| `hi` (99 % quantile) | about 0.01rH below |
+| Spread | about 0.37rH wide (the MAD is rH/4) |
+| Trigger | about **1.10rH above** |
+| End line | about 0.55rH above |
+
+The value stays below the end line, so it is always learned, and the trigger moves up with it. The same holds for a full 24 h horizon. The start-up of a 24 h horizon, noise, exclusions and adoption were not part of the three-hour test. [Stage A definitions](../firmware/baseline-v2-design.md#4-definitions) · [Drift prototype](../../scripts/research/trends.py)
+
+> [!NOTE] Corrected on 2026-12-22
+> Earlier versions gave 0.732rH for the trigger. That is the value for k = 2. With k = 3 it is 1.10rH. The conclusion does not change.
+
+**Choosing a trend detector**
+
+- **EWMA:** run it against a frozen reference for each healthy operating state.
+- **CUSUM:** attractive when the size of a relevant shift is known.
+- **Page–Hinkley:** a useful comparison, but its moving mean can follow a slow drift.
+- **Mann–Kendall:** the prototype ranks 12 one-minute medians with an ordinal score. A significance test on correlated values needs a modified variance or block resampling.
+- The limits are illustrative. No alarm in 616 s says little about the rate in service.
+
+[NIST EWMA](https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc324.htm) · [NIST CUSUM](https://itl.nist.gov/div898/handbook/pmc/section3/pmc323.htm) · [Page, continuous inspection](https://doi.org/10.1093/biomet/41.1-2.100) · [Hamed and Rao](https://doi.org/10.1016/S0022-1694(97)00125-X)
 
 ### Measured track-position replay
 
-Rail-VIVID is a controlled field dataset with surveyed joints and switch features. The benchmark uses its front axlebox vertical channel from `AtoB_20_2` for calibration and `AtoB_20_3` for evaluation. At **literature** 2 kHz with source low-pass at 500 Hz, the comparison covers low-frequency track impact energy. Interpolation gives the project's spectral grid. The **measured** 288 s calibration contains 230 usable off-site windows after guarding overlapping Welch segments. The separate 245 s evaluation covers nine surveyed sites. Each site and candidate episode matches at most once within a proposed 12.5 m radius.
+Rail-VIVID is a controlled field data set with surveyed joints and switches. The replay uses its front axlebox vertical channel: pass `AtoB_20_2` to learn and `AtoB_20_3` to test.
+
+- **Bandwidth:** the source is sampled at 2 kHz with a 500 Hz low-pass (**literature**). The replay therefore covers low-frequency impact energy only. Interpolation provides the project's spectral grid.
+- **Learning:** 288 s with 230 usable windows away from the sites. Windows next to a site are left out because Welch segments overlap.
+- **Test:** 245 s with nine surveyed sites. Each site and each alarm episode match at most once, within a **proposed** radius of 12.5 m.
 
 ![Rail-VIVID site coverage and unmatched alarm rate for three threshold settings, over one 245-second held-out pass.](figures/rail-vivid-tradeoff.svg)
 
-| q / k | Time features, sites hit | Time unmatched/h | Welch, sites hit | Welch unmatched/h |
-| --- | ---: | ---: | ---: | ---: |
-| .99 / 3 | 0/9 | 0 | 0/9 | 0 |
-| .975 / 1 | 6/9 | 1058.0 | 2/9 | 29.4 |
-| .95 / 0 | 9/9 | 1234.3 | 7/9 | 308.6 |
+Sites found and unmatched alarms per hour (**measured**, extrapolated from 245 s):
 
-At q=.95, offsets to nearest GPS passage time were **measured** at −0.158 to +2.368 s for time features and −1.333 to +1.159 s for Welch. GPS location uncertainty and episode-start assignment influence those offsets. Unmatched counts include potential unlabelled track effects and duplicate alarms. Confirm by chainage across passes or wheelsets and fit limits against surveyed track, including sections known to be clear. [Dataset](https://huggingface.co/datasets/saluslab/Rail-VIVID) · [Study and site coordinates](https://pmc.ncbi.nlm.nih.gov/articles/PMC13601582/#T2) · [Spatial replay](../../scripts/research/rail_vivid.py)
+| q / k | Time features | Welch bands |
+| --- | --- | --- |
+| 0.99 / 3 | 0 of 9, 0/h | 0 of 9, 0/h |
+| 0.975 / 1 | 6 of 9, 1058.0/h | 2 of 9, 29.4/h |
+| 0.95 / 0 | 9 of 9, 1234.3/h | 7 of 9, 308.6/h |
+
+- At q = 0.95 the alarms came −0.158 to +2.368 s from the GPS passage for the time features and −1.333 to +1.159 s for Welch. GPS uncertainty and the way an episode start is assigned influence these offsets.
+- Unmatched alarms can be unlisted track features or duplicates.
+- Confirm track features by chainage across passes or wheelsets. Fit limits on surveyed track that includes sections known to be clear.
+
+[Dataset](https://huggingface.co/datasets/saluslab/Rail-VIVID) · [Study and site coordinates](https://pmc.ncbi.nlm.nih.gov/articles/PMC13601582/#T2) · [Spatial replay](../../scripts/research/rail_vivid.py)
 
 ## Detector comparison
 
-Time and memory below are **calculated estimates** unless identified as measured. Values refer to added CPU per 1 s window at 240 MHz. PSRAM access, Wi-Fi and scheduling can increase wall-clock latency.
+CPU and memory are **calculated estimates** unless marked as measured. CPU is the added time per 1 s window at 240 MHz. PSRAM access, Wi-Fi and scheduling can make it longer.
 
-| Candidate | Performance and intended use | ESP32-S3 time and state | Explanation and setup |
+| Method | Added CPU per window | Working memory | Place proposed on 2026-12-11 |
 | --- | --- | --- | --- |
-| **Welch band energy** | CITEF 56/56 versus 6/56 Stage A. Track coverage depends strongly on threshold. Use on axleboxes and stationary bearing housings. | 0.26–1.02 ms if Welch exists, based on 6147 bin visits × 10–40 cycles/bin. Under 1 KiB of coefficients and accumulators. Enabling the full spectrum on monitoring adds its **measured** 58 ms/window first. | Simple per-band RMS. Select bands per mount and state. Reuse power sums or benchmark sparse filters if spectrum is off. |
-| **Rectification and envelope spectrum** | Same CITEF detection and 3 s warning in the stronger injected case. Needs an excited resonance and clean carrier. | About 3–6 ms/window/axis. Four biquads at 0.714 ms each per 10,000 samples plus a 1024-point transform at 0.269 ms gives 3.13 ms kernel-only. About 8–16 KiB shared work buffers plus twiddles. | Clear carrier and fault-order evidence. Moderate setup because the carrier changes with mount and speed. Start on gateway, then consider one axis on node. |
-| **Hilbert and spectral kurtosis** | Hilbert matched rectification on the small rig tests. Spectral kurtosis and the kurtogram are literature candidates for carrier selection. Track shocks and switched loads can also be impulsive. | Hilbert about 15–25 ms/window/axis with overlapping 4096-point complex transforms. About 32 KiB complex scratch plus twiddles and overlap. Multiband kurtogram cost grows with filters and levels. | Fit on independently labelled runs. Confirm repeatability, harmonics and sidebands. Gateway first. |
-| **Order tracking** | With true synthetic phase 3/3 at weak impact setting, 1 s each. Rail wheel phase and bearing orders. Machines at VFD speeds, 1×/2×/blade-pass. Tacholess remains an unmeasured candidate. | A phase accumulator on a decimated 1 kHz envelope and 1–3 orders costs roughly 0.2–2 ms at 50–150 cycles per sample per order. Under 1 KiB excluding carrier and angle source. Long order spectra add buffers. | Explain in orders and source confidence. Tune encoder, speed and wheel diameter or drive ratio. Gateway first. |
-| **State-specific band** | 4/4 injected high-state RMS shifts at 1 s, 4.46/h on healthy changes versus 19.62/h for an idle-only baseline. Use for both rail speed/traction and machine idle/load/product. | Comparison and state lookup below 0.1 ms for tens of channels in cache. Fitting depends on history. Separate full rings dominate memory. | Prefer ECU/PLC setpoints or measured state. Fit representative transitions, dwell times and an unknown state. |
-| **EWMA, CUSUM and Page–Hinkley** | In one drift sweep, EWMA gave zero quiet alerts and 39–89 s delays. CUSUM and Page–Hinkley were earlier and raised quiet alerts. Useful on both applications after state selection. | Estimate below 0.05 ms across a few dozen channels with tens of operations per feature. Tens of bytes per feature including current score, reference and counters. | Show signed deviation, persistence and state. Calibrate half-life or allowance and limits. EWMA is a good on-node health notice after reference validation. |
-| **Mann–Kendall** | 300 s in this sweep. Gateway check for days of noisy health scores and irregular maintenance schedules. | The prototype over 12 medians needs 66 pair comparisons per update, below 0.1 ms at this scale. About 300 B/channel for one minute of float samples plus block medians. Longer histories grow with window count. | Show slope and change dates alongside the rank statistic. Account for autocorrelation and missing context. |
-| **Shrinkage Mahalanobis** | 10/10 tap markers but 3 unmatched quiet episodes in 29 s. Revisit per state for rail and machines. | 0.02–0.08 ms for p=21 and 10–40 cycles per quadratic term, around 1.9 KiB of mean/matrix per state plus scales. Fit off-device. | Correlations can help. Report contributing features and empirical limits. Validate against changing mount, load and season. |
-| **Isolation Forest / One-Class SVM** | Unmeasured here. Compare with per-state band and Mahalanobis on whole held-out machines, stages and seasons. Novel healthy states can look anomalous. | Example 64-tree forest at depth 8 uses about 512 comparisons and roughly 0.04–0.22 ms at 20–100 cycles per step. Model size depends on node count. RBF SVM scales as support vectors × features plus exponentials. With 100 × 21 float inputs, vectors alone occupy 8.2 KiB. | Higher calibration burden and weaker direct explanations. Keep both on gateway. |
-| **TinyML reconstruction** | Unmeasured here. An autoencoder can score feature interactions. Drift and novel healthy states affect it like other learned models. | Example 21→8→3→8→21 has 384 integer MACs and 384 raw int8 weights before biases/scales. Rough arithmetic estimate 0.016–0.080 ms at 10–50 cycles per MAC. Runtime, tensor arena and preprocessing need measurements. | Choose LiteRT Micro or ESP-DL after a model beats the simpler benchmark on held-out units. Log feature residuals. |
-| **Fault-class hypotheses** | Unmeasured here. Use the signatures below. Bench recordings lack independent labels for a classification test. | Thresholding a dozen ready feature scores costs below 0.1 ms. Feature generation dominates. | Provide evidence and an unknown or ambiguous outcome. Validate on gateway. |
-| **Rail hunting and track position** | Hunting is literature-only in this study. Track matched at most 9/9 on one pass, with impractical unmatched rates at permissive limits. | A pair of biquads at 200 Hz is roughly 0.03 ms kernel-only/axis following a separate anti-alias decimator. Local axis history can be under 16 KiB at 200 Hz for 20 s of float data. | Fit bogie axes and speed gate with vehicle engineering. Match route geometry and passes on gateway. |
+| Welch band energy | 0.26 to 1.02 ms, if the spectrum exists | under 1 KiB | Node, shadow mode |
+| Envelope by rectification | 3 to 6 ms per axis | 8 to 16 KiB | Gateway, later one axis on the node |
+| Hilbert envelope | 15 to 25 ms per axis | about 32 KiB | Gateway |
+| Order tracking | 0.2 to 2 ms for 1 to 3 orders | under 1 KiB | Gateway |
+| One band per state | below 0.1 ms | one learned set per state | Node, state from outside |
+| EWMA, CUSUM, Page–Hinkley | below 0.05 ms | tens of bytes per feature | EWMA on the node |
+| Mann–Kendall | below 0.1 ms | about 300 B per channel | Gateway |
+| Mahalanobis distance | 0.02 to 0.08 ms | about 1.9 KiB per state | Later, fitted off the device |
+| Isolation Forest | 0.04 to 0.21 ms for 64 trees | depends on the node count | Gateway |
+| One-Class SVM | grows with the support vectors | 8.2 KiB for 100 vectors | Gateway |
+| TinyML autoencoder | 0.016 to 0.080 ms, arithmetic only | not measured | After it beats simpler methods |
+| Fault-class hints | below 0.1 ms, if the scores exist | not estimated | Gateway |
+| Hunting filter | about 0.03 ms per axis | under 16 KiB per axis | Fit with vehicle engineering |
 
-The **measured input budget supplied with the brief** was 22.4% core 1, 58 ms spectrum and 29 ms monitor per window, with 184 KB internal heap and 3.1 MB PSRAM free. Earlier project measurements show about 12 ms remaining FIFO headroom after a timed wake and about 3.6 ms for the heaviest observed block. Total CPU per second is a different constraint from worst uninterrupted time per block. Slice fast work by axis and DMA block. Benchmark FIFO service delay, busiest block, allocation high water and p99 latency under concurrent Wi-Fi and replay. [Project profiling](../firmware/ressourcen-und-optimierung.md#3-latency) · [ESP-DSP cycle measurements](https://docs.espressif.com/projects/esp-dsp/en/latest/esp32/esp-dsp-benchmarks.html)
+> [!NOTE] Envelope and order analysis on the node
+> The interval mode of 2026-12-18 records first and computes afterwards, so these methods no longer compete with the acquisition. The [design note](../firmware/order-analysis-design.md#7-esp32-s3-estimate) estimates about 0.9 s of computing and 0.6 MiB of PSRAM per axis for a 10.65 s window. It uses a finer method than the per-window prototype here.
 
-The **calculated** history cost for the actual Stage A float ring is 86,400 × 4 bytes, **337.5 KiB per feature**. The design note proposes f16, which would take 168.75 KiB per feature and needs numerical validation. Three axes × four new bands in float consume approximately **3.96 MiB**, above the stated free PSRAM before Wi-Fi and buffering. Five full nine-channel state rings would consume approximately 14.8 MiB. Share and bound history across states, use decimated summaries or fit and store compact reference parameters on the gateway. [Stage A storage](../../main/monitor.cpp) · [Design memory plan](../firmware/baseline-v2-design.md#10-bandwidth-and-memory)
+**Welch band energy**
+
+- Result: 56 of 56 CITEF fault windows against 6 of 56 for stage A. On the track the result depends strongly on the threshold.
+- Use: axleboxes and stationary bearing housings. Choose the bands per mount and state.
+- Cost: 6147 bin visits × 10 to 40 cycles. In the monitoring profile the spectrum has to be switched on first, which adds its **measured** 58 ms per window. If it stays off, compare with sparse filters.
+
+**Envelope by rectification**
+
+- Result: the same CITEF detection. It flagged the strongest injected fault after 3 s.
+- Use: clear evidence of the carrier and the fault rate. It needs an excited resonance and a clean carrier, which changes with mount and speed.
+- Cost: four biquad filters at 0.714 ms per 10,000 samples and one 1024-point transform at 0.269 ms give 3.13 ms for the kernels alone. Tables for the transform come on top of the buffers.
+
+**Hilbert envelope and spectral kurtosis**
+
+- Result: Hilbert matched rectification on the small rig tests. Spectral kurtosis and the kurtogram, which search for the most impulsive band, are candidates from the **literature**. Track shocks and switched loads can be impulsive as well.
+- Setup: fit on independently labelled runs. Confirm repeatability, harmonics and sidebands.
+- Cost: overlapping 4096-point complex transforms. A kurtogram grows with the number of filters and levels.
+
+**Order tracking**
+
+- Result: with the exact synthetic phase it found 3 of 3 weak impacts after 1 s each.
+- Use: wheel phase and bearing orders on rail. On machines with variable speed 1×, 2× and blade-pass orders.
+- Setup: encoder, speed, and wheel diameter or drive ratio. Show orders together with the confidence of the speed source. Order tracking without a speed signal was not measured here.
+- Cost: a 1 kHz envelope at 50 to 150 cycles per sample and order. Long order spectra need more buffers.
+
+**One band per operating state**
+
+- Result: 4 of 4 injected shifts after 1 s, with 4.46 false episodes per hour. An idle-only reference gave 19.62.
+- Setup: prefer setpoints from the controller or a measured state. Fit representative transitions, dwell times and an unknown state.
+- Cost: comparing is cheap. Separate learned sets dominate the memory.
+
+**EWMA, CUSUM and Page–Hinkley**
+
+- Result: EWMA warned after 39 to 89 s with no quiet alarm. The other two were earlier and raised quiet alarms.
+- Setup: show the signed deviation, its persistence and the state. Calibrate half-life, allowance and limits. EWMA suits an on-node health notice once the reference is validated.
+
+**Mann–Kendall**
+
+- Result: 300 s in the drift test. Use it on the gateway for noisy health scores over days.
+- Setup: show the slope and the dates of change next to the rank statistic. Account for correlated values and missing context.
+- Cost: 66 pair comparisons for 12 medians.
+
+**Mahalanobis distance**
+
+- Result: 10 of 10 taps, but 3 unmatched episodes in 29 s of quiet data. Revisit it per state.
+- Setup: report the contributing features. Validate against changes of mount, load and season.
+- Cost: 21 features. The memory holds mean, matrix and scales.
+
+**Isolation Forest, One-Class SVM and TinyML**
+
+- None was measured here. New but healthy states can look like faults to all of them.
+- Compare them with the per-state band on whole held-out machines, stages and seasons. They need more calibration and explain their verdict less directly.
+- Cost of the examples: 64 trees of depth 8 make 512 comparisons at 20 to 100 cycles. An autoencoder 21→8→3→8→21 has 384 weights and multiplications at 10 to 50 cycles. Its runtime library, working memory and preprocessing still need measurements. LiteRT Micro and ESP-DL are the candidates.
+
+**Fault-class hints, hunting and track position**
+
+- Not measured here: the bench recordings have no independent labels for fault classes, and hunting comes from the literature only.
+- Give the evidence and allow the answers "unknown" and "ambiguous".
+- Track matching found at most 9 of 9 sites on one pass, with too many unmatched alarms. Match route geometry and passes on the gateway.
+- Fit bogie axes and the speed gate with vehicle engineering. The hunting estimate is two biquads at 200 Hz and 20 s of history, after a separate anti-alias filter.
+
+### CPU budget
+
+The inputs for this report were **measured** on stage A: 22.4 % of core 1 and 29 ms of monitor time per window (2026-12-11), and 58 ms for the spectrum (2026-12-04). Free memory was 184 KiB of internal heap and 3.1 MB of PSRAM. A run on 2026-12-16 measured 22.8 % of core 1, 166 KiB of heap and 5,074 KiB of PSRAM, at full rate over TCP.
+
+The average load is not the only limit. After a timed wake about 12 ms remain before the sensor FIFO overflows. The heaviest block takes about 3.6 ms. New work on the capture task therefore has to be split by axis and block. Benchmark the FIFO service delay, the busiest block, the peak memory and the p99 latency with Wi-Fi and replay running. [Project profiling](../firmware/ressourcen-und-optimierung.md#3-latency) · [ESP-DSP cycle measurements](https://docs.espressif.com/projects/esp-dsp/en/latest/esp32/esp-dsp-benchmarks.html)
+
+### Memory for learned history
+
+**Calculated** from the array sizes in the code:
+
+| Learned history for 24 h | Float32 ring of 2026-12-11 | Hybrid set in the firmware today |
+| --- | ---: | ---: |
+| One channel | 337.5 KiB | 49.0 KiB |
+| Twelve band channels (four bands × three axes) | 3.96 MiB | 588 KiB |
+| Five operating states with nine channels each | 14.8 MiB | 2.15 MiB |
+
+The hybrid needs another 44 KiB of scratch, shared by all channels. With the old ring, twelve band channels did not fit into the free PSRAM. This was the main obstacle on 2026-12-11. The hybrid set removes it. Interval capture competes for the same memory, so the budget still needs a check. [Learned set code](../../main/monitor_learned_set.hpp) · [Compact learned set](compact-learned-set.md) · [Design memory plan](../firmware/baseline-v2-design.md#10-bandwidth-and-memory)
+
+The report's advice was to share and bound the history across states, to use shorter summaries, or to fit compact references on the gateway. The half-precision values (fp16) proposed in the design note would take 168.75 KiB per channel. They were [tested and rejected](compact-learned-set.md#why-fp16-is-worse-than-its-005--suggests).
 
 ### Feature and hypothesis design
 
-- **Bands.** On stationary machinery, use shaft orders for unbalance, alignment and vane/blade passing where speeds and counts are available. Choose resonance carriers for bearing envelopes at each mounting point. The 10–100, 100–500, 500–1800 and 1800–4000 Hz bands in this prototype are broad research features. For rail, separate low-frequency carbody and bogie motion from wheel/rail shock bands. A published full-scale flat test reports 100–500 Hz, around 1.3 kHz and around 4.8 kHz in its configuration. The last is close to this processing chain's transition. A few diagnostic bands plus an explicitly sized narrow line score keep history bounded. [Bearing diagnosis tutorial](https://doi.org/10.1016/j.ymssp.2010.07.017) · [Wheel-flat rig](https://www.emerald.com/rs/article/1/1/76/335780/Experimental-study-of-the-wheel-rail-impact-caused) · [Pump vibration analysis](https://vi-institute.org/publications/pump-vibrations-part-2-analysis/)
-- **Envelope band choice.** On a separate calibration run, compare candidate band signal-to-background around BPFI, BPFO, ball/roller spin and cage frequencies and their harmonics or sidebands. Geometry and relative race speed determine these frequencies. An offline kurtogram can propose a resonance band. Check event recurrence to distinguish isolated shocks. The causal rectifier passes absolute bandpass output through a 400 Hz low-pass before decimating to 1 kHz. The prototype's fourth-order Butterworth attenuation is **calculated** at 8.5 dB at the new 500 Hz Nyquist frequency and 17.3 dB at 650 Hz, which folds to 350 Hz. Validate alias rejection or tighten the filter during the pilot. The Hilbert comparator uses one offline window at a time and includes edge effects. [Fast kurtogram](https://doi.org/10.1016/j.ymssp.2005.12.002) · [Locomotive envelope study](https://www.mdpi.com/1424-8220/18/12/4344)
-- **State and speed.** Use verified axle speed, brake/traction and mode for rail, and RPM/load/product/flow for stationary equipment. GNSS speed can supply a degraded estimate in the open, with freshness and wheel slip accounted for. If context is missing, track a stable harmonic family with a confidence score before assigning an order. Vibration-level clustering is exploratory and should freeze during suspected faults to prevent a fault becoming a new healthy state. For cyclic load, track phase with a cycle-start signal or a running phase estimator and use fixed references for amplitude and residuals. The TODO documents why freezing free-running phase causes false notices. [Computed order tracking](https://doi.org/10.1006/mssp.1996.0056) · [Tacholess tracking review](https://doi.org/10.1109/TIM.2019.2902806) · [Load-cycle TODO](../../TODO.md)
-- **Class evidence.** High peak and impulsive energy across bands suggest a shock. Repeated carrier bursts at bearing frequencies suggest a rolling bearing. Sustained radial 1× with phase consistency suggests unbalance in a stationary machine. Repeated impacts at wheel phase suggest a wheel defect. Narrow lateral bogie oscillation with speed and multi-sensor persistence suggests hunting. Recurrence at the same chainage across otherwise independent passes suggests a track source. Store score, matched feature, axis, speed confidence, event time and alternative hypotheses. Validate whole bearing, vehicle, route and asset hold-outs before reporting class precision or recall. [Leakage in bearing classification](https://doi.org/10.1109/ACCESS.2024.3497716) · [Rail hunting case study](https://www.mdpi.com/1424-8220/24/12/4027)
+**Bands**
+
+- On stationary machines use shaft orders for unbalance, alignment and blade passing, where speed and blade count are known. Choose the carrier for bearing envelopes at each mounting point.
+- The prototype bands of 10–100, 100–500, 500–1800 and 1800–4000 Hz are broad research features.
+- On rail, separate low-frequency car body and bogie motion from the bands of wheel and rail shocks. A published full-scale flat test reports 100–500 Hz, about 1.3 kHz and about 4.8 kHz in its setup. The last lies above the 4.5 kHz pass edge of the node's filter.
+- A few diagnostic bands and one narrow line score keep the history bounded.
+
+[Bearing diagnosis tutorial](https://doi.org/10.1016/j.ymssp.2010.07.017) · [Wheel-flat rig](https://www.emerald.com/rs/article/1/1/76/335780/Experimental-study-of-the-wheel-rail-impact-caused) · [Pump vibration analysis](https://vi-institute.org/publications/pump-vibrations-part-2-analysis/)
+
+**Envelope band**
+
+- Use a separate calibration run. Compare how clearly each candidate band shows the rates of the outer race (BPFO), inner race (BPFI), rolling element and cage, with harmonics or sidebands. Geometry and speed determine these rates ([bearing diagnosis](../bearing-diagnosis.md#b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit)).
+- An offline kurtogram can propose a band. Check that events recur, to rule out single shocks.
+- The prototype's rectifier uses a 400 Hz low-pass before it reduces the rate to 1 kHz. The attenuation is **calculated**: 8.5 dB at the new Nyquist frequency of 500 Hz and 17.3 dB at 650 Hz, which folds back to 350 Hz. Validate this or use a steeper filter in a pilot.
+- The Hilbert comparison works on one window at a time, offline, and includes edge effects.
+
+[Fast kurtogram](https://doi.org/10.1016/j.ymssp.2005.12.002) · [Locomotive envelope study](https://www.mdpi.com/1424-8220/18/12/4344)
+
+**State and speed**
+
+- Rail: verified axle speed, brake, traction and mode. Machines: speed, load, product and flow.
+- Satellite speed is a weaker source in the open. Account for its age and for wheel slip.
+- Without context, follow a stable family of harmonics and give a confidence before assigning an order.
+- Grouping by vibration level is exploratory. Freeze it during a suspected fault, or the fault becomes a new healthy state.
+- For cyclic load, follow the phase with a cycle-start signal or a running estimate. Use fixed references for amplitude and residuals. The [TODO](../../TODO.md) explains why a frozen free-running phase causes false notices.
+
+[Computed order tracking](https://doi.org/10.1006/mssp.1996.0056) · [Tacholess tracking review](https://doi.org/10.1109/TIM.2019.2902806)
+
+**Evidence for a fault class**
+
+| Observation | Suggests |
+| --- | --- |
+| High peak, energy across many bands | A shock |
+| Repeated carrier bursts at bearing rates | A rolling bearing |
+| Sustained radial 1× with a stable phase | Unbalance of a stationary machine |
+| Repeated impacts at the same wheel phase | A wheel defect |
+| Narrow lateral bogie oscillation that depends on speed and persists on several sensors | Hunting |
+| Recurrence at the same chainage on independent passes | A track source |
+
+Store the score, feature, axis, speed confidence, event time and other possible causes. Hold out whole bearings, vehicles, routes and machines before reporting precision or recall per class. [Leakage in bearing classification](https://doi.org/10.1109/ACCESS.2024.3497716) · [Rail hunting case study](https://www.mdpi.com/1424-8220/24/12/4027)
 
 ## Accelerometer-only operation
 
-This mode uses the three axes of the node's accelerometer. All measurements and decisions can run locally without GPS, a tachometer, vehicle or plant bus inputs, or a gateway. Its practical target is to detect changes and preserve useful evidence for a maintenance check. Stationary machinery running in a repeatable pattern is a good starting point. On a train, wheel, track and drivetrain vibration can reach the same sensor, so cause assignment is more conditional.
+This mode uses only the three axes of the node's accelerometer. All decisions can run locally, without satellite positioning, a speed sensor, a vehicle or plant bus, or a gateway. Its practical goal is to detect changes and keep evidence for a maintenance check. Stationary machines with a repeatable pattern are a good start. On a train, vibration from wheel, track and drivetrain reaches the same sensor, so a cause is harder to name.
 
-| What the node can report | Evidence available from acceleration alone |
-| --- | --- |
-| **Strong impact** | Detect a short peak and retain the time, axis and raw snippet. Flag clipping when samples reach the measurement range. |
-| **Persistent change** | Compare selected frequency bands and a smoothed trend with an approved healthy reference. Compare like-looking vibration patterns and suspend reference learning during alarms or unfamiliar patterns. |
-| **Possible bearing or wheel fault** | An envelope or repetition score can reveal short bursts that recur. A strong pattern makes a targeted inspection reasonable. If different sources could explain the same vibration, report the observed pattern and leave the cause open. |
-| **Estimated rotation rate** | Track a stable frequency and its multiples when they are consistent with one rotating part. If the estimate is weak, absent or ambiguous, retain the impact and trend checks and report rotation as unknown. An independent speed, absolute location and track identity remain unavailable in this mode. |
+- **Strong impact.** The node can detect a short peak and keep the time, axis and raw snippet. It should flag clipping when samples reach the range.
+- **Persistent change.** It can compare chosen bands and a smoothed trend with an approved healthy reference. Compare similar vibration patterns, and stop reference learning during alarms or unfamiliar patterns.
+- **Possible bearing or wheel fault.** An envelope or repetition score can show short bursts that recur. A strong pattern justifies an inspection. If several sources could explain it, report the pattern and leave the cause open.
+- **Estimated rotation rate.** The node can follow a stable frequency and its multiples when they fit one rotating part. If the estimate is weak or ambiguous, report the rotation as unknown and keep the impact and trend checks.
+- **Not available:** an independent speed, the absolute position and the track.
 
-**What the replay demonstrated.** The CITEF carrier band flagged 56/56 fault windows with acceleration as its only detector input, at one fixed rig operating point. In the synthetic wheel-impact replay, the order detector received the exact injected wheel phase. Sensitivity with rotation estimated from the accelerometer remains unmeasured on this node. Published studies have extracted rotation cues from bearing vibration and from axlebox acceleration under their test conditions. Weak or competing frequency patterns can leave the estimate ambiguous. [CITEF results](#induced-faults-on-real-bearing-rigs) · [Impact replay](#semi-synthetic-narrowband-fault-wheel-impacts-and-state-changes) · [Bearing analysis without a tachometer](https://www.mdpi.com/1424-8220/13/8/10856) · [Axlebox wheel-flat study](https://doi.org/10.1093/tse/tdaf060)
+**What the replay showed.** The CITEF carrier band flagged 56 of 56 fault windows from acceleration alone, at one fixed operating point. In the wheel-impact replay the order score received the exact injected phase. Published studies have estimated rotation from bearing vibration and from axlebox acceleration under their test conditions. [CITEF results](#induced-faults-on-real-bearing-rigs) · [Impact replay](#injected-wheel-impacts-at-a-varying-rate) · [Bearing analysis without a tachometer](https://www.mdpi.com/1424-8220/13/8/10856) · [Axlebox wheel-flat study](https://doi.org/10.1093/tse/tdaf060)
 
-**Proposed on-node sequence.** Keep the fast peak path and add a few mount-specific frequency bands and a fixed-reference EWMA. Then test recurrence over several windows and use an estimated rotation rate only when the pattern stays consistent. A useful maintenance message would be *“Short, regularly spaced impacts are increasing. Check the bearing and its mounting.”* Test on a stationary machine across startup, steady operation and load changes, and on an axlebox over varied track and speed. Score impact recall, unmatched events, trend warning time and how often the rotation estimate is available and correct. Independent speed and inspection records can be used as test references while the detector itself receives only acceleration.
+> [!NOTE] Rotation estimate tested on 2026-12-21
+> On four public bearing data sets the speed estimate from vibration was invalid in most records. It does not replace a speed input. [Real bearing data](real-bearing-data.md)
+
+**Proposed on-node sequence**
+
+1. Keep the fast peak path.
+2. Add a few bands for the mounting point and an EWMA against a fixed reference.
+3. Test for recurrence over several windows. Use an estimated rotation rate only while the pattern stays consistent.
+
+A useful message would be *"Short, regularly spaced impacts are increasing. Check the bearing and its mounting."*
+
+**Proposed test.** Run a stationary machine through start-up, steady operation and load changes, and an axlebox over varied track and speed. Score impact recall, unmatched events, the warning time of the trend, and how often the rotation estimate is available and correct. Independent speed and inspection records serve as the reference. The detector itself gets only acceleration.
 
 ## Railway installation and signals
 
-The reported ranges below come from **literature**. The g equivalents use **calculated** standard gravity conversions. Three mounting locations see different mechanical transmission paths and diagnoses.
+The ranges come from the **literature**. The values in g are **calculated** with standard gravity. The external sources were not checked again on 2026-12-22.
 
 ![HS2 measurement ranges of approximately ±1 g at the carbody, ±5.1 g on the bogie and ±102 g on the axlebox. Both published wheel-flat rig peaks are above the IIS3DWB ±16 g limit.](figures/rail-measurement-ranges.svg)
 
-| Location | Typical monitoring question | Published range example | Assessment for the IIS3DWB |
-| --- | --- | --- | --- |
-| Carbody | Ride comfort, pitch/roll and local installation vibration | HS2 specifies triaxial ±10 m/s², DC–250 Hz at both carbody ends. A metro study installed floor sensors rated ±5 g. | Plausible with low range for resolution and headroom for service shocks. Check orientation, DC/gravity treatment, mounting and the comfort weighting separately. |
-| Bogie | Lateral hunting, suspension behaviour and transmitted track shocks | HS2 specifies ±50 m/s², DC–250 Hz for specified vertical/lateral locations. The metro study installed ±18 g sensors and observed about 5 Hz hunting. | Nominal full scale and passband cover the cited HS2 numbers. Verify mounted accuracy, low-frequency noise, service peaks and qualification for the vehicle. Use longer windows and a lateral channel. |
-| Axlebox | Rolling bearings, wheel flats, corrugation, joints and crossings | HS2 specifies vertical ±1000 m/s², DC–500 Hz. The metro study installed ±100 g. A full-scale rig recorded peak 913 m/s² near 35 km/h (93.1 g) and 233 m/s² at 250 km/h (23.8 g). | ±16 g can clip axlebox shocks. The sensor's 6 kHz analog/mechanical signal bandwidth and the project's 4.5 kHz effective pass edge cover different ranges. Use a high-range reference and compare resolution, clipping and mounted response. |
+| Location | HS2 measuring range | Range used in a metro study |
+| --- | --- | --- |
+| Car body | ±10 m/s² (1.0 g), DC to 250 Hz, three axes at both ends | ±5 g, on the floor |
+| Bogie | ±50 m/s² (5.1 g), DC to 250 Hz, at given vertical and lateral points | ±18 g, with hunting observed at about 5 Hz |
+| Axlebox | ±1000 m/s² (102 g), DC to 500 Hz, vertical | ±100 g |
 
-[HS2 technical specification p. 172](https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/730116/HS2-HS2-RR-SPE-000-000007_P07_Train_Technical_Specification.pdf#page=173) · [Metro measurements, Table 1 and §3.2](https://www.mdpi.com/1424-8220/24/12/4027) · [Full-scale wheel-flat rig](https://www.emerald.com/rs/article/1/1/76/335780/Experimental-study-of-the-wheel-rail-impact-caused) · [Local IIS3DWB datasheet](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=1)
+A full-scale wheel-flat rig recorded axlebox peaks of 913 m/s² (93.1 g) near 35 km/h and 233 m/s² (23.8 g) at 250 km/h.
 
-Reference sensor options include a **literature** ADXL1004 (±500 g and DC–24 kHz typical at −3 dB, with external ADC and antialias filter) or a PCB 352C04 IEPE device (±500 g peak and 0.5–10 kHz at ±5%, with a conditioner and DAQ). These examples offer range for the cited shocks. Run a parallel comparison with the low-noise IIS3DWB for weak bearing signals at the same validated mounting point. Record overloads, temperature, contact stiffness and mounted passband. [ADXL1004 datasheet p. 3](https://www.analog.com/media/en/technical-documentation/data-sheets/adxl1004.pdf#page=3) · [PCB 352C04](https://www.pcb.com/products?m=352C04) · [Mounting guidance](https://www.pcb.com/resources/technical-information/tips-from-techs/mounting-techniques)
+**What this means for the IIS3DWB**
+
+- **Car body** (ride comfort, pitch, roll, local installation vibration): plausible. Use a small range for resolution, with headroom for shocks. Check orientation, gravity, mounting and the comfort weighting separately.
+- **Bogie** (hunting, suspension, transmitted track shocks): full scale and bandwidth cover the HS2 values. Check the mounted accuracy, low-frequency noise, service peaks and the vehicle qualification. Use longer windows and a lateral channel.
+- **Axlebox** (bearings, wheel flats, corrugation, joints, crossings): shocks can clip at ±16 g. Use a high-range reference and compare resolution, clipping and mounted response.
+- **Bandwidth.** The sensor's −3 dB bandwidth is 6.3 kHz typical and 5 kHz minimum ([datasheet, page 5](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)). The largest range is ±16 g ([datasheet, page 1](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=1)). The node's processing passes only up to 4.5 kHz.
+
+[HS2 technical specification p. 172](https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/730116/HS2-HS2-RR-SPE-000-000007_P07_Train_Technical_Specification.pdf#page=173) · [Metro measurements, Table 1 and §3.2](https://www.mdpi.com/1424-8220/24/12/4027) · [Full-scale wheel-flat rig](https://www.emerald.com/rs/article/1/1/76/335780/Experimental-study-of-the-wheel-rail-impact-caused) · [Presets and sensor limits](../firmware/einsatzprofile.md#2-sensor-limits-per-mounting-position)
+
+**Reference sensors (literature)**
+
+- **ADXL1004:** ±500 g, DC to 24 kHz typical at −3 dB. It needs an external converter and an anti-alias filter. [Datasheet p. 3](https://www.analog.com/media/en/technical-documentation/data-sheets/adxl1004.pdf#page=3)
+- **PCB 352C04** (IEPE): ±500 g peak, 0.5 Hz to 10 kHz at ±5 %. It needs a conditioner and a data acquisition system. [Product page](https://www.pcb.com/products?m=352C04)
+
+Run them in parallel with the low-noise IIS3DWB at the same validated point, to compare weak bearing signals as well. Record overloads, temperature, contact stiffness and the mounted passband. [Mounting guidance](https://www.pcb.com/resources/technical-information/tips-from-techs/mounting-techniques)
 
 ### Standards and thresholds
 
-| Reference | What can be used here |
-| --- | --- |
-| EN IEC 61373:2026 | Equipment shock and vibration qualification. Use the specified vehicle mounting category in qualification planning. Edition 2026 supersedes the older European edition according to DIN. [IEC](https://webstore.iec.ch/en/publication/68999) · [DIN notices](https://www.din.de/resource/blob/1292464/5c8483b447ba772adf43c57a5f65148a/2026-11-bildschirmversion-data.pdf#page=154) |
-| EN 14363:2016+A1+A2 | Running-characteristics assessment. The published review's Table 1 gives the simplified bogie-frame lateral stability assessment as a band around the dominant oscillation (±2 Hz), RMS over 100 m with a maximum 10 m step, and an RMS limit of (12 − M/5)/2 m/s² for bogie mass M in tonnes. Treat these **literature** values as an assessment reference for the cited case. Obtain the applicable licensed edition and agree whether its method and limit apply to the vehicle before specifying an operational threshold. [DIN listing](https://www.dinmedia.de/de/norm/din-en-14363/357433644) · [Review §2.2 and Table 1](https://www.mdpi.com/1424-8220/24/17/5719) |
-| EN 15827:2025 and UIC 515 | EN 15827 covers running-gear engineering, design, validation and maintenance. UIC 515-0/-1 covers passenger trailer bogies and their components. Use the applicable documents for installation and vehicle engineering. [EN 15827](https://uat-ecommerce.sist.si/catalog/standards/cen/c8227242-b22c-4429-afe7-8318029ed75d/en-15827-2025) · [UIC 515-0](https://shop.uic.org/en/51-running-and-suspension-gear/962-passenger-rolling-stock-trailer-bogies-running-gear.html) · [UIC 515-1](https://shop.uic.org/en/51-running-and-suspension-gear/968-passenger-rolling-stock-trailer-bogies-running-gear-general-provisions-applicable-to-the-components-of-trailers-bogies.html) |
-| ISO 20816 | Apply the correct part and mounting/operating class to stationary machine vibration severity. Part 3:2026 covers specified industrial machines under steady operation including some fans/conveyors, with gear and bearing fault diagnosis outside scope. Use the relevant pump part or ISO 10816-7 as applicable. A velocity severity channel needs a defined band and calibrated acceleration integration. [ISO 20816-3:2026](https://www.iso.org/standard/89922.html) · [ISO 10816-7](https://www.iso.org/standard/41726.html) · [ISO 20816-7 project](https://www.iso.org/standard/92744.html) |
+These notes are **literature** and do not replace the standards. Obtain the valid edition before specifying anything.
+
+- **EN IEC 61373:2026** covers shock and vibration qualification of equipment. Use the vehicle mounting category in the qualification plan. According to DIN the 2026 edition supersedes the older European one. [IEC](https://webstore.iec.ch/en/publication/68999) · [DIN notices](https://www.din.de/resource/blob/1292464/5c8483b447ba772adf43c57a5f65148a/2026-11-bildschirmversion-data.pdf#page=154)
+- **EN 14363:2016+A1+A2** assesses running characteristics. A published review describes the simplified lateral stability check at the bogie frame: a band of ±2 Hz around the dominant oscillation, RMS over 100 m with steps of at most 10 m, and an RMS limit of (12 − M/5)/2 m/s² for a bogie mass M in tonnes. Treat this as a reference for the cited case. Agree whether method and limit apply to the vehicle before setting an operating threshold. [DIN listing](https://www.dinmedia.de/de/norm/din-en-14363/357433644) · [Review §2.2 and Table 1](https://www.mdpi.com/1424-8220/24/17/5719)
+- **EN 15827:2025** covers engineering, design, validation and maintenance of running gear. **UIC 515-0 and 515-1** cover bogies of passenger trailer cars and their components. Use the applicable documents for the installation. [EN 15827](https://uat-ecommerce.sist.si/catalog/standards/cen/c8227242-b22c-4429-afe7-8318029ed75d/en-15827-2025) · [UIC 515-0](https://shop.uic.org/en/51-running-and-suspension-gear/962-passenger-rolling-stock-trailer-bogies-running-gear.html) · [UIC 515-1](https://shop.uic.org/en/51-running-and-suspension-gear/968-passenger-rolling-stock-trailer-bogies-running-gear-general-provisions-applicable-to-the-components-of-trailers-bogies.html)
+- **ISO 20816** rates the vibration severity of stationary machines. Part 3:2026 covers specified industrial machines in steady operation, including some fans and conveyors. Gear and bearing diagnosis is outside its scope. For pumps use the relevant part or ISO 10816-7. A velocity value needs a defined band and a calibrated integration of the acceleration. [ISO 20816-3:2026](https://www.iso.org/standard/89922.html) · [ISO 10816-7](https://www.iso.org/standard/41726.html) · [ISO 20816-7 project](https://www.iso.org/standard/92744.html)
 
 ### Wheel flat, hunting and track impact
 
 ![A wheel flat produces pulses at the same wheel angle on successive revolutions. A track feature produces pulses at the same track position on successive passes.](figures/wheel-phase-and-track-position.svg)
 
-- **Wheel flat.** Pair each broadband axlebox impact with wheel angle. Accumulate recurrence and harmonic agreement across several rotations as speed changes. Compare opposite sides and nearby axleboxes. **Calculated example** for 0.84 m wheel diameter without slip, 100 km/h means 10.53 Hz and six turns take 0.57 s. The expected rate changes with wheel wear, speed and slip. Use actual axle rotation where available. [Wheel-flat experiment](https://www.emerald.com/rs/article/1/1/76/335780/Experimental-study-of-the-wheel-rail-impact-caused)
-- **Hunting.** Use signed lateral bogie acceleration, a low-frequency filter or longer spectrum, a speed gate, coherent oscillation on adjacent sensors and persistence over distance. Start with a **proposed** exploratory band around 0.5–10 Hz and adjust on the vehicle. Existing 2.44 Hz Welch bins are too wide near the low end. A 100 m gate takes a **calculated** 3.6 s at 100 km/h, which is an evidence-collection latency distinct from delivery. Have vehicle dynamics specialists select the operating threshold and validation cases. [Field study](https://www.mdpi.com/1424-8220/24/12/4027)
-- **Track impacts and alignment.** Associate vertical/lateral evidence with track, chainage, direction, time and position quality. Match across wheelsets using axle spacing and across independent passes. Flag groups near switches separately. A measured acceleration event is an indicator of a possible track contribution. Track geometry requires a separate measurement/assessment method. Use odometry and a digital track map through GNSS gaps and represent ambiguous track assignments explicitly. [Track geometry scope](https://www.dinmedia.de/en/standard/din-en-13848-1/294080623) · [CLUG localisation](https://digitale-schiene-deutschland.de/en/projects/CLUG)
+- **Wheel flat.** Pair each broadband axlebox impact with the wheel angle. Accumulate recurrence and harmonics over several turns while the speed changes. Compare both sides and neighbouring axleboxes. **Calculated example:** a 0.84 m wheel at 100 km/h without slip turns 10.53 times per second, so six turns take 0.57 s. Wear, speed and slip change the rate, so use the real axle rotation where available. [Wheel-flat experiment](https://www.emerald.com/rs/article/1/1/76/335780/Experimental-study-of-the-wheel-rail-impact-caused)
+- **Hunting.** Use the signed lateral bogie acceleration, a low-frequency filter or a longer spectrum, a speed gate, matching oscillation on neighbouring sensors and persistence over distance. Start with a **proposed** band of 0.5 to 10 Hz and adjust it on the vehicle. The present bins of 2.44 Hz are too wide at the low end. A 100 m gate takes 3.6 s at 100 km/h (**calculated**), before any delivery delay. Vehicle dynamics specialists should choose the threshold and the validation cases. [Field study](https://www.mdpi.com/1424-8220/24/12/4027)
+- **Track impacts and alignment.** Link vertical and lateral evidence with track, chainage, direction, time and position quality. Match across wheelsets by axle spacing and across independent passes. Flag groups near switches separately. An acceleration event only hints at a track cause; track geometry has its own measuring method. Use odometry and a digital map in satellite gaps, and state ambiguous track assignments. [Track geometry scope](https://www.dinmedia.de/en/standard/din-en-13848-1/294080623) · [CLUG localisation](https://digitale-schiene-deutschland.de/en/projects/CLUG)
 
 ## Node and CAN Edge
 
-The project plan uses CAN Edge as the Pi-side application. Its existing proposed node data connection is read-only. Merge authorized vehicle-bus and TCMS fields at the gateway using the agreed signal dictionary, units and timebase. For stationary plants, the analogous feed is the PLC or drive. Start with axle/vehicle speed, rotation quality or encoder count, wheel diameter/version, braking, traction, slip, direction and door state. Add position/track identity and confidence, and load or temperature when it shifts the baseline. For fixed plant, use RPM, pump flow/pressure, motor load and commanded recipe where relevant. [Gateway plan](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording) · [Node gateway concept](../firmware/sensorknoten-konzept.md#10-gateway-side-can-edge)
+CAN Edge is the application on the gateway (Raspberry Pi). This section is the proposal of 2026-12-11.
 
-| Place | Responsibilities |
-| --- | --- |
-| **Node** | Continuous acquisition, capture quality/clipping, the existing peak path, provisional/confirmed event identity, pre/post raw data and small state-independent features. Run a fixed-reference EWMA locally when reference provenance, context and recovered configuration are reliable. Give event metadata higher queue priority than spectrum/raw. |
-| **Gateway** | Associate context by sample time and monitor age/quality. Store full health history, fit models and manage reference versions. Compare order scores, reason across nodes and locations, deduplicate and hand off notifications. Replay diagnosis at historical sample time so late frames do not distort live trends. |
-| **Cloud or central storage** | Longitudinal comparison, maintenance labels, fleet performance and research model training. The local trigger and evidence queue operate through a disconnection. |
+> [!NOTE] Decided on 2026-12-21
+> The node processes and evaluates everything locally. CAN Edge does remote monitoring and long-term evaluation. A return channel over Wi-Fi for settings, approvals and firmware updates is to be added, so the link will no longer be read-only. Limits computed on the gateway come later, and only if rail needs them. How much CAN Edge has to change is open. [Decision](detection-architecture-review.md#6-recommended-decision) · [TODO](../../TODO.md)
 
-Use the capture event's acquisition sample index and a stream-specific monotonic/UTC time anchor. Give each context value a time, source, validity and age. If live speed is needed on-node, specify a separate versioned context input via the Pi, with a TTL and an unknown-state fallback. A **calculated** 10 ms timestamp error at 250 km/h moves a track match by about 0.69 m.
+**Context data.** Merge authorised fields from the vehicle bus, or from the controller or drive of a plant, on the gateway. Use the agreed signal names, units and time base.
 
-The current 26 s PSRAM event ring is an acquisition buffer. Add a bounded replay queue that retains event metadata ahead of clips and low-priority spectra. Use stable device and session IDs, event ID and stream/index range for idempotent retry. Replay a bounded overlap, keep a deduplication checkpoint on the gateway and emit explicit gap records. Deleting a queued clip based on confirmed delivery would require a separately agreed acknowledgment protocol. Let live high-priority events pass a bounded backlog. **Calculated rates** at 10 kHz × 6 bytes are 60 kB/s per active raw clip. A 2 s pretrigger uses 120 kB. Thirty seconds of continuously active raw demand 1.8 MB per node before framing, live traffic and safety reserve. Compare this with the project's estimate of approximately 5.7 MiB per 30 s at the full laboratory stream (~195 KiB/s). Test outage recovery, slow clients and simultaneous clips before agreeing retention. If required outages exceed PSRAM or need power-loss survival, assess write endurance and use a durable queue at the first connected edge with enough storage. [Replay and scheduling plan](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#c-reduce-the-alarm-delay-and-bound-output-backlog)
+- **Rail:** axle or vehicle speed, rotation quality or encoder count, wheel diameter with version, braking, traction, slip, direction and door state. Add position, track and confidence, and load or temperature when they shift the baseline.
+- **Fixed plant:** speed, pump flow and pressure, motor load and the commanded recipe.
+
+[Gateway plan](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording) · [Gateway side in the node concept](../firmware/sensorknoten-konzept.md#10-gateway-side-can-edge)
+
+**Who does what**
+
+- **Node:** continuous acquisition, capture quality and clipping, the peak path, event identity, raw data before and after a trigger, and small features that do not depend on the state. It runs the EWMA locally when the reference, the context and the restored settings are reliable. Event metadata has priority over spectrum and raw data.
+- **Gateway:** links context by sample time and watches its age and quality. It stores the full health history, fits models, manages reference versions, compares nodes and places, removes duplicates and passes on notifications. It replays late frames at their original time, so they do not distort live trends.
+- **Central storage:** long-term comparison, maintenance labels, fleet performance and training of research models. The local trigger and the evidence queue keep working without a connection.
+
+**Time**
+
+- Use the sample index of the event and a time anchor per stream. Give each context value a time, source, validity and age.
+- If the node needs live speed, specify a separate versioned input with an expiry time and an unknown state.
+- A timestamp error of 10 ms at 250 km/h moves a track match by about 0.69 m (**calculated**).
+
+**Queue and replay**
+
+- The 26 s event ring in PSRAM is an acquisition buffer, not a queue. Add a bounded replay queue that keeps event metadata longer than clips and spectra.
+- Use stable device, session and event IDs with an index range, so a repeated transfer does no harm. Replay a limited overlap, remember on the gateway what has arrived, and report gaps explicitly.
+- Deleting a clip after confirmed delivery needs a separately agreed acknowledgement protocol. Live events with high priority must be able to pass the backlog.
+- Test recovery after an outage, slow clients and simultaneous clips before agreeing on retention. If outages exceed the PSRAM, or data must survive a power loss, check the write endurance. Then use a durable queue on the first connected device with enough storage.
+
+**Calculated** data rates, before framing:
+
+| Data | Size |
+| --- | ---: |
+| Raw XYZ clip at 10 kHz | 60 kB/s |
+| 2 s before the trigger | 120 kB |
+| 30 s of continuous raw data | 1.8 MB |
+| 30 s of the full laboratory stream (about 195 KiB/s) | about 5.7 MiB |
+
+[Replay and scheduling plan](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#c-reduce-the-alarm-delay-and-bound-output-backlog)
 
 ## Recommended implementation order
 
-1. **Stage B · adoption and notices.** Follow the design note's pending/adoption tests. Add a shadow replay overlay for a few per-mount Welch features and gateway context. Record which state, threshold and feature explained each start. Validate that sustained healthy changes produce a noticed adoption and that a transient or missing context cannot enter a healthy reference inadvertently.
-2. **Stage C · fixed health and persistence.** The current design note assigns the fixed health reference to C, while the brief refers to it as B. Freeze a healthy per-state reference with explicit commissioning. Log EWMA and optionally CUSUM beside the defined ratios. Store reference version and health calibration metadata with NVS persistence. Test restart, adoption and offline delivery. The immutable reference and adaptive trigger band have separate purposes.
-3. **Latency plan package C · deliver evidence.** Use the plan's provisional event IDs, next-frame priority, bounded send backlog, independent output cursors and explicit gap reporting. Run combined FIFO and queue stress with Wi-Fi active. Measure physical impulse-to-decision and Pi receipt under load, then confirm who owns operator notification.
-4. **Application pilots.** Run rectified envelopes and speed-synchronous features on gateway for an axlebox and a representative stationary machine. Pair triggered clips with scheduled raw windows and speed context so the pilot also sees weak signals below the existing trigger. As a **calculated example**, a 4 s raw capture every 10 min is 240 kB per clip and 0.4 kB/s average per node before framing. Trial the vehicle-specific low-rate lateral screen and map-based track association. Move proven, resource-bounded features to node. Benchmark multivariate and class scoring against these simpler baselines on independent assets before giving them alarm authority.
+This is the order proposed on 2026-12-11. The current order is in the [TODO](../../TODO.md) and the [interval mode page](../firmware/intervallbetrieb-und-betriebsarten.md#10-order). Stage names follow the [design note](../firmware/baseline-v2-design.md#9-stages-and-acceptance): the fixed health reference is stage C. The brief for this research called it B.
 
-[Baseline stages and acceptance](../firmware/baseline-v2-design.md#9-stages-and-acceptance) · [Latency plan and Pi measurement](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#e-measure-latency-and-scale-on-the-pi)
+1. **Stage B: adoption and notices.**
+   - Follow the design note's tests for pending values and adoption.
+   - Add a shadow replay of a few Welch features per mount, with gateway context. Record which state, threshold and feature explained each start.
+   - Check that a lasting healthy change produces a noticed adoption, and that a transient or missing context cannot slip into a healthy reference.
+2. **Stage C: fixed health reference and persistence.**
+   - Freeze a healthy reference per state through an explicit commissioning step.
+   - Log the EWMA, and optionally CUSUM, next to the defined ratios. Store the reference version and calibration in NVS (flash settings).
+   - Test restart, adoption and offline delivery. The fixed reference and the adaptive band have separate jobs.
+3. **Latency plan, package C: deliver the evidence.**
+   - Use the plan's provisional event IDs, next-frame priority, bounded backlog, independent output cursors and explicit gap reports.
+   - Stress FIFO and queue together with Wi-Fi active. Measure the time from a physical impulse to the decision and to receipt on the Pi under load. Then agree who notifies the operator.
+4. **Application pilots.**
+   - Run envelopes and speed-synchronous features for an axlebox and a representative stationary machine.
+   - Pair triggered clips with scheduled raw windows and speed, so the pilot also sees signals below the trigger. **Calculated example:** a 4 s clip every 10 min is 240 kB, or 0.4 kB/s on average per node before framing.
+   - Try the low-rate lateral check for the vehicle and the map-based track matching.
+   - Move proven features with bounded cost to the node. Test multivariate and class scores against these simpler baselines on independent machines before they may raise alarms.
+
+> [!NOTE] Done since
+> The node saves its settings and the adaptive band in NVS since 2026-12-11 ([saved settings](../firmware/einsatzprofile.md#3-saved-settings-and-band)). Wi-Fi with live TCP output exists, without a replay queue. Stages B and C, provisional event IDs and band energies are not on `main`.
+
+[Latency plan and Pi measurement](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#e-measure-latency-and-scale-on-the-pi)
 
 ## Open measurements and decisions
 
-- Which vehicles, bogie positions, wheelsets and operating states should set the acceleration range? Compare noise and overload with a calibrated reference, including curve, switch, braking and wheel-slide cases. Determine whether the full sensor band above the project's 4.5 kHz pass edge affects detection at those mounts.
-- Which speed/rotation and vehicle context fields can CAN Edge read legally and reliably from the installed equipment? Measure timestamp accuracy, GNSS gaps, signal dropout and wheel wear or slip.
-- Which failure classes and maintenance labels are available? Obtain healthy and fault runs, including full load and seasonal variation. Use held-out routes/vehicles and assets with shared false-alert targets before setting operator thresholds.
-- Which EN 14363 assessment case, company procedures and tolerances govern the intended vehicle and alert? Obtain the valid edition and agree acceptance criteria with vehicle engineering.
-- How much CPU and contiguous internal RAM remain during acquisition, simultaneous FFT, recomputation and Wi-Fi? Measure p95/p99/max latency, FIFO overruns, queue occupancy and recovery with a slow consumer. Agree per-device alert budget and acceptable data loss with the gateway owner.
+- **Acceleration range.** Which vehicles, bogie positions, wheelsets and operating states set it? Compare noise and overload with a calibrated reference, including curves, switches, braking and wheel slide. Does the sensor band above the 4.5 kHz pass edge matter at those mounts?
+- **Context.** Which speed and vehicle fields can CAN Edge read legally and reliably? Measure timestamp accuracy, satellite gaps, signal dropouts, and wheel wear or slip.
+- **Labels.** Which failure classes and maintenance labels exist? Obtain healthy and faulty runs with full load and seasonal variation. Hold out whole routes, vehicles and machines, with shared false-alarm targets, before setting operator thresholds.
+- **Standards.** Which EN 14363 case, company procedures and tolerances apply to the vehicle and the alert? Obtain the valid edition and agree the acceptance criteria with vehicle engineering.
+- **Resources.** How much CPU and contiguous internal memory remain with acquisition, FFT, recomputation and Wi-Fi at once? Measure p95, p99 and maximum latency, FIFO overruns, queue fill and recovery with a slow consumer. Agree on an alert budget per device and an acceptable data loss. The [measurements of 2026-12-16](../firmware/ressourcen-und-optimierung.md#full-rate-tcp-resources) answer part of the load and memory question.
 
 ## Data sources and reproduction
 
-Local recordings stay in the original `docs/lokal/aufnahmen` directory. CITEF and OnboardEU were downloaded to a local temporary folder. The CWRU and Rail-VIVID files used here are in a second one. Reproduction requires the sources below, the original project checkout's recordings, Python 3 and NumPy/SciPy. Measurements used Python 3.11, NumPy 2.4.6 and SciPy 1.17.1.
+The recordings and public data sets are **not in the repository**, so the check of 2026-12-22 did not rerun the replays. It compared the numbers with the scripts and with each other, recomputed the formulas, and ran the unit tests of the research scripts, which passed. The original measurements used Python 3.11, NumPy 2.4.6 and SciPy 1.17.1.
 
-| Source | Rate and use | License and download |
+| Source | Used here for | Licence |
 | --- | --- | --- |
-| UPM CITEF Bearing Database, Soto-Ocampo et al. | 40 kHz published and checked in MAT metadata. `Rod_1`, 30 s at 500 rpm for healthy repeats F0 R1/R2 and seeded F1/F4. Four MAT MD5s matched the publisher. | **CC BY 4.0**. Download `03_500_S1_RE_F0_R1.mat`, `06_500_S1_RE_F0_R2.mat`, `12_500_S1_RE_F1_R1.mat` and `42_500_S1_RE_F4_R2.mat` from [Zenodo](https://zenodo.org/records/3898942) into a folder outside the repository. [README p. 1](https://zenodo.org/records/3898942/files/READ_ME.pdf?download=1#page=1) |
-| CWRU Bearing Data Center | 48 kHz drive-end fault and normal files used. Fault-table rate is published by CWRU and normal rate is documented by Smith and Randall. Seeded 0.007-inch defects at 0 HP. | Public research download with no explicit dataset license verified in the official pages. Local analysis only. Put `97.mat`, `98.mat`, `109.mat`, `122.mat` and `135.mat` in a directory outside the repository. [Normal](https://engineering.case.edu/bearingdatacenter/normal-baseline-data) · [Faults](https://engineering.case.edu/bearingdatacenter/48k-drive-end-bearing-fault-data) · [Smith and Randall](https://doi.org/10.1016/j.ymssp.2015.04.021) |
-| Rail-VIVID, Salus Lab | 2 kHz physical train passes with 500 Hz source low-pass. Six vertical channels and GPS. Used channel 2 and two A→B passes. | **CC BY 4.0** for the data, separate from the paper terms. Download [AtoB_20_2.csv](https://huggingface.co/datasets/saluslab/Rail-VIVID/resolve/main/AtoB_20_2/AtoB_20_2.csv) and [AtoB_20_3.csv](https://huggingface.co/datasets/saluslab/Rail-VIVID/resolve/main/AtoB_20_3/AtoB_20_3.csv) outside the checkout. [Dataset](https://huggingface.co/datasets/saluslab/Rail-VIVID) |
-| Paderborn University Bearing DataCenter | 64 kHz housing acceleration, four-second recordings, seeded and real damage. Sourcing comparison only. | **CC BY-NC 4.0**. Contact the source for commercial use. [University data and terms](https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter) · [Test design p. 7](https://mb.uni-paderborn.de/fileadmin-mb/kat/PDF/Veroeffentlichungen/20160703_PHME16_CM_bearing.pdf#page=7) |
-| IMS / NASA repository | Nominal 20 kHz and 20,480-point snapshots per acquisition in distributed README. Run-to-failure and intermittent snapshots. Sourcing comparison only. | NASA marks access public and cites U.S. government-works terms while crediting the University of Cincinnati IMS. Verify depositor terms before redistribution. [NASA IMS dataset](https://data.nasa.gov/dataset/ims-bearings) |
-| FEMTO/PRONOSTIA | 25.6 kHz, 0.1 s acquisitions every 10 s. Suited to long trends. Sourcing comparison only. | Public download. The original data license was not verified. [NASA repository](https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/#toc-10-femto-bearing) · [PRONOSTIA paper p. 3](https://publiweb.femto-st.fr/tntnet/entries/1528/documents/author/data#page=3) |
-| DLR/AIT OnboardEU | 4 kHz checked against timestamps in `Y617_3285050.h5`. In-service tram axlebox XYZ, position, speed and surveyed corrugation. Follow-up dataset with two passes inspected for suitability. | **CC BY 4.0**, file downloaded to the local temporary folder. [Zenodo and terms](https://zenodo.org/records/16980643) |
+| Local XYZ recordings | Taps, quiet and noise runs, background for injected faults | Internal |
+| UPM CITEF bearing database | Seeded rolling-element faults | CC BY 4.0 |
+| CWRU Bearing Data Center | Sensitivity check | No explicit licence found on the official pages |
+| Rail-VIVID, Salus Lab | Track-position replay | CC BY 4.0 for the data |
+| Paderborn University | Source comparison only | CC BY-NC 4.0, non-commercial |
+| IMS / NASA | Source comparison only | Terms of the depositor to be verified |
+| FEMTO / PRONOSTIA | Source comparison only | Original licence not verified |
+| DLR/AIT OnboardEU | Checked for suitability | CC BY 4.0 |
 
-No openly licensed raw field dataset with confirmed wheel flats or hunting labels was verified for replay here. CITEF provides induced rolling-element fault evidence on a small rig whose bearing was selected to have characteristics similar to railway axlebox bearings. Rail-VIVID provides measured track evidence. Use field measurements to cover the missing labels.
+**Used in the replays**
 
-Run from the root of the research worktree, with Python and its two research dependencies installed in the active environment.
+- **CITEF** (Soto-Ocampo et al.): 40 kHz, published and checked in the file metadata. Channel `Rod_1`, 30 s at 500 rpm, healthy repeats F0 R1 and R2, seeded faults F1 and F4. The checksums of the four files matched the publisher's. Download `03_500_S1_RE_F0_R1.mat`, `06_500_S1_RE_F0_R2.mat`, `12_500_S1_RE_F1_R1.mat` and `42_500_S1_RE_F4_R2.mat` from [Zenodo](https://zenodo.org/records/3898942). [README p. 1](https://zenodo.org/records/3898942/files/READ_ME.pdf?download=1#page=1)
+- **CWRU:** 48 kHz drive-end files with seeded defects of 0.007 inch at 0 HP. CWRU publishes the rate of the fault files; Smith and Randall document the rate of the normal files. For local analysis only. Files `97.mat`, `98.mat`, `109.mat`, `122.mat` and `135.mat`. [Normal](https://engineering.case.edu/bearingdatacenter/normal-baseline-data) · [Faults](https://engineering.case.edu/bearingdatacenter/48k-drive-end-bearing-fault-data) · [Smith and Randall](https://doi.org/10.1016/j.ymssp.2015.04.021)
+- **Rail-VIVID:** 2 kHz train passes with a 500 Hz low-pass at the source, six vertical channels and GPS. Channel 2 of two passes from A to B. The paper has separate terms. [AtoB_20_2.csv](https://huggingface.co/datasets/saluslab/Rail-VIVID/resolve/main/AtoB_20_2/AtoB_20_2.csv) · [AtoB_20_3.csv](https://huggingface.co/datasets/saluslab/Rail-VIVID/resolve/main/AtoB_20_3/AtoB_20_3.csv) · [Dataset](https://huggingface.co/datasets/saluslab/Rail-VIVID)
+
+**Looked at, not replayed here**
+
+- **Paderborn:** 64 kHz housing acceleration in recordings of 4 s, seeded and real damage. Contact the source for commercial use. The [later study](real-bearing-data.md) replays part of it. [University data and terms](https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter) · [Test design p. 7](https://mb.uni-paderborn.de/fileadmin-mb/kat/PDF/Veroeffentlichungen/20160703_PHME16_CM_bearing.pdf#page=7)
+- **IMS / NASA:** nominal 20 kHz, 20,480 points per snapshot, run to failure. NASA marks the access as public, cites U.S. government-works terms and credits the University of Cincinnati IMS. Verify the terms before redistribution. [NASA IMS dataset](https://data.nasa.gov/dataset/ims-bearings)
+- **FEMTO / PRONOSTIA:** 25.6 kHz, 0.1 s every 10 s, suited to long trends. Public download. [NASA repository](https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/#toc-10-femto-bearing) · [PRONOSTIA paper p. 3](https://publiweb.femto-st.fr/tntnet/entries/1528/documents/author/data#page=3)
+- **OnboardEU:** 4 kHz, checked against the timestamps in `Y617_3285050.h5`. Tram axlebox XYZ in service, with position, speed and surveyed corrugation. A follow-up data set with two passes was inspected. [Zenodo and terms](https://zenodo.org/records/16980643)
+
+**The gap.** No openly licensed raw field data with confirmed wheel flats or hunting was verified for replay. CITEF is a small rig whose bearing was chosen to resemble railway axlebox bearings. Rail-VIVID gives measured track evidence. Own field measurements must cover the missing labels.
+
+**Rerun.** Put the downloads in a folder outside the repository. Run from the repository root:
 
 ```text
 python -m pip install numpy scipy
@@ -274,6 +658,6 @@ python -m scripts.research.rail_vivid PATH_TO/AtoB_20_2.csv PATH_TO/AtoB_20_3.cs
 
 ### Additional method references
 
-- Welch windowed spectrum and robustness to estimation variance. [Welch, 1967](https://doi.org/10.1109/TAU.1967.1161901)
+- Welch's averaged spectrum and its lower estimation variance. [Welch, 1967](https://doi.org/10.1109/TAU.1967.1161901)
 - Covariance shrinkage, tree isolation and one-class novelty detection. [Ledoit and Wolf](https://doi.org/10.1016/S0047-259X(03)00096-4) · [Isolation Forest](https://doi.org/10.1109/ICDM.2008.17) · [One-Class SVM](https://doi.org/10.1162/089976601750264965)
 - Microcontroller runtimes and model constraints. [LiteRT for Microcontrollers](https://developers.google.com/edge/litert/microcontrollers/overview) · [Espressif TFLite Micro](https://developer.espressif.com/workshops/esp-tflite-micro/introduction/) · [ESP-DL](https://docs.espressif.com/projects/esp-dl/en/latest/getting_started/readme.html)

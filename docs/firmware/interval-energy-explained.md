@@ -2,18 +2,27 @@
 
 [Energy and compute budget](interval-energy-budget.md) · [Source values](interval-energy-sources.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Model](../../tools/research/interval_energy/budget.py) · [Figure generator](../../tools/research/interval_energy/figures.py) · [Battery runtime calculator](../../tools/energy-calculator.html)
 
-> **Status, 2026-12-18, updated 2026-12-20: estimate, nothing measured.** The update uses the order analysis study's 10.65 s measurement and 0.91 s of computing per axis. This page explains the [energy and compute budget](interval-energy-budget.md) with figures. Every number comes from the model `budget.py` and its datasheet inputs. No current of the node has been measured yet. The [measurement protocol](interval-energy-budget.md#6-measurement-protocol) will replace the assumptions.
+> **Status, 2026-12-22: a plan and a calculation.** The firmware in `main` measures continuously and never sleeps; interval mode, deep sleep and the tuning steps named here are not implemented. **No current of the node has been measured.** Every number comes from the model `budget.py`, fed with datasheet currents, CPU times measured on the board and assumptions ([which is which](#measured-verified-or-assumed)). The [measurement protocol](interval-energy-budget.md#6-measurement-protocol) will replace the assumptions.
 
-**In short:**
+This page answers four questions: where the battery charge goes, how long the node would run with which settings, which steps bring it to a year, and how far the numbers can be trusted.
 
-- One measurement cycle of today's firmware, ported unchanged to interval mode with Wi-Fi, costs about **0.31 mAh**. Half of it goes into *recording*, because the processor stays fully awake for the 10.65 s it waits for sensor data.
-- With 7 Ah that gives about **4 months at a 10 min interval and 15–19 months at 1 h**. Tuned firmware with LoRa SF7 reaches **12–14 months at 10 min and 2.3–3.8 years at 1 h**.
-- The biggest risks are **waiting with the radio on** (a 32 s wait for CAN Edge makes the cycle four times as expensive) and **stray currents in sleep** (a user LED left on costs 30–82 % of the runtime).
-- The most uncertain inputs are the **number of axes for bearing diagnosis** (one, the model's case, or three), the **battery's self-discharge** and **how much of the cell is usable**. One day with a current analyser settles most of them.
+| Question | Answer of the model, 7 Ah cell |
+| --- | --- |
+| What does one cycle of today's firmware cost? | **0.31 mAh** with Wi-Fi. Half of it is *recording*, because the processor stays fully awake for the 10.65 s it waits for sensor data |
+| How long does the node run that way? | About **4 months** at a 10 min interval, 15–19 months at 1 h |
+| What does the target of more than 365 days at 10 min need? | At most **0.100 mAh per interval**, a third of today. Sleeping while recording and sending over Wi-Fi only every 6th cycle gets there on paper: 391 days with one axis of order analysis ([section 4](#4-what-a-year-of-battery-life-needs)) |
+| Is there a reserve? | **Hardly.** The supply of carrier Rev A takes about a month (359 days), order analysis on three axes 81 days, and a cold cell a quarter of the runtime |
+| What is the largest risk? | **Waiting with the radio on** (a 32 s wait makes the cycle four times as expensive) and **stray currents in sleep** (a user LED left on costs 30–82 % of the runtime) |
 
 ## 1. What a cycle is
 
-In interval mode the node sleeps most of the time. Every 10 min to 1 h it wakes up, measures for a few seconds, computes the result, sends it and goes back to deep sleep ([plan, section 3](intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle)). The model splits this into phases. Each phase has a duration and a current drawn from the battery:
+In interval mode the node sleeps most of the time. Every 10 min to 1 h it wakes up, measures for a few seconds, computes the result, sends it and goes back to deep sleep ([plan, section 3](intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle)). Charge is current × time, so in a picture of the current over time **the area is the charge**:
+
+![Three strips of battery current over time. Today's firmware with Wi-Fi: 10.7 s recording at 54 mA, 2.6 s computing at 70 mA, 3 s connecting at 103 mA, 0.309 mAh per cycle. Tuned firmware with Wi-Fi: recording at 10 mA, 0.163 mAh. Tuned firmware with LoRa SF7: a short transmission instead of the connection, 0.077 mAh.](figures/interval-energy/cycle-strip.svg)
+
+*Figure 1. The awake part of one cycle. The remaining 583 s of a 10 min interval are sleep at 0.033 mA. Model estimate.*
+
+The model gives each phase a duration and a current drawn from the battery:
 
 | Phase | What happens | Duration in the model | Battery current |
 | --- | --- | ---: | ---: |
@@ -21,18 +30,19 @@ In interval mode the node sleeps most of the time. Every 10 min to 1 h it wakes 
 | Sensor start and record | the IIS3DWB is switched on and its data are read for 10.65 s | 10.67 s | 54 mA |
 | Compute | filters, spectrum, monitor and the bearing diagnosis on one axis | 2.6 s | 70 mA |
 | Save | state for the next cycle, entry into deep sleep | 0.05 s | 70 mA |
-| Radio | Wi-Fi: 3 s connect and 0.2 s send at 103 mA; LoRa SF7: 0.1 s on air at 165 mA (the ESP32-S3 waits awake) plus 2.1 s of receive windows and waiting at 41–48 mA | 2.2–3.2 s | 41–165 mA |
+| Radio | Wi-Fi: 3 s connect and 0.2 s send at 103 mA. LoRa SF7: 0.1 s on air at 165 mA (the ESP32-S3 waits awake) plus 2.1 s of receive windows and waiting at 41–48 mA | 2.2–3.2 s | 41–165 mA |
 | Sleep | the rest of the interval | 583 s at 10 min | 0.033 mA |
 
-"Battery current" is the current at the cell (3.7 V). A load on the 3.3 V rail costs a little more at the cell because the converter loses about 10 % ([why](interval-energy-sources.md#where-the-current-is-measured)).
-
-Charge is current × time. One milliampere-hour (mAh) is 1 mA for one hour. A 7 Ah battery holds 7,000 mAh, of which the model counts 85 % as usable.
+- **Battery current** is the current at the cell (3.7 V). A load on the 3.3 V rail costs almost the same current at the cell: the converter steps the voltage down, which saves about 11 %, and loses about 10 % ([why](interval-energy-sources.md#where-the-current-is-measured)).
+- **Capacity.** One milliampere-hour (mAh) is 1 mA for one hour. A 7 Ah battery holds 7,000 mAh, of which the model counts 85 % as usable.
+- **Baseline** is today's firmware moved into interval mode without further changes, with order analysis on one axis added.
+- **Tuned** is the same node after the planned work: it records at 80 MHz with light sleep between FIFO reads, boots in 0.15 s, lets the ESP32-S3 sleep while the LoRa radio is on air, computes 30 % faster and waits for CAN Edge in Wi-Fi power save ([work packages](interval-energy-budget.md#7-firmware-work-packages)).
 
 ## 2. Where the charge of one cycle goes
 
 ![Stacked bars of the charge per cycle. Baseline firmware: Wi-Fi 0.309 mAh, Wi-Fi with a 32 s CAN Edge wait 1.222 mAh, LoRa SF7 0.246 mAh, LoRa SF12 0.347 mAh. Tuned firmware: Wi-Fi 0.163, Wi-Fi with the wait in power save 0.185, LoRa SF7 0.077, LoRa SF12 0.154 mAh.](figures/interval-energy/charge-per-cycle.svg)
 
-*Figure 1. Charge per cycle by phase group, 10.65 s measurement, order analysis on one axis, sleep excluded. "Baseline" is today's firmware ported unchanged; "tuned" records at 80 MHz with light sleep between FIFO reads, boots in 0.15 s, lets the ESP32-S3 sleep while the LoRa radio is on air, computes 30 % faster and waits for CAN Edge in Wi-Fi power save ([budget, section 3](interval-energy-budget.md#3-runtime-per-battery-interval-and-radio)).*
+*Figure 2. Charge per cycle by phase group, 10.65 s measurement, order analysis on one axis, sleep excluded. Model estimate.*
 
 How to read it:
 
@@ -40,13 +50,13 @@ How to read it:
 - **The 32 s wait** for CAN Edge to open the connection, with the radio fully on, adds 0.91 mAh. That is three times everything else together. Waiting in Wi-Fi power save brings it down to 0.02 mAh (tuned bar).
 - **Tuned firmware** cuts recording from 0.159 to 0.029 mAh. Computing then becomes the largest item: 50 % of the tuned LoRa SF7 cycle (0.039 of 0.077 mAh).
 - **LoRa SF7 against SF12:** SF12 sends the same 50 bytes in 2.3 s instead of 0.1 s, so its radio share is 20 times larger. It only pays off when SF7 cannot reach the gateway.
-- **Sleep** is not in the bars. At 10 min it adds 0.005 mAh per cycle, less than 2 %. At 1 h it is six times that, still small against the battery's own self-discharge (section 4).
+- **Sleep** is not in the bars. At 10 min it adds 0.005 mAh per cycle, less than 2 %. At 1 h it is six times that, still small against the battery's own self-discharge (section 3).
 
 ## 3. Battery life against the measurement interval
 
 ![Runtime on 7 Ah from 5 to 120 min. At 10, 30 and 60 min: tuned LoRa SF7 434, 955 and 1384 days; tuned Wi-Fi 227, 569 and 919; baseline LoRa SF7 156, 411 and 700; baseline Wi-Fi 126, 340 and 593; baseline Wi-Fi with a 32 s wait 33, 97 and 186 days.](figures/interval-energy/runtime-vs-interval.svg)
 
-*Figure 2. Runtime on 7 Ah against the interval. Lines use a self-discharge of 2 % per month of the remaining charge. The shaded band shows how far tuned LoRa SF7 drops with the conservative bound, 2 % of the nominal capacity per month for the whole life.*
+*Figure 3. Runtime on 7 Ah against the interval. Lines use a self-discharge of 2 % per month of the remaining charge. The shaded band shows how far tuned LoRa SF7 drops with the conservative bound, 2 % of the nominal capacity per month for the whole life.*
 
 | Case, 7 Ah, 10.65 s measurement | 10 min | 30 min | 1 h |
 | --- | ---: | ---: | ---: |
@@ -57,6 +67,8 @@ How to read it:
 | Tuned, LoRa SF7 | 434 d | 955 d | 1,384 d |
 | Tuned, LoRa SF7, conservative self-discharge | 362 d | – | 822 d |
 
+LoRa is in the model because it is the cheapest radio, but carrier Rev A has no LoRa module ([hardware](../../hardware/v1/README.md#mcu-pin-map)). For the present board read the Wi-Fi rows, and [section 4](#4-what-a-year-of-battery-life-needs) for Wi-Fi that sends less often than it measures.
+
 The values for 2.6 Ah and 3.5 Ah and for SF12 are in the [budget tables](interval-energy-budget.md#3-runtime-per-battery-interval-and-radio) and in [`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv). To try other inputs, open the [battery runtime calculator](../../tools/energy-calculator.html): it computes the same model in the browser, shows where the charge of a cycle goes and draws this curve for any setting, next to the cold case.
 
 What the curves show:
@@ -64,7 +76,7 @@ What the curves show:
 - **Longer intervals help less and less.** From 10 to 30 min the tuned LoRa node gains 120 %, from 30 to 60 min only 45 %. At long intervals the node's own draw becomes small against the self-discharge of the cell, which runs regardless of the interval.
 - **The band widens with the interval.** At 1 h the self-discharge assumption alone moves tuned LoRa between 822 and 1,384 days. Doubling the cell from 3.5 to 7 Ah adds only 64 % runtime at 1 h ([budget, section 3](interval-energy-budget.md#3-runtime-per-battery-interval-and-radio)).
 - **The wait for CAN Edge dominates** every other choice in the baseline: at 1 h the node with the wait lasts about as long as the node without it at 15 min (186 against 184 days).
-- **Cold.** With 60 % usable capacity (a rough −10 °C case) the runtimes fall by 21–29 % (figure 3). Without self-discharge every case would lose 29.4 % (60/85). Self-discharge in proportion to the remaining charge takes less from a smaller charge, so the long runtimes, where it dominates, lose least.
+- **Cold.** With 60 % usable capacity (a rough −10 °C case) the runtimes fall by 21–29 % (figure 6). Without self-discharge every case would lose 29.4 % (60/85). Self-discharge in proportion to the remaining charge takes less from a smaller charge, so the long runtimes, where it dominates, lose least.
 
 ### Measurement duration
 
@@ -74,13 +86,50 @@ The model uses 10.65 s (106,496 samples), which the [order analysis study](order
 
 *Figure 4. Runtime on 7 Ah against the measurement duration. Recording and computing both grow with the duration, so it matters about as much as the interval.*
 
-Going down to 5 s would add about 28–62 %, at the price of missing weak rolling element faults ([section 6](#6-how-this-fits-the-other-work-of-2026-12-18)).
+Going down to 5 s would add about 28–62 %, at the price of missing weak rolling element faults ([section 7](#7-where-the-durations-come-from)).
 
-## 4. Which assumptions dominate
+## 4. What a year of battery life needs
+
+The target is more than 365 days at a 10 min interval, if possible with order analysis on three axes (set on 2026-12-21, [backlog](../../TODO.md)). On 7 Ah, with 85 % usable and 2 % self-discharge per month, that allows a mean current of 0.601 mA. **One interval may cost 0.100 mAh, sleep included.** Today's firmware would need 0.314 mAh.
+
+![Waterfall of the charge per 10 min interval. Today's firmware 0.314 mAh, 126 days; light sleep between FIFO reads 0.194, 199 days; recording at 80 MHz 0.184, 209 days; sending every 6th cycle 0.108, 341 days; computing 30 percent faster 0.097, 377 days; boot in 0.15 s 0.093, 391 days; order analysis on three axes 0.120, 310 days. 365 days allow 0.100 mAh.](figures/interval-energy/path-to-target.svg)
+
+*Figure 5. From today's firmware to the target, one step after the other, on Wi-Fi. Model estimate; none of the steps is implemented.*
+
+Two steps do most of the work:
+
+1. **Sleep while recording** saves 0.120 mAh. The processor is needed for a few percent of the 10.65 s; the rest is waiting for the sensor's FIFO. This is also the riskiest step: the sensor buffers only about 19 ms, and an overrun spoils the measurement ([work package WP4](interval-energy-budget.md#7-firmware-work-packages)).
+2. **Send every 6th cycle** saves 0.076 mAh. The node still measures and evaluates every 10 min and reports an alarm at once, but normal results arrive up to 1 h late.
+
+The table shows which combinations reach the target. **Bold** is more than 365 days.
+
+| Radio, tuned firmware, 10 min | No order analysis | One axis | Three axes | Three axes, computing 2× faster | One axis, supply of Rev A |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wi-Fi every cycle | 246 | 227 | 197 | 222 | 212 |
+| Wi-Fi, every 4th cycle | **415** | 365 | 294 | 352 | 336 |
+| Wi-Fi, every 6th cycle | **449** | **391** | 310 | **376** | 359 |
+| Wi-Fi, every 12th cycle | **490** | **422** | 329 | **404** | **386** |
+| LoRa SF7 every cycle | **508** | **434** | 337 | **416** | **397** |
+| LoRa SF7, Wi-Fi on demand | **489** | **421** | 329 | **403** | **386** |
+
+*Runtime in days on 7 Ah from [target.py](../../tools/research/interval_energy/target.py), 2 % self-discharge per month of the remaining charge.*
+
+What follows from it:
+
+- **Wi-Fi in every cycle misses the target**, even with all other steps. Either the node sends less often than it measures, or it needs another radio.
+- **Three axes need a second compute step.** Twice the computing speed instead of 1.3 times would do. No measurement or estimate shows yet that a factor of 2 is reachable.
+- **The supply of carrier Rev A costs 7–9 %.** The model describes a XIAO fed at its battery pad. On Rev A the battery feeds a buck-boost converter (TPS63031) through a diode. That adds about 30 µA all the time and loses about 5 % of the charge while awake ([source values](interval-energy-sources.md#carrier-and-battery-hardware)). The last column estimates this; the calculator does not contain it.
+- **There is no reserve for the rest.** The conservative self-discharge brings Wi-Fi every 6th cycle from 391 to 332 days, a cold cell (60 % usable) to 286.
+- **A longer interval is the cheapest step.** At 20 min, tuned Wi-Fi in every cycle lasts 413 days, at 30 min 569.
+- **A larger primary cell changes the picture.** A lithium thionyl chloride D cell is under discussion for a product. With 19 Ah and 1 % self-discharge per year, Wi-Fi every 6th cycle would last about 3.3 years. Both values are *assumptions*: no cell has been selected and no cell datasheet checked. Such a cell cannot be recharged and needs a buffer for the Wi-Fi current peaks.
+
+<a id="4-which-assumptions-dominate"></a>
+
+## 5. Which assumptions dominate
 
 ![Tornado charts for three cases. The largest effects: user LED left on −30, −58 and −82 %; self-discharge +2/−5, +7/−17 and +22/−41 %; order analysis on none or three axes instead of one +6/−10, +17/−22 and +9/−14 %; usable capacity +11/−29, +10/−27 and +8/−21 %; Wi-Fi connect time +21/−15 % for the Wi-Fi case.](figures/interval-energy/sensitivity.svg)
 
-*Figure 3. Change in runtime on 7 Ah when one assumption takes the favourable or the unfavourable end of its range. The model's value is in brackets. Ranges come from the [budget, section 5](interval-energy-budget.md#5-assumptions-that-move-the-result-most) where it gives one; the other ends were chosen for this figure and are listed in `SENSITIVITY` in [`figures.py`](../../tools/research/interval_energy/figures.py).*
+*Figure 6. Change in runtime on 7 Ah when one assumption takes the favourable or the unfavourable end of its range. The model's value is in brackets. Ranges come from the [budget, section 5](interval-energy-budget.md#5-assumptions-that-move-the-result-most) where it gives one; the other ends were chosen for this figure and are listed in `SENSITIVITY` in [`figures.py`](../../tools/research/interval_energy/figures.py).*
 
 What decides the result depends on the case:
 
@@ -112,7 +161,9 @@ What decides the result depends on the case:
 
 Nothing on the current side is measured. The only board measurements behind the model are CPU times. The datasheet values are typical values under the manufacturer's conditions, not the conditions on the node.
 
-## 5. What a bench measurement would confirm
+<a id="5-what-a-bench-measurement-would-confirm"></a>
+
+## 6. What a bench measurement would confirm
 
 A current analyser that feeds the battery pads and logs from below 1 µA to 500 mA at 100 kS/s, with a marker pin (D0) toggled at each phase boundary, would settle the inputs above in this order ([full protocol](interval-energy-budget.md#6-measurement-protocol)):
 
@@ -128,19 +179,24 @@ A current analyser that feeds the battery pads and logs from below 1 µA to 500 
 
 Steps 1 and 2 need no radio code and settle the largest single risk (stray currents in sleep). Self-discharge needs either a cell datasheet with a rate or a storage test of the chosen cell over several months.
 
-## 6. How this fits the other work of 2026-12-18
+<a id="6-how-this-fits-the-other-work-of-2026-12-18"></a>
 
-- **Measurement duration.** The order analysis study recommends 10.65 s and finds 5 s to be the lower limit (weak rolling element faults found in only 15 and 11 of 20 trials at 5 s). The model uses 10.65 s since 2026-12-20; figure 4 shows what each choice costs.
-- **Compute factor.** The order analysis study estimates about 0.91 s of ESP32-S3 time per axis and cycle at 1500 rpm and 10.65 s. Added to today's 156.7 ms per signal second over the same window (1.67 s), that is a factor of 1.55 for the one axis the study recommends and 2.64 for three axes, its option. The model uses 1.55 since 2026-12-20 (before: an assumed 2.0). At 10 min the tuned LoRa runtime is 434 days with one axis and 337 days with three. The 0.91 s contain 0.14 s of resampling that today's work already does; the model counts it twice to stay on the safe side (factor 1.46 and 2.39 without). The [interval mode plan](intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle) allows 2 s of computing per cycle; one axis needs 2.6 s in total, of which 1.7 s is today's work, and three axes need 4.4 s.
-- **Radio choice.** The detection architecture review (`docs/research/detection-architecture-review.md`, committed on `main` after this branch was cut) moves the budget from gigabytes to mAh and airtime. This page supplies the mAh side.
+## 7. Where the durations come from
 
-## 7. Reproduce the figures
+- **Measurement duration, 10.65 s.** The [order analysis study](order-analysis-design.md#4-required-measurement-time-per-cycle) recommends it and finds 5 s to be the lower limit: at 5 s it found weak rolling element faults in only 15 and 11 of 20 trials. Figure 4 shows what each choice costs.
+- **Computing, 2.6 s.** Today's processing needs 156.7 ms per second of signal, 1.67 s for the window (measured). The study estimates 0.91 s more per axis and cycle at 1500 rpm. That is a factor of 1.55 for the one axis the study recommends and 2.64 for three axes. The 0.91 s contain 0.14 s of resampling that today's work already does; the model counts it twice to stay on the safe side (factor 1.46 and 2.39 without).
+- **Connecting, 3 s, and waiting, 32 s.** Both are estimates of the [interval mode plan](intervallbetrieb-und-betriebsarten.md#7-energy-low-battery-and-remaining-time) and depend on the access point and on CAN Edge.
 
-Run from the repository root. The figures need only the Python standard library; the model's tests are described in the [budget, section 1](interval-energy-budget.md#1-reproduce).
+<a id="7-reproduce-the-figures"></a>
+
+## 8. Reproduce the figures
+
+Run from the repository root. The figures need only the Python standard library. The model's tests are described in the [budget, section 1](interval-energy-budget.md#1-reproduce).
 
 ```powershell
 python -B tools/research/interval_energy/figures.py            # writes docs/firmware/figures/interval-energy/*.svg
 python -B tools/research/interval_energy/figures.py --print    # also prints the plotted numbers
+python -B tools/research/interval_energy/target.py             # the tables of section 4
 ```
 
 The figures change when the constants of `budget.py` change. Regenerate them after each update from the measurement protocol.

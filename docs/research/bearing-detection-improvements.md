@@ -1,8 +1,18 @@
 # Making the bearing diagnosis more accurate: what the public data can prove
 
-[Bearing diagnosis on real damaged bearings](real-bearing-data.md) · [Order analysis design](../firmware/order-analysis-design.md) · [Contract](../../tools/research/order_analysis/contract.md) · [Interval energy budget](../firmware/interval-energy-budget.md)
+[Bearing diagnosis at a glance](../bearing-diagnosis.md) · [First test on real damaged bearings](real-bearing-data.md) · [Order analysis design](../firmware/order-analysis-design.md) · [Contract](../../tools/research/order_analysis/contract.md) · [Interval energy budget](../firmware/interval-energy-budget.md)
 
-> **In short**
+> **Status, 2026-12-22.** Study of 2026-12-21 on public recordings from lab test rigs and on simulations, evaluated on the PC. None of the changes is in the firmware on `main`. The branch `feature/bearing-core` carries them in C++.
+
+The first test on real bearings accused many healthy ones and missed most ball and cage faults. This page tests the proposed fixes and says which to adopt, which to try on a machine and which to drop.
+
+| Decision | Proposals |
+| --- | --- |
+| **Adopt** | take the shaft lines out of the envelope; reject unusable measurements; report ball and cage only as hints; require an exact speed |
+| **Try on machine data** | alarm on a rise over the learned healthy level; mains mask; corrected outer race order; speed from the vibration signal; 5 s window; wheel flat and trend |
+| **Drop** | sidebands of shaft ± cage, wider sidebands, cepstrum, band per record, harmonic sums, band up to 6 kHz, averaging two cycles, comparing with other bearings |
+
+> **In detail**
 >
 > - **One change is worth adopting for accuracy now: remove the shaft-locked part of the envelope before its spectrum** (`analyse(..., whole_orders="remove")`). It takes lines at whole shaft orders (shaft harmonics, and a mains harmonic that happens to sit on one) out of the bearing windows. In simulation, over 11,340 windows on ten bearing types, windows with a wrong part fall from 339 to 75 and missed faults from 871 to 828. On held-out real records it removes the Paderborn false calls (18 of 40 → 0 of 40, CC BY-NC) and the extra outer race suspect on the inner ring fault (alone 30 → 35 of 40) and loses nothing. It costs under 1 ms per cycle.
 > - **The real-data gain is narrower than it looks.** All 18 Paderborn false calls are one line, at 100 Hz (twice the mains), on one healthy bearing. It sits at order 4.000 only because 1500 rpm is mains-synchronous. Every fix that removes whole-order lines removes it. Its "held-out" result was also already published before this study fixed its split. The independent real-data evidence is one bearing (KI18) where an extra suspect at order 3.000 disappears.
@@ -195,10 +205,10 @@ With the outer race order set to the tuning median 3.400, the held-out trial fin
 
 ### 2.7 Speed handling
 
-- **Accuracy requirement (adopt):** package R survives a constant speed error of ± 2 %; the whole-order removal (section 2.1) needs **± 0.5 %** at about 100 revolutions, and drift within the cycle costs 1 to 3 dB at 0.5 % and 4 to 10 dB at 2 %. Specify the speed input to ± 0.5 % mean and under 0.5 % drift, or pulses.
+- **Accuracy requirement (adopt):** package R survives a constant speed error of ± 2 %; the whole-order removal (section 2.1) needs **± 0.5 %** at about 100 revolutions, about ± 0.2 % at the 266 revolutions of a full cycle at 1500 rpm (*computed*), and drift within the cycle costs 1 to 3 dB at 0.5 % and 4 to 10 dB at 2 %. Specify the speed input to ± 0.5 % mean and under 0.5 % drift, or pulses.
 - **Ratio limit (adopt):** the limit of 2.4 within a window comes from the 32-order low-pass; 48 orders allow 3.6. Raise the cutoff only when the ratio needs it and only at 128 points per revolution. Three tuning records recovered, nothing changed on held-out records.
 - **Speed check `comb_speed` (adopt as a check):** nominal speed ± 3 %, bearing-free shaft orders, mains masked, rejects ambiguous estimates. CWRU 7 of 8 valid with at most 0.055 % error; Paderborn (CC BY-NC) 79 of 120 valid with at most 0.60 %. About 30 ms and 64 KiB. Use it to confirm the configured or measured speed, not as a substitute: on UORED it called a foreign line valid in 6 of 30 cases.
-- **Why the tacholess estimates failed:** the shaft line is weak against the band noise (Paderborn), 2× is as strong as 1× (Ottawa), or the reference itself is wrong (UORED: 31 of 60 file speeds more than 3 % off, test bearing 19 by 35 %). The UORED inner race "found" is partly a speed artefact; its false calls are not.
+- **Why the tacholess estimates failed:** the shaft line is weak against the band noise (Paderborn), 2× is as strong as 1× (Ottawa), or the reference itself is wrong (UORED: 31 of 60 file speeds more than 3 % off, test bearing 19 by 35 %). With the speed read from the signal, the UORED inner race is found in 1 of 10 records instead of 10, so its "found" is a speed artefact; its false calls are not (20 of 20).
 - **Sensorless fallback `track_speed` (try on machine data):** valid in 16 of 20 Ottawa windows against 8 for the old tracker, speed error 0.26–0.45 %, but it once locked onto 0.8 × the speed and called it valid. About 150 ms per cycle (about 3 % battery). The speed input stays mandatory for diagnosis.
 
 ### 2.8 Window length, sampling rate and axes

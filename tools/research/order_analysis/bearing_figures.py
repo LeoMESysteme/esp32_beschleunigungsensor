@@ -1,6 +1,7 @@
-"""Write the new figures of docs/bearing-diagnosis.md as SVG.
+"""Write the own figures of docs/bearing-diagnosis.md as SVG.
 
-Plain Python, no plotting library, no NumPy. Run from any folder:
+No plotting library. envelope-chain.svg needs NumPy and SciPy, because it runs
+the simulator and the filters of the study. Run from any folder:
 
     python bearing_figures.py
 
@@ -13,13 +14,12 @@ docs/assets/bearing/:
     shaft-vs-bearing-comb.svg   what mimics a bearing fault: the shaft comb
     geometries-wrong.svg        wrong components per geometry, package R
 
-The first three are schematic: their signals are synthetic and generated here,
-they are no study result and no measurement. The comb figure uses the orders
-of orders() in analysis.py. The geometry chart uses the final package R run
-(geometries_confirm.csv on branch research/order-analysis-r, pending merge),
-copied into GEOMETRIES below.
+The first two are schematic. The signals of the first three are simulated;
+they are no measurement. The comb figure uses the orders of orders() in
+analysis.py. The geometry chart reads the final package R run,
+geometries_confirm.csv; the numbers of the first rules on the same seeds are
+in docs/firmware/order-analysis-design.md only.
 """
-import cmath
 import math
 import random
 
@@ -197,87 +197,72 @@ def fault_orders():
 # ---------------------------------------------------------------- step (c)
 
 def envelope_chain():
-    svg = Svg(760, 600, "From raw vibration to an envelope order spectrum",
-              "Three panels with a synthetic outer race fault at 1500 rpm. Top: raw "
-              "acceleration with a shaft line, noise and short impacts. Middle: the envelope "
-              "of the 2 to 4 kHz band, one pulse per impact. Bottom: the envelope order "
-              "spectrum with lines at 3.6, 7.2 and 10.8 orders.")
-    svg.text(20, 24, "(c) Envelope and order spectrum: the impact rate becomes a line",
-             size=14, fill=INK, weight=600)
-    svg.text(20, 44, "Schematic, synthetic outer race fault at a constant 1500 rpm (not a "
-             "study result). Gray marks: where the four parts would put their line.")
-    rng = random.Random(7)
-    period = 1 / (ORDERS["BPFO"] * SHAFT_HZ)
-    left, right = 90, 740
-    # panel 1: raw signal, 0..80 ms
-    t_end = 0.08
-    impacts = [0.003 + k * period for k in range(10) if 0.003 + k * period < t_end]
-    times = [i / 40000 for i in range(int(t_end * 40000))]
-    burst = burst_signal(times, impacts, 0.6)
-    raw = [b + 0.9 * math.sin(2 * math.pi * SHAFT_HZ * t) + rng.gauss(0, 0.12)
-           for t, b in zip(times, burst)]
-    x1 = Scale(0, t_end * 1000, left, right)
-    y1 = Scale(-1.8, 1.8, 190, 76)
-    frame(svg, x1, y1, [0, 20, 40, 60, 80], [], xlabel="")
-    svg.polyline([(x1(t * 1000), y1(v)) for t, v in zip(times, raw)], HEALTHY, 0.7)
-    svg.text(left, 70, "1. Raw acceleration: shaft line, noise and the small impacts",
-             size=13, fill=INK, weight=600)
-    svg.text(right, 70, "time (ms)", anchor="end", size=11)
-    # panel 2: envelope of the band
-    env = envelope_of(times, impacts, 0.6)
-    env = [e + abs(rng.gauss(0, 0.05)) for e in env]
-    y2 = Scale(0, 0.7, 330, 250)
-    frame(svg, x1, y2, [0, 20, 40, 60, 80], [], xlabel="")
-    svg.polyline([(x1(t * 1000), y2(v)) for t, v in zip(times, env)], COLOUR["BPFO"], 1.2)
-    svg.text(left, 236, "2. Band-pass around the resonance (2–4 kHz), take the envelope",
-             size=13, fill=INK, weight=600)
-    svg.text(right, 236, "time (ms)", anchor="end", size=11)
-    svg.text(left, 368, "The shaft line and low-frequency noise are gone; one pulse per impact "
-             "is left, 11.1 ms apart.", size=11)
-    # panel 3: envelope order spectrum over 40 revolutions
-    fs, revs = 2000.0, 40
-    n = int(revs / SHAFT_HZ * fs)
-    ts = [i / fs for i in range(n)]
-    imp = [k * period for k in range(int(revs / SHAFT_HZ / period) + 1)]
-    # envelope sampled at 2 kHz: integrate the decay over each sample interval
-    e = [0.0] * n
-    for ti in imp:
-        i0 = int(math.ceil(ti * fs))
-        for i in range(i0, min(n, i0 + 12)):
-            e[i] += 0.6 * math.exp(-(ts[i] - ti) / DECAY_S) * 0.7
-    e = [v + abs(rng.gauss(0, 0.05)) for v in e]
-    mean = sum(e) / n
-    win = [0.5 - 0.5 * math.cos(2 * math.pi * i / (n - 1)) for i in range(n)]
-    ew = [(v - mean) * w for v, w in zip(e, win)]
-    step = 1 / revs
-    spec = []
-    for k in range(1, int(12 / step) + 1):
-        f = k * step * SHAFT_HZ
-        w = cmath.exp(-2j * math.pi * f / fs)
-        acc, z = 0j, 1 + 0j
-        for v in ew:
-            acc += v * z
-            z *= w
-        spec.append((k * step, abs(acc)))
-    peak = max(a for _, a in spec)
-    x3 = Scale(0, 12, left, right)
-    y3 = Scale(0, 1.05, 550, 434)
-    top3 = 434
-    for key, order in (("FTF", .4), ("BSF", 2.4), ("BSF", 4.8), ("BPFO", 3.6), ("BPFI", 5.4)):
-        svg.line(x3(order), top3 - 6, x3(order), y3(0), GRID, 1, dash="2 3")
-    for label, order in (("FTF", .4), ("BSF", 2.4), ("BPFO", 3.6), ("2×BSF", 4.8),
-                         ("BPFI", 5.4)):
-        svg.text(x3(order), top3 - 10, label, size=10, anchor="middle")
-    frame(svg, x3, y3, range(13), [], xlabel="Order (multiples of the shaft speed)")
-    pts = [(x3(0), y3(0))] + [(x3(o), y3(a / peak)) for o, a in spec]
-    svg.polyline(pts, COLOUR["BPFO"], 1.3)
-    for m in (1, 2, 3):
-        o = m * ORDERS["BPFO"]
-        a = max(a for oo, a in spec if abs(oo - o) < .1) / peak
-        svg.text(x3(o) + 6, y3(a) + 4, f"{m}× 3.6" if m > 1 else "3.6: outer race",
-                 fill=INK, size=11)
-    svg.text(left, 402, "3. Spectrum of the envelope over shaft angle: a line at the impact "
-             "order and its harmonics", size=13, fill=INK, weight=600)
+    """The study's own steps on one simulated window. site/theme/widgets/bearing-chain.js shows the same with controls."""
+    import numpy as np
+    from scipy import signal
+    import analysis
+    import signals
+
+    peak, rpm = 0.05, 1500
+    x, pulses = signals.simulate(ORDERS["BPFO"], figures.WINDOW, rpm, rpm, 1, 1, slip=0.004, amplitude=peak, band_limited=True)
+    band = signal.butter(4, [2000, 4000], btype="bandpass", fs=analysis.FS, output="sos")
+    env = abs(signal.hilbert(signal.sosfiltfilt(band, x)))
+    result = analysis.analyse(x, pulses, 1)
+    spec, c = result["spectrum"], result["components"]
+    if [k for k in c if c[k]["suspect"]] != ["BPFO"]:
+        raise SystemExit("The example does not name the outer race alone")
+    score = c["BPFO"]["score_db"]
+
+    svg = Svg(760, 640, "From the raw signal to the line of the damaged part",
+              "Three panels of one simulated window with an outer race fault of 0.05 g at 1500 rpm. Top: 80 ms of raw acceleration with a shaft line, noise and "
+              f"short impacts. Middle: the envelope between 2 and 4 kHz with one pulse per impact, 11.1 ms apart. Bottom: the envelope order spectrum with lines at "
+              f"3.6, 7.2 and 10.8 orders, {score:.0f} dB above the noise beside them.")
+    svg.text(20, 24, "(c) Three steps turn a train of impacts into a line that names the part", size=14, fill=INK, weight=600)
+    svg.text(20, 44, f"Simulated: outer race fault with impacts of {peak} g, 1500 rpm, white noise of 0.01 g RMS, one window of 10.65 s.")
+    left, right, view = 90, 740, 0.08
+    n = int(view * analysis.FS) + 1
+    ms = [i * 1000 / analysis.FS for i in range(n)]
+    x1 = Scale(0, view * 1000, left, right)
+    limit = 0.08
+
+    def heading(y, text, below=None):
+        svg.text(left, y, text, size=13, fill=INK, weight=600)
+
+    heading(76, "1. Raw acceleration: shaft line, noise and the impacts")
+    y1 = Scale(-limit * 1000, limit * 1000, 200, 86)
+    frame(svg, x1, y1, [0, 20, 40, 60, 80], [-80, -40, 0, 40, 80], ylabel="mg", xlabel="", xgrid=True)
+    svg.polyline([(x1(t), y1(max(-limit, min(limit, v)) * 1000)) for t, v in zip(ms, x)], HEALTHY, 0.9)
+
+    heading(248, "2. Band-pass 2 to 4 kHz, then the height of the ringing: the envelope")
+    top = 5 * math.ceil(max(env[:n]) * 1000 / 5)
+    y2 = Scale(0, top, 346, 258)
+    frame(svg, x1, y2, [0, 20, 40, 60, 80], [0, 20, 40], ylabel="mg", xlabel="Time (ms)", xgrid=True)
+    svg.polyline([(x1(t), y2(v * 1000)) for t, v in zip(ms, env)], COLOUR["BPFO"], 1.3)
+    first = [math.ceil(k / 3.6 / 1.004 / 25 * 1000) for k in (2, 3)]
+    a, b = (max(range(m * 10 - 12, m * 10 + 25), key=lambda i: env[i]) / 10 for m in first)
+    svg.line(x1(a), 262, x1(b), 262, INK)
+    for m in (a, b):
+        svg.line(x1(m), 258, x1(m), 266, INK)
+    svg.text((x1(a) + x1(b)) / 2, 276, "11.1 ms", anchor="middle", fill=INK, size=11)
+
+    heading(412, "3. Spectrum of the envelope over shaft angle: a line where the outer race has its order")
+    rev = round(1 / spec["step"])
+    lines = spec["envelope_g"]
+    high = max(lines[round(0.2 * rev):]) * 1000
+    x3, y3 = Scale(0, 12, left, right), Scale(0, 1.25 * high, 584, 446)
+    step = next(m for m in (0.5, 1, 2, 5) if 1.25 * high / m <= 5)
+    for key, order in figures.scored_orders():
+        half = figures.tolerance(order, rev)
+        svg.rect(x3(order - half), 446, max(2, x3(order + half) - x3(order - half)), 138, COLOUR[key], opacity=.18)
+    for i, (label, order) in enumerate((("cage", .4), ("ball", 2.4), ("outer race", 3.6), ("2 × ball", 4.8), ("inner race", 5.4))):
+        svg.text(x3(order), 440 - 12 * (i % 2), label, size=11, anchor="middle", fill=INK)
+    frame(svg, x3, y3, range(13), [step * k for k in range(int(1.25 * high / step) + 1)], ylabel="mg", xlabel="Order (events per shaft turn)")
+    svg.polyline(figures.spectrum_points(lines, rev, x3, y3, 12, 0), INK, 1.2)
+    for m in (2, 3):
+        o = 3.6 * m
+        a = max(lines[round((o - .1) * rev):round((o + .1) * rev)]) * 1000
+        svg.text(x3(o) + 6, y3(a) + 6, f"{m} × 3.6", fill=INK, size=11)
+    svg.text(x3(3.6) + 10, y3(high) + 6, f"{score:.0f} dB above the noise", fill=INK, size=11)
     svg.save("envelope-chain.svg")
 
 
@@ -344,20 +329,20 @@ def shaft_vs_bearing_comb():
 
 # ---------------------------------------------------------------- geometries
 
-# Final package R run, seeds 5000-5019 (geometries_confirm.csv, branch
-# research/order-analysis-r): name, warning, wrong with package R, wrong with
-# the first rules, valid windows.
+# Order and names of the chart, configuration warning, and windows with a wrong part under the first rules (design note, section 3.9).
 GEOMETRIES = [
-    ("default", "none", 0, 20, 414),
-    ("6205-like", "none", 2, 69, 702),
-    ("13 balls at 40°", "races", 1, 87, 702),
-    ("13 balls at 25°", "whole", 1, 60, 702),
-    ("inner = outer + 2", "whole, races", 2, 95, 522),
-    ("inner = outer + 1", "whole, races", 11, 247, 522),
-    ("6203-like", "whole", 29, 183, 702),
-    ("6309-like", "whole, races", 49, 172, 702),
-    ("12 balls at 15°", "whole", 71, 194, 702),
+    ("default", "default", "none", 20), ("6205-like", "6205-like", "none", 69), ("13 balls at 40 deg", "13 balls at 40°", "races", 87),
+    ("13 balls at 25 deg", "13 balls at 25°", "whole", 60), ("inner = outer + 2", "inner = outer + 2", "whole, races", 95),
+    ("inner = outer + 1", "inner = outer + 1", "whole, races", 247), ("6203-like", "6203-like", "whole", 183),
+    ("6309-like", "6309-like", "whole, races", 172), ("12 balls at 15 deg", "12 balls at 15°", "whole", 194),
 ]
+
+
+def final_run():
+    """[(name, warning, wrong with package R, wrong with the first rules, valid windows)]"""
+    table = figures.rows("geometries_confirm.csv")
+    total = lambda key, column: sum(int(r[column]) for r in table if r["geometry"] == key)      # noqa: E731
+    return [(name, warn, total(key, "wrong"), old, total(key, "valid")) for key, name, warn, old in GEOMETRIES]
 
 
 def geometries_wrong():
@@ -369,8 +354,7 @@ def geometries_wrong():
               "first rules and with the package R rules, final run, simulated. Package R stays "
               "at about 10 percent or less; the highest are 12 balls at 15 degrees (71 of 702) "
               "and 6309-like (49 of 702).")
-    svg.text(20, 24, "Wrong component named, per bearing geometry (simulation, package R "
-             "pending merge)", size=14, fill=INK, weight=600)
+    svg.text(20, 24, "Wrong component named, per bearing geometry (simulation)", size=14, fill=INK, weight=600)
     svg.text(20, 44, "Final run, seeds 5000 to 5019, slip drawn within ±2.5 %. Case groups per "
              "geometry differ, so the window counts differ.")
     left, right = 250, 650
@@ -382,7 +366,7 @@ def geometries_wrong():
     svg.text((left + right) / 2, bottom + 34, "Windows with a wrong component", anchor="middle")
     svg.text(20, top - 14, "Geometry (configuration warning)", size=11)
     old_c, new_c = "#c2c2c2", COLOUR["BPFO"]
-    for i, (name, warn, new, old, valid) in enumerate(GEOMETRIES):
+    for i, (name, warn, new, old, valid) in enumerate(final_run()):
         y0 = top + i * rowh
         svg.text(20, y0 + 15, name, size=12, fill=INK)
         svg.text(20, y0 + 28, f"warning: {warn}", size=10)

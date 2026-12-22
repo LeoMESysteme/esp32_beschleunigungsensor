@@ -2,17 +2,28 @@
 
 [Project overview](../../README.md) · [Event detection](ereigniserkennung.md) · [USB interfaces, baseline STATUS](../usb-schnittstellen.md#baseline-status) · [Live view](../live-view.md) · [Concept](sensorknoten-konzept.md)
 
-Design note, proposal of 2026-12-09. It changes the stage 3 monitor ([concept 5.3](sensorknoten-konzept.md#53-baseline-and-trigger), [monitor.cpp](../../main/monitor.cpp)).
+**Status, 2026-12-22: stage A is in the firmware. Stages B and C are planned.** Proposal of 2026-12-09, stage A implemented on 2026-12-11.
 
-**Status (2026-12-11):** stage A is implemented in the firmware, `capture_xyz.py` and `events.py`, and accepted on the bench with a still sensor. The knock check of 2026-12-16 failed ([known limit](#known-limit-recurring-impacts-of-varying-strength)), and the stop check is still open ([TODO](../../TODO.md)). The band is saved in NVS ahead of stage C. Stages B and C are not implemented. [Event detection](ereigniserkennung.md) describes what the firmware does today; this note remains the specification.
+This is the specification of the learned band: definitions, learning rules, frame layouts and acceptance criteria. It is written for whoever changes the firmware, the live view ([xyz-live.html](../../tools/xyz-live.html)) or the reference model ([events.py](../../scripts/events.py)). To learn how the detection works today, read [event detection](ereigniserkennung.md) instead.
 
-Readers: whoever builds the firmware, the live view ([xyz-live.html](../../tools/xyz-live.html)) and the reference model ([events.py](../../scripts/events.py)).
+| Part of this specification | State on `main` |
+| --- | --- |
+| Window values, band and thresholds ([section 4](#4-definitions)), both modes, adjustable learning time and horizon ([section 3](#3-learning-modes-and-the-learning-time)) | **In the firmware** |
+| Band group after every window ([section 8.1](#81-frames-per-window)), settings from the data port ([section 8.4](#84-settings-from-the-viewer)) except `ACCEPT` | **In the firmware** |
+| Saved band and settings in NVS | **In the firmware**, ahead of stage C ([details](einsatzprofile.md#3-saved-settings-and-band)) |
+| Hybrid learned set instead of the full float32 ring | **In the firmware** ([explained](../research/hybrid-lernset.md)) |
+| Pending buffer and adoption of a new level ([section 5](#5-learning-rules), rules 3 to 5) | Planned, stage B |
+| Notice frames ([section 8.1](#81-frames-per-window)), `trigger adopt` | Planned, stage B |
+| Reference, health ratio and levels ([section 6](#6-reference-and-health)), `baseline accept`, `health` | Planned, stage C. A Python prototype is on branch `research/stage-c-prototype` |
+| Rule for recurring impacts ([known limit](#known-limit-recurring-impacts-of-varying-strength)) | Chosen on 2026-12-18, on branch `feature/impact-rule-b` |
+
+**Acceptance:** passed on the bench with a still sensor. The knock check of 2026-12-16 failed, and the stop check is still open ([section 9](#9-stages-and-acceptance)).
 
 ## 1. Why
 
-The stage 3 baseline works on the bench. The detection demo in the live view showed these problems:
+This section describes the baseline **before** v2, called stage 3 ([concept 5.3](sensorknoten-konzept.md#53-baseline-and-trigger)). It worked on the bench, but the detection demo in the live view showed these problems:
 
-| # | Problem | Cause today |
+| # | Problem | Cause in stage 3 |
 | --- | --- | --- |
 | P1 | The band is too tight. Normal windows touch the end lines and false events are frequent | The spread is the MAD of the **minute medians**. A median of 60 windows scatters far less than single windows, so `k × sigma` covers much less than it seems |
 | P2 | A slow recurring pattern, such as a knock every 3 s, triggers on every occurrence and is never learned | The median ignores the minority of windows that contain the knock, and windows of an event are not learned |
@@ -77,7 +88,7 @@ All three implementations (firmware, `events.py`, viewer text) must use these de
 
 Quantiles use the numpy `linear` definition. The firmware may compute them from a histogram instead of sorting. The histogram uses documented bins with a target of 0.5 % relative quantisation error at full precision. `events.py` uses the same bins. The [hybrid learned set](../research/compact-learned-set.md#recommendation) keeps up to 3,600 recent values exactly and uses hourly log-bin summaries for longer horizons. An hour with more than 320 occupied bins is coarsened to fit, which can increase its quantisation error beyond 0.5 %. Bins below the smallest normal float32 (bit pattern below `0x00800000`) expand to exactly 0 in the firmware and in `learned_set.py`, so the result does not depend on the subnormal handling of the FPU. The exact ring has 600 extra slots per channel (`snapshot_margin`, 10 min): the low-priority band task copies channel by channel, and a copy delayed beyond that margin is discarded and retried. Recomputing every 10 windows is enough. Measure the load (target below 1 % of core 1).
 
-*Stage A (before the hybrid learned set):* the firmware kept float32 values (3.1 MB) and selected the quantiles exactly in a low-priority task on core 0. The hybrid needs about 485 KiB including scratch. The cost of that task is an open item in the [optimisation catalogue](optimierungen.md#learned-set-as-fp16).
+*History:* the first version of stage A kept float32 values (3.1 MB) and selected the quantiles exactly. The hybrid needs about 485 KiB including scratch. Its computing time on the board has not been measured ([optimisation catalogue](optimierungen.md#learned-set-as-fp16)).
 
 **Thresholds:**
 
@@ -100,6 +111,8 @@ The band is symmetric: the lower half follows the learned data exactly like the 
 
 ## 5. Learning rules
 
+**In the firmware: rules 1, 2 and 6.** Values outside the end lines are left out and not kept. Rules 3 to 5 are stage B, rule 7 is stage C. Until then a lasting new level gives one event after another.
+
 1. **Learning phase:** every finite window is learned. Nothing triggers.
 2. **Armed, window inside the end lines:** learned.
 3. **Window outside the end lines** (in or near an event): goes into a **pending** buffer per channel instead of the learned set. In fixed mode the pending buffer is not used.
@@ -114,6 +127,8 @@ The adoption rule is what lets the band follow P3 instead of producing endless e
 
 ## 6. Reference and health
 
+**Planned, stage C.** Until then the health field of the channel frame is 255 (no reference), and reference center and ratio are NaN.
+
 - **Capture:** at the end of the first learning, and with `baseline accept` (operator confirms a good state, for example after maintenance). The reference stores `center`, `spread`, `lo` and `hi` per channel and the time it was taken.
 - **Persistence:** reference and adaptive band go to NVS. Write the reference when it changes, and the adaptive band at most every 10 minutes (flash wear). *Implemented for the adaptive band on 2026-12-11* ([saved settings](einsatzprofile.md#3-saved-settings-and-band)); the reference follows with stage C.
 - **Health ratio:** `ratio = center / reference center` per channel, sent every window.
@@ -121,6 +136,8 @@ The adoption rule is what lets the band follow P3 instead of producing endless e
 - **Trends over days and weeks** belong on the gateway and in Grafana, where there is storage. The device only supplies the ratio and the notices.
 
 ## 7. Settings and shell commands
+
+The rows with `adopt`, `baseline accept`, `baseline reset all` and `health` are planned. The commands that exist are listed in [USB interfaces](../usb-schnittstellen.md#shell-commands).
 
 | Command | Meaning | Default |
 | --- | --- | --- |
@@ -308,12 +325,14 @@ A replay of the same recording with other settings, window checks only:
 | 99.9 % | 3 | off | 3 |
 | 99.9 % | 10 | off | 0 |
 
-These settings were chosen after the fact on one recording with hand knocks, so they are no recommendation. Higher thresholds also miss weaker real impacts. The defaults stay unchanged. For a regular impact process, use the [impact rhythm mode](ereigniserkennung.md#8-optional-impact-rhythm-mode).
+These settings were chosen after the fact on one recording with hand knocks, so they are no recommendation. Higher thresholds also miss weaker real impacts. The defaults stay unchanged.
+
+**What follows:** a study compared new rules, and rule B was chosen on 2026-12-18 ([explained](impact-threshold-explained.md)). It is not on `main` yet. For a regular impact process, use the [impact rhythm mode](ereigniserkennung.md#8-optional-impact-rhythm-mode).
 
 ## 10. Bandwidth and memory
 
 - Ten STATUS frames per window, about 7 + 24 + 60 bytes each: about 0.9 KB/s. Uncritical over USB. Check against the CAN Edge budget before the gateway forwards them. A gateway that only needs Grafana values may forward the header and the health fields only.
-- f16 window ring: 24 h × 9 channels × 2 bytes ≈ 1.6 MB PSRAM, replacing the 100 KB minute ring. The original stage A stored float32, 3.1 MB; the hybrid learned set needs about 485 KiB including scratch. Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
+- Learned set for 24 h and nine channels: about 485 KiB of PSRAM including scratch. The proposal planned an fp16 ring (1.6 MB), and the first version of stage A used float32 (3.1 MB). Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
 
 ## 11. Open points
 

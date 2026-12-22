@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import budget  # noqa: E402
+import target  # noqa: E402
 from budget import Scenario, TUNED, cycle, runtime_days  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -445,6 +446,116 @@ def fig_duration(verbose):
     svg("runtime-vs-duration", width, height, "Battery life against measurement duration", desc, body)
 
 
+# --- Figure 5: one cycle as current over time -------------------------------------------
+
+STRIPS = (  # (title, keywords)
+    ("Today's firmware, ported unchanged, Wi-Fi", dict(radio="wifi")),
+    ("Tuned firmware, Wi-Fi", dict(radio="wifi", **TUNED)),
+    ("Tuned firmware, LoRa SF7", dict(radio="lora", **TUNED)),
+)
+
+
+def fig_strip(verbose):
+    """The awake part of one cycle in three cases. Time times current is the charge, so the areas compare."""
+    width, left, right, top, panel, gap = 960, 80, 30, 128, 148, 58
+    pw, tmax, imax = width - left - right, 18.0, 180.0
+    sx, sy = pw / tmax, panel / imax
+    short = {"record": "Record", "compute": "Compute", "wifi connect": "Connect", "boot": "Boot",
+             "lora wait": "Wait", "wifi send": "", "lora tx": "", "lora rx": "", "save": "", "sensor start": ""}
+    colour = {n: c for _, c, names in GROUPS for n in names}
+    body = [t(24, 36, "One measuring cycle: battery current over time", "heading"),
+            t(24, 60, "10.65 s measurement, order analysis on one axis. The coloured area is charge: a small area "
+              "is a cheap phase. Model estimate, not measured.", "subtitle")]
+    lx = 24
+    for label, c, _ in GROUPS:
+        body += [rect(lx, 74, 14, 14, c, 3), t(lx + 20, 86, label, "label")]
+        lx += 46 + len(label) * 6.2
+    desc = []
+    for k, (title, kw) in enumerate(STRIPS):
+        s = Scenario(**kw)
+        p, y0 = cycle(s), top + k * (panel + gap)
+        base = y0 + panel
+        for v in (0, 50, 100, 150):
+            body += [line(left, base - v * sy, left + pw, base - v * sy, "base" if v == 0 else "grid"),
+                     t(left - 8, base - v * sy + 4, f"{v}", "tick", "end")]
+        for v in range(0, 19, 2):
+            body.append(t(left + v * sx, base + 17, f"{v}", "tick", "middle"))
+        at, parts = 0.0, []
+        for name, (sec, ma) in p.items():
+            if name == "sleep":
+                continue
+            x, w, q = left + at * sx, sec * sx, sec * ma / 3600
+            body.append(rect(x, base - ma * sy, max(w, 1.0), ma * sy, colour[name]))
+            if short[name] and w > 50:
+                # Next to a higher bar the label ends with its own bar instead of standing in its middle.
+                tx, anchor = (x + w - 4, "end") if name == "compute" else (x + w / 2, "middle")
+                body.append(t(tx, base - ma * sy - 20, f"{short[name]} {sec:.1f} s", "note", anchor))
+                body.append(t(tx, base - ma * sy - 6, f"{ma:.0f} mA, {q:.3f} mAh", "value", anchor))
+            parts.append(f"{name} {sec:.2f} s at {ma:.0f} mA")
+            at += sec
+        total, days = budget.cycle_mah(p), runtime_days(s, MAH)
+        body.append(t(left, y0 - 14, title, "panel"))
+        body.append(t(left + pw, y0 - 14, f"{total:.3f} mAh per cycle, {days:.0f} days at 10 min on 7 Ah", "value", "end"))
+        sec, ma = p["sleep"]
+        body.append(t(left + pw, y0 + 2, f"then {sec:.0f} s of sleep at {ma:.3f} mA", "note", "end"))
+        desc.append(f"{title}: {total:.3f} mAh per cycle, {days:.0f} days at 10 min on 7 Ah; " + ", ".join(parts))
+        if verbose:
+            print(desc[-1])
+    height = top + 3 * panel + 2 * gap + 52
+    body.append(t(left + pw / 2, height - 14, "Time since wake-up (s)", "axis", "middle"))
+    mid = top + (3 * panel + 2 * gap) / 2
+    body.append(t(20, mid, "Battery current (mA)", "axis", "middle", f' transform="rotate(-90 20 {mid:.1f})"'))
+    svg("cycle-strip", width, height, "One measuring cycle as battery current over time",
+        "Three strips of battery current against time for the awake part of a cycle. " + ". ".join(desc) + ".", body)
+
+
+# --- Figure 6: from today's firmware to the target ---------------------------------------
+
+def fig_target(verbose):
+    """Waterfall of the charge one 10 min interval costs, against the charge the target allows."""
+    rows, limit = target.steps(), target.allowed_ma() * target.INTERVAL_S / 3600
+    width, left, right, top, row, bar = 960, 262, 130, 124, 46, 26
+    pw, xmax = width - left - right, 0.35
+    sx = pw / xmax
+    bottom = top + len(rows) * row
+    body = [t(24, 36, "From today's firmware to one year of battery life", "heading"),
+            t(24, 60, "Battery charge of one 10 min interval in mAh, sleep included. Wi-Fi, 7 Ah, 10.65 s measurement. "
+              "Model estimate, not measured.", "subtitle"),
+            rect(24, 76, 14, 14, BLUE, 3), t(44, 88, "still spent", "label"),
+            rect(130, 76, 14, 14, AQUA, 3), t(150, 88, "saved by this step", "label"),
+            rect(290, 76, 14, 14, ORANGE, 3), t(310, 88, "added by this step", "label")]
+    for i in range(0, 8):
+        x = left + i * 0.05 * sx
+        body += [line(x, top - 6, x, bottom, "base" if i == 0 else "grid"), t(x, bottom + 18, f"{i * 0.05:.2f}", "tick", "middle")]
+    before, desc = None, []
+    for k, (label, s) in enumerate(rows):
+        q, days, y = target.interval_mah(s), runtime_days(s, MAH), top + k * row + 8
+        body.append(t(left - 12, y + bar / 2 + 5, label, "label", "end"))
+        spent = q if before is None else min(q, before)
+        body.append(rect(left, y, spent * sx, bar, BLUE))
+        edge = spent
+        if before is not None:
+            edge = max(q, before)
+            body.append(rect(left + spent * sx + 2, y, (edge - spent) * sx - 2, bar, AQUA if q < before else ORANGE))
+        change = "" if before is None else f"{q - before:+.3f}".replace("-", "\u2212")
+        shown = "" if not change else f" ({change})"
+        x = left + edge * sx + 8
+        if x < left + limit * sx + 4:       # keep the number clear of the target line
+            x = left + limit * sx + 8
+        body.append(t(x, y + bar / 2 + 5, f"{q:.3f}{shown}", "value"))
+        body.append(t(width - 24, y + bar / 2 + 5, f"{days:.0f} days", "panel", "end"))
+        desc.append(f"{label}: {q:.3f} mAh, {days:.0f} days")
+        before = q
+    x = left + limit * sx
+    body += [line(x, top - 6, x, bottom + 2, "base", f' style="stroke:{INK}" stroke-width="2" stroke-dasharray="6 4"'),
+             t(x + 6, top - 12, f"365 days allow {limit:.3f} mAh", "value"),
+             t(left + pw / 2, bottom + 42, "Charge per 10 min interval (mAh)", "axis", "middle")]
+    if verbose:
+        print("\n".join(desc))
+    svg("path-to-target", width, bottom + 60, "Path from today's firmware to 365 days of battery life",
+        f"Waterfall. 365 days on 7 Ah allow {limit:.3f} mAh per 10 min interval. " + "; ".join(desc) + ".", body)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--print", action="store_true", help="print the plotted numbers")
@@ -453,4 +564,6 @@ if __name__ == "__main__":
     fig_runtime(args.print)
     fig_tornado(args.print)
     fig_duration(args.print)
-    print(f"wrote 4 figures to {OUT.relative_to(ROOT).as_posix()}")
+    fig_strip(args.print)
+    fig_target(args.print)
+    print(f"wrote 6 figures to {OUT.relative_to(ROOT).as_posix()}")

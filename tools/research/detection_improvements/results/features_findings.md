@@ -1,5 +1,19 @@
 # Features study: signal features before the rules
 
+[Summary of the study](../../../../docs/research/bearing-detection-improvements.md) · [Independent review](review_findings.md) · [Rules](rules_findings.md) · [Window, band, axes](window_findings.md) · [Bearing diagnosis](../../../../docs/bearing-diagnosis.md) · [Glossary](../../../../docs/glossar-fehlersuche.md)
+
+> **Research record of 2026-12-21.** Nothing on this page is in the firmware.
+
+| | |
+| --- | --- |
+| Question | Does a change of the signal processing before the rules (averaging, whitening, another band, harmonic sums) make the diagnosis more accurate? |
+| Data | 368 [public lab recordings](../../../../docs/research/real-bearing-data.md#1-data): CWRU, Ottawa, UORED and Paderborn (CC BY-NC); simulated windows of six bearing geometries |
+| Result | Removing the per-revolution average of the envelope cuts the Paderborn false calls from 18 to 0 of 40 and the simulated windows with a wrong part from 78 to 9 of 1,872 |
+| Outcome | Envelope average removal **adopted** as the recommended change: `whole_orders="remove"` in [analysis.py](../../order_analysis/analysis.py), off by default. All 18 false calls are one 100 Hz line on one bearing ([review](review_findings.md#2-coincidence-what-survives-once-the-100-hz-line-is-counted-once)). Low confidence for ball and cage adopted as a reporting policy |
+| Rebuild | `features_build.py`, `features_grid.py`, `features_eval.py`, `features_sim.py` ([commands](#10-reproduce)) |
+
+Terms: *Tune part* and *test part* are the records used for choosing parameters and the records held out for scoring ([split](../../../../docs/research/bearing-detection-improvements.md#11-data-and-the-held-out-split)). *Found* means the damaged part is among the suspects, *alone* that it is the only suspect. *Package R* is the rule set that every variant is compared with ([rules](../../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). The *envelope* is the strength of the vibration in a frequency band over time. *AUC* is the area under the ROC curve: 1 separates faulty from healthy records completely, 0.5 is chance.
+
 Detection improvement study, analyst `features_`, 2026-12-21. Split, cache and metrics as in the common brief. Every Paderborn number below is **Paderborn (CC BY-NC; clarify with KAt before product use)**.
 
 ## In short
@@ -205,7 +219,7 @@ Constants of `order_analysis/budget.py` (9.65 ns per tap, 81 ns per FFT point an
 ## 10. Reproduce
 
 ```powershell
-$py = "C:\Users\PaulBrand\Desktop\esp32-s3_stevalmki_project\.venv\Scripts\python.exe"
+$py = "..\..\..\.venv\Scripts\python.exe"   # from the script folder
 cd tools\research\detection_improvements
 & $py -I test_features.py                                              # 20 tests, no data
 & $py -I features_build.py --cache <record cache> --prove              # defaults = analysis.analyse on 368 records
