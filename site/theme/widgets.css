@@ -1,9 +1,11 @@
 
-/* Interactive figures (widgets.js). The box keeps the height of the finished widget free, so nothing moves when it arrives. */
+/* Interactive figures (widgets.js). The box keeps the height of the finished widget free, so nothing moves when it arrives.
+   Which of the two heights applies depends on the room the page gives to the figure, not on the window. */
 :root {
   --blue: light-dark(#2a67b0, #5293cc); --vermilion: light-dark(#b04a28, #d26e4e); --teal: light-dark(#009c8a, #58c69b); --ochre: light-dark(#b98a12, #dcb125);
   --violet: light-dark(#9c7ed3, #8a4fbb); --rose: light-dark(#840a4a, #fea9fc); --stone: light-dark(#bcc3c8, #454e55); --mid: light-dark(#8a9298, #7c868e);
 }
+figure:has(.widget) { container: figure / inline-size; }
 .widget { display: block; container-type: inline-size; }
 :root.js .widget:not(.failed) { min-height: calc(var(--high) * 1px); margin: 6px 0; padding: 16px 18px 14px; border: 1px solid var(--line); border-radius: 3px; }
 :root.js .widget:not(.failed) > .fig { display: none; }
@@ -20,7 +22,7 @@
 .widget .seg button { padding: 0 11px; }
 .widget .tick { display: flex; gap: 8px; align-items: baseline; margin-bottom: 12px; font-size: 14px; cursor: pointer; }
 .widget .tick input { accent-color: var(--ink); }
-.widget .plot { position: relative; }
+.widget .plot { position: relative; touch-action: pan-y pinch-zoom; }
 .widget .plot:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .widget svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .widget svg text { font: 13px var(--din); fill: var(--soft); stroke: none; }
@@ -30,7 +32,7 @@
 .widget .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
 .widget .hair path { stroke: var(--soft); }
 .widget .hair circle { fill: var(--paper); stroke-width: 2; }
-.widget .read { position: absolute; z-index: 1; padding: 6px 10px; font: 14px/1.5 var(--din); background: var(--paper); border: 1px solid var(--line); border-radius: 3px; pointer-events: none; white-space: nowrap; }
+.widget .read { position: absolute; z-index: 1; padding: 6px 10px; font: 14px/1.5 var(--din); background: var(--paper); border: 1px solid var(--line); border-radius: 3px; pointer-events: none; white-space: nowrap; max-width: 100%; }
 .widget .read[hidden] { display: none; }
 .widget .read :is(b, span) { display: block; }
 .widget .read i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
@@ -47,6 +49,10 @@
 .widget .facts .bad dd { color: var(--alert); }
 .widget .facts small { display: block; font: 13px/1.4 var(--text); color: var(--soft); }
 .widget .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@container (max-width: 640px) { .widget-body { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 720px) { :root.js .widget:not(.failed) { min-height: calc(var(--tall) * 1px); padding: 12px; } }
+@container figure (max-width: 678px) {
+  .widget-body { grid-template-columns: minmax(0, 1fr); }
+  :root.js .widget:not(.failed) { min-height: calc(var(--tall) * 1px); padding: 12px; }
+  .widget .read { white-space: normal; }
+}
+@media (forced-colors: active) { .widget :is(.legend, .read) i, .seg button[aria-pressed="true"] { forced-color-adjust: none; } }
 @media print { :root.js .widget:not(.failed) { min-height: 0; border: 0; padding: 0; } :root.js .widget:not(.failed) > .fig { display: block; } .widget-live { display: none; } }
