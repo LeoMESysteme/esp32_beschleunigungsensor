@@ -217,6 +217,7 @@ Sources: [explainer, section 5.5](firmware/order-analysis-explained.md#55-speed-
 
 - **[Diagnosis demo](diagnosis-demo.md):** open `tools/diagnosis-demo.html` ([file](../tools/diagnosis-demo.html)) in Chrome, Edge or Firefox, offline. It shows a cycle result on a 3D bearing model, tints the suspect part and draws the order spectrum. **Demo** plays a growing outer race defect. It displays results; it computes no diagnosis of its own, and its examples are synthetic.
 - **[Order analysis explained](firmware/order-analysis-explained.md):** the full illustrated story with eleven figures and the source of every number.
+- **[Shaker replay](diagnostics/shaker-replay.md):** simulated damage and public recordings played into our own sensor, with a drawing of the set-up. Prepared, nothing measured yet.
 - **[Real damaged bearings](research/real-bearing-data.md):** the test on CWRU, Ottawa, UORED and Paderborn (CC BY-NC) recordings, per record.
 - **[Detection improvements](research/bearing-detection-improvements.md):** fixes tested on held-out records, what was adopted, dropped and left for machine data.
 - **[Design note](firmware/order-analysis-design.md):** method, limits, speed sensor requirements, ESP32-S3 estimate (about 0.9 s and 0.6 MiB per axis and window) and work packages.
