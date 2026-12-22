@@ -23,7 +23,7 @@ from urllib.parse import quote, unquote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DIST = HERE / "dist"
+DIST = Path(os.environ.get("SITE_DIST", HERE / "dist")).resolve()
 CACHE = HERE / "cache"
 sys.path.insert(0, str(HERE))
 import config
@@ -428,8 +428,15 @@ def stamp(path):
     """Short content mark for the address of a theme file, so that browsers may keep it until it changes."""
     if path not in STAMPS:
         source = HERE / path if (HERE / path).exists() else DIST / path
-        STAMPS[path] = f"{path}?{hashlib.sha1(source.read_bytes()).hexdigest()[:8]}"
+        data = stylesheet().encode() if path == "theme/site.css" else source.read_bytes()
+        STAMPS[path] = f"{path}?{hashlib.sha1(data).hexdigest()[:8]}"
     return STAMPS[path]
+
+
+def stylesheet():
+    """One file for the browser from the parts in site/theme."""
+    font = "fonts/inter-latin.woff2"
+    return "".join((HERE / "theme" / f"{part}.css").read_text("utf8") for part in ("site", "tools", "figures")).replace(font, stamp("theme/" + font)[6:])
 
 
 STAMPS = {}
@@ -626,10 +633,9 @@ def main():
     for path in site.files:
         write(path, read(path) if path.endswith(".csv") else (ROOT / path).read_bytes())
     for path in (HERE / "theme").rglob("*"):
-        if path.is_file():
+        if path.is_file() and path.suffix != ".css":
             copy(path, path.relative_to(HERE).as_posix())
-    font = "fonts/inter-latin.woff2"
-    write("theme/site.css", (HERE / "theme/site.css").read_text("utf8").replace(font, stamp("theme/" + font)[6:]))
+    write("theme/site.css", stylesheet())
     fresh = convert_images(site.images)
     for old in DIST.rglob("*"):                 # files of an earlier build
         if old.is_file() and old.relative_to(DIST).as_posix() not in written:

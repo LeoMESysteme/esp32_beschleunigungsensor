@@ -1,11 +1,12 @@
 """Local preview of site/dist on http://127.0.0.1:8321, compressed as a normal web server would send it."""
 import gzip
 import http.server
+import os
 import sys
 from functools import lru_cache
 from pathlib import Path
 
-DIST = Path(__file__).resolve().parent / "dist"
+DIST = Path(os.environ.get("SITE_DIST", Path(__file__).resolve().parent / "dist")).resolve()
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8321
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml",
          ".avif": "image/avif", ".webp": "image/webp", ".woff2": "font/woff2", ".pdf": "application/pdf", ".csv": "text/csv; charset=utf-8"}

@@ -20,7 +20,7 @@ from urllib.parse import unquote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DIST = HERE / "dist"
+DIST = Path(os.environ.get("SITE_DIST", HERE / "dist")).resolve()
 sys.path.insert(0, str(HERE))
 import board    # noqa: E402
 import config   # noqa: E402
