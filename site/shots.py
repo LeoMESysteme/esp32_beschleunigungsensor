@@ -26,8 +26,8 @@ SHOTS = {
     "energy-full": ("tools/energy-calculator.html", (1280, 800), (0, 0, 1280), 800),
     "tour": ("tools/firmware-tour.html", (1280, 800), (0, 0, 1280), 800),
     "live": ("tools/xyz-live.html", (1280, 800), (0, 0, 1280), 800),
-    "layers": ("hardware/v1/layout.html", (1280, 800), (0, 0, 1280), 800),
-    "learned": ("tools/hybrid-lernset.html", (1280, 800), (0, 0, 1280), 800),
+    "layers": ("hardware/v1/layout.html", (1440, 1000), (26, 194, 996), 800),
+    "learned": ("tools/hybrid-lernset.html", (1440, 1000), (26, 194, 996), 800),
 }
 PRESS = "for (const [i, name] of %s.entries()) setTimeout(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(name)).click(), 300 + 400 * i)"
 STEPS = {"live": PRESS % "['Simulate', 'Start']"}

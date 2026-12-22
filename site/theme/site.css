@@ -138,6 +138,8 @@ figure { margin: 22px 0; }
 article figure img { display: block; height: auto; max-height: 86vh; width: auto; margin: 0; border-radius: 3px; }
 article td img { width: 100%; min-width: 220px; height: auto; display: block; }
 article figure img[data-full] { background: var(--render); }
+:root[data-theme="dark"] article picture img:not([data-full]) { filter: brightness(.8); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) article picture img:not([data-full]) { filter: brightness(.8); } }
 article figure picture img { width: 100%; }
 .js article img { cursor: zoom-in; }
 .diagram { overflow-x: auto; padding: 18px; border: 1px solid var(--hair); border-radius: 3px; scrollbar-width: thin; }
@@ -614,3 +616,5 @@ select { width: 100%; padding: 7px 9px; font: 15px var(--text); color: var(--ink
   .speed { grid-template-columns: 1fr auto; margin: 0; min-width: 100%; }
   .speed input { grid-column: 1 / -1; }
 }
+.stage:focus-visible { outline: 0; }
+.stage:focus-visible::after { content: ""; position: absolute; inset: 4px; z-index: 3; border: 2px solid var(--ink); border-radius: 2px; box-shadow: 0 0 0 1px var(--paper); pointer-events: none; }

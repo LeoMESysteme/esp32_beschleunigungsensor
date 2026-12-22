@@ -49,9 +49,10 @@ Two other ways were considered:
 
 ## How it behaves
 
-- **Both themes.** Renders have a transparent background with a shadow, figures exist in a light and a dark version, and the preview pictures too. The switch in the header changes all of them.
+- **Both themes.** Renders have a transparent background with a shadow. Every SVG figure gets a dark version at build time: the colours are computed, the source files stay as they are. Only the visible version is loaded. A few older photos and KiCad pictures have a light background of their own; they are dimmed in the dark theme.
+- **Live charts.** 42 figures with measured or computed data show the exact values under the pointer, on a tap or with the arrow keys. Pointing at a legend entry fades the other series, a click keeps it. `python site/charts.py [part of a path]` prints what is read from a figure. Drawings, matrices and charts that already print every value stay still.
 - **Zoom.** The board, the copper layers and every enlarged picture use the same control: wheel or two fingers at the pointer, drag, double click, the keys `+`, `-`, `0` and the arrows. The wheel scrolls the page when everything is already in view.
-- **Board overview.** Every part has its exact outline from the 3D scene. Pointing at a part or at its line in the list lights up both. Zooming with the wheel brings up the part next to the pointer. A chosen part or net stays sharp, the rest becomes soft and darker. The views (case, top, underside, builds, bare board) fade into each other at the same place of the board.
+- **Board overview.** Pointing at a part or at its line in the list brings out both: the part with its pads stays sharp, everything around it becomes soft and a little darker, without a drawn line. The shape comes from the 3D scene. A chosen part or net does the same more strongly. Zooming with the wheel brings up the part next to the pointer. The views (case, top, underside, builds, bare board) fade into each other at the same place of the board.
 - **From page to page.** Header, side navigation and board picture stay, the rest fades. Pages behind a link are prepared when the pointer rests on it. This needs a web server; from disk the pages change without a fade.
 - **Previews.** Resting on a link shows title, first sentences and picture of the target, for a part its place on the board.
 - With "reduce motion" in the system settings nothing moves.
@@ -63,7 +64,9 @@ Two other ways were considered:
 | Board overview | Tables of the [hardware page](../hardware/v1/README.md), nets and pads of `carrier.kicad_pcb`, `bom.csv`, wire colours of `3d/wire_shapes.py`, label positions of `renders/photo-overview.json`, outlines from the Blender scene (`site/renders/shapes.json`) |
 | Energy calculator | Model block of `tools/energy-calculator.html`, taken over unchanged. Data volume as in the [architecture review](research/detection-architecture-review.md#41-yearly-data-volume) |
 | Bearing diagnosis | `orders()` of `tools/diagnosis-data.js`; examples and warnings of the [geometry study](firmware/order-analysis-explained.md#71-other-geometries) |
-| Other tools | The offline pages in `tools/`, unchanged except for their links |
+| Copper layers | Tracks, pads, vias and planes of the `.kicad_pcb` files, letters and outlines of `hardware/v1/layout.html` |
+| Learned set | Numbers and logic of `docs/research/hybrid-lernset.html`, memory sizes of [Learned set, explained](research/hybrid-lernset.md) |
+| Other tools | The offline pages in `tools/`. The build adds the header, the site font and the dark theme (`site/tool_pages.py`); the files in the repository stay standalone |
 
 ## Change something
 
@@ -89,7 +92,8 @@ The body font is a subset of [Inter](https://rsms.me/inter/) under the SIL Open 
 - a request to another host
 - names, account folders, internal server addresses, manufacturer documents, STEP or GLB files in the output
 - board data that differs from the README, the circuit board or the bill of materials, or a part outline more than 0.35 mm beside its pads
-- interactive pages that differ from their source, through `site/check.mjs` and the tests of the energy and bearing models
+- interactive pages that differ from their source, through `site/check.mjs`, `site/check_tools.mjs` and the tests of the energy and bearing models
+- a value read from a chart that differs from the number printed in the figure, its CSV file or the SPICE result
 
 The build replaces names and internal addresses (`REDACT` in `site/config.py`) and leaves out `docs/lokal/`. Links to files that are not part of the site appear as plain text with the note "Only in the repository".
 
