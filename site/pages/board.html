@@ -1,0 +1,30 @@
+<main id="main" class="board">
+  <header class="page-head">
+    <div><h1>Carrier Rev A</h1><p><span class="by-mouse">Point at a part to see what it is, scroll to look closer.</span><span class="by-hand">Tap a part to see what it is, spread two fingers to look closer.</span></p></div>
+  </header>
+  <div class="bench">
+    <div class="view">
+      <div class="stage" id="stage" tabindex="0" role="group" aria-label="Picture of the carrier. Plus and minus zoom, the arrow keys move, 0 shows everything. All parts are in the list beside it.">
+        <div class="scene" id="scene"><div class="layer on" id="first">{{stage}}<svg class="leaders" viewBox="0 0 1600 1000" aria-hidden="true"></svg><div id="pins">{{pins}}</div></div></div>
+        <div class="name-tag" id="tag" aria-hidden="true"></div>
+        <div class="stage-tools" id="tools"><button type="button" class="plain" id="whole">Whole view</button><button type="button" class="plain" id="closer" aria-label="Closer">+</button><button type="button" class="plain" id="wider" aria-label="Wider">−</button></div>
+      </div>
+      <div class="view-foot" id="foot">
+        <div class="seg" role="group" aria-label="View"><button type="button" data-view="case">In the case</button><button type="button" data-view="top">Top</button><button type="button" data-view="bottom">Underside</button></div>
+        <div class="seg" role="group" aria-label="Build" id="builds"><button type="button" data-build="spi">SPI build</button><button type="button" data-build="dms">DMS build</button><button type="button" data-build="bare">Bare board</button></div>
+        <a class="more" href="hardware/v1/layout.html">Copper layers</a>
+      </div>
+    </div>
+    <aside class="panel" id="panel">
+      <label class="field"><span class="vh">Part, value or net</span><input type="search" id="q" placeholder="Part, value or net" autocomplete="off" spellcheck="false"></label>
+      <div id="detail"></div>
+    </aside>
+  </div>
+  <section class="film" aria-labelledby="film-head">
+    <h2 id="film-head">The case from other sides</h2>
+    <ul id="film">{{film}}</ul>
+  </section>
+  <div class="board-warning">{{warning}}</div>
+  <p class="fine">Contacts, nets, values and positions are read from the <a href="hardware/v1/README.html">hardware page</a>, the KiCad board and the parts list when this site is built. The pictures and outlines are CAD renders of the engineering draft; manufacturing release is pending.</p>
+  <noscript><p class="fine">This view needs JavaScript. The <a href="hardware/v1/README.html#connectors">hardware page</a> has the same tables.</p></noscript>
+</main>

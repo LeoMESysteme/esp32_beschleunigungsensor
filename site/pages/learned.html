@@ -1,0 +1,40 @@
+<main id="main" class="learned">
+  <header class="page-head"><div>
+    <h1>Learned set</h1>
+    <p>The node keeps the newest hour of accepted values exactly and the older hours as histograms with logarithmic bins. Three figures show what that costs and what it saves.</p>
+  </div></header>
+
+  <section class="bench" aria-labelledby="width-title">
+    <div class="view"><div class="chart figure" id="width-figure"></div></div>
+    <div class="panel">
+      <h2 id="width-title">Width of a logarithmic bin</h2>
+      <p>Every doubling of the value has 256 bins. As the value grows, their absolute width grows with it.</p>
+      <div class="slide"><label for="magnitude">Value</label><output id="value" for="magnitude"></output><input id="magnitude" type="range" min="-6" max="2" step="0.025" value="-2"></div>
+      <dl class="reads"><div><dt>Absolute bin width</dt><dd><output id="width" for="magnitude"></output></dd></div><div><dt>Width relative to the value</dt><dd><output id="relative" for="magnitude"></output></dd></div></dl>
+      <p class="fine">The firmware gets the number of a bin by shifting the bits of the float32 value right by 15 places. A bin is at most 0.39 % of its lower edge wide.</p>
+    </div>
+  </section>
+
+  <section class="bench" aria-labelledby="positions-title">
+    <div class="view"><div class="chart figure still" id="bin" aria-hidden="true"></div></div>
+    <div class="panel">
+      <h2 id="positions-title">Four values in one bin</h2>
+      <div class="seg" id="positions" role="group" aria-label="View"><button type="button" value="original">Original</button><button type="button" value="middle">Bin middle</button><button type="button" value="hybrid">Hybrid</button></div>
+      <p id="positions-info" aria-live="polite"></p>
+      <p class="fine">The histogram only knows that four values fell between the two edges. Evenly spaced stand-in values keep more of their spread than four values in the middle.</p>
+    </div>
+  </section>
+
+  <section class="bench" aria-labelledby="progress-title">
+    <div class="view"><div class="chart figure" id="hour-blocks" aria-hidden="true"></div></div>
+    <div class="panel">
+      <h2 id="progress-title">Learning progress</h2>
+      <div class="slide"><label for="hours">Fully learned hours</label><output id="hour-count" for="hours"></output><input id="hours" type="range" min="1" max="24" step="1" value="6"></div>
+      <dl class="reads"><div><dt>Learned values per channel</dt><dd><output id="learned" for="hours"></output></dd></div><div><dt>Older hours as histograms</dt><dd><output id="older" for="hours"></output></dd></div></dl>
+      <p>The example shows full hour boundaries with one accepted value per second. For a horizon of up to 3,600 values the firmware always uses the exact ring.</p>
+      <p class="fine">Memory for one channel: 14,400 bytes for an exact hour, at most 1,280 bytes for a histogram, without the data that describes each block and without spare slots. The shape of the histograms is an example.</p>
+    </div>
+  </section>
+  <p class="fine">More: <a href="../docs/research/hybrid-lernset.html">explanation with pictures</a> and <a href="../docs/research/compact-learned-set.html">research report</a>.</p>
+  <noscript><p class="fine">The figures need JavaScript. The <a href="../docs/research/hybrid-lernset.html">explanation</a> has the same content in pictures.</p></noscript>
+</main>
