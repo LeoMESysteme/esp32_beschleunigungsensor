@@ -2,6 +2,7 @@
 
 Run by render_blender.py as: blender -b --factory-startup -P blender_scene.py -- GLB_DIR OUT_DIR SAMPLES [view ...]
 """
+import json
 import math
 import os
 import re
@@ -44,6 +45,8 @@ VIEWS = {
     "vibration-bottom": ("v", -20, 40, 1.3, True, (1950, H), 32, {}),
     "p4-detail": ("cs", 118, 42, 2.9, False, (W, H), 55, {"target": (10.5, 14.0, 6)}),
     "logo": ("v", -25, 30, 2.9, False, (W, H), 22, {"target": (13.0, 21.0)}),
+    # Background of overview.svg (overview.py): free space around the case for the labels
+    "overview": ("cse", -90, 73, 1.0, False, (W, H), 90, {"target": (25.5, 13.0, 2), "width": 114, "points": True, "nickel": 0.42}),
     "layout-top": ("C", -90, 89, 1.3, False, (W, H), 64, {"bare": True}),
     "layout-bottom": ("C", -90, 89, 1.3, True, (W, H), 64, {"bare": True}),
 }
@@ -67,6 +70,13 @@ ACCESSORY = {
     (0.92, 0.76, 0.08): ((0.80, 0.50, 0.012), 0.0, 0.40),
     (0.10, 0.45, 0.16): ((0.015, 0.17, 0.03), 0.0, 0.40),
     (0.14, 0.14, 0.16): ((0.024, 0.024, 0.027), 0.0, 0.55),   # heat shrink
+}
+# Label targets of the overview: board x, y and height above the underside in mm
+POINTS = {
+    "P1": (31.9, 6.6, 7.3), "P1 cable": (33.1, -24.8, 6.2), "P2": (20.55, 6.7, 7.3), "P2 cable": (21.4, -24.8, 6.2),
+    "P4 1": (14.9, 19.6, 1.6), "P4 6": (14.9, 9.6, 1.6), "P5": (23.0, 11.0, 4.1), "M8": (-8.0, 14.75, 7.7), "M8 left": (-11.2, 14.75, 2.9),
+    "ANT": (17.9, 21.95, 1.6), "U12": (30.0, 27.0, 1.6), "U3": (42.0, 26.65, 2.4), "U2": (29.5, 14.8, 2.5),
+    "XIAO": (43.0, 12.0, 5.6), "USB": (53.5, 14.75, 7.0), "case left": (-2.6, 32.0, 9.8), "case right": (57.1, 32.0, 9.8),
 }
 KIND = {}  # material name: copper, silk, mask, fr4 or part
 
@@ -318,6 +328,37 @@ def setup_render(w, h):
     s.view_settings.look = "AgX - Medium High Contrast"
 
 
+def shade_socket(socket, factor):
+    """Darken the nickel of the M8 socket outside the wall: it fades into the light ground of the overview."""
+    for o in socket:
+        if "|nickel" not in o.name:
+            continue
+        nt, p = o.data.materials[0].node_tree, principled(o.data.materials[0])
+        for link in list(p.inputs["Base Color"].links):
+            nt.links.remove(link)
+        if factor == 1:
+            continue
+        base = p.inputs["Base Color"].default_value
+        split, less, mix = (nt.nodes.new(f"ShaderNode{n}") for n in ("SeparateXYZ", "Math", "Mix"))
+        less.operation, less.inputs[1].default_value, mix.data_type = "LESS_THAN", -0.0026, "RGBA"
+        mix.inputs["A"].default_value, mix.inputs["B"].default_value = base, (*(c * factor for c in base[:3]), 1)
+        nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"], split.inputs[0])
+        nt.links.new(split.outputs["X"], less.inputs[0])
+        nt.links.new(less.outputs[0], mix.inputs["Factor"])
+        nt.links.new(mix.outputs["Result"], p.inputs["Base Color"])
+
+
+def write_points(name, cam, top):
+    """Picture positions (0 to 1, from the upper left) of POINTS."""
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.context.view_layer.update()
+    found = {}
+    for key, (x, y, z) in POINTS.items():
+        p = world_to_camera_view(bpy.context.scene, cam, Vector((x / 1000, -y / 1000, top + (z - 1.6) / 1000)))
+        found[key] = [round(p.x, 5), round(1 - p.y, 5)]
+    (OUT / f"photo-{name}.json").write_text(json.dumps(found, indent=1), "utf8")
+
+
 def main():
     clear()
     s = bpy.context.scene
@@ -432,6 +473,7 @@ def main():
             r.rotation_euler = Euler((math.pi if flip else 0, 0, 0))
         for o, m in bodies.items():
             o.data.materials[0] = laminate if extra.get("bare") else m
+        shade_socket(socket, extra.get("nickel", 1))
         bpy.context.view_layer.update()
         lo, hi = bbox(shown)
         floor.location = (0, 0, lo.z - 0.0002)
@@ -446,6 +488,8 @@ def main():
                     math.sin(math.radians(el))))
         fov = 2 * math.atan(18 / cam.data.lens * min(1, h / w))
         dist = radius / math.tan(fov / 2) * 1.05
+        if "width" in extra:  # picture width in mm at the target
+            dist = extra["width"] / 1000 / 2 * cam.data.lens / 18
         cam.location = centre + d * dist
         cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
         cam.data.clip_start = dist / 100
@@ -454,6 +498,8 @@ def main():
         cam.data.dof.aperture_fstop = fstop
         s.render.filepath = str(OUT / f"photo-{name}.jpg")
         bpy.ops.render.render(write_still=True)
+        if extra.get("points"):
+            write_points(name, cam, bbox([o for o in layers["carrier"] if kind(o) == "fr4"])[1].z)
         print("rendered", name, flush=True)
 
 

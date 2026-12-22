@@ -30,7 +30,9 @@ The silkscreen names the connectors, their contacts, the ICs' pin 1, the revisio
 
 Rev A keeps the equal connectors and relies on this warning (user, 2026-12-22).
 
-![Connector locations on the top side](overview.svg)
+![Render of the open enclosure from above. Labels name the contacts and wire colours of P2 battery, P1 speed and P4 sensor, and point to USB-C, the service UART P5, the antenna slot ANT, the ADS1234 pads U12 and the converter U3](overview.svg)
+
+Render and label positions come from the same Blender scene. After a change of the board, run `render_blender.py overview` and then [overview.py](tools/overview.py).
 
 ### Shared sensor port P4
 
