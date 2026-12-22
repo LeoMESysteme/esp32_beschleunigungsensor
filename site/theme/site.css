@@ -456,7 +456,7 @@ a.plain { display: inline-block; text-decoration: none; }
 
 /* Turning bearing */
 .turn .view { background: var(--paper); }
-.turn .panel { padding: 20px 22px 24px; border-left: 1px solid var(--line); }
+.turn .panel { padding: 20px 22px 24px; }
 .ring { width: min(100% - 40px, 58vh, 560px); aspect-ratio: 1; margin: 14px auto 0; }
 .ring svg { display: block; width: 100%; stroke: var(--ink); stroke-width: 1.3; }
 .ring .metal { fill: var(--fill); }
@@ -529,7 +529,7 @@ select { width: 100%; padding: 7px 9px; font: 15px var(--text); color: var(--ink
 @media (max-width: 860px) {
   .tool-list li { grid-template-columns: 1fr; gap: 10px; }
   #curve { min-height: 270px; }
-  .turn .panel { padding: 16px; border-left: 0; }
+  .turn .panel { padding: 16px; }
   .speed { grid-template-columns: 1fr auto; margin: 0; min-width: 100%; }
   .speed input { grid-column: 1 / -1; }
 }
