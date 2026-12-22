@@ -331,7 +331,7 @@ sequenceDiagram
 | 1 | 1 | Type | See the table of types below |
 | 2 | 2 | Payload length | Bytes of the payload P (`u16`): common header plus body. At most 4096 |
 | 4 | P | Payload | Common header, then the body of the type |
-| 4 + P | 2 | CRC | [CRC-16/MODBUS](#crc) over type, length and payload (`u16`) |
+| 4 + P | 2 | CRC | [CRC-16/MODBUS](#crc-check) over type, length and payload (`u16`) |
 | 6 + P | 1 | Suffix | `0x85` |
 
 **Common header.** Every payload starts with these 24 bytes:
@@ -621,7 +621,7 @@ An ERROR can be the first frame on a connection, without an INFO before it.
 
 Bits 1 and 2 appear in the end frame only. Events of the impact rhythm mode (bits 3 to 5) carry the impact strength as value, feature 1 and zeros for median, MAD and threshold. Median and MAD belong to the band: center and spread / 1.4826.
 
-<a id="crc"></a>
+<a id="crc-check"></a>
 
 #### CRC
 
