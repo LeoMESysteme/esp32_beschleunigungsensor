@@ -1,4 +1,4 @@
-/* figure: docs/assets/chain-cycle.svg, height 742, phone 1096
+/* figure: docs/assets/chain-cycle.svg, height 742, phone 1116
    The capture loop of main/xyz_capture.cpp over time. The same model as scripts/capture_cycle.py; the test compares both. */
 (() => {
   "use strict";
@@ -66,7 +66,7 @@
         const text = (x, y, words, more = {}) => kit.svg("text", { x, y, ...more }, words);
         g.append(kit.svg("path", { d: `M${box.left} ${Y(CAPACITY)}H${box.right}`, stroke: "var(--alert)", "stroke-width": 1.5, "stroke-dasharray": "6 5" }),
           text(box.right - 4, Y(CAPACITY) - 6, "FIFO full, the recording stops", { "text-anchor": "end", style: "fill:var(--alert)" }),
-          text(box.left + 6, Y(CAPACITY) - 6, "Entries in the sensor FIFO"));
+          text(box.left + 6, Y(CAPACITY) + 18, "Entries in the sensor FIFO"));
         const colours = { burst: "teal", spi: "teal", process: "blue", fft: "vermilion", stall: "alert" };
         LANES.forEach(([name, kind], lane) => {
           const y = Y(-62 - lane * 96), h = 20;

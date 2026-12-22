@@ -747,8 +747,7 @@ def gains():
         "What is left to optimise",
         "RAM: projection for the planned step. CPU: measured split of the 23 % of 2026-12-04, the last split on record.",
     )
-    x = chart.swatch(24, 88, "s7", "Small change")
-    chart.swatch(x, 88, "s5", "Medium change")
+    chart.swatch(24, 88, "s5", "Medium change")
 
     # Left: planned RAM gains.
     left, top = 24, 142

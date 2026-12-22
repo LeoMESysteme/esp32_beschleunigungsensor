@@ -1,4 +1,4 @@
-/* figure: docs/assets/chain-response.svg, height 656, phone 1010
+/* figure: docs/assets/chain-response.svg, height 670, phone 1010
    What the resampler of the firmware does to one vibration frequency. The taps follow design_taps() in scripts/window_stats.py; the test
    compares them with main/resampler_taps.hpp. */
 (() => {
@@ -66,19 +66,19 @@
       return {
         x: { min: 0, max: SPAN, label: "Time, ms (output moved back by the filter delay)", unit: "ms", digits: 2, ticks: [0, .5, 1, 1.5, 2], tick: (v) => kit.number(v, 1) },
         y: { min: -1.25, max: 1.25, label: "Amplitude", digits: 2, ticks: [-1, 0, 1] },
-        series: [{ name: "Vibration", colour: "stone", points: input }, { name: "10 kHz output", colour: state.filter ? "blue" : "vermilion", points: line }],
+        series: [{ name: "Vibration", colour: "stone", points: input }, { name: "10 kHz output", colour: "blue", points: line }],
         over: (g, X, Y) => {
           for (const [t, v] of inputs) g.append(kit.svg("circle", { cx: X(t), cy: Y(v), r: 2.5, fill: "var(--mid)", stroke: "none" }));
-          for (const [t, v] of outputs) g.append(kit.svg("circle", { cx: X(t), cy: Y(v), r: 4.5, fill: `var(--${state.filter ? "blue" : "vermilion"})`, stroke: "none" }));
+          for (const [t, v] of outputs) g.append(kit.svg("circle", { cx: X(t), cy: Y(v), r: 4.5, fill: "var(--blue)", stroke: "none" }));
         },
       };
     } });
     const facts = kit.facts(), draw = () => {
       const { hz, filter } = state, gain = filter ? model.gain(hz) : 1, at = model.lands(hz), folded = hz > OUT / 2;
       const kept = gain >= .995 ? "unchanged" : gain >= .001 ? `${kit.number(gain * 100, 1)} %` : `below ${gain < 1e-4 ? "0.01" : "0.1"} %`;
-      facts.set([["Vibration", kilo(hz), hz > SENSOR ? "above the sensor's own bandwidth" : null],
+      facts.set([["Vibration", kilo(hz), hz > SENSOR ? "beyond the sensor's −3 dB" : null],
         ["Amplitude in the 10 kHz data", kept, filter ? `${kit.number(db(gain), 1)} dB` : "no filter", folded && !filter ? "bad" : null],
-        folded && gain > .001 ? ["Appears at", kilo(at), "a false line: it folds back at 5 kHz", "bad"] : folded ? ["Appears", "not at all", `without the filter: at ${kilo(at)}`] : ["Appears at", kilo(at), "the true frequency"]]);
+        folded && gain > .001 ? ["Appears at", kilo(at), "a false line", "bad"] : folded ? ["Appears", "not at all", `without the filter: at ${kilo(at)}`] : ["Appears at", kilo(at), "the true frequency"]]);
       response.draw(); time.draw();
     };
     kit.layout(host, {

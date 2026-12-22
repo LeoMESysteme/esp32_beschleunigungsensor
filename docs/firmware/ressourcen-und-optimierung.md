@@ -6,6 +6,9 @@ This page answers how much of the ESP32-S3 the firmware uses, how much room is l
 
 **Status 2026-12-22:** the firmware has not changed since the build of 2026-12-16. Core 1 is about 23 % busy, 166 KiB of internal heap and 5 MB of PSRAM are free with Wi-Fi streaming at full rate. The one-hour full-rate run over TCP has not passed yet, and the supply current has not been measured.
 
+<a id="firmware-size"></a>
+<a id="full-rate-tcp-resources"></a>
+
 | Resource | Used | Free | How it is known |
 | --- | --- | --- | --- |
 | Core 1, capture task at full rate | 19 to 23 % | 77 % on average, but no delay above [6 ms](#3-latency) | measured 2026-12-11 and 2026-12-16 |

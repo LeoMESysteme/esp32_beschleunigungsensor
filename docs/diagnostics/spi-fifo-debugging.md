@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Data path: why INT1 is off](../firmware/datenpfad-und-verarbeitung.md#why-int1-is-off) · [INT1 hypothesis](usb-rohdaten-int1-hypothese.md) · [Wiring](../hardware/verdrahtung.md) · [Troubleshooting](../glossar-fehlersuche.md#troubleshooting)
 
-Between 2026-12-04 and 2026-12-09 every full-rate recording stopped after a fraction of a second with a FIFO tag error. This page explains the fault, its trigger, the proof and the fix, and keeps the complete log of 173 bench runs below.
+From the afternoon of 2026-12-04 to 2026-12-09, full-rate recordings stopped with a FIFO tag error, mostly within a second. This page explains the fault, its trigger, the proof and the fix, and keeps the complete log of 173 bench runs below.
 
 **Status: fixed on 2026-12-09.** The trigger is the INT1 output of the IIS3DWB. The firmware on `main` keeps it off and reads the FIFO on a timer. A one-hour recording passed without an error. Why the output disturbs the SPI transfer inside the sensor is still unknown.
 

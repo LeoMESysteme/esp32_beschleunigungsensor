@@ -33,7 +33,7 @@ flowchart LR
     end
     FIFO -->|"SPI burst by DMA<br/>64 entries, 5 MHz"| CAP
     subgraph CORE1["Core 1"]
-        CAP["capture task<br/>wakes every 4 ms"] --> PROC["processing::feed()<br/>resampler, statistics, Welch"]
+        CAP["capture task<br/>waits 4 ms, then reads"] --> PROC["processing::feed()<br/>resampler, statistics, Welch"]
         PROC --> MON["monitor<br/>band, triggers"]
         USB["TinyUSB task<br/>USB device stack"]
     end
