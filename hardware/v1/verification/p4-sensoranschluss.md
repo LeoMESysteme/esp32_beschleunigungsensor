@@ -20,6 +20,19 @@ Der [Prüfbericht](README.md) beschreibt den Prüfstand der Trägerplatine. Die 
 > [!WARNING]
 > **Den Akku nie in P1 stecken.** P1 (Drehzahl) und P2 (Akku) haben den gleichen fünfpoligen Stecker. In P1 ist der Akku verpolt, und die Sicherung F1 und die Verpolschutzdiode D1 sind umgangen. Beide Kabel an beiden Enden mit „P2 AKKU“ und „P1 DREHZAHL“ beschriften, den Akku zuletzt anschließen und nur einen Akku mit eigener Sicherung oder Schutzschaltung verwenden.
 
+## Externer Sensorkopf (Vorschlag vom 2026-12-22, noch nicht entschieden)
+
+Wunsch: Die Sensorplatine sitzt vergossen in einem Metallsechskant mit Magnet am Boden, das Kabel geht schmal zur Seite hinaus. Das Muster ist der Magnetfuß [PCB Piezotronics 080A27](https://www.pcb.com/products?m=080A27) (Nummer abgelesen): Sechskant 19 mm, 6,86 mm hoch, Gewinde 10-32, 54 N laut Hersteller. Die Zapfenlänge ist noch zu messen.
+
+![Schnitt durch zwei Sensorköpfe auf dem Magnetfuß](sensorkopf.svg)
+
+- **Den Magnetfuß nicht ausfräsen.** Platine und Sensor brauchen mit Verguss mindestens etwa 2,4 mm, das geplante M8-Kabel ist mit Ø 5,6 mm fast so dick wie der ganze Fuß. Der Magnet liegt dicht darunter, seine Tiefe ist unbekannt. Er kann beim Fräsen brechen oder durch Wärme schwächer werden.
+- **Eigener Kopf auf dem Magnetfuß:** Aluminium oder Edelstahl, Schlüsselweite 22, Tasche Ø 16, unten Innengewinde 10-32. Höhe 13 mm mit dem Kabel Ø 5,6 oder 10,5 mm mit einem Kabel Ø 3. Ein passendes sechsadriges, geschirmtes Kabel Ø 3 ist noch nicht gefunden.
+- **Kabelausgang:** seitlich in einem nach oben offenen Schlitz. Die Platine wird außerhalb verlötet und mit dem Kabel von oben eingelegt. Der Mantel ragt etwa 2 mm in den Verguss und bekommt innen einen Kabelbinder oder eine Crimphülse als Zugentlastung. Außen das Kabel nach 5 bis 10 cm an der Maschine befestigen.
+- **Klebung:** Platine unten unbestückt, flach mit dünnem, hartem Epoxid auf den Boden kleben. Kein weicher Füllstoff unter der Platine.
+- **Grenze des Magneten:** Allgemeine Tabellen nennen etwa 2 kHz, die Lagerdiagnose nutzt 2 bis 4 kHz. Magnet, Verschraubung und Klebung sind deshalb auf dem Shaker zu vergleichen.
+- **Einbauort:** nur auf dem stehenden Lagergehäuse, nie auf der drehenden Achse. Der Magnet braucht eine ebene, blanke Stahlfläche.
+
 ## Mechanik mit quer gedrehtem P4
 
 Die Lochreihe (Ø 0,80 mm, Raster 2,00 mm) sitzt quer zur M8-Achse, die Litzen fächern dazwischen auf. Die Nummern von M8 und P4 bleiben gleich. Die Litzen werden auf 24 mm Isolierung gekürzt und über dem offenen Gehäuse gelötet: Buchse in die Wand schrauben, Platine hochkant an den Rand stellen, von unten löten, alle sechs Kontakte durchmessen, Litzen mit einem Klebertropfen entlasten, Platine mit dem USB-Ende voran einsetzen. Die [Reihenfolge und die Maße](../fit.md#cable-entries) sind berechnet und noch nicht ausprobiert.

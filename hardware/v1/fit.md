@@ -8,7 +8,7 @@ The carrier, its cables and the antenna clear the enclosure in the nominal model
 
 ## Datum and outline
 
-Dimensions are in millimetres. In top view, x increases towards USB and y towards the antenna recess. The origin is the upper left of the **original 54.50 × 29.50 study frame**. The new straight left PCB edge lies at **x = 7.00**. Subtract 7.00 from study x coordinates to measure from this board edge. Height z starts at the boss seat, with the carrier top at z = 1.60.
+Dimensions are in millimetres. In top view, x increases towards USB and y away from the cable wall. The origin is the upper left of the **original 54.50 × 29.50 study frame**. The new straight left PCB edge lies at **x = 7.00**. Subtract 7.00 from study x coordinates to measure from this board edge. Height z starts at the boss seat, with the carrier top at z = 1.60.
 
 - The four-layer PCB spans **47.50 × 29.50**. The left tab has been removed for the M8. The lower edge steps inward by 0.60 between x = 8.00 and 46.40. The free USB corners have R1.50 fillets.
 - H1 and H2 are at (9.75, 4.75) and (9.75, 24.75). Check the M2.5 hardware, contact with the right bosses and retention under vibration.
@@ -60,7 +60,7 @@ The Seeed A-02 lies **flat on the case floor under the carrier**, cable side up.
 
 The film covers x 4.6 to 42.0 and y 4.4 to 21.9, with the cut corner at the boss below H1. Seen from above with the M8 on the left, the printed text is upside down. It clears the bosses by 0.20. The raised floor marking (0.15) lies under it. The coax passes a **4.6 × 2.6 slot** at (16.70, 21.95), marked ANT, and runs over U12 to the XIAO with a bend radius of at least 5.0. A U.FL plug for 1.13 mm cable is 3.0 wide and 1.93 high (Hirose U.FL catalogue, page 9, U.FL-LP-068HF) and passes lengthwise with 0.21 at the corners. Measure the plug of the antenna in hand. Plug it in before P1: the U.FL plug is 1.34 from the P1 housing.
 
-**Radio is the open risk.** The film lies 3.5 below the carrier and its ground planes, and Seeed asks to keep it away from large ground planes. Expect detuning and less range. Before ordering boards, compare the signal strength of the floor and of a free antenna in the closed case on a steel plate, with a copper-clad board as the ground plane. The edge recess at y = 28.90 is kept, so an untrimmed antenna can still go on the long wall as a fallback.
+**Radio is the open risk.** The film lies 3.5 below the carrier and its ground planes, and Seeed asks to keep it away from large ground planes. Expect detuning and less range. Before ordering boards, compare the signal strength of the floor and of a free antenna in the closed case on a steel plate, with a copper-clad board as the ground plane. The former edge recess at y = 28.90 for an upright antenna on the long wall is gone (user, 2026-12-22): the board edge is straight at y = 29.50. If the floor position fails the radio test, the antenna needs another place, for example outside the case.
 
 ## Board area beside the M8
 
