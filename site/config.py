@@ -28,7 +28,7 @@ NAV = [
         ("hardware/v1/verification/wiring.md", "Net and wiring check"),
         ("hardware/v1/verification/signal-integrity.md", "Signal integrity"),
         ("hardware/v1/verification/spice.md", "SPICE simulation"),
-        ("hardware/v1/verification/p4-sensoranschluss.md", "Sensor port P4 (German)"),
+        ("hardware/v1/verification/p4-sensoranschluss.md", "Sensor port P4"),
         ("hardware/v1/verification/layout-study-esp32s3/layout-study.md", "Layout study"),
         ("hardware/v1/verification/outline-study/outline-study.md", "Outline study"),
         ("docs/referenz/quellen.md", "Manufacturer references"),
@@ -234,7 +234,7 @@ TITLES = {
     "docs/research/fault-detection-visualization-brief.md": "Visualisation brief",
 }
 
-GERMAN = ("hardware/v1/verification/p4-sensoranschluss.md",)
+GERMAN = ()
 
 # Interactive pages that belong to a docs page. They appear beside its table of contents.
 BOARD, ENERGY, BEARING = ("board.html", "Board overview"), ("energy.html", "Energy calculator"), ("bearing.html", "Bearing diagnosis")

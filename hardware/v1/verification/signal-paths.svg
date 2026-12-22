@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="850" viewBox="0 0 1180 850" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title>Signal paths of carrier Rev A</title>
+<desc>Every signal between the XIAO, the parts on the board and the connectors P1, P4 and P5, with GPIO number, contact and series resistors. The sensor at P4 and the SD NAND share SCK, MOSI and MISO and have separate chip selects on GPIO4 and GPIO41. The DMS build uses contacts 1 and 2 of P4 for the bridge signal. All connections are taken from the board file.</desc>
+<rect width="1180" height="850" fill="#ffffff"/>
+<text x="30" y="34" font-size="18" fill="#191919" text-anchor="start" font-weight="600">Signal paths of carrier Rev A</text>
+<text x="30" y="55" font-size="13" fill="#666666" text-anchor="start">Traced through the pads of the board file. Green: speed. Blue: sensor and SD NAND on SPI. Violet: DMS build only. Grey: service and control</text>
+<rect x="70" y="84" width="140" height="736" rx="4" fill="#f3f4f6" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="86" y="108" font-size="15" fill="#191919" text-anchor="start" font-weight="600">U1 XIAO</text>
+<rect x="960" y="96" width="190" height="104" rx="4" fill="#f3f4f6" stroke="#00b894" stroke-width="1.5"/>
+<text x="1055" y="117" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">P1 speed</text>
+<text x="198" y="145" font-size="13" fill="#191919" text-anchor="end">GPIO1</text>
+<circle cx="210" cy="140" r="4" fill="#00b894"/>
+<path d="M210 140H960" fill="none" stroke="#00b894" stroke-width="2.5"/>
+<path d="M392 125L360 140L392 155Z" fill="#ffffff" stroke="#00b894" stroke-width="2"/>
+<text x="376" y="121" font-size="12" fill="#191919" text-anchor="middle">U5 Schmitt trigger</text>
+<text x="500" y="132" font-size="12" fill="#666666" text-anchor="middle">R18 33 kΩ, D6, C10 to GND</text>
+<circle cx="500" cy="140" r="3.5" fill="#00b894"/>
+<rect x="665" y="134" width="30" height="12" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<text x="680" y="129" font-size="12" fill="#191919" text-anchor="middle">R16 22 kΩ</text>
+<circle cx="820" cy="140" r="3.5" fill="#00b894"/>
+<text x="820" y="132" font-size="12" fill="#666666" text-anchor="middle">D4 TVS to GND</text>
+<path d="M227.6 134L218 140L227.6 146Z" fill="#00b894" stroke="#00b894" stroke-width="1"/>
+<text x="972" y="145" font-size="13" fill="#191919" text-anchor="start">3 A</text>
+<text x="198" y="189" font-size="13" fill="#191919" text-anchor="end">GPIO2</text>
+<circle cx="210" cy="184" r="4" fill="#00b894"/>
+<path d="M210 184H960" fill="none" stroke="#00b894" stroke-width="2.5"/>
+<path d="M392 169L360 184L392 199Z" fill="#ffffff" stroke="#00b894" stroke-width="2"/>
+<text x="376" y="165" font-size="12" fill="#191919" text-anchor="middle">U6 Schmitt trigger</text>
+<text x="500" y="176" font-size="12" fill="#666666" text-anchor="middle">R19 33 kΩ, D7, C11 to GND</text>
+<circle cx="500" cy="184" r="3.5" fill="#00b894"/>
+<rect x="665" y="178" width="30" height="12" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<text x="680" y="173" font-size="12" fill="#191919" text-anchor="middle">R17 22 kΩ</text>
+<circle cx="820" cy="184" r="3.5" fill="#00b894"/>
+<text x="820" y="176" font-size="12" fill="#666666" text-anchor="middle">D5 TVS to GND</text>
+<path d="M227.6 178L218 184L227.6 190Z" fill="#00b894" stroke="#00b894" stroke-width="1"/>
+<text x="972" y="189" font-size="13" fill="#191919" text-anchor="start">4 B</text>
+<text x="198" y="241" font-size="13" fill="#191919" text-anchor="end">GPIO3</text>
+<circle cx="210" cy="236" r="4" fill="#8a8a8a"/>
+<path d="M210 236H520" fill="none" stroke="#8a8a8a" stroke-width="2"/>
+<path d="M227.6 230L218 236L227.6 242Z" fill="#8a8a8a" stroke="#8a8a8a" stroke-width="1"/>
+<text x="532" y="241" font-size="13" fill="#191919" text-anchor="start">Battery voltage, halved by R3 and R4 (1 MΩ each)</text>
+<rect x="960" y="262" width="190" height="300" rx="4" fill="#f3f4f6" stroke="#257de0" stroke-width="1.5"/>
+<text x="1055" y="284" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">P4 sensor on M8</text>
+<text x="1055" y="302" font-size="12" fill="#666666" text-anchor="middle">SPI build / DMS build</text>
+<rect x="560" y="582" width="200" height="88" rx="4" fill="#f3f4f6" stroke="#257de0" stroke-width="1.5"/>
+<text x="660" y="606" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">U7 SD NAND</text>
+<text x="660" y="625" font-size="12" fill="#666666" text-anchor="middle">CSNP4GCR01-DPW</text>
+<text x="660" y="643" font-size="12" fill="#666666" text-anchor="middle">own supply through U9</text>
+<text x="198" y="331" font-size="13" fill="#191919" text-anchor="end">GPIO7</text>
+<circle cx="210" cy="326" r="4" fill="#257de0"/>
+<path d="M210 326H960" fill="none" stroke="#257de0" stroke-width="2.5"/>
+<text x="232" y="318" font-size="12.5" fill="#666666" text-anchor="start">SCK</text>
+<rect x="835" y="320" width="30" height="12" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<text x="850" y="315" font-size="12" fill="#191919" text-anchor="middle">R29 82 Ω</text>
+<circle cx="380" cy="326" r="4" fill="#257de0"/>
+<path d="M380 326V598H560" fill="none" stroke="#257de0" stroke-width="2"/>
+<rect x="374" y="515" width="12" height="30" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/>
+<text x="391" y="535" font-size="12" fill="#191919" text-anchor="start">R23 33 Ω</text>
+<text x="972" y="331" font-size="13" fill="#191919" text-anchor="start">3 SCK / open</text>
+<path d="M950.4 320L960 326L950.4 332Z" fill="#257de0" stroke="#257de0" stroke-width="1"/>
+<text x="198" y="379" font-size="13" fill="#191919" text-anchor="end">GPIO9</text>
+<circle cx="210" cy="374" r="4" fill="#257de0"/>
+<path d="M210 374H960" fill="none" stroke="#257de0" stroke-width="2.5"/>
+<text x="232" y="366" font-size="12.5" fill="#666666" text-anchor="start">MOSI</text>
+<rect x="835" y="368" width="30" height="12" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<text x="850" y="363" font-size="12" fill="#191919" text-anchor="middle">R30 82 Ω</text>
+<circle cx="455" cy="374" r="4" fill="#257de0"/>
+<path d="M455 374V624H560" fill="none" stroke="#257de0" stroke-width="2"/>
+<rect x="449" y="515" width="12" height="30" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/>
+<text x="466" y="535" font-size="12" fill="#191919" text-anchor="start">R24 33 Ω</text>
+<text x="972" y="379" font-size="13" fill="#191919" text-anchor="start">1 MOSI / +Ud</text>
+<path d="M950.4 368L960 374L950.4 380Z" fill="#257de0" stroke="#257de0" stroke-width="1"/>
+<text x="198" y="427" font-size="13" fill="#191919" text-anchor="end">GPIO8</text>
+<circle cx="210" cy="422" r="4" fill="#257de0"/>
+<path d="M210 422H960" fill="none" stroke="#257de0" stroke-width="2.5"/>
+<text x="232" y="414" font-size="12.5" fill="#666666" text-anchor="start">MISO</text>
+<rect x="835" y="416" width="30" height="12" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<text x="850" y="411" font-size="12" fill="#191919" text-anchor="middle">R14 0 Ω</text>
+<circle cx="530" cy="422" r="4" fill="#257de0"/>
+<path d="M530 422V650H560" fill="none" stroke="#257de0" stroke-width="2"/>
+<rect x="524" y="515" width="12" height="30" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/>
+<text x="541" y="535" font-size="12" fill="#191919" text-anchor="start">R25 33 Ω</text>
+<text x="972" y="427" font-size="13" fill="#191919" text-anchor="start">5 MISO / open</text>
+<path d="M227.6 416L218 422L227.6 428Z" fill="#257de0" stroke="#257de0" stroke-width="1"/>
+<text x="198" y="475" font-size="13" fill="#191919" text-anchor="end">GPIO4</text>
+<circle cx="210" cy="470" r="4" fill="#257de0"/>
+<path d="M210 470H960" fill="none" stroke="#257de0" stroke-width="2.5"/>
+<text x="232" y="462" font-size="12.5" fill="#666666" text-anchor="start">HEAD_CS</text>
+<rect x="835" y="464" width="30" height="12" fill="#ffffff" stroke="#191919" stroke-width="1.8"/>
+<text x="850" y="459" font-size="12" fill="#191919" text-anchor="middle">R15 82 Ω</text>
+<path d="M950.4 464L960 470L950.4 476Z" fill="#257de0" stroke="#257de0" stroke-width="1"/>
+<text x="972" y="475" font-size="13" fill="#191919" text-anchor="start">2 CS / −Ud</text>
+<text x="972" y="512" font-size="13" fill="#191919" text-anchor="start">4 GND / −Us</text>
+<text x="972" y="542" font-size="13" fill="#191919" text-anchor="start">6 3.3 V / +Us</text>
+<text x="198" y="665" font-size="13" fill="#191919" text-anchor="end">GPIO41</text>
+<circle cx="210" cy="660" r="4" fill="#257de0"/>
+<path d="M210 660H560" fill="none" stroke="#257de0" stroke-width="2.5"/>
+<path d="M550.4 654L560 660L550.4 666Z" fill="#257de0" stroke="#257de0" stroke-width="1"/>
+<text x="232" y="652" font-size="12.5" fill="#666666" text-anchor="start">SD_CS</text>
+<rect x="790" y="582" width="150" height="88" rx="4" fill="#f3f4f6" stroke="#6a4ce2" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="865" y="606" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">U12 ADS1234</text>
+<text x="865" y="625" font-size="12" fill="#666666" text-anchor="middle">channel 1, gain 128</text>
+<text x="865" y="643" font-size="12" fill="#666666" text-anchor="middle">DMS build only</text>
+<path d="M940 620H1050V564" fill="none" stroke="#6a4ce2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="958" y="640" font-size="12" fill="#666666" text-anchor="start">P4 contacts 1 and 2 through</text>
+<text x="958" y="656" font-size="12" fill="#666666" text-anchor="start">R41, R42 (100 Ω)</text>
+<text x="198" y="709" font-size="13" fill="#191919" text-anchor="end">GPIO39</text>
+<circle cx="210" cy="704" r="4" fill="#6a4ce2"/>
+<text x="198" y="735" font-size="13" fill="#191919" text-anchor="end">GPIO40</text>
+<circle cx="210" cy="730" r="4" fill="#6a4ce2"/>
+<path d="M210 704H850V670M210 730H880V670" fill="none" stroke="#6a4ce2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="232" y="697" font-size="12.5" fill="#666666" text-anchor="start">ADC_SCLK, ADC_DOUT</text>
+<text x="198" y="771" font-size="13" fill="#191919" text-anchor="end">GPIO5</text>
+<circle cx="210" cy="766" r="4" fill="#8a8a8a"/>
+<text x="198" y="793" font-size="13" fill="#191919" text-anchor="end">GPIO6</text>
+<circle cx="210" cy="788" r="4" fill="#8a8a8a"/>
+<path d="M210 766H330M210 788H330" fill="none" stroke="#8a8a8a" stroke-width="2"/>
+<text x="342" y="782" font-size="13" fill="#191919" text-anchor="start">I²C to the I/O expander U2 (R6, R7 4.7 kΩ pull-ups)</text>
+<text x="740" y="782" font-size="13" fill="#191919" text-anchor="start">GPIO43 TX, GPIO44 RX: service UART at P5, 3.3 V</text>
+</svg>
