@@ -2,7 +2,7 @@
 <title id="title">Windows with a wrong component per bearing geometry</title>
 <desc id="desc">Horizontal bars per geometry: share of windows with a wrong component with the first rules and with the package R rules, final run, simulated. Package R stays at about 10 percent or less; the highest are 12 balls at 15 degrees (71 of 702) and 6309-like (49 of 702).</desc>
 <rect width="760" height="468" fill="#ffffff"/>
-<text x="20" y="24" font-size="14" fill="#191919" font-weight="600">Wrong component named, per bearing geometry (simulation, package R pending merge)</text>
+<text x="20" y="24" font-size="14" fill="#191919" font-weight="600">Wrong component named, per bearing geometry (simulation)</text>
 <text x="20" y="44" font-size="12" fill="#666666">Final run, seeds 5000 to 5019, slip drawn within ±2.5 %. Case groups per geometry differ, so the window counts differ.</text>
 <line x1="250" y1="84" x2="250" y2="398" stroke="#e7e7e7" stroke-width="1"/>
 <text x="250" y="414" font-size="12" fill="#666666" text-anchor="middle">0 %</text>
