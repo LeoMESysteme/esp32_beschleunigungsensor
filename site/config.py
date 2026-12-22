@@ -65,6 +65,7 @@ NAV = [
         ("docs/research/bearing-detection-improvements.md", "Accuracy improvements"),
         ("docs/diagnostics/shaker-replay.md", "Shaker replay"),
         ("docs/diagnostics/shaker-results.md", "Shaker results"),
+        ("docs/diagnostics/artificial-damage.md", "Artificial damage"),
         ("docs/diagnosis-demo.md", "About the 3D demo"),
     ]),
     ("Battery operation", [

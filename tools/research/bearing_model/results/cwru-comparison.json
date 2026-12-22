@@ -1,0 +1,33 @@
+{
+ "calibration": {
+  "frequency_hz": 3456.4,
+  "damping": 0.005,
+  "gain": 1.5523357445149395,
+  "simple_amplitude_g": 4.6522669126422125
+ },
+ "model": {
+  "criteria_met": {
+   "235": 1.0,
+   "145": 1.0,
+   "106": 2.0,
+   "210": 2.0,
+   "223": 1.0,
+   "3007": 0.0
+  },
+  "files_with_3_of_4": 0,
+  "mean_abs_level_error_db": 15.52
+ },
+ "simple": {
+  "criteria_met": {
+   "235": 2.0,
+   "145": 1.0,
+   "106": 2.0,
+   "210": 2.0,
+   "223": 1.0,
+   "3007": 0.0
+  },
+  "files_with_3_of_4": 0,
+  "mean_abs_level_error_db": 5.56
+ },
+ "model_kept": false
+}
