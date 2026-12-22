@@ -28,12 +28,13 @@ $root = Split-Path $PSScriptRoot -Parent
 
 # Test file and the firmware sources it links.
 $tests = [ordered]@{
+    'bearing_test.cpp'        = @('bearing.cpp', 'bearing_rules.cpp')
     'cycle_test.cpp'          = @('welch.cpp', 'cycle.cpp', 'cycle_record.cpp')
     'echo_test.cpp'           = @()
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
     'wifi_arguments_test.cpp' = @()
 }
-$arguments = @{}
+$arguments = @{ 'bearing_test.cpp' = @(Join-Path $root 'tests\fixtures\bearing') }
 
 # Golden replays: clip, replay options, expected cycle results.
 $goldens = @(
@@ -92,6 +93,13 @@ try {
             Write-Host "FAILED  $test" -ForegroundColor Red
             $failed += $test
         }
+    }
+
+    # Host tool for bearing_core_compare.py. Built here so that it keeps compiling.
+    & $clang @flags @('tools\bearing_replay.cpp', 'main\bearing.cpp', 'main\bearing_rules.cpp' | ForEach-Object { Join-Path $root $_ }) -o (Join-Path $out 'bearing_replay.exe')
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host 'FAILED  bearing_replay.cpp (build)' -ForegroundColor Red
+        $failed += 'bearing_replay.cpp'
     }
 
     $replay = Join-Path $out 'xyz_replay.exe'
