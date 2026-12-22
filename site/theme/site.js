@@ -16,6 +16,9 @@
   // A page that comes back from the history takes the theme chosen in the meantime.
   addEventListener("pageshow", (e) => { try { if (e.persisted && localStorage.theme) root.dataset.theme = localStorage.theme; } catch (x) { /* private window */ } });
 
+  // Groups that are open from the start do not unfold.
+  addEventListener("load", () => setTimeout(() => root.classList.add("ready"), 300));
+
   const closeOutside = (d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   $("menu").onclick = () => $("drawer").showModal();
   closeOutside($("drawer"));

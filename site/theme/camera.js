@@ -2,7 +2,8 @@
 /* Zoom and pan for the board views and the copper layers.
 
    const cam = Camera(stage, scene, { max: 12, moved(cam, settled) {} })
-   stage   clips and takes the input, scene   is moved with a CSS transform and gets --z for things that keep their size.
+   stage   clips and takes the input, scene   is moved with a CSS transform and gets --z for things that keep their size
+           (set when a movement ends).
    cam.x, cam.y, cam.z            place now; x and y in stage pixels, z = 1 shows the whole scene
    cam.to(x, y, z, ms)            fly there, cam.show(l, t, w, h, fill) fits a box given in 0..1 of the scene, cam.home()
    cam.by(factor, clientX, clientY)
@@ -13,12 +14,16 @@
 window.Camera = (stage, scene, { max = 8, moved = () => {}, home = () => [.5, .5, 1] } = {}) => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), fingers = new Map();
   const cam = { x: 0, y: 0, z: 1, goal: { x: 0, y: 0, z: 1 } };
-  let frame = 0, last = 0, flight = null, W = 1, H = 1;
+  let size = 1, frame = 0, last = 0, flight = null, W = 1, H = 1;
 
   const limit = (x, y, z) => ({ z, x: Math.min(0, Math.max(W - W * z, x)), y: Math.min(0, Math.max(H - H * z, y)) });
   function paint(settled) {
     scene.style.transform = cam.z === 1 ? "" : `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`;
-    scene.style.setProperty("--z", cam.z);
+    // Things that keep their size get the new zoom at rest; on the way out they need it from the start, as they come back then.
+    if (settled || (cam.goal.z <= cam.homeZ() * 1.001 && size !== cam.goal.z)) {
+      const now = settled ? cam.z : cam.goal.z;
+      if (size !== now) scene.style.setProperty("--z", size = now);
+    }
     // While it moves the picture is a texture; at rest the browser draws it again at full sharpness.
     scene.style.willChange = settled ? "" : "transform";
     stage.classList.toggle("near", cam.goal.z > cam.homeZ() * 1.001);

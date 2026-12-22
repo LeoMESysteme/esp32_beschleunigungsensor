@@ -8,7 +8,6 @@
    show.sharpen(name, cam)        lays the full picture over it when the camera needs more pixels than the picture has */
 window.BoardStage = (scene, root = "") => {
   const layers = new Map(), NS = "http://www.w3.org/2000/svg", W = 16000, H = 10000;
-  let count = 0;
   /* Falloff of the sharp area as with a lens: a light blur starts right beside the part, the strong one and the shade grow
      further out. Rings of growing strokes, [distance from the part in mm, what the ring takes away], from outside to inside. */
   const falloff = (inner, outer, count) => {
@@ -19,8 +18,7 @@ window.BoardStage = (scene, root = "") => {
       return [outer - (outer - inner) * i / (count - 1), share.toFixed(3)];
     });
   };
-  const NEAR = falloff(.04, .7, 12), FAR = falloff(.25, 2.4, 34);
-  const FRAME = `M0 0H${W}V${H}H0z`;
+  const NEAR = falloff(.04, .7, 12), FAR = falloff(.25, 2.4, 26);
   const set = (file, kind) => `${root}renders/${file}-900.${kind} 900w, ${root}renders/${file}-1800.${kind} 1800w`;
   const sizes = "(min-width: 1100px) 70vw, 100vw";
 
@@ -39,10 +37,12 @@ window.BoardStage = (scene, root = "") => {
     svg.setAttribute("aria-hidden", "true");
     const size = ([, l, t, r, b]) => (r - l) * (b - t);
     // Small parts last, so that they win over the large ones beneath.
-    svg.innerHTML = "<g class='lights'></g>" + Object.entries(view.shapes).sort((a, b) => size(b[1]) - size(a[1]))
+    svg.innerHTML = Object.entries(view.shapes).sort((a, b) => size(b[1]) - size(a[1]))
       .map(([ref, [d]]) => `<path class="hit" data-ref="${ref}" d="${d}"/>`).join("");
-    layer.append(svg);
-    for (const kind of ["mild", "soft"]) new Image().src = `${root}renders/${view.file}-${kind}.webp`;
+    const lights = document.createElement("div");
+    lights.className = "lights";
+    layer.append(lights, svg);
+    addEventListener("load", () => setTimeout(() => blurred(view.file).catch(() => {}), 200), { once: true });
   }
   function make(name) {
     const view = BOARD.views[name], still = !view && BOARD.scenes[+name.slice(5)], layer = document.createElement("div");
@@ -59,32 +59,61 @@ window.BoardStage = (scene, root = "") => {
     outlines(layer, BOARD.views[name]); layers.set(name, layer); return layer; };
   show.layer = (name) => { if (!layers.has(name)) layers.set(name, make(name)); return layers.get(name); };
 
+  /* A light is one finished picture: blurred copies of the render with a hole around the parts. It is drawn once, so zooming
+     and fading only move and mix textures. */
+  const CW = 1400, CH = 875, spare = document.createElement("canvas"), pictures = new Map(), last = new Map();
+  spare.width = CW; spare.height = CH;
+  const blurred = (file) => {
+    if (!pictures.has(file)) pictures.set(file, Promise.all(["mild", "soft"].map(async (k) => { const i = new Image(); i.src = `${root}renders/${file}-${k}.webp`; await i.decode(); return i; })));
+    return pictures.get(file);
+  };
+  function draw(canvas, view, refs, kind, [mild, soft], ground, dim) {
+    const shape = new Path2D(refs.map((r) => view.shapes[r][0] + (view.pads[r] || "")).join("")), mm = 2 * Math.abs(view.mm);
+    const sheet = (target, image, falls, shade) => {
+      const c = target.getContext("2d");
+      c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = ground; c.fillRect(0, 0, CW, CH);
+      c.drawImage(image, 0, 0, CW, CH);
+      if (shade) { c.globalAlpha = kind === "hover" ? .6 : 1; c.fillStyle = dim; c.fillRect(0, 0, CW, CH); }
+      c.setTransform(CW / W, 0, 0, CH / H, 0, 0);
+      c.globalCompositeOperation = "destination-out"; c.lineJoin = "round"; c.fillStyle = c.strokeStyle = "#000";
+      for (const [wide, share] of falls) { c.globalAlpha = share; c.lineWidth = wide * mm; c.stroke(shape); }
+      c.globalAlpha = 1; c.fill(shape);
+    };
+    sheet(canvas, mild, NEAR, false);
+    sheet(spare, soft, FAR, true);
+    const c = canvas.getContext("2d");
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over";
+    c.drawImage(spare, 0, 0);
+  }
   /* A new light fades in over the old one, which fades out. */
-  show.glow = (name, refs, kind) => {
+  show.glow = async (name, refs, kind) => {
     const layer = layers.get(name), view = BOARD.views[name];
     if (!layer || !view) return;
-    const box = layer.querySelector(".lights"), found = refs.filter((r) => view.shapes[r]), key = kind + found.join(" ");
+    const box = layer.querySelector(".lights"), found = refs.filter((r) => view.shapes[r]), key = found.join(" ");
+    last.set(kind, [name, refs]);
     const old = [...box.children].filter((g) => g.dataset.kind === kind && !g.dataset.off);
     if (old.some((g) => g.dataset.key === key)) return;
-    for (const g of old) {
-      g.dataset.off = 1; g.classList.remove("on");
-      setTimeout(() => g.remove(), 520);
-    }
+    for (const g of old) { g.dataset.off = 1; g.classList.remove("on"); setTimeout(() => g.remove(), 520); }
     if (!found.length) return;
-    // The soft picture has a hole around the parts and their pads: a little more than the part, with a gradual edge.
-    const d = found.map((r) => view.shapes[r][0] + (view.pads[r] || "")).join(""), g = document.createElementNS(NS, "g"), id = `hole${++count}`;
-    g.dataset.kind = kind; g.dataset.key = key;
-    g.setAttribute("class", "light " + kind);
-    const part = (name, falls, file, more = "") => `<mask id="${id}${name}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${FRAME}" fill="#fff"/><g stroke="#000" stroke-linejoin="round">${
-      falls.map(([wide, share]) => `<path d="${d}" stroke-width="${Math.round(2 * wide * Math.abs(view.mm))}" stroke-opacity="${share}"/>`).join("")}<path d="${d}" fill="#000"/></g></mask>
-      <g mask="url(#${id}${name})"><path class="ground" d="${FRAME}"/><image href="${root}renders/${view.file}-${file}.webp" width="${W}" height="${H}" preserveAspectRatio="none"/>${more}</g>`;
-    g.innerHTML = part("a", NEAR, "mild") + part("b", FAR, "soft", `<path class="dim" d="${FRAME}"/>`);
+    const g = document.createElement("canvas");
+    g.width = CW; g.height = CH; g.dataset.kind = kind; g.dataset.key = key; g.className = "light " + kind;
     box.append(g);
-    // Not before the sharp picture and the soft one are there: the hole must never show an empty place.
-    const on = () => { if (!g.dataset.off) { g.getBoundingClientRect(); g.classList.add("on"); } };
-    const later = ["mild", "soft"].map((k) => Object.assign(new Image(), { src: `${root}renders/${view.file}-${k}.webp` }));
-    Promise.all([layer.querySelector("picture img"), ...later].map((i) => i.decode())).then(on, on);
+    // Not before the sharp picture is there: the hole must never show an empty place.
+    try {
+      const [images] = await Promise.all([blurred(view.file), layer.querySelector("picture img").decode()]);
+      if (g.dataset.off) return;
+      const look = getComputedStyle(box);
+      draw(g, view, found, kind, images, look.backgroundColor, look.color);
+      g.getBoundingClientRect();
+      g.classList.add("on");
+    } catch (e) { g.remove(); }
   };
+  const repaint = () => { for (const g of scene.querySelectorAll(".light")) { g.dataset.off = 1; g.remove(); } for (const [kind, [name, refs]] of last) show.glow(name, refs, kind); };
+  new MutationObserver(repaint).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
+
   /* Box around parts in 0..1 of the scene: left, top, width, height. */
   show.box = (name, refs) => {
     const b = refs.map((r) => BOARD.views[name].shapes[r]).filter(Boolean);

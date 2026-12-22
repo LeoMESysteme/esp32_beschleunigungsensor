@@ -11,7 +11,7 @@
   const show = BoardStage(scene);
   show.adopt("case", $("first"));
   // view: name of the layer. chosen: connection or part. net: every part on it.
-  let view = "case", build = "spi", chosen = null, net = "", over = null, drawn = "";
+  let view = "case", build = "spi", chosen = null, net = "", over = null, drawn = "", tagWidth = 0;
 
   const cam = Camera(stage, scene, { max: 9, home: () => view === "case" && phone.matches ? [.494, .47, 1.5] : [.5, .5, 1], moved: (c, settled) => { place(); if (settled) show.sharpen(view, c); } });
   const title = (id) => id === "USB" ? "USB-C" : id;
@@ -89,6 +89,7 @@
       const about = items.has(id) ? items.get(id).name : parts[id] ? parts[id].value : "";
       tag.innerHTML = `<b>${esc(title(id))}</b> ${esc(id === "USB" ? "Bench supply and data" : about)}`;
       tag.dataset.ref = id;
+      tagWidth = tag.offsetWidth;
     }
     tag.classList.toggle("on", !!id && !(view === "case" && items.has(id) && !stage.classList.contains("near")));
     place();
@@ -97,7 +98,7 @@
     if (!tag.classList.contains("on") || !tag.dataset.ref) return;
     const names = shapesOf(tag.dataset.ref), b = show.box(view, names.filter((n) => !/cable|socket/.test(n)).concat()) || show.box(view, names);
     if (!b) return tag.classList.remove("on");
-    const W = stage.clientWidth, H = stage.clientHeight, half = tag.offsetWidth / 2 + 8;
+    const W = stage.clientWidth, H = stage.clientHeight, half = tagWidth / 2 + 8;
     const x = cam.x + (b[0] + b[2] / 2) * W * cam.z, top = cam.y + b[1] * H * cam.z, low = cam.y + (b[1] + b[3]) * H * cam.z;
     const y = top > 42 ? top - 36 : Math.min(H - 36, low + 10);
     tag.style.transform = `translate(${Math.max(half, Math.min(W - half, x)).toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`;

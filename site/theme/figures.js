@@ -331,25 +331,36 @@
     s.onerror = no;
     document.head.append(s);
   });
+  function live(span) {
+    return load(span).then((figure) => {
+      const label = span.querySelector("img").alt;
+      const picture = () => [...span.querySelectorAll("img")].find((i) => getComputedStyle(i).display !== "none");
+      const host = build(figure, label, () => {
+        if (!window.enlarge) return picture().click();
+        const big = build(figure, label), [, , w, h] = figure.v;
+        big.style.cssText = `position:relative;height:auto;aspect-ratio:${w}/${h};width:min(100%,1700px,(100dvh - 100px)*${(w / h).toFixed(4)});cursor:inherit`;
+        window.enlarge(big, label, host);
+        big.legend();
+      });
+      span.append(host);
+      host.legend();
+      requestAnimationFrame(() => span.classList.add("is-live"));
+    }, () => { /* the picture stays */ });
+  }
+  // Figures in sight come alive one by one while the page rests, so that scrolling stays smooth.
+  const near = new Set(), idle = window.requestIdleCallback || ((f) => setTimeout(f, 30));
+  let timer = 0, busy = false;
+  const next = () => {
+    const [span] = near;
+    if (!span) { busy = false; return; }
+    near.delete(span); watch.unobserve(span);
+    live(span).then(() => { busy = false; rest(); });
+  };
+  const rest = () => { clearTimeout(timer); timer = setTimeout(() => { if (!busy && near.size) { busy = true; idle(next); } }, 140); };
   const watch = new IntersectionObserver((entries) => {
-    for (const { isIntersecting, target: span } of entries) {
-      if (!isIntersecting) continue;
-      watch.unobserve(span);
-      load(span).then((figure) => {
-        const label = span.querySelector("img").alt;
-        const picture = () => [...span.querySelectorAll("img")].find((i) => getComputedStyle(i).display !== "none");
-        const host = build(figure, label, () => {
-          if (!window.enlarge) return picture().click();
-          const big = build(figure, label), [, , w, h] = figure.v;
-          big.style.cssText = `position:relative;height:auto;aspect-ratio:${w}/${h};width:min(100%,1700px,(100dvh - 100px)*${(w / h).toFixed(4)});cursor:inherit`;
-          window.enlarge(big, label, host);
-          big.legend();
-        });
-        span.append(host);
-        host.legend();
-        requestAnimationFrame(() => span.classList.add("is-live"));
-      }, () => { /* the picture stays */ });
-    }
-  }, { rootMargin: "300px 0px" });
+    for (const { isIntersecting, target } of entries) isIntersecting ? near.add(target) : near.delete(target);
+    rest();
+  }, { rootMargin: "100px 0px" });
+  addEventListener("scroll", rest, { passive: true });
   for (const span of document.querySelectorAll(".fig[data-live]")) watch.observe(span);
 })();
