@@ -2,13 +2,28 @@
 
 [Project overview](../../README.md) · [Quickstart](../quickstart.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Electrical checklist](verdrahtung.md) · [Manufacturer references](../referenz/quellen.md)
 
+This page shows how the three boards of the bench setup are connected: the sensor board, the adapter and the XIAO. Six signals are enough. On the website you can select a wire and read both ends, its level and how to check it.
+
 ## Complete assembly
 
-1. Place the three boards component-side up. In the overview, the MKIGIBV2 has its square DIL pin 1 **at the upper left** and the XIAO USB-C port faces **down**.
-2. Plug the original ribbon cable into **J1 on both ST boards**. Align the key and pin-1 markings at each connector.
-3. Run the solid jumpers to the labeled contacts. Split the XIAO `3V3` connection to feed both `JP1/1` (VDD) and `JP1/2` (VDDIO). Leave INT1, INT2 and VBUS open. The firmware reads the sensor FIFO every 4 ms and keeps the INT1 output off, so the INT1 jumper (`D1`) is not needed. An existing INT1 jumper does no harm. [Why INT1 is off](../firmware/datenpfad-und-verarbeitung.md#why-int1-is-off)
-
 ![Complete wiring view with STEVAL-MKI208V1 on the left, STEVAL-MKIGIBV2 in the middle and XIAO ESP32S3 on the right. The original J1 ribbon links the ST boards. Individual jumpers connect 3V3, GND, CS, SCK, MOSI and MISO. The dashed INT1 jumper is not used.](../assets/iis3dwb-xiao-wiring.svg)
+
+*Pins from the firmware and the ST schematic. The XIAO is drawn with USB-C down, the adapter with its square pin 1 at the upper left.*
+
+> [!WARNING] 3.3 V only
+> Unplug USB before you change a wire. Never connect `VBUS` (5 V) to the sensor.
+
+1. Place the three boards component-side up, turned as in the figure.
+2. Plug the original ribbon cable into **J1 on both ST boards**. Align the key and the pin-1 markings at each connector.
+
+   **Expected result:** the cable sits flat and the key fits without force.
+3. Connect the six signals as drawn. Split the XIAO `3V3` connection to feed both `JP1/1` (VDD) and `JP1/2` (VDDIO).
+
+   **Expected result:** seven contacts on the adapter are used: `JP1/1`, `JP1/2`, `JP2/13` and `JP2/19` to `JP2/22`.
+4. Leave INT1, INT2 and VBUS open. The firmware reads the sensor FIFO every 4 ms and keeps the INT1 output off, so the dashed INT1 jumper (`D1`) is not needed. An existing one does no harm. [Why INT1 is off](../firmware/datenpfad-und-verarbeitung.md#why-int1-is-off)
+5. Go through the [checklist](verdrahtung.md#checklist-before-the-first-spi-test) before you plug in USB.
+
+   **Expected result:** after flashing, `status` on the shell shows `Sensor   id 0x7B`. If not, see [Sensor and wiring](../glossar-fehlersuche.md#sensor-and-wiring).
 
 [Open the full-size wiring diagram](../assets/iis3dwb-xiao-wiring.svg)
 
@@ -32,3 +47,9 @@ python scripts/generate_wiring_diagrams.py --check
 ```
 
 Edit `CONNECTIONS` in [the generator](../../scripts/generate_wiring_diagrams.py) to change a wire's pad, adapter pin or color. If a wire changes sides on a board, adjust its route in `overview()` and check the rendered diagram. Keep the wiring tables and C++ pin constants aligned with the new connections. The `--check` option reports generated files that are out of date.
+
+## Related pages
+
+- [Wiring and electrical checks](verdrahtung.md): pin table, checklist, unused contacts
+- [XIAO pinout](xiao-esp32s3-pinout.md): all pads of the XIAO
+- [Carrier Rev A](../../hardware/v1/README.md): the board that will replace this wiring

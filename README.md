@@ -1,60 +1,80 @@
 # ESP32-S3 with IIS3DWB
 
-A vibration sensor node for machine and rail monitoring. A **Seeed XIAO ESP32S3** reads the **IIS3DWB** three-axis vibration sensor at 26.667 kHz, computes statistics and spectra on the device, learns the machine's normal behaviour and saves the learned limits in flash. It reports unusual events with raw data and streams measurements over USB or Wi-Fi to a PC or the CAN Edge gateway. The firmware runs on a bench setup with ST evaluation boards. A dedicated PCB, interval operation on battery and bearing diagnosis on the node are in design.
+A vibration sensor node for machine and rail monitoring. A **Seeed XIAO ESP32S3** reads the **IIS3DWB** three-axis vibration sensor at 26.667 kHz, computes statistics and spectra, learns the normal behaviour of the machine and reports unusual events with their raw data over USB or Wi-Fi. This works today on a bench setup with ST evaluation boards. A dedicated circuit board, battery operation and bearing diagnosis on the node are in design.
 
 ![Carrier Rev A in the open enclosure with an external M8 sensor connection](hardware/v1/renders/photo-enclosure-open.jpg)
 
-*V1 CAD draft of the sensor node in the GSV enclosure (Blender render, not yet manufactured). See [Hardware: V1 sensor node PCB](#hardware-v1-sensor-node-pcb).*
+*Computer rendering of the planned sensor node in its enclosure. The board has not been manufactured. See [Hardware](#hardware-v1-sensor-node-pcb).*
 
 ## Find your way
 
 | I want to … | Go to |
 | --- | --- |
-| Set up a PC, wire the bench boards and record data | [Get started](#get-started) |
-| Understand how the node detects faults, before and now | [How fault detection works](docs/fault-detection.md) · [Firmware and fault detection](#firmware-and-fault-detection) |
-| See how the node will name a damaged bearing part | [Bearing diagnosis](#bearing-diagnosis) |
-| Look at the dedicated sensor node PCB | [Hardware: V1 sensor node PCB](#hardware-v1-sensor-node-pcb) |
-| Compare the node with competing products | [Competitor comparison](docs/competitor-comparison.md) |
-| Read the studies, design notes and open decisions | [Research and design](#research-and-design) |
-| Catch up on the latest work | [What changed on 2026-12-18](docs/research/2026-12-18-changes.md) · [Backlog](TODO.md) · [Changelog](CHANGELOG.md) |
+| **Use the bench node** | [Set up the PC](docs/setup.md) → [Connect the boards](docs/hardware/anschlussbilder.md) → [Quickstart](docs/quickstart.md) → [Live view](docs/live-view.md) |
+| **Fix a problem or look up a term** | [Troubleshooting](docs/glossar-fehlersuche.md#troubleshooting) · [Glossary](docs/glossar-fehlersuche.md#glossary) |
+| **Understand the detection** | [How fault detection works](docs/fault-detection.md) → [Event detection](docs/firmware/ereigniserkennung.md) → [Bearing diagnosis](docs/bearing-diagnosis.md) |
+| **Work on the firmware** | [Firmware tour](docs/firmware-tour.md) → [Data path](docs/firmware/datenpfad-und-verarbeitung.md) → [Module structure](docs/firmware/modularitaet.md) → [Development on several machines](#development-on-several-machines) |
+| **Read the data in my own program** | [USB interfaces and frame format](docs/usb-schnittstellen.md) · [Wi-Fi and TCP](docs/wifi-tcp.md) |
+| **Work on the circuit board** | [Carrier Rev A](hardware/v1/README.md) → [Verification](hardware/v1/verification/README.md) → [Enclosure fit](hardware/v1/fit.md) |
+| **Judge the product** | [Competitor comparison](docs/competitor-comparison.md) · [Battery life explained](docs/firmware/interval-energy-explained.md) · [Operating modes](docs/firmware/intervallbetrieb-und-betriebsarten.md) |
+| **Catch up on the latest work** | [Changelog](CHANGELOG.md) · [Backlog](TODO.md) · [What changed on 2026-12-18](docs/research/2026-12-18-changes.md) |
 
 ## System overview
 
-![Block diagram: the IIS3DWB sends 26.667 kHz XYZ data over SPI to the XIAO ESP32S3. The firmware captures FIFO blocks, resamples to 10 kHz, computes 1 s statistics and Welch spectra, and a monitor judges every window against a learned band. Flash keeps settings, presets and the band. Interval mode with bearing diagnosis is planned. Output goes over USB CDC to PC tools and over Wi-Fi TCP to the CAN Edge gateway; LoRa is planned.](docs/assets/system-overview.svg)
+![Block diagram of the node. The IIS3DWB sends 26,667 samples per second and axis over SPI to the XIAO ESP32S3. Core 1 captures blocks of 64 samples into a ring of 128 blocks, resamples to 10 kHz, computes 1 s statistics and spectra, and a monitor compares every window with a learned band. The data task on core 0 sends frames over USB or Wi-Fi TCP to a program on the PC. Flash keeps settings and the band. Dashed boxes name what is on a branch or planned.](docs/assets/system-overview.svg)
 
-| Feature | Value |
+*Data rates computed from the frame sizes. Solid boxes are in the firmware on `main`, dashed boxes are not.*
+
+| Property | Value |
 | --- | --- |
-| Firmware | C++ on ESP-IDF 6.0.2, 8 MB flash, two OTA slots |
-| Sensor bus | 3.3 V, four-wire SPI, mode 0, INT1 unused |
-| Sensor check | Read `WHO_AM_I` at `0x0F` over 1 MHz SPI. Expect `0x7B`. |
-| Acquisition | 26.667 kHz XYZ, ±2 to ±16 g, 4 ms FIFO timeout |
-| Processing | 10 kHz resampling, 1 s statistics, Welch spectra, baseline v2 stage A |
-| Output | Binary frames v1 over USB CDC or TCP. The shell uses the second USB port. |
-| Saved in flash | Settings, presets and learned limits |
+| Firmware | C++ on ESP-IDF 6.0.2, 8 MB flash with two firmware slots |
+| Sensor bus | Four-wire SPI at 3.3 V, mode 0, 1 MHz for the first check and 5 MHz for the capture |
+| Sensor check | Register `WHO_AM_I` (`0x0F`) must return `0x7B` |
+| Acquisition | X, Y and Z at 26,667 Hz, 16 bits, ±2 to ±16 g. The firmware reads the sensor's FIFO every 4 ms, INT1 is not used |
+| Processing | Resampling to 10 kHz, statistics per 1 s window, spectra by the Welch method, learned band (baseline v2 stage A) |
+| Output | Binary frames v1 over USB or TCP, or text lines for GSVmulti. A second USB port carries the shell |
+| Saved in flash | Settings, last preset, learned band, Wi-Fi credentials. No measurements |
+
+## What works today
+
+Status of `main` on 2026-12-22.
+
+| Function | Status | Evidence and limits |
+| --- | --- | --- |
+| Gap-free recording over USB, all raw data | **Works** | 1 h with 96 million samples per axis without an error, on the bench ([latency](docs/firmware/ressourcen-und-optimierung.md#3-latency)) |
+| Values and events over Wi-Fi (monitoring) | **Works** | 1 h at 1,017 B/s on the bench ([Wi-Fi and TCP](docs/wifi-tcp.md#hardware-acceptance)) |
+| All raw data over Wi-Fi (full rate) | **Limited** | The 1 h test broke off 87 times ([stability](docs/wifi-tcp.md#stability-at-full-rate)). Use USB |
+| Learned band and events | **Works, acceptance open** | False events on machines that knock regularly ([known limit](docs/firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)). Not yet tested on a real machine |
+| Settings and band survive a restart | **Works** | [Saved settings and band](docs/firmware/einsatzprofile.md#3-saved-settings-and-band) |
+| Live view in the browser, recorder, GSVmulti | **Works** | [Live view](docs/live-view.md) · [Quickstart](docs/quickstart.md) · [GSVmulti](docs/firmware/gsvmulti.md) |
+| Measuring without a connected program | **On a branch** | On `main` the node measures and learns only while a program has the data port or the TCP connection open |
+| Rule for machines with recurring impacts | **On a branch** | Decided on 2026-12-18 ([explained](docs/firmware/impact-threshold-explained.md)) |
+| Input in the CAN Edge gateway | **On a branch** | [Integration plan](docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md) |
+| Naming the damaged bearing part | **Research** | Tested in Python on simulated data and public recordings. First C++ parts are on a branch ([overview](docs/bearing-diagnosis.md)) |
+| Interval mode with sleep, battery operation, updates over Wi-Fi | **Planned** | Battery life is computed, not measured ([energy budget](docs/firmware/interval-energy-budget.md)) |
+| Circuit board Carrier Rev A | **Draft** | Passed the design checks, not manufactured ([carrier](hardware/v1/README.md)) |
 
 ## Get started
 
-The bench setup uses the **STEVAL-MKI208V1** sensor board on the **STEVAL-MKIGIBV2** adapter, connected with the original ribbon cable. The XIAO connects to the adapter's DIL24 headers with six jumper wires.
+You need a Windows PC, the XIAO, the ST sensor board **STEVAL-MKI208V1** with its ribbon cable, the adapter **STEVAL-MKIGIBV2** and jumper wires.
 
 1. [Set up the PC](docs/setup.md) with ESP-IDF 6.0.2. Once per computer, about 30 minutes.
-2. [Connect the boards](docs/hardware/anschlussbilder.md) and [check the wiring](docs/hardware/verdrahtung.md). INT1 is not used. Pads: [XIAO pinout](docs/hardware/xiao-esp32s3-pinout.md).
-3. [Record and verify 10 seconds](docs/quickstart.md), or [open the live view](docs/live-view.md) in the browser.
+2. [Connect the boards](docs/hardware/anschlussbilder.md): six signals at 3.3 V. The figure there shows every wire with both ends.
+3. Follow the [Quickstart](docs/quickstart.md). It ends with a verified recording of 10 seconds.
 
-[![Wiring diagram showing the sensor board, ribbon cable, adapter, and XIAO jumpers](docs/assets/iis3dwb-xiao-wiring.svg)](docs/hardware/anschlussbilder.md)
+For experienced users, in an [ESP-IDF shell](docs/setup.md#open-an-esp-idf-shell) with your own port numbers:
 
-**Quick start in short**
+```powershell
+idf.py build
+idf.py -p COM5 flash
+python scripts/capture_xyz.py record COM12 smoke.xyz --seconds 10
+```
 
-1. **Wire the boards** as shown above.
-2. **Build and flash** in an ESP-IDF 6.0.2 shell: `idf.py build`, then `idf.py -p COM5 flash`. To reflash a running board, type `download` on the shell first ([quickstart, step 3b](docs/quickstart.md#3b-reflashing-after-the-first-flash)).
-3. **Record and verify XYZ:** `python scripts/capture_xyz.py record COM12 smoke.xyz --seconds 10`. The numbered steps with expected results are in the [Quickstart](docs/quickstart.md).
-
-**Having trouble?** [Troubleshooting and glossary](docs/glossar-fehlersuche.md) · [First sensor checks](docs/firmware/erste-inbetriebnahme.md)
+A board that already runs the firmware needs the shell command `download` first ([reflashing](docs/quickstart.md#3b-reflashing-after-the-first-flash)).
 
 ## Firmware and fault detection
 
-The firmware judges every 1 s window of nine channels (RMS, peak and kurtosis per axis) against a band it learned from the machine. A value beyond the band starts an event, and the node sends the raw data around it. This is **baseline v2 stage A**; its acceptance is still open, and a rule for recurring impacts of varying strength was decided on 2026-12-18 and waits for the firmware port.
-
-**New to the project?** [How fault detection works](docs/fault-detection.md) explains every detection layer in plain words, from the old CAN Edge features to bearing diagnosis.
+The firmware judges every 1 s window of nine channels (RMS, peak and kurtosis of each axis) against a band it learned from the machine. A value beyond the band starts an event, and the node sends the raw data around it. [How fault detection works](docs/fault-detection.md) explains all layers in plain words.
 
 | Task | Guides |
 | --- | --- |
@@ -78,48 +98,45 @@ The [data path overview](docs/firmware/datenpfad-und-verarbeitung.md#1-overview)
 
 ## Bearing diagnosis
 
-The target application measures in intervals of 10 min to 1 h, sleeps in between, takes the shaft speed and the load as inputs and names the suspected bearing part on the node: outer race, inner race, rolling element or cage. This is **research and concept; nothing is in the firmware yet.**
+The target application measures every 10 min to 1 h, sleeps in between, takes shaft speed and load as inputs and names the suspected bearing part: outer race, inner race, rolling element or cage. This is **research; nothing of it is in the firmware on `main`.**
 
 ![Processing steps of one window: speed pulses become a shaft angle, the acceleration becomes an envelope, is resampled at equal angle steps and turned into an order spectrum, which is scored at the four bearing orders and checked against pattern rules](docs/firmware/figures/order-analysis/pipeline.svg)
 
-- **Method.** Order analysis: sample the envelope at equal shaft angle steps, so the bearing lines stay sharp while the speed varies. In a synthetic study it found simulated outer race, inner race and rolling element impacts of 0.02 g in every valid 10.65 s window, with no false alarm on bench noise. The decision rules must be revised for other bearing geometries before the firmware work.
-- **Start here:** [Bearing diagnosis overview](docs/bearing-diagnosis.md) · [Explained with pictures](docs/firmware/order-analysis-explained.md)
+The method samples the envelope of the vibration at equal shaft angles, so the lines of a damaged part stay sharp while the speed varies. In simulation it finds weak impacts on the races and rolling elements. On public recordings of real damaged bearings it finds most race faults, misses most ball and cage faults and also suspects many healthy bearings. Our own sensor has not measured a damaged bearing in a machine yet.
 
 | Topic | Pages |
 | --- | --- |
-| Method and results | [Order analysis design note](docs/firmware/order-analysis-design.md) · [Detection research with a real bearing fault](docs/research/detection-improvements.md) |
+| Start here | [Bearing diagnosis at a glance](docs/bearing-diagnosis.md) · [Explained with pictures](docs/firmware/order-analysis-explained.md) · [Demo with a 3D bearing](docs/diagnosis-demo.md) |
+| Method and results | [Design note](docs/firmware/order-analysis-design.md) · [Real bearing data](docs/research/real-bearing-data.md) · [Improvements](docs/research/bearing-detection-improvements.md) · [Artificial damage in real recordings](docs/diagnostics/artificial-damage.md) |
+| Bench tests with a shaker | [Guide](docs/diagnostics/shaker-replay.md) · [Results](docs/diagnostics/shaker-results.md) |
 | Operating modes | [Interval mode and operating modes](docs/firmware/intervallbetrieb-und-betriebsarten.md) · [Power consumption and sleep](docs/firmware/energiesparmodus-und-sleep.md) |
-| Battery life | [Interval energy budget](docs/firmware/interval-energy-budget.md) · [Explained with figures](docs/firmware/interval-energy-explained.md) |
-| Demonstration | [Diagnosis demo with a 3D bearing](docs/diagnosis-demo.md) |
+| Battery life | [Explained with figures](docs/firmware/interval-energy-explained.md) · [Energy budget](docs/firmware/interval-energy-budget.md) |
 
 ## Hardware: V1 sensor node PCB
 
-The **Rev A carrier** connects a XIAO ESP32S3 Standard to a speed sensor and one external sensor head. The M8 port serves either an IIS3DWB over SPI or an analog strain-gauge bridge, depending on assembly. The carrier also includes SD NAND, a battery input and a service UART. Manufacturing release is pending.
+The **Carrier Rev A** connects a XIAO ESP32S3 to a speed sensor and one external sensor head. Its M8 port serves either an IIS3DWB over SPI or a strain-gauge bridge, depending on assembly. It also has SD NAND, a battery input and a service UART. It is a draft and has not been manufactured. The board changes again after the decisions of 2026-12-21 ([backlog](TODO.md)).
 
 ![Carrier with M8 harness and separate speed and battery leads](hardware/v1/renders/photo-assembly-front.jpg)
 
 | Page | What it covers |
 | --- | --- |
-| [V1 CAD draft](hardware/v1/README.md) | Carrier variants, key specs, design files, renders, pin map and how to regenerate them |
+| [Carrier Rev A](hardware/v1/README.md) | Variants, connectors, design files, renders, pin map |
 | [Enclosure fit](hardware/v1/fit.md) | M8, USB-C and two cable entries in the reference enclosure |
-| [Verification](hardware/v1/verification/README.md) | Rev A verification and historical DF40 results |
-| [V1.1 rework plan](docs/todo/modular-sensor-pcb-v1.1.md) | Earlier DF40 design decisions and review findings |
+| [Verification](hardware/v1/verification/README.md) | Checks of Rev A and earlier results |
+| [V1.1 rework plan](docs/todo/modular-sensor-pcb-v1.1.md) | Decisions and findings of the earlier design with two boards |
 | [Implementation plan](docs/todo/modular-sensor-pcb.md) · [Plan review](docs/todo/modular-sensor-pcb-review.md) | Requirements, working assumptions and the review checklist |
-| [Competitor analysis](docs/research/competitor-analysis-sensor-node.md) | Competing nodes and what the board should add to beat them |
-| [Bench wiring](docs/hardware/anschlussbilder.md) · [Electrical checks](docs/hardware/verdrahtung.md) | The ST evaluation board setup used today |
+| [Bench wiring](docs/hardware/anschlussbilder.md) · [Electrical checks](docs/hardware/verdrahtung.md) | The setup with ST evaluation boards that is used today |
 
 ## Research and design
 
 | Topic | Pages | Status |
 | --- | --- | --- |
-| Node concept | [Smart sensor node concept](docs/firmware/sensorknoten-konzept.md) · [Module structure](docs/firmware/modularitaet.md) | Stages 1–3 built, the rest proposed |
+| Node concept | [Smart sensor node concept](docs/firmware/sensorknoten-konzept.md) · [Module structure](docs/firmware/modularitaet.md) | Stages 1 to 3 built, the rest proposed |
 | Detection baseline | [Baseline v2 design](docs/firmware/baseline-v2-design.md) · [Compact learned set](docs/research/compact-learned-set.md) | Stage A built, B and C planned |
-| Recurring impacts | [Impact threshold study](docs/firmware/impact-threshold-study.md) · [Explained](docs/firmware/impact-threshold-explained.md) | Option B decided, firmware port next |
+| Recurring impacts | [Impact threshold study](docs/firmware/impact-threshold-study.md) · [Explained](docs/firmware/impact-threshold-explained.md) | Rule B decided, port on a branch |
 | Fault detection research | [Recommendations](docs/firmware/fehlererkennung-verbessern.md) · [Research report](docs/research/detection-improvements.md) | Research |
-| Node, gateway and server | [Detection architecture](docs/firmware/detection-architecture.md) · [Review](docs/research/detection-architecture-review.md) · [Research brief](docs/research/detection-architecture-brief.md) | Open decision |
-| Interval mode and bearing diagnosis | See [Bearing diagnosis](#bearing-diagnosis) | Concept and research |
+| Node, gateway and server | [Detection architecture](docs/firmware/detection-architecture.md) · [Review](docs/research/detection-architecture-review.md) · [Research brief](docs/research/detection-architecture-brief.md) | Direction decided on 2026-12-21, details open |
 | Product | [Competitor comparison](docs/competitor-comparison.md) · [Competitor analysis](docs/research/competitor-analysis-sensor-node.md) | Research |
-| Daily overview | [What changed on 2026-12-18](docs/research/2026-12-18-changes.md) | Snapshot |
 
 ## Development on several machines
 
@@ -151,14 +168,15 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | `scripts/capture_xyz.py` | Windows recorder and offline verifier |
 | `scripts/window_stats.py`, `scripts/events.py` | Reference models: statistics, spectra, band and events replayed from a recording |
 | `scripts/check_usb_shell.py` | Simultaneous capture and shell test on Windows |
-| `scripts/generate_*.py` | Generators for the SVG figures in `docs/assets/` and the firmware tour |
+| `scripts/generate_*.py` | Generators for the SVG figures in `docs/assets/` and the firmware tour. `generate_system_overview.py` and `generate_fault_places.py` take their numbers from the firmware sources, `generate_wiring_diagrams.py` holds the pin data ([instructions](docs/hardware/anschlussbilder.md#regenerate-the-diagrams)) |
 | `tools/xyz-live.html` | Live view for the browser. See [Live view](docs/live-view.md) |
 | `site/` | Generator of the documentation website. See [About this website](docs/website.md) |
 | `tools/firmware-tour.html` | Interactive firmware tour. See [Firmware tour](docs/firmware-tour.md) |
 | `tools/diagnosis-demo.html` | Bearing diagnosis demo with a 3D bearing for `bearing/1` cycle results. See [Diagnosis demo](docs/diagnosis-demo.md) |
 | `tools/research/` | Python prototypes behind the order analysis, impact threshold and interval energy studies |
 | [`hardware/v1/`](hardware/v1/README.md) | Rev A carrier and earlier vibration daughterboard, KiCad projects, renders, enclosure fit and generator scripts |
-| `tests/` | Unit tests for the recorder: `python -B -m unittest discover -s tests -v`. Browser tools: `node --test "tests/*.mjs"` (Node 21 or newer for the glob) |
+| `tests/` | Unit tests for the recorder and the reference models ([how to run them](docs/setup.md#check-that-it-works)). Browser tools: `node --test "tests/*.mjs"` (Node 21 or newer) |
+| `tools/energy-calculator.html` | Battery life for your own settings. See [Battery life explained](docs/firmware/interval-energy-explained.md) |
 | `PRODUCT.md`, `DESIGN.md` | Design context for the live view |
 | `sdkconfig.defaults` | Shared target, FreeRTOS and USB settings |
 | `.clang-format` | C/C++ formatting rules checked by CI |
@@ -172,7 +190,6 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | [`docs/research/`](docs/research/detection-improvements.md), `scripts/research/` | Detection research report with figures, and the offline replays behind it |
 | [`docs/todo/`](docs/todo/modular-sensor-pcb-v1.1.md) | Board plans, the plan review and the V1.1 rework plan |
 | [`docs/referenz/`](docs/referenz/quellen.md) | Manufacturer schematics, datasheets and checksums |
-| `scripts/generate_wiring_diagrams.py` | Pin data and SVG generation. [Regeneration instructions](docs/hardware/anschlussbilder.md#regenerate-the-diagrams) |
 
 **Obsidian** · Open the project directory as a vault and start with this README.
 

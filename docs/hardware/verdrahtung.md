@@ -2,6 +2,8 @@
 
 [Project overview](../../README.md) · [Quickstart](../quickstart.md) · [Complete wiring diagram](anschlussbilder.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Firmware bring-up](../firmware/erste-inbetriebnahme.md)
 
+This page is the reference for the bench wiring: which contact goes where, what to check with a multimeter before the first start, and which contacts stay open. The [wiring diagram](anschlussbilder.md) shows the same as a picture.
+
 > [!WARNING]
 > **Power both VDD and VDDIO from a regulated 3.3 V rail and share ground.** Keep 5 V and USB VBUS away from the sensor supply and signal pins. The MKIGIBV2 passes power and signals through directly.
 
@@ -35,7 +37,22 @@ Use the XIAO pad labels to attach the jumpers and the chip GPIO numbers in ESP-I
 - [ ] **Orient the connectors.** Identify pin 1 and the key on both J1 connectors. With a replacement cable, check continuity for relevant contacts, especially 1→1, 2→2 and 3→3. [Wiring diagrams](anschlussbilder.md)
 - [ ] **Check the supply connections.** Check continuity from `JP1/1` to `J1/1`, `JP1/2` to `J1/3` and `JP2/13` to `J1/2`. Check for a short between 3V3 and GND. If the XIAO provides power, confirm you are using its 3V3 output.
 - [ ] **Power up and measure.** Measure VDD and VDDIO against GND at the adapter. The IIS3DWB operating ranges are VDD 2.1–3.6 V and VDDIO 1.62 V to VDD + 0.1 V. INT1 must be low or open at power-up. Leave it open for the first test. [IIS3DWB datasheet, pages 6 and 9](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=6) · [AN5444, page 3](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=3)
-- [ ] **Start SPI.** Use short jumpers, hold CS high when idle and start in mode 0 at 1 MHz. Then [read the device ID](../firmware/erste-inbetriebnahme.md).
+- [ ] **Start SPI.** Use short jumpers. The firmware keeps CS high when idle and starts in mode 0 at 1 MHz. Type `status` on the [shell](../usb-schnittstellen.md#3-open-the-shell).
+
+**Expected result:** `Sensor   id 0x7B` and `State    idle`. Any other ID: see [Sensor and wiring](../glossar-fehlersuche.md#sensor-and-wiring).
+
+### Levels at rest
+
+Measure against GND with USB plugged in while no recording runs. The levels follow from the firmware, SPI mode 0 and the datasheet. They were not measured on this bench.
+
+| Signal | Adapter contact | Expected | If it differs |
+| --- | --- | --- | --- |
+| VDD | `JP1/1` | 3.3 V | `3V3` jumper open |
+| VDDIO | `JP1/2` | 3.3 V | Second end of the split `3V3` wire open |
+| CS | `JP2/19` | About 3.3 V | `D3` jumper open, or swapped with a neighbour |
+| SCK | `JP2/20` | About 0 V | `D8` jumper swapped |
+| MOSI, MISO | `JP2/21`, `JP2/22` | No fixed level | A multimeter cannot judge them. Check continuity without USB |
+| INT1 | `JP2/14` | Low or open | Must not touch `3V3` |
 
 ## I²C register diagnostics
 
@@ -49,3 +66,9 @@ ST documents I²C for single-axis operation. For a register check, start the ESP
 | `JP2/20` / SCL | XIAO `D5` / `GPIO6`, with pull-up to 3.3 V |
 
 For short leads, 4.7 kΩ per bus line is a starting point. Account for existing pull-ups and bus capacitance. ESP-IDF expects the 7-bit address. The ST C driver constants `0xD5` and `0xD7` are 8-bit values.
+
+## Related pages
+
+- [Wiring diagrams](anschlussbilder.md): the same connections as a picture
+- [Troubleshooting, sensor and wiring](../glossar-fehlersuche.md#sensor-and-wiring): wrong ID, wrong values
+- [Manufacturer references](../referenz/quellen.md): schematics and datasheets
