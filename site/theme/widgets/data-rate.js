@@ -1,4 +1,4 @@
-/* figure: docs/assets/interfaces/data-rate.svg, height 640, phone 900
+/* figure: docs/assets/interfaces/data-rate.svg, height 590, phone 971
    Average data rate of the output modes. DATA (bytes per second, per spectrum or per event) is written by scripts/generate_interface_diagrams.py. */
 (() => {
   "use strict";

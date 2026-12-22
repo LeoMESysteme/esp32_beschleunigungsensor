@@ -1,4 +1,4 @@
-/* figure: docs/assets/interfaces/preset-triggers.svg, height 640, phone 960
+/* figure: docs/assets/interfaces/preset-triggers.svg, height 644, phone 973
    Trigger level of every preset for the same vibration. DATA is written by scripts/generate_interface_diagrams.py from main/presets.cpp. */
 (() => {
   "use strict";
@@ -33,7 +33,9 @@
         under: (g, X, Y, box) => g.append(kit.svg("path", { d: `M${X(level())} ${box.top}V${box.bottom}`, stroke: "var(--ink)", "stroke-dasharray": "3 4", fill: "none" })),
       };
     } });
-    const facts = kit.facts(), slide = kit.slider({ label: "Normal level", min: 0, max: 1, step: .005, value: state.at, format: () => text(level()), input: (v) => { state.at = v; slide.value = v; draw(); } });
+    const facts = kit.facts();
+    Object.assign(facts.element.firstChild.style, { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridAutoRows: "1fr" });   // same height for every state
+    const slide = kit.slider({ label: "Normal level", min: 0, max: 1, step: .005, value: state.at, format: () => text(level()), input: (v) => { state.at = v; slide.value = v; draw(); } });
     function draw() {
       const hi = level();
       facts.set(model.presets.map((p) => {
