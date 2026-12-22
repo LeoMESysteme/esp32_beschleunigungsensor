@@ -100,7 +100,7 @@
     document.body.append(d);
     d.showModal();
     room.focus({ preventScroll: true });
-    if (window.Camera) Camera(room, sheet, { max: 12 });
+    const cam = window.Camera && Camera(room, sheet, { max: 12 });
     const grow = (back) => {
       const a = from && from.isConnected && from.getBoundingClientRect(), b = room.getBoundingClientRect();
       if (calm.matches || !a || !a.width || a.bottom < 0 || a.top > innerHeight) return null;
@@ -109,8 +109,15 @@
       return room.animate(back ? [{ transform: "none", opacity: 1 }, small] : [small, { transform: "none", opacity: 1 }], { duration: back ? 200 : 300, easing: "cubic-bezier(.2,.8,.2,1)" });
     };
     const ready = what.decode ? what.decode().catch(() => {}) : Promise.resolve();
+    // On a phone a wide drawing as a whole is no larger than on the page: it opens large, at its left edge, and can be dragged.
+    const closer = () => {
+      const box = what.viewBox?.baseVal, w = what.naturalWidth || box?.width, h = what.naturalHeight || box?.height;
+      if (!cam || !w || !h || innerWidth > 700 || !(box || /\.svg$/.test(what.src))) return;
+      const b = what.getBoundingClientRect(), wide = Math.min(b.width, b.height * w / h), z = Math.min(6, w * 1.1 / wide, b.height * .85 * w / h / wide);
+      if (z > 1.25) cam.to(12 - (b.x + (b.width - wide) / 2) * z, room.clientHeight / 2 - (b.y + b.height / 2) * z, z, 0);
+    };
     room.style.opacity = 0;
-    ready.then(() => { room.style.opacity = ""; grow(); });
+    ready.then(() => { closer(); room.style.opacity = ""; grow(); });
     const close = () => { d.classList.add("off"); const a = grow(true); if (a) a.finished.then(() => d.close()); else d.close(); };
     d.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
     form.onsubmit = (e) => { e.preventDefault(); close(); };

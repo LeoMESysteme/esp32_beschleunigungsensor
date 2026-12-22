@@ -67,7 +67,7 @@ Two other ways were considered:
 | Bearing diagnosis | `orders()` of `tools/diagnosis-data.js`; examples and warnings of the [geometry study](firmware/order-analysis-explained.md#71-other-geometries) |
 | Copper layers | Tracks, pads, vias and planes of the `.kicad_pcb` files, letters and outlines of `hardware/v1/layout.html` |
 | Learned set | Numbers and logic of `docs/research/hybrid-lernset.html`, memory sizes of [Learned set, explained](research/hybrid-lernset.md) |
-| Other tools | The offline pages in `tools/`. The build adds the header, the site font and the dark theme (`site/tool_pages.py`); the files in the repository stay standalone |
+| Other tools | The offline pages in `tools/`. The build adds the header, the headings, type and controls of the site and the dark theme (`site/tool_pages.py`, `site/theme/adopted.css`). Changed words are listed in `site/tool_edits.json`; the files in the repository stay standalone |
 
 ## Change something
 
@@ -79,6 +79,7 @@ Two other ways were considered:
 | Look of the figures | `site/figure_style.py`: `GREYS`, `HUES`, `KINDS`, `EXCEPTIONS`. Afterwards run `site/mermaid.py --all`, because the diagrams use the same colours |
 | New Markdown page | Appears under "More pages" at the end of the navigation until it is added to `NAV` in `site/config.py` |
 | Look and behaviour | `site/theme/` |
+| Look of the adopted tools | `site/theme/adopted.css`; buttons, switches, sliders and fields come from `site/theme/site.css`. Headings and replaced words: `site/tool_edits.json` |
 | Text of the board overview | `site/board.py` |
 | Renders and part outlines after a change of the board | `hardware/v1/tools/render_blender.py` for the GLB export, then `site/render.py` (about two hours without a graphics card; `--shapes` renews only the outlines in a minute) |
 | New or changed Mermaid diagram | `site/mermaid.py` draws it with the Mermaid copy of VS Code and Edge. The build names pages with missing drawings |
@@ -105,13 +106,13 @@ The build replaces names and internal addresses (`REDACT` in `site/config.py`) a
 
 | Measured | Result |
 | --- | --- |
-| Data sent per page, compressed | 130 to 240 kB for most pages, 571 kB (landing page), 715 kB (tools), 890 kB (board with all contact and outline data) |
+| Data sent per page, compressed | 140 to 250 kB for most pages, 574 kB (landing page), 631 kB (tools), 892 kB (board with all contact and outline data) |
 | First paint, finished page | 0.1 to 0.4 s, nothing moves afterwards (layout shift 0) |
 | Scrolling the landing page, processor slowed down 4 times | 60 frames per second |
 | Scrolling a docs page with many figures, slowed down 4 times | 56 frames per second |
-| Board: wheel zoom, change of the view, pointing at parts, zoom to a part, slowed down 4 times | 56 to 59 frames per second |
-| Wheel zoom on the copper layers, slowed down 4 times | 56 frames per second |
-| Turning bearing and dragging the interval, slowed down 4 times | 60 and 51 frames per second |
+| Board: wheel zoom, change of the view, pointing at parts, zoom to a part, slowed down 4 times | 58 to 60 frames per second |
+| Wheel zoom on the copper layers, slowed down 4 times | 60 frames per second |
+| Turning bearing and dragging the interval, slowed down 4 times | 60 frames per second |
 | Console errors, also when opened from disk | 0 |
 | Requests to other hosts | 0 |
 

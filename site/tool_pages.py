@@ -1,20 +1,26 @@
 """The pages of the repository that were made as single files, brought into the site.
 
 Two of them are drawn anew in the frame of the site at their old address: the copper layers (site/layers.py) and the learned
-set. The others keep their markup and scripts and get three things on the way to the site: its header, its type, and colours
-that follow the light and the dark theme. The files in tools/ stay as they are.
+set. The others keep their markup and scripts and get on the way to the site its header, its heading, type and controls, and
+colours that follow the light and the dark theme. The files in tools/ stay as they are; EDITS lists every changed word.
 
 How the header fits: the style sheet of the tool is limited to everything outside the header (@scope ... to), and
 theme/chrome.css holds the rules of site.css that the header, the menu and the search need, limited to those parts. So neither
 side can change the other.
+
+How the look fits: the style sheet of the tool lies in a layer. Above it are the rules of site.css for the same things (BORROW)
+and theme/adopted.css with the rest, so a change of a button in site.css also reaches the tools.
 """
 import json
 import re
+from pathlib import Path
 
 REBUILT = ("hardware/v1/layout.html", "docs/research/hybrid-lernset.html")
 NAMES = {"tools/energy-calculator.html": "Energy calculator, all inputs", "tools/firmware-tour.html": "Firmware tour",
-         "tools/xyz-live.html": "Live view", "tools/diagnosis-demo.html": "Bearing demonstration"}
+         "tools/xyz-live.html": "Live view", "tools/diagnosis-demo.html": "3D demonstration"}
 CHROME = ".site-chrome, dialog.search, dialog.drawer"
+# Words that differ from the file in tools/: the heading with its line, and fonts that a script sets. check_tools.mjs reads this list too.
+EDITS = json.loads(Path(__file__).with_name("tool_edits.json").read_text("utf8"))
 
 # --- Colours --------------------------------------------------------------------------
 
@@ -165,47 +171,54 @@ def chrome(css):
                     inside.append((wrap, f"{','.join(map(at_root, keep))}{{{body}}}"))
     walk(css, "")
     scoped = "".join(f"{wrap}{{{rule}}}" if wrap else rule for wrap, rule in inside)
-    # The tools are laid out for Segoe UI, which is narrower than Inter.
-    face = re.search(r"@font-face\{([^}]*)\}", "".join(outside))[1]
-    outside.append("@font-face{" + re.sub(r"font-family:\s*Inter", 'font-family:"Inter Tool";size-adjust:94%', face) + "}")
-    return ("/* Header, menu and search of the site for the pages from tools/. Made by site/tool_pages.py from site.css. */\n"
-            + "\n".join(dict.fromkeys(outside)) + f"\n.site-chrome{{display:contents}}\n@scope ({CHROME}){{{scoped}}}\n")
+    return ("/* Header, menu and search of the site for the pages from tools/, and its look for the tools. Made by site/tool_pages.py from\n"
+            "   site.css and adopted.css. */\n"
+            + "\n".join(dict.fromkeys(outside)) + f"\n.site-chrome{{display:contents}}\n@scope ({CHROME}){{{scoped}}}\n" + adopted(css))
 
 
-# The sheet of a tool fills the window below the header instead of lying on a desk with a margin and a shadow.
-FLUSH = """
-:root { --bar: 52px; --line: light-dark(#9aa2a8, #5a646c); --din: Bahnschrift, "DIN Alternate", Inter, sans-serif; --display: var(--din); }
-:root.embedded { --bar: 0px; }
-body, body.embed { padding: 0; background: var(--sheet); }
-.sheet, body.embed .sheet { border: 0; box-shadow: none; }
-:is(h1, h2, h3) { font-family: var(--din); font-weight: 600; letter-spacing: 0; }
-header:not(.masthead) .ident h1 { font-size: 19px; }
-a { color: inherit; text-decoration-color: var(--line); }
-a:hover { text-decoration-color: var(--ink); }
-::selection { background: var(--ink); color: var(--sheet); }
-:focus-visible { outline-color: var(--ink); }
-"""
-EXTRA = {
-    "tools/firmware-tour.html": "@media (max-width: 980px) { body { padding-bottom: 68px; } }",
-    "tools/diagnosis-demo.html": ".masthead h1 { font-weight: 300; }\n"
-                                 ".gl { background: var(--sheet); }\n"       # the bearing stands on the page itself
-                                 "@media (min-width: 981px) { body:not(.embed) .sheet[data-mode=\"expert\"] { min-height: 960px; } }",
-}
+# Rules of site.css that the tools need as well: selector there, selector in the tools.
+BORROW = {".is-wide main": ".sheet", ".page-head": ".sheet > header", ".page-head h1": ".ident h1", ".page-head p": ".ident p",
+          "a": "a", "a:hover": "a:hover", "::selection": "::selection", ":focus-visible": ":focus-visible", "kbd": "kbd", "select": "select.pick",
+          ".plain": ".btn", ".plain:hover": ".btn:hover", ".num input": '.fl-val input[type="number"]', ".num input:focus": '.fl-val input[type="number"]:focus',
+          '.num input:is(:invalid, [aria-invalid="true"])': '.fl-val input[type="number"]:invalid'}
+BORROW_ALL = (".seg", 'input[type="range"]')         # with everything that starts like this
 
 
-def tool_style(path, css, root):
+def adopted(css):
+    """The look of the site for the tools: tokens and borrowed rules of site.css, then theme/adopted.css."""
+    out = []
+
+    def walk(source, wrap):
+        for prelude, body in rules(source):
+            if body is None:
+                continue
+            if prelude.startswith("@media"):
+                walk(body, prelude)
+            elif prelude == ":root" and not wrap:
+                out.append(f":scope{{{re.sub(r'color-scheme:[^;]*;', '', body)}}}")
+            elif not prelude.startswith("@"):
+                names = [BORROW.get(s) or (s if s.startswith(BORROW_ALL) else "") for s in pieces(prelude)]
+                if any(names):
+                    rule = f"{','.join(filter(None, names))}{{{body}}}"
+                    out.append(f"{wrap}{{{rule}}}" if wrap else rule)
+    walk(css, "")
+    own = rules(Path(__file__).with_name("theme").joinpath("adopted.css").read_text("utf8"))
+    free = "".join(f"{p}{{{b}}}\n" for p, b in own if p.startswith("@keyframes"))
+    return f"{free}@scope (:root) to ({CHROME}) {{\n{''.join(out)}\n" + "".join(f"{p}{{{b}}}\n" for p, b in own if not p.startswith("@keyframes")) + "}\n"
+
+
+def tool_style(css):
     css = recolour(css)
     css = css.replace("color-scheme: light;", "color-scheme: light dark;").replace("100vh", "(100vh - var(--bar))")
     css = re.sub(r"(max-height|min-height|height): \(100vh - var\(--bar\)\)", r"\1: calc(100vh - var(--bar))", css)
-    css = css.replace('"Segoe UI Variable Text", "Segoe UI"', '"Inter Tool", "Segoe UI Variable Text", "Segoe UI"')
     css = css.replace("calc((100vh - var(--bar)) - 24px)", "calc(100vh - var(--bar))")
     css = re.sub(r"(border(?:-\w+)?): 1(?:\.5)?px solid var\(--ink\)", r"\1: 1px solid var(--line)", css)
     # Animations are looked up in the whole page, so they stay outside the limit.
-    # The root itself does not lie in its own scope; the header sets its own values for the names that are used twice.
-    found = [(p, b) for p, b in rules(css + FLUSH + EXTRA.get(path, "")) if b is not None]
+    # The header sets its own values for the names that are used twice.
+    found = [(p, b) for p, b in rules(css) if b is not None]
     free = [(p, b) for p, b in found if p.startswith("@keyframes") or re.fullmatch(r":root(\.embedded)?|html, body", p)]
     write = lambda some: "".join(f"{p}{{{b}}}\n" for p, b in some)
-    return f"\n{write(free)}@scope (:root) to ({CHROME}) {{\n{write(r for r in found if r not in free)}}}\n:root.embedded .site-chrome{{display:none}}\n"
+    return f"\n@layer tool {{\n{write(free)}@scope (:root) to ({CHROME}) {{\n{write(r for r in found if r not in free)}}}\n}}\n:root.embedded .site-chrome{{display:none}}\n"
 
 
 # Runs before the scripts of the tool. A canvas knows no light-dark(), so its colours are translated when they are set, and a
@@ -253,6 +266,14 @@ EARLY = """
 """
 
 
+def edited(path, text):
+    for old, new in EDITS.get(path, ()):
+        if text.count(old) != 1:
+            raise SystemExit(f"{path}: {text.count(old)} times instead of once: {old}")
+        text = text.replace(old, new)
+    return text
+
+
 def wrap(site, path, here, text, frame, stamp, relative):
     """A page from tools/ with the header, the type and the themes of the site."""
     name = NAMES[path]
@@ -264,6 +285,7 @@ def wrap(site, path, here, text, frame, stamp, relative):
     script = re.search(r'<script src="[^"]*theme/site\.js[^"]*" defer[^>]*></script>', whole)[0]
     style = re.search(r"<style>(.*?)</style>", text, re.S)
     rest = text[style.end():]
+    rest = edited(path, rest)
     canvas = "getContext" in rest
     colours = {}
     if canvas:
@@ -273,9 +295,8 @@ def wrap(site, path, here, text, frame, stamp, relative):
     # Drawings in the markup and in the scripts of the tool take their colours as attributes.
     keys = "fill|stroke" if canvas else "fill|stroke|color"
     rest = re.sub(rf'\b({keys})(=|: )"(#[0-9a-fA-F]{{3,6}})"', lambda m: f'{m[1]}{m[2]}"{pair(m[3])}"', rest)
-    rest = rest.replace('"Segoe UI Variable Text", "Segoe UI"', '"Inter Tool", "Segoe UI Variable Text", "Segoe UI"')
     rest = re.sub(r"document\.title = tr\(\"title\"\);", "", rest)
-    rest = re.sub(r"<body([^>]*)>", lambda m: f'<body{m[1]} data-root="{root}">\n<div class="site-chrome">\n{bar}\n{drawer}\n</div>', rest, count=1)
+    rest = re.sub(r"<body([^>]*)>", lambda m: f'<body{m[1]} data-root="{root}" data-tool="{Path(path).stem}">\n<div class="site-chrome">\n{bar}\n{drawer}\n</div>', rest, count=1)
     rest, found = re.subn(r"<main\b(?![^>]*\bid=)", '<main id="main"', rest, count=1)
     if not found:
         rest = rest.replace('<div class="sheet"', '<div id="main" class="sheet"', 1)
@@ -285,7 +306,7 @@ def wrap(site, path, here, text, frame, stamp, relative):
     # The first paint waits for the end of the page, where the scripts of the tool have run.
     rest = rest.replace("</body>", '<i id="drawn" hidden></i>\n</body>')
     head += '<link rel="expect" href="#drawn" blocking="render">\n'
-    return (f'{head}{icon}\n<link rel="stylesheet" href="{root}{stamp("theme/chrome.css")}">\n<style>{tool_style(path, style[1], root)}\n:root:not(.ready) :is(*, *::before, *::after) {{ transition: none !important; }}</style>\n'
+    return (f'{head}{icon}\n<link rel="stylesheet" href="{root}{stamp("theme/chrome.css")}">\n<style>{tool_style(style[1])}\n:root:not(.ready) :is(*, *::before, *::after) {{ transition: none !important; }}</style>\n'
             f'<script>{EARLY % json.dumps(colours, separators=(",", ":"))}</script>\n{script}{rest}')
 
 

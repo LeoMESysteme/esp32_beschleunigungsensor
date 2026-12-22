@@ -641,6 +641,8 @@ def build_tools(site):
         if path in tool_pages.REBUILT:
             continue
         text, here = read(path), config.MOVED.get(path, path)
+        if path.endswith(".js"):
+            text = tool_pages.edited(path, text)
         if path.endswith(".html"):
             def link(m):
                 name, hash_, anchor = m[2].partition("#")

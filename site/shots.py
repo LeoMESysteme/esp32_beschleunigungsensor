@@ -24,9 +24,9 @@ SHOTS = {
     "energy": ("energy.html", (1440, 1200), (26, 194, 1000), 800),
     "bearing": ("bearing.html", (1440, 1200), (26, 219, 1000), 800),
     "demo": ("tools/diagnosis-demo.html?embed=1&lang=en", (1280, 800), (0, 0, 1280), 1200),
-    "energy-full": ("tools/energy-calculator.html", (1280, 800), (0, 0, 1280), 800),
-    "tour": ("tools/firmware-tour.html", (1280, 800), (0, 0, 1280), 800),
-    "live": ("tools/xyz-live.html", (1280, 800), (0, 0, 1280), 800),
+    "energy-full": ("tools/energy-calculator.html", (1440, 1200), (26, 194, 1000), 800),
+    "tour": ("tools/firmware-tour.html", (1440, 960), (26, 194, 1000), 800),
+    "live": ("tools/xyz-live.html", (1440, 1200), (26, 212, 1000), 800),
     "layers": ("hardware/v1/layout.html", (1440, 1000), (26, 194, 996), 800),
     "learned": ("tools/hybrid-lernset.html", (1440, 1000), (26, 194, 996), 800),
 }

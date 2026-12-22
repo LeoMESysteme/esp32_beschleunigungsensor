@@ -1,0 +1,31 @@
+{
+  "tools/energy-calculator.html": [
+    ["<h1>Battery runtime calculator</h1>", "<h1>Energy calculator, all inputs</h1>"],
+    ["<p>ESP32-S3 IIS3DWB sensor node in interval mode · same equations as <code>budget.py</code></p>",
+     "<p>Battery runtime of the node in interval mode, with the equations of <code>budget.py</code>. Model prediction, not measured.</p>"]
+  ],
+  "tools/firmware-tour.html": [
+    ["<h1>Firmware tour <span class=\"badge\" title=\"Values in this walkthrough are illustrative. Code and pins are the real ones.\">Simulated walkthrough</span></h1>",
+     "<h1>Firmware tour</h1>"],
+    ["<p>IIS3DWB on XIAO ESP32S3 · how <code>main/</code> runs on the bench</p>",
+     "<p>How the firmware runs on the bench, from boot to the USB frame. Code and pins are real, the values are examples.</p>"]
+  ],
+  "tools/xyz-live.html": [
+    ["<h1>IIS3DWB live</h1>", "<h1>Live view</h1>"],
+    ["<p>STEVAL-MKI208V1 on XIAO ESP32S3 · data port frames over USB CDC</p>", "<p>Signal, spectrum and detector state of a node connected over USB.</p>"],
+    ["const FONT = '11px \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif';", "const FONT = '12px Bahnschrift, \"DIN Alternate\", Inter, sans-serif';"],
+    ["const FONT_B = '600 12px \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif';", "const FONT_B = '600 13px Bahnschrift, \"DIN Alternate\", Inter, sans-serif';"]
+  ],
+  "tools/diagnosis-demo.html": [
+    ["<h1 data-t=\"headline\">", "<h1 class=\"page-name\">3D demonstration</h1><h1 class=\"headline\" data-t=\"headline\">"],
+    ["const FONT = () => getComputedStyle(document.body).fontFamily;", "const FONT = () => 'Bahnschrift, \"DIN Alternate\", Inter, sans-serif';"],
+    ["BSF: { part: \"Rolling elements\", name: \"Ball spin frequency\", what: \"Points to the rolling elements as a group. Which element is affected is not known, so all of them are marked.\" }",
+     "BSF: { part: \"Ball\", name: \"Ball spin frequency\", what: \"Points to the balls as a group. Which ball is affected is not known, so all of them are marked.\" }"],
+    ["BSF: \"Rolling elements (BSF)\"", "BSF: \"Ball (BSF)\""],
+    ["\"c.BSF\": [\"Rolling elements (BSF)\"", "\"c.BSF\": [\"Ball (BSF)\""],
+    ["rollingAll: \"Rolling elements (all)\"", "rollingAll: \"Balls (all)\""]
+  ],
+  "tools/diagnosis-data.js": [
+    ["BSF: \"rolling elements\"", "BSF: \"balls\""]
+  ]
+}
