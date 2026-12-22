@@ -160,14 +160,15 @@ def healthy(seq, rule, use, learned_only=False):
     ok = "ok" if rule == "package_r" else "valid"
     rows = [x for x in seq if use(x)]
     val = [x for x in rows if str(x[ok]) == "1" and not (learned_only and x["learning"])]
-    days = len({x["time"][:10] for x in val})
+    dates = {x["time"][:10] for x in val}
+    days = len(dates)
     n = sum(bool(x[rule]) for x in val)
     v = [x[f"{rule}_vote"] for x in val]
     episodes = sum(1 for i, a in enumerate(v) if a and (i == 0 or not v[i-1]))
     single = [bool(x[rule]) for x in val]
     starts = sum(1 for i, a in enumerate(single) if a and (i == 0 or not single[i-1]))
     months = days/30.44
-    return dict(records=len(rows), valid=len(val), months=round(months, 2), false_records=n,
+    return dict(dates=dates, records=len(rows), valid=len(val), months=round(months, 2), false_records=n,
                 false_pct=round(100*n/len(val), 1) if val else "", voted_records=sum(v),
                 episodes=episodes, episodes_per_month=round(episodes/months, 2) if months else "",
                 single_episodes_per_month=round(starts/months, 2) if months else "",
@@ -251,37 +252,47 @@ def main(path, name):
         fields.update(dict.fromkeys(r, ""))
     out = HERE/"results"
     write(out/f"{name}_records.csv", [{**fields, **r} for r in records])
-    write(out/f"{name}_healthy.csv", quiet)
+    write(out/f"{name}_healthy.csv", [{k: v for k, v in q.items() if k != "dates"} for q in quiet])
     write(out/f"{name}_faults.csv", faults)
+    everything = summarise(quiet)
+    (out/f"{name}_summary.json").write_text(json.dumps(everything, indent=1) + "\n", newline="\n")
+    return everything, faults, quiet
+
+
+def summarise(quiet, machines=None):
+    """Machines are the unit. A month of a machine is 30.44 days on which at
+    least one of its bearings gave a valid record of the set."""
     summary = {}
     for used in ("all", "after learning"):
         for kind in ("main", "neighbour", "before fault"):
             for rule in RULES:
                 sel = [q for q in quiet if q["set"] == kind and q["rule"] == rule and q["run"] == "primary"
-                       and q["records_used"] == used]
-                per = defaultdict(lambda: [0, 0, 0, 0.])
+                       and q["records_used"] == used and (machines is None or q["machine"] in machines)]
+                per = defaultdict(lambda: [0, 0, 0, set()])
                 for q in sel:       # machines are the unit
                     m = per[q["machine"]]
-                    m[0] += q["false_records"]; m[1] += q["valid"]; m[2] += q["episodes"]; m[3] += q["months"]
+                    m[0] += q["false_records"]; m[1] += q["valid"]; m[2] += q["episodes"]; m[3] |= q["dates"]
                 if not per:
                     continue
+                for m in per.values():
+                    m[3] = len(m[3])/30.44
                 k, n = sum(m[0] for m in per.values()), sum(m[1] for m in per.values())
                 hit = sum(m[2] > 0 for m in per.values())
                 summary[f"{kind} | {rule} | {used}"] = dict(
                     machines=len(per), bearings=len(sel), false_records=k, valid=n,
                     record_pct=round(100*k/n, 2), record_ci=[round(v, 1) for v in wilson(k, n)],
                     machine_mean_pct=round(float(np.mean([100*m[0]/m[1] for m in per.values()])), 2),
-                    episodes=sum(m[2] for m in per.values()), months=round(sum(m[3] for m in per.values()), 1),
+                    episodes=sum(m[2] for m in per.values()), machine_months=round(sum(m[3] for m in per.values()), 1),
+                    bearing_months=round(sum(q["months"] for q in sel), 1),
                     episodes_per_machine_month=round(float(np.mean([m[2]/m[3] for m in per.values()])), 2),
                     machines_with_episode=hit, machines_ci=[round(v, 1) for v in wilson(hit, len(per))],
                     per_machine={a: dict(false=m[0], valid=m[1], episodes=m[2], months=round(m[3], 2),
                                          episodes_per_month=round(m[2]/m[3], 2)) for a, m in per.items()})
-    (out/f"{name}_summary.json").write_text(json.dumps(summary, indent=1) + "\n", newline="\n")
-    return summary, faults
+    return summary
 
 
 if __name__ == "__main__":
-    s, f = main(sys.argv[1], sys.argv[2])
+    s, f, _ = main(sys.argv[1], sys.argv[2])
     for k, v in s.items():
         if "| all" in k or "two_step" in k or "planned" in k:
             print(k, {a: b for a, b in v.items() if a not in ("record_ci",)})

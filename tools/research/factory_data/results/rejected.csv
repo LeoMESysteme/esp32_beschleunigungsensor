@@ -1,0 +1,39 @@
+part,case,file,side,records,rejected,pct,reasons
+A,4,test,FS,104,0,0.0,
+A,4,train,FS,122,0,0.0,
+A,5,test,DS,147,0,0.0,
+A,5,train,DS,79,0,0.0,
+A,11,test,DS,110,0,0.0,
+A,11,test,FS,110,0,0.0,
+B,1,test,DS,115,30,26.1,signal: dropout: 30
+B,1,test,FS,124,20,16.1,signal: dropout: 20
+B,1,train,DS,121,12,9.9,signal: dropout: 12
+B,1,train,FS,121,23,19.0,signal: dropout: 23
+B,2,test,DS,94,2,2.1,signal: far below the learned level: 2
+B,2,test,FS,296,2,0.7,signal: far below the learned level: 2
+B,2,train,DS,124,1,0.8,signal: far below the learned level: 1
+B,2,train,FS,124,1,0.8,signal: far below the learned level: 1
+B,3,test,DS,112,4,3.6,signal: dropout: 1; signal: clipped: 1; signal: single knock: 2
+B,3,test,FS,94,4,4.3,signal: dropout: 4
+B,3,train,DS,115,3,2.6,signal: dropout: 3
+B,3,train,FS,116,5,4.3,signal: dropout: 4; signal: clipped: 1
+B,6,test,DS,190,0,0.0,
+B,6,test,FS,199,0,0.0,
+B,6,train,DS,157,0,0.0,
+B,6,train,FS,160,0,0.0,
+B,7,test,Lower,270,8,3.0,signal: far below the learned level: 8
+B,7,test,Upper,273,8,2.9,signal: far below the learned level: 8
+B,7,train,Lower,126,33,26.2,signal: far below the learned level: 33
+B,7,train,Upper,126,33,26.2,signal: far below the learned level: 33
+B,8,test,DS,245,0,0.0,
+B,8,test,FS,240,0,0.0,
+B,8,train,DS,252,0,0.0,
+B,8,train,FS,238,0,0.0,
+B,9,test,DS,159,0,0.0,
+B,9,test,FS,161,1,0.6,signal: far below the learned level: 1
+B,9,train,DS,477,0,0.0,
+B,9,train,FS,509,32,6.3,signal: far below the learned level: 32
+B,10,test,DS,138,32,23.2,signal: far below the learned level: 32
+B,10,train,DS,117,0,0.0,
+B,11,test,DS,191,80,41.9,signal: far below the learned level: 80
+B,11,test,FS,191,3,1.6,signal: far below the learned level: 3

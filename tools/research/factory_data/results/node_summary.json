@@ -11,7 +11,8 @@
   ],
   "machine_mean_pct": 1.67,
   "episodes": 0,
-  "months": 10.2,
+  "machine_months": 8.2,
+  "bearing_months": 10.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -37,7 +38,7 @@
     "false": 11,
     "valid": 220,
     "episodes": 0,
-    "months": 3.88,
+    "months": 1.94,
     "episodes_per_month": 0.0
    }
   }
@@ -54,7 +55,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 10.2,
+  "machine_months": 8.2,
+  "bearing_months": 10.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -80,7 +82,7 @@
     "false": 0,
     "valid": 220,
     "episodes": 0,
-    "months": 3.88,
+    "months": 1.94,
     "episodes_per_month": 0.0
    }
   }
@@ -97,7 +99,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 10.2,
+  "machine_months": 8.2,
+  "bearing_months": 10.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -123,7 +126,7 @@
     "false": 0,
     "valid": 220,
     "episodes": 0,
-    "months": 3.88,
+    "months": 1.94,
     "episodes_per_month": 0.0
    }
   }
@@ -140,7 +143,8 @@
   ],
   "machine_mean_pct": 0.27,
   "episodes": 0,
-  "months": 10.2,
+  "machine_months": 8.2,
+  "bearing_months": 10.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -166,7 +170,7 @@
     "false": 0,
     "valid": 220,
     "episodes": 0,
-    "months": 3.88,
+    "months": 1.94,
     "episodes_per_month": 0.0
    }
   }
@@ -183,7 +187,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 10.2,
+  "machine_months": 8.2,
+  "bearing_months": 10.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -209,7 +214,7 @@
     "false": 0,
     "valid": 220,
     "episodes": 0,
-    "months": 3.88,
+    "months": 1.94,
     "episodes_per_month": 0.0
    }
   }
@@ -226,7 +231,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 6.3,
+  "machine_months": 6.3,
+  "bearing_months": 6.3,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -262,7 +268,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 6.3,
+  "machine_months": 6.3,
+  "bearing_months": 6.3,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -298,7 +305,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 6.3,
+  "machine_months": 6.3,
+  "bearing_months": 6.3,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -334,7 +342,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 6.3,
+  "machine_months": 6.3,
+  "bearing_months": 6.3,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -370,7 +379,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 6.3,
+  "machine_months": 6.3,
+  "bearing_months": 6.3,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -406,7 +416,8 @@
   ],
   "machine_mean_pct": 1.5,
   "episodes": 0,
-  "months": 9.2,
+  "machine_months": 7.4,
+  "bearing_months": 9.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -432,7 +443,7 @@
     "false": 9,
     "valid": 200,
     "episodes": 0,
-    "months": 3.54,
+    "months": 1.77,
     "episodes_per_month": 0.0
    }
   }
@@ -449,7 +460,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 9.2,
+  "machine_months": 7.4,
+  "bearing_months": 9.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -475,7 +487,7 @@
     "false": 0,
     "valid": 200,
     "episodes": 0,
-    "months": 3.54,
+    "months": 1.77,
     "episodes_per_month": 0.0
    }
   }
@@ -492,7 +504,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 9.2,
+  "machine_months": 7.4,
+  "bearing_months": 9.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -518,7 +531,7 @@
     "false": 0,
     "valid": 200,
     "episodes": 0,
-    "months": 3.54,
+    "months": 1.77,
     "episodes_per_month": 0.0
    }
   }
@@ -535,7 +548,8 @@
   ],
   "machine_mean_pct": 0.3,
   "episodes": 0,
-  "months": 9.2,
+  "machine_months": 7.4,
+  "bearing_months": 9.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -561,7 +575,7 @@
     "false": 0,
     "valid": 200,
     "episodes": 0,
-    "months": 3.54,
+    "months": 1.77,
     "episodes_per_month": 0.0
    }
   }
@@ -578,7 +592,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 9.2,
+  "machine_months": 7.4,
+  "bearing_months": 9.2,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -604,7 +619,7 @@
     "false": 0,
     "valid": 200,
     "episodes": 0,
-    "months": 3.54,
+    "months": 1.77,
     "episodes_per_month": 0.0
    }
   }
@@ -621,7 +636,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 5.5,
+  "machine_months": 5.5,
+  "bearing_months": 5.5,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -657,7 +673,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 5.5,
+  "machine_months": 5.5,
+  "bearing_months": 5.5,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -693,7 +710,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 5.5,
+  "machine_months": 5.5,
+  "bearing_months": 5.5,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -729,7 +747,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 5.5,
+  "machine_months": 5.5,
+  "bearing_months": 5.5,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
@@ -765,7 +784,8 @@
   ],
   "machine_mean_pct": 0.0,
   "episodes": 0,
-  "months": 5.5,
+  "machine_months": 5.5,
+  "bearing_months": 5.5,
   "episodes_per_machine_month": 0.0,
   "machines_with_episode": 0,
   "machines_ci": [
