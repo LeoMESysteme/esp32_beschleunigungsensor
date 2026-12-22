@@ -264,9 +264,12 @@ def schematic():
         s, col, _, net, carrier = P.CONTACTS[i]
         for dx, t in ((0, str(i)), (6.5, s), (18.5, col), (30.5, carrier)):
             text(232 + dx, 39 + 5 * k, t, 1.5)
+        for dx, c in ((16.9, col), (28.9, carrier)):     # wire colours
+            fill = ' '.join(str(round(255 * v)) for v in P.WIRE_RGB[c])
+            items.append(f'(circle (center {232 + dx} {39.95 + 5 * k}) (radius 0.85) (stroke (width 0.12) (type default) (color 60 70 80 1)) (fill (type color) (color {fill} 1)) (uuid "{nid("c")}"))')
     for k, t in enumerate(('R1 with C1 to C3 damps the cable:', 'no overshoot when it is plugged in live.', '',
                            'RN1 terminates MISO at its source.', '82R on the carrier terminate SCK, MOSI', 'and CS at theirs.', '',
-                           'The cable shield ends in the head without', 'contact. It is grounded at the carrier only.', '',
+                           'The cable shield ends in the head without', 'contact. Ground it at the carrier: Rev A', 'needs a wire from the M8 flange to TP5.', '',
                            'The metal head has no connection to GND.')):
         if t:
             text(232, 78 + 4.6 * k, t, 1.27)
