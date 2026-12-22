@@ -88,6 +88,7 @@ The target application measures in intervals of 10 min to 1 h, sleeps in between
 | Topic | Pages |
 | --- | --- |
 | Method and results | [Order analysis design note](docs/firmware/order-analysis-design.md) · [Detection research with a real bearing fault](docs/research/detection-improvements.md) |
+| Gateway | [Protocol with CAN Edge](docs/firmware/can-edge-protocol.md) · [Cycle result](docs/firmware/zyklusergebnis.md) |
 | Operating modes | [Interval mode and operating modes](docs/firmware/intervallbetrieb-und-betriebsarten.md) · [Power consumption and sleep](docs/firmware/energiesparmodus-und-sleep.md) |
 | Battery life | [Interval energy budget](docs/firmware/interval-energy-budget.md) · [Explained with figures](docs/firmware/interval-energy-explained.md) |
 | Demonstration | [Diagnosis demo with a 3D bearing](docs/diagnosis-demo.md) |

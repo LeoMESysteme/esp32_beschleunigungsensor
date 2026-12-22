@@ -82,7 +82,7 @@ The disturbances are artificial, except for two own recordings of taps: 9 of 84 
 
 **Cost:** 928 bytes per axis and about 0.9 KiB of stack. *Estimated* 20 to 50 ms per axis on the ESP32-S3, from about 15 integer operations per sample at 1 to 3 cycles each. It runs while the samples arrive.
 
-`cycle::Processor` feeds all three axes and offers `signal_report(axis)`. The cycle result frame is unchanged, because its layout is not agreed with the gateway owner yet.
+`cycle::Processor` feeds all three axes and offers `signal_report(axis)`. `cycle::add_axis()` puts the problems and the diagnosis into the [bearing section](can-edge-protocol.md#4-section-bearing) of the cycle result.
 
 ## Memory
 
@@ -138,6 +138,6 @@ The golden signals are simulated. No signal of a public data set is in Git.
 1. **Pulse times.** Package 1 (capture on GPIO1) and package 2 (pulse track in recordings) do not exist yet.
 2. **Samples at 10 kHz.** Someone has to resample the stored window of the chosen axis to 10 kHz in g. The core assumes exactly 10 kHz on the clock of the pulse times, so the measured sensor rate has to go in before.
 3. **Learned healthy level.** The check for a detached sensor needs the learned RMS of the axis from the health reference. Without it that rule is off.
-4. **Rolling element and cage as hints** (section 2.1, rule 3). The core still returns `suspect` for both, like Python. The caller must not raise an alarm from them.
-5. **Result and settings:** the section in the cycle result, geometry, pulses per revolution and band in the settings (packages 7 and 8).
+4. **Rolling element and cage as hints** (section 2.1, rule 3). The core still returns `suspect` for both, like Python. `cycle::add_axis()` turns it into a hint with at most 25 % confidence. The combined verdict is still open.
+5. **Settings:** geometry, pulses per revolution and band (package 8). The section in the cycle result exists as a [draft](can-edge-protocol.md#4-section-bearing) with encoder and reader (package 7), not yet agreed with the gateway owner.
 6. **Measurement on the board:** time, PSRAM placement and stack (package 9).

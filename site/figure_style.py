@@ -35,6 +35,7 @@ TOKENS = GREYS | HUES
 KINDS = {
     "docs/assets/system-overview.svg": "diagram",
     "docs/assets/fault-detection/": "diagram",
+    "docs/assets/can-edge-": "diagram",
     "docs/assets/hybrid-": "diagram",
     "docs/firmware/figures/impact-threshold/study-flow.svg": "diagram",
     "docs/firmware/figures/order-analysis/pipeline.svg": "diagram",

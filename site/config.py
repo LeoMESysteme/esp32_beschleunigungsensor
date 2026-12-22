@@ -38,6 +38,7 @@ NAV = [
         ("docs/config.md", "Configuration"),
         ("docs/usb-schnittstellen.md", "USB, shell and formats"),
         ("docs/wifi-tcp.md", "Wi-Fi and TCP"),
+        ("docs/firmware/can-edge-protocol.md", "Protocol with CAN Edge"),
         ("docs/firmware/einsatzprofile.md", "Deployment profiles"),
         ("docs/xyz-setup.md", "XYZ setup page"),
         ("docs/xyz-setup-protocol.md", "Setup protocol"),

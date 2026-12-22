@@ -2,15 +2,15 @@
 
 [Project overview](../../README.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [USB data port format](../usb-schnittstellen.md#41-raw-mode-frame-format-v1) · [Detection architecture](detection-architecture.md)
 
-> **Status, 2026-12-18: draft.** Step 1 of the [order](intervallbetrieb-und-betriebsarten.md#10-order). The fields, units and the frame layout still need the agreement of the gateway owner (CAN Edge, m.ziebura). The frame type `0xE7` is provisional like `0xE0`–`0xE6`. The processing core computes the window, quality of the samples, features, spectrum summary and bands today and runs on the PC ([section 7](#7-processing-core-and-replay-on-the-pc)). The firmware compiles it but does not send the frame yet.
+> **Status, 2026-12-22: draft.** Step 1 of the [order](intervallbetrieb-und-betriebsarten.md#10-order). The fields, units and the frame layout still need the agreement of the gateway owner. The [protocol page](can-edge-protocol.md) is the entry for the gateway: connection, bearing section, loss and duplicates, storage, reader and questions. The frame type `0xE7` is provisional like `0xE0`–`0xE6`. The processing core computes the window, quality of the samples, features, spectrum summary and bands today and runs on the PC ([section 7](#7-processing-core-and-replay-on-the-pc)). The firmware compiles it but does not send the frame yet.
 
 One measurement cycle ends with one cycle result. Every operating mode produces it with the same code: interval mode after each measurement, continuous mode as a shadow cycle, training runs in the background, and the PC replay from a recording. Learning, trends and the gateway use only cycle results.
 
 **In short:**
 
-- **One record per cycle,** 327 bytes with the default bands, in the GSV-32 style envelope of the data port: frame type `0xE7`, big-endian, CRC-16/MODBUS.
+- **One record per cycle,** 327 bytes with the default bands, 419 with the bearing diagnosis of one axis, in the GSV-32 style envelope of the data port: frame type `0xE7`, big-endian, CRC-16/MODBUS.
 - **The record is self-contained:** node, boot, cycle number, window, quality, operating state, features, bands and the configuration, so it can be stored for years and compared without the frames around it.
-- **Values the node cannot compute yet are NaN or marked as missing,** not left out: speed, load, health reference, envelope and verdict.
+- **Values the node cannot compute yet are NaN or marked as missing,** not left out: speed, load, health reference and envelope.
 - **Extensible:** decoders read the length of the fixed part from the record and accept longer bodies. New sections follow the bands with their own header.
 - **A compact status of 45 bytes** is the LoRa projection of the same record.
 
@@ -39,7 +39,7 @@ One measurement cycle ends with one cycle result. Every operating mode produces 
 
 ## 3. Frame layout
 
-Envelope and common header as in [frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1): `0xAA`, type `0xE7`, length, payload, CRC, `0x85`. Common header: configuration number, sequence, **sample index = first 10 kHz sample of the window** in its acquisition session, **timestamp = uptime in µs when the window was complete**. Uptime restarts after deep sleep, so order cycles by boot ID and cycle number, or by UTC.
+Envelope and common header as in [frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1): `0xAA`, type `0xE7`, length, payload, CRC, `0x85`. Common header: configuration number, sequence, **sample index = first 10 kHz sample of the window** in its acquisition session, **timestamp = uptime in µs when the window was complete**. Uptime restarts after deep sleep, so order the cycles of one boot by cycle number, or by UTC.
 
 The body has a fixed part of 236 bytes, then the bands, then optional sections. Offsets count from the start of the body. NaN means "not available". Floats are not aligned to 4 bytes: decode field by field, not with a struct overlay.
 
@@ -54,12 +54,12 @@ The body has a fixed part of 236 bytes, then the bands, then optional sections. 
 | 6 | u16 | Algorithm revision | Version of the computation in section 2, 1 today |
 | 8 | u32 | Node ID | Low 32 bits of the factory MAC, 0 unknown |
 | 12 | u32 | Firmware version | major · 65536 + minor · 256 + patch |
-| 16 | u32 | Boot ID | Random at every power-on, kept across deep sleep |
-| 20 | u32 | Cycle number | +1 per cycle, kept across deep sleep, never reset. (boot ID, cycle number) is unique |
-| 24 | u32 | Configuration ID | Identifies the settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)): a hash or the settings revision `configRev` of `feature/xyz-setup`, still open. 0 until then |
-| 28 | u32 | UTC | Seconds since 1970 at the window start, 0 if unknown |
+| 16 | u32 | Boot ID | Random after every start except waking from deep sleep |
+| 20 | u32 | Cycle number | +1 per cycle, kept across deep sleep. A new boot starts at 1. Node ID, boot ID and cycle number together are unique |
+| 24 | u32 | Configuration ID | Identifies the settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)): the settings revision `configRev` of `feature/xyz-setup` ([proposal](can-edge-protocol.md#113-profiles-trial-and-rollback)). 0 until the firmware has it |
+| 28 | u32 | UTC or clock | Window start in seconds. With flag bit 0 since 1970 (UTC), without it since power-on on the node's own clock, which runs on in deep sleep. 0 without either |
 | 32 | u32 | UTC age | Seconds since the last time synchronisation, `0xFFFFFFFF` never |
-| 36 | u32 | Window samples | 10 kHz samples in the window |
+| 36 | u32 | Window samples | 10 kHz samples in the window. 0: no measurement in this cycle, all measured values are NaN ([cases](can-edge-protocol.md#5-rejected-and-missing-measurements)) |
 | 40 | f32 | Sensor rate | Hz, nominal 26,666.67 or measured (flag bit 1) |
 | 44 | u16 | FFT size | Of the band spectrum, 4096; hop is half of it |
 | 46 | u16 | Velocity FFT size | 16384; hop is half of it |
@@ -92,13 +92,17 @@ The code that drives the cycle (the replay today, the interval mode later) close
 
 **E. Health reference.** Offset 172: status (u8: 0 none, 1 learning, 2 normal, 3 notice), reserved (u8), notice channel mask (u16, bit = axis · 3 + feature), fixed reference revision (u32), adaptive baseline revision (u32), then nine f32 deviations for X/Y/Z × RMS, peak, kurtosis in the order of the D2 health trend, as a signed fraction of the reference (0.2 = 20 % above). NaN until D2 is in `main`. 48 bytes, up to offset 219.
 
-**F. Envelope, bearing and verdict.** Offset 220: carrier low and high edge (u16 Hz each), envelope RMS (f32, m/s²), repetition frequency (f32, Hz), evidence (u8: 0 none, 1 single line, 2 harmonic series, 3 ambiguous, as in D4), verdict (u8: 0 unknown, 1 learning, 2 normal, 3 notice, 4 warning, 5 alarm), reserved (u16), up to offset 235. Fault frequencies from bearing geometry and speed follow as an optional section once the speed input exists.
+**F. Envelope, bearing and verdict.** Offset 220: carrier low and high edge (u16 Hz each), envelope RMS (f32, m/s²), repetition frequency (f32, Hz), evidence (u8: 0 none, 1 single line, 2 harmonic series, 3 ambiguous, as in D4), verdict (u8: 0 unknown, 1 learning, 2 normal, 3 notice, 4 warning, 5 alarm), reserved (u16), up to offset 235. The bearing diagnosis is an optional section.
 
 **G. Bands.** At the fixed length (offset 236): band set (u8, 1 = `machine`), band count n (u8, at most 8), the n + 1 edges (u16 Hz), then n × 3 f32 band RMS, axis by axis (X band 0 … n − 1, then Y, then Z). For `machine`: 2 + 10 + 48 = 60 bytes.
 
-**Optional sections** follow the bands: section ID (u8), version (u8), length (u16), data. A decoder skips unknown IDs. None is defined yet.
+**Optional sections** follow the bands: section ID (u8), version (u8), length of the data (u16), data. A decoder skips unknown IDs and versions.
 
-With `machine` the body has 296 bytes, the payload 320 and the frame 327 bytes.
+| ID | Section | Bytes | Layout |
+| ---: | --- | ---: | --- |
+| 1 | Bearing: geometry, state, reason, signal problems and per component order, score, confidence, status and owner | 92 with one axis, 148 with two, 204 with three | [Protocol page, section 4](can-edge-protocol.md#4-section-bearing) |
+
+With `machine` and without a section the body has 296 bytes, the payload 320 and the frame 327 bytes.
 
 ## 4. Compact status for LoRa
 
@@ -141,12 +145,7 @@ STATUS flags 16 is used twice on those branches (notice STATUS in the baseline v
 
 ## 6. Questions for the gateway owner
 
-1. Frame type number: `0xE7` beside `0xE0`–`0xE6`, or a number agreed for the GSV-32 table ([plan, package B](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording)).
-2. Floats or scaled integers in the full record. The draft uses f32 like STATS.
-3. Which time the gateway stores: the window end (timestamp, as STATS) or the window start (UTC field).
-4. Whether the gateway or the node maps the operating state classes, and who versions them.
-5. Fixed layout plus optional sections, or tag-length-value for every section.
-6. Which values the compact LoRa status must carry, and whether 45 bytes suit the planned data rate.
+They are on the protocol page, each with a recommended answer: [questions](can-edge-protocol.md#12-questions-for-the-gateway-owner).
 
 ## 7. Processing core and replay on the PC
 
@@ -158,7 +157,8 @@ The cycle computation is portable C++ in `main/` and builds for the PC unchanged
 | [moments.hpp](../../main/moments.hpp) | Moment sums and window statistics |
 | [welch.hpp](../../main/welch.hpp) | Portable FFT and Welch accumulator |
 | [cycle.hpp](../../main/cycle.hpp) | Cycle processor: raw blocks in, cycle result out |
-| [cycle_record.hpp](../../main/cycle_record.hpp) | Frame encoder and decoder of section 3, compact status of section 4 |
+| [cycle_record.hpp](../../main/cycle_record.hpp) | Frame encoder and decoder of section 3 with the bearing section, compact status of section 4 |
+| [cycle_bearing.hpp](../../main/cycle_bearing.hpp) | From the bearing core to the bearing section, with the hint rule for rolling element and cage |
 
 The firmware's 1 s spectrum (`spectrum.cpp`) keeps ESP-DSP and spreads its FFTs over several blocks. Instead of shared source, the replay checks it against the portable Welch on every recording; spectra with a lost chunk are skipped and counted.
 
