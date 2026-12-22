@@ -1,10 +1,24 @@
 # Modular sensor PCB: V1.1 rework plan
 
-> **Historical plan.** The [Rev A carrier](../../hardware/v1/README.md) replaces the internal DF40 stack and digital load port with one M8 connection for either an external IIS3DWB or a strain-gauge bridge. Use the [current fit report](../../hardware/v1/fit.md) for machining decisions.
+[Carrier Rev A, the current design](../../hardware/v1/README.md) · [Verification](../../hardware/v1/verification/README.md) · [V1 plan](modular-sensor-pcb.md) · [Plan review](modular-sensor-pcb-review.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
 
-[Project overview](../../README.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1 PCB verification](../../hardware/v1/verification/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
+V1.1 was the plan of 2026-12-18 to rework the two-board design V1 into something that can be ordered. It lists the weaknesses of V1, the decisions taken and the work packages. Two parts are still in use: the findings, because Rev A answers them, and [section 7](#7-rail-enclosure-bopla-euromas-x-xt-090604-wl) on the BOPLA enclosure for rail vehicles.
 
-**Status:** draft plan of 2026-12-18. D2, D3, D4 and D6 are answered. D1 is assumed as recommended and package 1 is done on that basis. D5 and D7 are open. Work that did not depend on the open decisions has started, see [progress](#5-progress). [V1 plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Plan review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
+> [!NOTE] Historical plan, V1.1 was not built
+> [Carrier Rev A](../../hardware/v1/README.md) replaced this plan on 2026-12-22: one M8 connection for either an external IIS3DWB or a strain-gauge bridge instead of the internal DF40 stack and the load port. Use the [current fit report](../../hardware/v1/fit.md) for machining.
+
+| Finding or decision | Outcome in Rev A |
+| --- | --- |
+| R1, R2, D4: speed inputs | Done: Schmitt triggers and 36 V TVS. The fitted divider suits [5 V and open-collector encoders](../../hardware/v1/verification/README.md#which-encoder-fits-the-speed-input) |
+| R3, D5: bus to the load card | Not needed, the card port is gone |
+| R4, R5: ground planes and speed tracks | In1 is one plane. In2 has [two areas and 61 track segments](../../hardware/v1/verification/README.md#routing-and-return-paths). No critical neighbour of the speed tracks found |
+| R6, R8, D3: daughterboard and DF40 | Gone, the sensor moves outside |
+| R7: XIAO pads at the module edge | The XIAO sits at another place, its [fit](../../hardware/v1/fit.md#usb-c-access) was checked anew |
+| R9, D2: support on the right side | Open. [Only H1 and H2 hold the carrier](../../hardware/v1/fit.md#nominal-clearances) |
+| R11, D6: silkscreen and production data | Silkscreen done. Production files are released only after the review |
+| R12, D7: temperature at the bearing housing | Open, still to be measured |
+
+**Status on 2026-12-21, the last day of this plan:** D2, D3, D4 and D6 answered, D1 assumed as recommended, D5 and D7 open.
 
 **Goal:** Turn the V1 draft into a board that can be ordered as a small prototype batch: correct speed inputs, intact ground planes, a defined mechanical stack, fabrication data and a readable silkscreen.
 
@@ -61,7 +75,7 @@ The schematic, netlist and the pinouts of the IIS3DWB, TPS22919, TCA9536, PESD24
 | D1 | Which source is the master for V1.1? | Keep the existing generator: move `gen.py`, `pcb.py`, `route.cpp`, `check.py` and `view.py` from the temporary folder of the V1 draft to `hardware/v1/tools/`, so that both boards can be regenerated and checked. The KiCad files become the master once the layout is frozen for company review | Open. Package 1 is done assuming this recommendation |
 | D2 | How is the right side of the carrier held? | Press the carrier onto the right bosses from the lid with two spacers or a foam pad, and check it in the FreeCAD fit. Bonding is the fallback. Screws are only possible after the XIAO moves, which is a V2 topic | **Answered:** the lid presses the carrier onto the right bosses as a start. Bonding or potting the enclosure can follow later |
 | D3 | Which board-to-board connector at J1, and which stack height? | Select the connector pair first, then set the spacer height to its mated height. Check a low-profile SMD pair such as Hirose DF40 against a 1.27 mm header and socket with a taller spacer. The lid clearance and the sensor coupling decide. Use metal spacers so that the screw stack couples the sensor rigidly | **Done:** Hirose DF40, 12 contacts, 1.5 mm stack height. Converted on both boards, see [progress](#5-progress) |
-| D4 | Which speed input topology? | A Schmitt-trigger buffer (single gate, 5.5 V tolerant input, 3.3 V supply) after a series resistor and a divider set by population: about 1:1 for 5 V signals and about 1:5 for 24 V signals, which puts the threshold near 8 V. TVS with at least 33 V standoff. Open-collector pull-up from 5 V only. Alternatives: a comparator with hysteresis and an adjustable threshold, or an optocoupler if the cable needs galvanic isolation | Open. Parts proposed in the [part selection](modular-sensor-pcb-v1.1-parts.md) |
+| D4 | Which speed input topology? | A Schmitt-trigger buffer (single gate, 5.5 V tolerant input, 3.3 V supply) after a series resistor and a divider set by population: about 1:1 for 5 V signals and about 1:5 for 24 V signals, which puts the threshold near 8 V. TVS with at least 33 V standoff. Open-collector pull-up from 5 V only. Alternatives: a comparator with hysteresis and an adjustable threshold, or an optocoupler if the cable needs galvanic isolation | **Answered (2026-12-21):** Schmitt trigger 74LVC1G17 as proposed in the [part selection](modular-sensor-pcb-v1.1-parts.md) |
 | D5 | How is the J2 bus protected? | An I²C buffer with enable between the MCU bus and J2, enabled by `VMEAS`. It disconnects an unpowered card and needs no extra pin. Fallback: require every J2 bus device to run from `VLOG` (J2 pin 1) and document that rule | Open. Parts proposed; the review moves EN to U2 P2 ([part selection, section 4](modular-sensor-pcb-v1.1-parts.md#4-review-corrections)) |
 | D6 | Silkscreen content | Board name, version and date, the ME-Meßsysteme logo and reference designators. The official logo file is provided separately, preferably as SVG | **Answered:** black solder mask, white silkscreen, ENIG, ME logo in bare gold-plated copper. Implemented, see [progress](#5-progress) |
 | D7 | What if the enclosure exceeds 65 °C? | Measure first. Until then V1.1 keeps the XIAO. If needed, enable PSRAM ECC in firmware and size the capture buffer for the smaller usable PSRAM | Open: needs the temperature measurement (R12) |
@@ -111,7 +125,7 @@ D1 enables package 1. Packages 2 and 3 can run in parallel once D4 and D5 are an
 
 ## 5. Progress
 
-State of 2026-12-18, evening. The V1 CAD draft is committed (bb59130); the USB-C access rework and the negotiated router are not committed yet. ERC and DRC with schematic parity report 0 violations on both boards after all changes below.
+State of 2026-12-18, evening, with later additions that carry their own date. The V1 CAD draft is commit `bb59130`, the USB-C access rework and the negotiated router are commit `68e6cdc`. ERC and DRC with schematic parity report 0 violations on both boards after all changes below.
 
 ### Decisions
 
@@ -130,13 +144,13 @@ State of 2026-12-18, evening. The V1 CAD draft is committed (bb59130); the USB-C
 
 - **Package 1 done, assuming D1 as recommended.** The generator is in [hardware/v1/tools/](../../hardware/v1/tools/) with repository paths. `build.ps1` regenerates both boards, assigns the 3D models, runs ERC, DRC with schematic parity, the netlist check and the plane and coupling check, and exports PDF and STEP. A routing failure now stops the build before the board file is rewritten. Before the changes below, the regenerated boards matched the V1 files: identical schematics, BOMs and footprint libraries, and the same 503 tracks and 79 vias.
 - **Packages 2 and 3, part selection proposed.** [Part selection](modular-sensor-pcb-v1.1-parts.md): 74LVC1G17 Schmitt buffer with TSD36 TVS, divider by population and a 5.1 V Zener clamp for the speed inputs; TCA9517 for J2. The review added SPI isolation on J2, series resistors on the shared `IRQ` net and a separate enable for the TCA9517. The output polarity changes from inverting to non-inverting.
-- **Package 4 prepared, not done.** The V1.1 layout rules are in the generator behind `PCB_V11_LAYOUT=1` ([V1 README](../../hardware/v1/README.md#regenerate)). With them, the old grid router failed to connect four to nine nets on the V1 carrier placement and the GND pads under the IIS3DWB. The negotiated router (2026-12-18) connects every net under these rules in a router-only test, but 14 of 64 carrier signal vias get no GND via next to them; the full build with DRC and the coupling check under these rules is still to run. If the router still falls short with the new parts from packages 2 and 3, route by hand in KiCad or Altium.
+- **Package 4 prepared, not done.** The V1.1 layout rules are in the generator behind `PCB_V11_LAYOUT=1` ([V1 README](../../hardware/v1/README.md#regenerate)). With them, the old grid router failed to connect four to nine nets on the V1 carrier placement and the GND pads under the IIS3DWB. The negotiated router (2026-12-18) connects every net under these rules in a router-only test, but 14 of 64 carrier signal vias got no GND via next to them. A full test build on 2026-12-21, recorded in commit `5377438` on a branch that was not merged, passed DRC and the strict coupling check with 56 of 59 vias stitched. If the router still falls short with the new parts from packages 2 and 3, route by hand in KiCad or Altium.
 - **Coupling check on the current boards (after the DF40 change, the XIAO shift for USB-C access and the negotiated router).** Carrier In2 is two GND pieces and carries 38 track segments (33 before the DF40 change). Speed nodes under 0.5 mm from other nets: MID_B beside SDA for 3.7 mm on In2 and MID_B beside V5 for 2.4 mm on B.Cu. The daughterboard's In2 carries 2 track segments. Package 4 tidies the layout.
 - **Freerouting 2.6.0 tested** (installed under `C:\Users\PaulBrand\Tools\freerouting-2.6.0`). With In2 declared a plane layer it routes the unchanged V1 carrier on F.Cu and B.Cu in 36 s with 48 vias and no unrouted nets, and both inner layers stay single GND planes. With a `Speed` net class at 0.5 mm clearance three connections stay open on the V1 placement; the coupling check then shows no speed node closer than 0.5 mm to another net. The generator does not call Freerouting yet.
 - **R9, partly.** B.Cu tracks and vias keep 2.75 mm away from the right bosses. F.Cu was left for D2, because XIAO pads sit inside that circle. D2 is answered now; settle the F.Cu keepout in package 4.
 - **R10 done.** R33 is a fitted 0 Ω 0603 resistor. R14 and R15 stay open solder bridges.
 
-- **Soldered SD NAND, decided** (with Herr Kabelitz, 2026-12-21; PCB now, firmware later). 1–8 GB in LGA-8 on the sensor SPI bus with its own chip select and a load switch, for raw recordings on suspicion, one reference recording per day and a buffer during link outages. Run it as a ring buffer that deletes the oldest recordings when full. Find a free pin for the chip select.
+- **Soldered SD NAND, decided** (2026-12-21; PCB now, firmware later). 1–8 GB in LGA-8 on the sensor SPI bus with its own chip select and a load switch, for raw recordings on suspicion, one reference recording per day and a buffer during link outages. Run it as a ring buffer that deletes the oldest recordings when full. Find a free pin for the chip select.
 
 ### Decision material
 

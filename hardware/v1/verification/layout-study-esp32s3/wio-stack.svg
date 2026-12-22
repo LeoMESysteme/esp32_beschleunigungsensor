@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1312" height="477" viewBox="0 0 1312 477" font-family="Segoe UI, Arial, sans-serif">
+<title>Why the Wio-SX1262 cannot be stacked on the XIAO</title>
+<desc>Two sections. With the XIAO soldered flat the radio module reaches 1.7 mm into the case floor. With the XIAO raised on headers the USB receptacle hits the lid.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="20.0" y="26.0" font-size="15" text-anchor="start" fill="#333" font-weight="bold">Wio-SX1262 on the XIAO B2B socket: side section at the USB end (scale 14 px/mm)</text>
 <text x="20.0" y="44.0" font-size="10.5" text-anchor="start" fill="#333" font-weight="normal">The XIAO B2B socket (Hirose DF40, J3) sits on the XIAO underside; the Wio board mates from below with its 3.5 mm connector and its SX1262 module facing away.</text>

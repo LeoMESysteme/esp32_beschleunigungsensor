@@ -32,6 +32,8 @@ PICTURES = {
     "docs/firmware/figures/interval-energy/cycle-strip.svg": "interactive on the site, every value is printed",
     "docs/firmware/figures/interval-energy/path-to-target.svg": "interactive on the site, every value is printed",
     "docs/assets/opt-catalogue.svg": "sorted by judgement, no scale",
+    "hardware/v1/verification/speed-levels.svg": "every limit and margin is printed, the widget speed-levels shows it live",
+    "hardware/v1/verification/si/figures/cable-margin.svg": "the widget sensor-cable shows it live",
     "docs/firmware/figures/order-analysis/order-map.svg": "every position is printed",
     "docs/firmware/figures/order-analysis/confusion.svg": "table, every value is printed",
     "docs/firmware/figures/order-analysis/detection-matrix.svg": "table, every value is printed",

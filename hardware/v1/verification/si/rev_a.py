@@ -51,42 +51,47 @@ def model(sig, drive='nom', series=82):
     return result
 
 
-paths, sim = [], {}
-for sig, (host, pin, r, contact, branch) in BUS.items():
-    def path(net, start, end):
-        result = a.describe_path('carrier', net, start, end, f'{start} to {end}')
-        if 'error' in result:
-            raise ValueError(result)
-        paths.append(result)
-    path(host, ('U1', pin), (r, '1'))
-    path('SENSOR_' + contact, (r, '2'), ('P4', contact))
-    if branch:
-        sd_r, sd_net, sd_pin = branch
-        i, j = ('2', '1') if sig == 'MISO' else ('1', '2')
-        path(host, ('U1', pin), (sd_r, i))
-        path(sd_net, (sd_r, j), ('U7', sd_pin))
-    if sig == 'MISO':
-        sim[sig] = model(sig)
-    else:
-        for speed in ('nom', 'fast'):
-            sim[sig + '_' + speed] = model(sig, speed)
+def main():
+    paths, sim = [], {}
+    for sig, (host, pin, r, contact, branch) in BUS.items():
+        def path(net, start, end):
+            result = a.describe_path('carrier', net, start, end, f'{start} to {end}')
+            if 'error' in result:
+                raise ValueError(result)
+            paths.append(result)
+        path(host, ('U1', pin), (r, '1'))
+        path('SENSOR_' + contact, (r, '2'), ('P4', contact))
+        if branch:
+            sd_r, sd_net, sd_pin = branch
+            i, j = ('2', '1') if sig == 'MISO' else ('1', '2')
+            path(host, ('U1', pin), (sd_r, i))
+            path(sd_net, (sd_r, j), ('U7', sd_pin))
+        if sig == 'MISO':
+            sim[sig] = model(sig)
+        else:
+            for speed in ('nom', 'fast'):
+                sim[sig + '_' + speed] = model(sig, speed)
 
-power = {net: a.r_path('carrier', net, start, end) for net, start, end in [
-    ('BAT_IN', ('P2','2'), ('D1','2')), ('BAT_RECT', ('D1','1'), ('F1','1')),
-    ('BAT_PROT', ('F1','2'), ('U3','5')), ('VBUCK', ('U3','1'), ('R1','1')),
-    ('V3', ('R1','2'), ('U1','12'))]}
-a.DIGITAL_FAST.update(('HEAD_CS', 'SENSOR_1', 'SENSOR_2', 'SENSOR_3', 'SENSOR_5',
-                       'SD_SCK', 'SD_DI', 'SD_DO', 'SD_CS', 'ADC_DOUT', 'ADC_SCLK'))
-a.SUPPLY.update(('SD_3V3', 'HEAD_3V3', 'SENSOR_6', 'ENC_3V3', 'AVDD', 'VBUCK', 'BAT_PROT'))
-xt = a.crosstalk(a.pairs('carrier'), 1)
-sweep = {}
-for r in (33, 68, 82):
-    sweep[r] = {}
-    for sig in ('SCK', 'MOSI', 'CS1'):
-        for drive in ('nom', 'fast'):
-            case = sim[sig+'_'+drive] if r == 82 else model(sig, drive, r)
-            sweep[r][sig+'_'+drive] = case['probes']['IIS3DWB pin']
-result = dict(head_series_ohm=82, sweep=sweep, cable=CABLE, paths=paths, transient=sim, timing=a.timing(sim), copper_25C=power,
-              coupling_1ns=sorted(xt, key=lambda x: -x['next_pct'])[:25])
-(a.OUT / 'rev-a.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf8')
-print(result['timing'], power, result['coupling_1ns'][:2])
+    power = {net: a.r_path('carrier', net, start, end) for net, start, end in [
+        ('BAT_IN', ('P2','2'), ('D1','2')), ('BAT_RECT', ('D1','1'), ('F1','1')),
+        ('BAT_PROT', ('F1','2'), ('U3','5')), ('VBUCK', ('U3','1'), ('R1','1')),
+        ('V3', ('R1','2'), ('U1','12'))]}
+    a.DIGITAL_FAST.update(('HEAD_CS', 'SENSOR_1', 'SENSOR_2', 'SENSOR_3', 'SENSOR_5',
+                           'SD_SCK', 'SD_DI', 'SD_DO', 'SD_CS', 'ADC_DOUT', 'ADC_SCLK'))
+    a.SUPPLY.update(('SD_3V3', 'HEAD_3V3', 'SENSOR_6', 'ENC_3V3', 'AVDD', 'VBUCK', 'BAT_PROT'))
+    xt = a.crosstalk(a.pairs('carrier'), 1)
+    sweep = {}
+    for r in (33, 68, 82):
+        sweep[r] = {}
+        for sig in ('SCK', 'MOSI', 'CS1'):
+            for drive in ('nom', 'fast'):
+                case = sim[sig+'_'+drive] if r == 82 else model(sig, drive, r)
+                sweep[r][sig+'_'+drive] = case['probes']['IIS3DWB pin']
+    result = dict(head_series_ohm=82, sweep=sweep, cable=CABLE, paths=paths, transient=sim, timing=a.timing(sim), copper_25C=power,
+                  coupling_1ns=sorted(xt, key=lambda x: -x['next_pct'])[:25])
+    (a.OUT / 'rev-a.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf8')
+    print(result['timing'], power, result['coupling_1ns'][:2])
+
+
+if __name__ == '__main__':
+    main()

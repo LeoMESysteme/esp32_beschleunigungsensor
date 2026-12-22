@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1085 750" width="1085" height="750" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Five USB-C options at the end wall</title>
+<desc>Outside view and section for A shell-only cut, B overmold cut, C cut with dust cap, D sealed panel connector and E no hole. Option A with the cap of C was chosen after a physical test.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="10" y="24" font-size="18" font-weight="700" fill="#1f2933">USB-C options at the end wall (XIAO PCB end 0.1 mm from the inner wall)</text>
 <g transform="translate(10.0,40.0) scale(0.55)"><defs><marker id="arrA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b3a"/></marker></defs><text x="10" y="24" font-size="17" font-weight="700" fill="#1f2933">A  Shell-only cutout</text>
-<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (owner request; collides with the corner columns, see section 2), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
 <text x="72.0" y="62" font-size="11" fill="#55606b">end wall from outside (y-z)</text>
 <text x="436.0" y="62" font-size="11" fill="#55606b">section at y = 14.75 (x-z)</text>
 <rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
@@ -42,7 +44,7 @@
 <path d="M643.1,375.0 H674.1" stroke="#1f2933"/>
 <text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#1f2933">wall 2.22</text></g>
 <g transform="translate(552.5,40.0) scale(0.55)"><defs><marker id="arrB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b3a"/></marker></defs><text x="10" y="24" font-size="17" font-weight="700" fill="#1f2933">B  Overmold cutout</text>
-<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (owner request; collides with the corner columns, see section 2), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
 <text x="72.0" y="62" font-size="11" fill="#55606b">end wall from outside (y-z)</text>
 <text x="436.0" y="62" font-size="11" fill="#55606b">section at y = 14.75 (x-z)</text>
 <rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
@@ -82,7 +84,7 @@
 <path d="M643.1,375.0 H674.1" stroke="#1f2933"/>
 <text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#1f2933">wall 2.22</text></g>
 <g transform="translate(10.0,276.6) scale(0.55)"><defs><marker id="arrC" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b3a"/></marker></defs><text x="10" y="24" font-size="17" font-weight="700" fill="#1f2933">C  Shell-only cutout with silicone dust cap</text>
-<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (owner request; collides with the corner columns, see section 2), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
 <text x="72.0" y="62" font-size="11" fill="#55606b">end wall from outside (y-z)</text>
 <text x="436.0" y="62" font-size="11" fill="#55606b">section at y = 14.75 (x-z)</text>
 <rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
@@ -121,7 +123,7 @@
 <path d="M643.1,375.0 H674.1" stroke="#1f2933"/>
 <text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#1f2933">wall 2.22</text></g>
 <g transform="translate(552.5,276.6) scale(0.55)"><defs><marker id="arrD" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b3a"/></marker></defs><text x="10" y="24" font-size="17" font-weight="700" fill="#1f2933">D  Sealed panel-mount USB-C (IP67) with a short cable</text>
-<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (owner request; collides with the corner columns, see section 2), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
 <text x="72.0" y="62" font-size="11" fill="#55606b">end wall from outside (y-z)</text>
 <text x="436.0" y="62" font-size="11" fill="#55606b">section at y = 14.75 (x-z)</text>
 <rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
@@ -155,7 +157,7 @@
 <path d="M643.1,375.0 H674.1" stroke="#1f2933"/>
 <text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#1f2933">wall 2.22</text></g>
 <g transform="translate(10.0,513.2) scale(0.55)"><defs><marker id="arrE" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b3a"/></marker></defs><text x="10" y="24" font-size="17" font-weight="700" fill="#1f2933">E  No hole: USB only with the lid off</text>
-<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (owner request; collides with the corner columns, see section 2), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
 <text x="72.0" y="62" font-size="11" fill="#55606b">end wall from outside (y-z)</text>
 <text x="436.0" y="62" font-size="11" fill="#55606b">section at y = 14.75 (x-z)</text>
 <rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
@@ -190,9 +192,9 @@
 <text x="436.0" y="120.9" font-size="8.5" text-anchor="end" fill="#55606b">lid 13.3 </text>
 <path d="M643.1,375.0 H674.1" stroke="#1f2933"/>
 <text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#1f2933">wall 2.22</text></g>
-<text x="552.5" y="543.2" font-size="10" fill="#1f2933"><tspan font-weight="700">A</tspan>  cut 9.5 x 3.8 (min 9.1 x 3.4); overmold stays outside; plug 0.49 mm short: does not mate fully with standard cables</text>
-<text x="552.5" y="565.2" font-size="10" fill="#1f2933"><tspan font-weight="700">B</tspan>  cut 13.0 x 7.0 (min 12.5 x 6.7); overmold enters 0.49 mm; mates with any cable</text>
+<text x="552.5" y="543.2" font-size="10" fill="#1f2933"><tspan font-weight="700">A</tspan>  Cut 9.5 x 3.8 (min 9.1 x 3.4); overmold stays outside; plug 0.49 mm short: does not mate fully with standard cables</text>
+<text x="552.5" y="565.2" font-size="10" fill="#1f2933"><tspan font-weight="700">B</tspan>  Cut 13.0 x 7.0 (min 12.5 x 6.7); overmold enters 0.49 mm; mates with any cable</text>
 <text x="552.5" y="587.2" font-size="10" fill="#1f2933"><tspan font-weight="700">C</tspan>  A plus silicone cap; same mating limit as A; dust and splash only</text>
 <text x="552.5" y="609.2" font-size="10" fill="#1f2933"><tspan font-weight="700">D</tspan>  IP67 panel-mount: Ø16 + nut does not fit the 13.8 mm wall height; body needs ~15 mm inside</text>
-<text x="552.5" y="631.2" font-size="10" fill="#1f2933"><tspan font-weight="700">E</tspan>  no opening; receptacle must stay inside the wall; program by pogo pads or by lifting the carrier</text>
+<text x="552.5" y="631.2" font-size="10" fill="#1f2933"><tspan font-weight="700">E</tspan>  No opening; receptacle must stay inside the wall; program by pogo pads or by lifting the carrier</text>
 </svg>

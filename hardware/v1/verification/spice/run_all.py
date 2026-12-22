@@ -33,8 +33,8 @@ VIH_K, VIL_K = 0.75, 0.25      # ESP32-S3 datasheet v2.2, Table 5-4, p. 65
 TEMPS = (-40, 25, 85)
 RNG = np.random.default_rng(20261221)
 
-# MMBT3904 model with spread. BF scaling 0.30..1.0 maps the model's hFE(1 mA) of ~ 280
-# to ~ 85 at the low end (datasheet minimum 70 at 1 mA). IS scaling 0.5..2 is +-18 mV of VBE.
+# MMBT3904 model with spread. BF scaling 0.30..1.0 maps the model's hFE(1 mA) of 133
+# to 76 at the low end (model_check; datasheet minimum 70 at 1 mA). IS scaling 0.5..2 is +-18 mV of VBE.
 BJT = ("IS={is_:.4g} XTI=3 EG=1.11 VAF=74.03 BF={bf:.4g} NE=1.259 ISE=6.734f IKF=66.78m "
        "XTB=1.5 BR=0.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=0.3085 VJC=0.75 FC=0.5 "
        "CJE=4.493p MJE=0.2593 VJE=0.75 TR=239.5n TF=301.2p ITF=0.4 VTF=4 XTF=2 RB=10")
@@ -45,6 +45,7 @@ def bjt(name="QX", bf_s=1.0, is_s=1.0):
 
 
 def save(name, text):
+    text = text.replace(MODELS, "../models.lib")   # the saved netlists run on any PC
     (NET / name).write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
@@ -243,7 +244,10 @@ Vin j3 0 0
                    [dict(series=series, bands=bands, ylabel="RPM_A at XIAO D0 (V)", ylim=(-0.1, 3.6),
                          hlines=[(VIH_K * VDD, "VIH 0.75·VDD = 2.48 V"), (VIL_K * VDD, "VIL 0.25·VDD = 0.83 V")])],
                    xlim=(0, 4), subtitle="Shaded: Monte Carlo envelope (300 runs + 2 corners, R ±1 %, hFE and VBE spread, V3 ±5 %), "
-                                         "RPM scaled to 3.3 V")
+                                         "RPM scaled to 3.3 V",
+                   desc=f"Simulated. The input voltage at which the GPIO changes falls with temperature: midpoint {nominal[-40][2]:.2f} V at -40 °C, "
+                        f"{nominal[25][2]:.2f} V at 25 °C and {nominal[85][2]:.2f} V at 85 °C. Over all parts and temperatures an input is only surely "
+                        f"low below {out['worst']['input_low_max']:.3f} V and surely high above {out['worst']['input_high_min']:.3f} V.")
     return samples
 
 
@@ -400,10 +404,13 @@ def speed_transient():
                                   dict(x=t, y=r["rpm"], label="RPM_A (GPIO)", colour="#257de0", width=2.2)],
                           ylabel=SENSORS[sens]["label"] + " (V)",
                           ylim=(-0.3, 5.6 if sens != "htl24" else 25),
-                          hlines=[(VIH_K * VDD, "VIH"), (VIL_K * VDD, "VIL")]))
+                          hlines=[(VIH_K * VDD, "VIH"), (VIL_K * VDD, "VIL")] if sens != "htl24"
+                          else [(VIH_K * VDD, ""), (VIL_K * VDD, "")]))
     svgplot.panels(FIG / "speed_transient_20k.svg", "Speed input A: 20 kHz, 50 % duty, 25 °C, nominal parts",
                    "Time (µs)", plots, panel_h=170,
-                   subtitle="Source 50 Ω push-pull or 20 Ω open collector, 500 pF cable at J3; GPIO: 2 pF + 50 nA + 3 pF trace")
+                   subtitle="Source 50 Ω push-pull or 20 Ω open collector, 500 pF cable at J3; GPIO: 2 pF + 50 nA + 3 pF trace",
+                   desc="Simulated. The GPIO is low while the input is high. With push-pull sensors it follows within 1 µs. With an open-collector sensor "
+                        "the input rises slowly through 4.7 kΩ, so the GPIO falls about 2.4 µs late, while its rising edge stays fast.")
 
 
 def speed_noise():
@@ -445,7 +452,8 @@ Ccable j3 gs {cab}
                                  dict(x=t, y=wave["rpm"], label="RPM_A (GPIO)", colour="#257de0", width=2)],
                          ylabel="Voltage (V)", hlines=[(VDD / 2, "VDD/2")])],
                    xlim=(0, 100), panel_h=220,
-                   subtitle="4k7 + D2 to 5 V, 3 nF (about 30 m) cable, 25 °C, nominal parts; noise between sensor ground and node ground")
+                   subtitle="4k7 + D2 to 5 V, 3 nF (about 30 m) cable, 25 °C, nominal parts; noise between sensor ground and node ground",
+                   desc="Simulated. The slow input edge carries a visible 100 kHz ripple, but the GPIO changes only once per input edge.")
 
 
 # ---------------------------------------------------------------- 3. abuse cases
@@ -517,11 +525,13 @@ R20 v3 rpm 10k
     svgplot.panels(FIG / "speed_abuse_dc.svg", "Speed input A: DC overvoltage and reverse polarity at J3 (10 Ω source)",
                    "Source voltage (V)",
                    [dict(series=[dict(x=fig_x, y=itvs * 1e3, label="I(D5) mA", colour="#d63031")],
-                         ylabel="TVS current (mA)", ylim=(-3000, 600), hlines=[(0, "")], vlines=[(24, "24 V"), (26.5, "VBR min")]),
+                         ylabel="TVS current (mA)", ylim=(-3000, 600), hlines=[(0, "")], vlines=[(24, "24 V"), (26.5, "VBR min", 3)]),
                     dict(series=[dict(x=fig_x, y=i17 * 1e3, label="I(R17) mA", colour="#257de0"),
                                  dict(x=fig_x, y=ib * 1e3, label="I(base) mA", colour="#6a4ce2")],
                          ylabel="Stage current (mA)", vlines=[(24, "24 V")])],
-                   xlim=(-30, 35), panel_h=190)
+                   xlim=(-30, 35), panel_h=190,
+                   desc=f"Simulated. The TVS diode D5 carries no current at 24 V, starts at 26.5 V and takes {pts['30 V']['I_TVS_mA']:.0f} mA at 30 V. "
+                        f"With reversed polarity it conducts {-pts['-24 V']['I_TVS_mA'] / 1e3:.1f} A at -24 V. The transistor stage behind it stays below 1.6 mA.")
 
     # 3b 8/20 us surge current into J3 (IEC 61000-4-5 waveform shape), 1 A and 3 A (IPPM).
     tau = 3.911e-6
@@ -563,10 +573,12 @@ XU1 rpm ESPIN
                    "Time (µs)",
                    [dict(series=[dict(x=t, y=r["j3"], label="V(J3) clamp", colour="#d63031"),
                                  dict(x=waves[1.0]["time"] * 1e6, y=waves[1.0]["j3"], label="V(J3) at 1 A", colour="#f47230", dash="5 3")],
-                         ylabel="Voltage (V)", hlines=[(70, "VCL max 70 V at 3 A"), (36, "VCL max 36 V at 1 A")]),
+                         ylabel="Voltage (V)", ylim=(-2, 76), hlines=[(70, "VCL max 70 V at 3 A"), (36, "VCL max 36 V at 1 A")]),
                     dict(series=[dict(x=t, y=r["vr17#branch"] * 1e3, label="I(R17) mA", colour="#257de0"),
                                  dict(x=t, y=r["base"], label="V(BASE_A) V", colour="#6a4ce2")],
-                         ylabel="mA / V")], panel_h=170)
+                         ylabel="mA / V")], panel_h=170,
+                   desc=f"Simulated. The TVS model clamps J3 at {surge['1 A']['V_J3_peak']} V for 1 A and {surge['3 A']['V_J3_peak']} V for 3 A, the data sheet allows "
+                        f"up to 36 V and 70 V. Behind it R17 carries at most {surge['3 A']['I_R17_peak_mA']} mA and the base stays near 0.7 V.")
 
     # 3c ESD, IEC 61000-4-2 contact 8 kV approximated by 150 pF / 330 ohm, 5 nH lead to the TVS.
     esd = {}
@@ -615,7 +627,9 @@ XU1 rpm ESPIN
                         dict(series=[dict(x=t, y=r["vtvs#branch"], label="I(D5) A", colour="#f47230")], ylabel="TVS current (A)"),
                         dict(series=[dict(x=t, y=r["vr17#branch"] * 1e3, label="I(R17) mA", colour="#257de0"),
                                      dict(x=t, y=r["base"], label="V(BASE_A) V", colour="#6a4ce2")], ylabel="mA / V")],
-                       panel_h=140, xlim=(0, 100), subtitle="150 pF / 330 Ω with 5 nH lead, TLP resistance; ringing on the 1 pF pad nodes is a lumped-model artefact")
+                       panel_h=140, xlim=(0, 100), subtitle="150 pF / 330 Ω with 5 nH lead, TLP resistance; ringing on the 1 pF pad nodes is a lumped-model artefact",
+                       desc="Simulated. The TVS takes nearly the whole discharge current, {I_TVS_peak_A:.0f} A at the peak. R17 passes at most {I_R17_peak_mA:.0f} mA for "
+                            "nanoseconds and the transistor base stays below 0.8 V.".format(**esd[f"{kv} kV contact"]))
     out["esd"] = esd
 
     # 3d open input (J3 contact unconnected) at 85 C with worst-case leakage
@@ -627,7 +641,7 @@ XU1 rpm ESPIN
 {stage()}
 Rleak j3 0 1e12
 * Q1 ICBO is not in the model (ISC=0); worst-case collector-base leakage injected into the base:
-* ICEX 50 nA max at 25 C (MMBT3904LT1/D p. 2), doubled every 10 K -> 4.5 uA at 85 C (pessimistic)
+* ICEX 50 nA max at 25 C (MMBT3904LT1/D p. 2), doubled every 10 K -> 3.2 uA at 85 C (pessimistic)
 Icbo rpm base {50e-9 * 2 ** ((T - 25) / 10):.4g}
 .options temp={T}
 .op
@@ -724,7 +738,9 @@ Rcard vmeas 0 10k
                    [dict(series=series, ylabel="Bus voltage (V)", ylim=(-0.1, 3.5),
                          hlines=[(0.7 * VDD, "70 %"), (0.3 * VDD, "30 %"), (0.75 * VDD, "ESP32 VIH 75 %")],
                          vlines=[(300, "Fm tr 300 ns"), (1000, "Sm tr 1000 ns")])],
-                   xlim=(-100, 2400), subtitle="Rise time 30-70 % against the I²C limits for 100 kHz (1000 ns) and 400 kHz (300 ns)")
+                   xlim=(-100, 2400), subtitle="Rise time 30-70 % against the I²C limits for 100 kHz (1000 ns) and 400 kHz (300 ns)",
+                   desc=f"Simulated. More bus capacitance slows the rise. With 4.7 kΩ the 300 ns limit of 400 kHz is met up to "
+                        f"{out['Cb_limit_for_fast_mode_with_4k7_pF']:.0f} pF, the 1000 ns limit of 100 kHz up to {out['Cb_limit_for_standard_mode_with_4k7_pF']:.0f} pF.")
 
 
 # ---------------------------------------------------------------- 5. supplies
@@ -788,7 +804,9 @@ Rsens encraw 0 167
                     dict(series=[dict(x=t * 1e3, y=i3 * 1e3, label="I(U3)", colour="#257de0"),
                                  dict(x=t * 1e3, y=i4 * 1e3, label="I(U4)", colour="#f47230")],
                          ylabel="Switch current (mA)")], panel_h=170,
-                   subtitle="Slew rate 2.7 mV/µs (3.6 V) and 3.2 mV/µs (5 V) from the TPS22919 data sheet; load assumptions in spice.md")
+                   subtitle="Slew rate 2.7 mV/µs (3.6 V) and 3.2 mV/µs (5 V) from the TPS22919 data sheet; load assumptions in spice.md",
+                   desc=f"Simulated. Both switched supplies rise as a ramp of 1 to 1.3 ms. The switch current peaks at {out['U3_VMEAS']['inrush_peak_mA']} mA for VMEAS and "
+                        f"{out['U4_ENC_RAW']['inrush_peak_mA']} mA for ENC_RAW, and the 3.3 V rail V3 stays flat.")
     # QOD turn-off of VMEAS: 24 ohm internal discharge from QOD to GND
     r = ng.run(f""".title VMEAS turn-off with QOD
 C3 vmeas 0 11u IC={VDD}
@@ -844,7 +862,9 @@ Rload vs 0 {VDD/1.3e-3}
     svgplot.panels(FIG / "vibration_vs_filter.svg", "Vibration board: V3 to VS supply filter (R2 4R7, C1/C2 100 nF, C3 1 µF)",
                    "Frequency (Hz)",
                    [dict(series=[dict(x=f, y=20 * np.log10(mag), label="|VS/V3|", colour="#257de0")],
-                         ylabel="Gain (dB)", hlines=[(-3, "-3 dB")])], xlog=True, panel_h=230)
+                         ylabel="Gain (dB)", hlines=[(-3, "-3 dB")])], xlog=True, panel_h=230,
+                   desc=f"Simulated. The filter passes slow changes and attenuates above its corner at {out['VS_filter_corner_Hz'] / 1e3:.0f} kHz: "
+                        f"{-out_f['1e+06 Hz']} dB at 1 MHz. Above 10 MHz the inductance of the capacitors limits the attenuation.")
     R["supply"] = out
     print("supply", json.dumps(out, indent=1))
 
@@ -858,4 +878,4 @@ if __name__ == "__main__":
     abuse()
     i2c()
     supply()
-    (HERE / "results.json").write_text(json.dumps(R, indent=1), encoding="utf-8")
+    (HERE / "results.json").write_text(json.dumps(R, indent=1), encoding="utf-8", newline="\n")

@@ -54,7 +54,7 @@ CONNECTIONS = [
     ("P4", "Sensor on M8", ["M8", "P4 1", "P4 6"], 1.8,
      ["The six leads of the M8 socket are soldered. The parts on the board decide which sensor fits: IIS3DWB over SPI or a strain-gauge bridge (DMS).",
       "Changing the cable alone cannot switch the mode."],
-     [(README + "#shared-sensor-port-p4", "Shared sensor port P4"), (FIT + "#cable-entries", "Soldering the leads"), (V1 + "verification/p4-sensoranschluss.md", "Wiring and assembly notes (German)")]),
+     [(README + "#shared-sensor-port-p4", "Shared sensor port P4"), (FIT + "#cable-entries", "Soldering the leads"), (V1 + "verification/p4-sensoranschluss.md", "Wiring and assembly notes")]),
     ("USB", "USB-C", ["USB"], 2.0,
      ["Supply, data and flashing on the bench. Keep USB and battery tests separate until the power paths are validated.",
       "The opening in the case wall has to match the height of the soldered receptacle."],

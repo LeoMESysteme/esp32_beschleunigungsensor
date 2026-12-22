@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 863" width="888" height="863" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>B  90° notches</title>
+<desc>Top view with rectangular notches around the four columns. Clearance 0.55 mm left and 0.35 mm right in the model. Two XIAO pads and one via are too close to the new edge.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <defs>
 <pattern id="Brem" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#d1495b" fill-opacity="0.15"/><line x1="0" y1="0" x2="0" y2="5" stroke="#d1495b" stroke-width="1.6"/></pattern>
