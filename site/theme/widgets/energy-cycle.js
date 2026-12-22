@@ -52,7 +52,7 @@
           for (const [name, at, s, ma] of phases) {
             const [label, colour] = GROUPS.find((x) => x[2].includes(name)), a = X(at), w = Math.max(X(at + s) - a, 1);
             g.append(kit.svg("rect", { x: a, y: Y(ma), width: w, height: Y(0) - Y(ma), fill: `var(--${colour})`, "fill-opacity": .85, stroke: "none" }));
-            if (w > 64 && s > 1) g.append(kit.svg("text", { x: a + w / 2, y: Y(ma) - 8, "text-anchor": "middle", style: "fill:var(--ink)" }, `${label} ${kit.number(s, 1)} s`));
+            if (w > 64 && s > 1) g.append(kit.svg("text", { x: a + w / 2, y: Y(ma) - 8, "text-anchor": "middle", style: "fill:var(--ink);stroke:var(--paper);stroke-width:5px;paint-order:stroke" }, `${label} ${kit.number(s, 1)} s`));
           }
         },
       };

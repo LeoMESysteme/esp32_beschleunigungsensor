@@ -1,4 +1,4 @@
-/* figure: docs/assets/competitors/matrix.svg, height 890, phone 1420
+/* figure: docs/assets/competitors/matrix.svg, height 965, phone 1540
    Which products offer the criteria the reader picks. The widget holds no data: it reads the two tables of the page that begin with
    "Capability", so the marks, the words and their sources are always those of docs/competitor-comparison.md. */
 (() => {
