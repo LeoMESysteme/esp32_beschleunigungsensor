@@ -23,7 +23,7 @@ import fieldsolve as fs
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'out'
 FIG = HERE / 'figures'
-B = json.loads((OUT / 'boards.json').read_text(encoding='utf-8'))
+B = json.loads((OUT / ('rev-a-boards.json' if '--rev-a' in sys.argv else 'boards.json')).read_text(encoding='utf-8'))
 
 # --- Datasheet values (cited in signal-integrity.md) -----------------------------------
 DS = {
@@ -638,6 +638,10 @@ def spi_case(sig, drive='nom', wio=True):
         j2 = {'SCK': ('J2', '9'), 'MOSI': ('J2', '10'), 'CS1': ('R10', '2')}[sig]
         probes = [esp, xiao_pad, cp[j2], vp[('U1', vin[0])]]
         names = ['ESP32-S3 pin', 'XIAO pad', f'{j2[0]}.{j2[1]} (stub end)', 'IIS3DWB pin']
+    return response(c, src, rs, tr, probes, names, sig, drive, wio)
+
+
+def response(c, src, rs, tr, probes, names, sig, drive, wio=False):
     ramp = tr / 0.8 * 1e-9  # linear ramp whose 10-90 % time is tr
 
     def vfun(t):

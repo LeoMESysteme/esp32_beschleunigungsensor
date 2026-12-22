@@ -2,7 +2,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import re,csv,os,tempfile
 T=Path(os.environ.get('PCB_V1_BUILD') or Path(tempfile.gettempdir())/'pcb-v1-build')
-P=Path(__file__).resolve().parents[1]
+P=Path(os.environ.get('PCB_V1_OUTPUT', Path(__file__).resolve().parents[1]))
 def check(name,expected):
  f=P/name
  sch=(f/(name+'.kicad_sch')).read_text('utf8')
@@ -21,19 +21,41 @@ def check(name,expected):
    else: assert pins[ref,i]==s,(ref,i,s,pins[ref,i])
  print(name,len(refs),'unique refs,',len(uuids),'unique UUIDs,',len(pins),'pins;',len(expected),'pinouts checked')
  return pins
-j='V3 GND MOSI SDA MISO SCL SCK INT2 CS1 CS2_S INT1 GND - - - -'
-jv='V3 GND MOSI - MISO - SCK INT2 CS1 - INT1 GND - - - -'
-a={'U1':'RPM_A IRQ STRAP CS1_IO SDA SCL TX RX SCK_IO MISO MOSI_IO V3 GND VBUS','U2':'EN_M EN_E - GND - SCL SDA V3','U3':'V3 GND EN_M - SW_M SW_M','U4':'VIN_E GND EN_E - SW_E SW_E','J1':j,'J2':'V3 GND SDA SCL DRDY CS2 GND GND SCK MOSI MISO VMEAS','J3':'J3_1 J3_2 J3_3 J3_4 J3_5','J4':'TX RX GND','R33':'RPM_B IRQ','R34':'INT2 IRQ','R35':'CS2_S CS2','R14':'INT1 IRQ','R15':'DRDY IRQ','R6':'SCK SCK_IO','R7':'MOSI MOSI_IO','R8':'CS1 CS1_IO','R9':'CS2 STRAP','R31':'V5 VIN_E','R32':'V3 VIN_E','R3':'SW_M VMEAS','R4':'SW_E ENC_RAW','R5':'VBUS V5','Q1':'BASE_A GND RPM_A','Q2':'BASE_B GND RPM_B'}
-for i,(r,net) in enumerate([(16,'ENC_RAW'),(22,'GND'),(23,'PULSE_A'),(24,'PULSE_B'),(25,'AUX')],1):
- a['D'+str(i+2)]=f'J3_{i} GND';a['R'+str(r)]=f'J3_{i} {net}'
-carrier=check('carrier',a)
-vibration=check('vibration',{'J1':jv,'U1':'MISO GND GND INT1 VS GND GND VS INT2 - - CS1 SCK MOSI','R2':'VS V3','R1':'CS1 VS','C1':'VS GND','C2':'VS GND'})
-# Every contact the daughterboard uses carries the same net on both boards.
-for i in range(1,13):assert vibration['J1',i].startswith('unconnected-') or carrier['J1',i]==vibration['J1',i],i
+a = {
+ 'U1':'RPM_A RPM_B VBAT_ADC HEAD_CS SDA SCL TX RX SCK MISO MOSI V3 GND VBUS ADC_SCLK ADC_DOUT SD_CS',
+ 'P1':'ENC_3V3 GND PULSE_A PULSE_B - - -', 'P2':'- BAT_IN - GND - - -',
+ 'P4':'SENSOR_1 SENSOR_2 SENSOR_3 GND SENSOR_5 SENSOR_6 - -',
+ 'U2':'IOX_RST - EN_E EN_SD EN_HEAD GND ADC_A0 ADC_A1 ADC_PD EXC_EN - SCL SDA V3 V3 GND GND',
+ 'U3':'VBUCK SW2 GND SW1 BAT_PROT BAT_PROT GND VINA GND VBUCK GND',
+ 'D1':'BAT_RECT BAT_IN', 'F1':'BAT_RECT BAT_PROT', 'R1':'VBUCK V3',
+ 'U5':'- IN_A GND RPM_A V3', 'U6':'- IN_B GND RPM_B V3',
+ 'U7':'- SD_CS SD_SCK GND SD_DI SD_DO - SD_3V3 -',
+ 'U8':'V3 GND EN_HEAD - HEAD_3V3 HEAD_3V3', 'U9':'V3 GND EN_SD - SD_3V3 SD_3V3',
+ 'U12':'V3 GND GND - GND GND ADC_A1 ADC_A0 CAP_P CAP_N AINP AINN - - - - - - REFN REFP GND AVDD V3 V3 GND ADC_PD ADC_SCLK ADC_DOUT',
+ 'U13':'V3 GND EXC_EN - EXC_3V3 EXC_3V3',
+ 'R36':'HEAD_3V3 SENSOR_6', 'R40':'EXC_3V3 SENSOR_6', 'R41':'SENSOR_1 AINP',
+ 'R42':'SENSOR_2 AINN', 'R44':'SENSOR_6 REFP', 'R45':'GND REFN',
+}
+check('carrier', a)
+check('vibration', {'J1':'V3 GND MOSI - MISO - SCK INT2 CS1 - INT1 GND - - - -',
+ 'U1':'MISO GND GND INT1 VS GND GND VS INT2 - - CS1 SCK MOSI',
+ 'R2':'VS V3','R1':'CS1 VS','C1':'VS GND','C2':'VS GND'})
+with (P/'carrier'/'bom.csv').open(encoding='utf8') as file:
+    records = {row['Reference']: row for row in csv.DictReader(file)}
+for ref in ('R15', 'R29', 'R30'):
+    assert records[ref]['Value or candidate'] == '82R', ref
+assert {'P1','P2','P4','P5'} == {ref for ref in records if re.fullmatch(r'P[0-9]+', ref)}
+spi_only = 'U8 D2 C8 C9 R14 R15 R29 R30 R31 R36'.split()
+dms_only = 'U12 U13 R12 R13 R40 R41 R42 R44 R45 R46 C21 C22 C23 C24 C25 C26'.split()
+for column, fit, omit in [('Assembly', spi_only, dms_only), ('DMS assembly', dms_only, spi_only)]:
+    for ref in fit + ['P1','P2','P4','P5']:
+        assert records[ref][column] == 'Fit', (column, ref)
+    for ref in omit + ['R1','D8','D9','R20','R21','R22']:
+        assert records[ref][column] == 'DNP', (column, ref)
 html=(P/'layout.html').read_text('utf8')
 for svg in re.findall(r'<svg .*?</svg>',html,re.S):
  node=ET.fromstring(svg)
- assert len(node)==7
+ assert len(node)==9
  print(node.get('id'),len(node),'layer groups')
 (T/'view.js').write_text(html.split('<script>')[1].split('</script>')[0],encoding='utf8')
 ET.parse(P/'overview.svg')

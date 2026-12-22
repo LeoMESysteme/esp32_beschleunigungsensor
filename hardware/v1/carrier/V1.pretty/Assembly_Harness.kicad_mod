@@ -1,0 +1,117 @@
+(footprint "Assembly_Harness" (version 20240108) (generator "assign_models")
+		(layer "F.Cu")
+		(uuid "be6a46d1-9a62-5b09-93bc-d1d61ca4010d")
+		(property "Reference" "A1" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "1b319968-fbd2-54d0-b37b-8b3d0133f733") (effects (font (size 0.5 0.5) (thickness 0.1))))
+		(property "Value" "P1 P2 and M8 harness study" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "6d61e252-748f-56e4-959e-9588893b2d09") (effects (font (size 0.5 0.5) (thickness 0.1))))
+		(attr board_only exclude_from_pos_files exclude_from_bom dnp)
+		(model "${KIPRJMOD}/../3d/m8-preview.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/p4-mate-preview.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/p1-cable-preview.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/p2-cable-preview.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/wire-brown.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/wire-white.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/wire-blue.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/wire-black.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/wire-grey.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/wire-pink.step"
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)

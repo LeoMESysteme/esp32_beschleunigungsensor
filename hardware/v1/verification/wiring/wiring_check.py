@@ -3,35 +3,39 @@
 Inputs: <dir>/carrier_pads.json and vibration_pads.json from dump_pads.py, and
 <dir>/carrier.xml and vibration.xml from `kicad-cli sch export netlist --format kicadxml`.
 Prints Markdown tables: pin map per part (symbol pin name -> pad -> net -> PCB pad net),
-the DF40 J1 cross-board table by physical position, the XIAO GPIO table and the
-mounting-hole alignment. Exits non-zero on any mismatch.
-Usage: python wiring_check.py <dir>"""
-import sys, json, xml.etree.ElementTree as ET
+the Binder/P4 harness and the XIAO GPIO map. Exits non-zero on any mismatch.
+Usage: python wiring_check.py <dir> [--output report.md] [carrier [vibration]]"""
+import sys, json, argparse, xml.etree.ElementTree as ET
 from pathlib import Path
-d = Path(sys.argv[1]); bad = []
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('directory',type=Path)
+parser.add_argument('boards',nargs='*',default=['carrier','vibration'])
+parser.add_argument('--output',type=Path)
+args = parser.parse_args()
+d = args.directory
+bad = []
 XIAO_GPIO = {'1': 'D0 / GPIO1', '2': 'D1 / GPIO2', '3': 'D2 / GPIO3', '4': 'D3 / GPIO4', '5': 'D4 / GPIO5', '6': 'D5 / GPIO6',
              '7': 'D6 / GPIO43 (U0TXD)', '8': 'D7 / GPIO44 (U0RXD)', '9': 'D8 / GPIO7', '10': 'D9 / GPIO8', '11': 'D10 / GPIO9',
-             '12': '3V3', '13': 'GND', '14': '5V'}
+             '12': '3V3', '13': 'GND', '14': '5V', '15': 'TP5 / GPIO39', '16': 'TP4 / GPIO40', '17': 'TP3 / GPIO41'}
 def load(b):
     pads = json.loads((d / f'{b}_pads.json').read_text())
     x = ET.parse(d / f'{b}.xml')
     comps = {c.get('ref'): (c.findtext('value'), c.findtext('footprint')) for c in x.findall('.//components/comp')}
-    pinname = {}
-    for lp in x.findall('.//libparts/libpart'):
-        for p in lp.findall('.//pins/pin'):
-            pinname[(lp.get('part'), p.get('num'))] = p.get('name')
     sch = {}
     for net in x.findall('.//nets/net'):
         for n in net.findall('node'):
             sch[(n.get('ref'), n.get('pin'))] = (net.get('name').lstrip('/'), n.get('pinfunction') or '', n.get('pintype') or '')
     return pads, comps, sch
 out = []
-total_parts = total_pins = 0
+summary = []
 boards = {}
-for b in ('carrier', 'vibration'):
+for b in args.boards:
     pads, comps, sch = load(b); boards[b] = pads
+    pads_by_key = {(p['ref'],p['pad']) for p in pads if p['pad']}
+    for ref, pin in sorted(sch.keys() - pads_by_key):
+        bad.append((b, ref, pin, 'missing PCB pad'))
+    summary.append(f"| {b} | {len(comps)} | {len(pads_by_key)} |")
     out.append(f'\n### {b} pin map\n\n| Ref | Value | Footprint | Pad | Symbol pin | Schematic net | PCB pad net | Side, x, y (mm) |\n| --- | --- | --- | --- | --- | --- | --- | --- |')
-    total_parts += len(comps)
     for p in sorted(pads, key=lambda r: (r['ref'], int(r['pad']) if r['pad'].isdigit() else 0)):
         if not p['pad']: continue
         s = sch.get((p['ref'], p['pad']))
@@ -39,33 +43,36 @@ for b in ('carrier', 'vibration'):
         pn = p['net'].lstrip('/')
         ok = (sn == pn) or (sn.startswith('unconnected') and pn.startswith('unconnected'))
         if not ok: bad.append((b, p['ref'], p['pad'], sn, pn))
-        total_pins += 1
         name = s[1] if s else ''
         if p['ref'] == 'U1' and b == 'carrier': name += ' = ' + XIAO_GPIO[p['pad']]
         out.append(f"| {p['ref']} | {p['value']} | {p['fp']} | {p['pad']} | {name} | `{sn}` | `{pn}`{'' if ok else ' **MISMATCH**'} | {p['side']}, {p['x']-100:.3f}, {p['y']-80:.3f} |")
-# DF40 cross-board table by physical position (both boards share the same origin; the plug sits on the
-# daughterboard underside, so its pads face the carrier receptacle pads at the same x, y).
-c = [p for p in boards['carrier'] if p['ref'] == 'J1']; v = [p for p in boards['vibration'] if p['ref'] == 'J1']
-out.append('\n### J1 DF40 cross-board table (matched by position, not by pad number)\n\n| Carrier pad | Carrier x, y (mm) | Carrier net | Facing plug pad | Plug x, y (mm) | Daughterboard net | Result |\n| --- | --- | --- | --- | --- | --- | --- |')
-for cp in sorted(c, key=lambda r: int(r['pad'])):
-    # nearest plug pad in the same column (same y within 0.05 mm for contacts) and the same row side
-    side = 1 if cp['x'] > 114.8 else -1
-    cand = [vp for vp in v if (1 if vp['x'] > 114.8 else -1) == side]
-    vp = min(cand, key=lambda r: abs(r['y'] - cp['y']) + (0 if int(r['pad']) <= 12 else 0.0))
-    if int(cp['pad']) > 12:
-        vp = min(cand, key=lambda r: abs(r['y'] - cp['y']) if int(r['pad']) > 12 else 9)
-    cn, vn = cp['net'].lstrip('/'), vp['net'].lstrip('/')
-    if int(cp['pad']) <= 12 and abs(vp['y'] - cp['y']) > 0.05: bad.append(('J1 column offset', cp['pad'], vp['pad']))
-    if vn.startswith('unconnected'): res = 'daughterboard leaves it open'
-    elif cn == vn and cp['pad'] == vp['pad']: res = 'match'
-    else: res = '**MISMATCH**'; bad.append(('J1', cp['pad'], cn, vp['pad'], vn))
-    out.append(f"| {cp['pad']} | {cp['x']-100:.3f}, {cp['y']-80:.3f} | `{cn}` | {vp['pad']} | {vp['x']-100:.3f}, {vp['y']-80:.3f} | `{vn}` | {res} |")
-out.append('\n### Mounting holes\n\n| Hole | Carrier x, y | Daughterboard x, y |\n| --- | --- | --- |')
-for h in ('H1', 'H2'):
-    a = [p for p in boards['carrier'] if p['ref'] == h][0]; b2 = [p for p in boards['vibration'] if p['ref'] == h][0]
-    if abs(a['x'] - b2['x']) > 0.01 or abs(a['y'] - b2['y']) > 0.01: bad.append(('hole', h))
-    out.append(f"| {h} | {a['x']-100:.2f}, {a['y']-80:.2f} | {b2['x']-100:.2f}, {b2['y']-80:.2f} |")
-print('\n'.join(out))
-print(f'\n{total_parts} parts (schematic components incl. mechanical), {total_pins} pads compared; mismatches: {len(bad)}')
-for b in bad: print('MISMATCH', b)
-sys.exit(1 if bad else 0)
+# Harness contract is checked by contact number on the carrier. Binder colours are from the socket drawing.
+expected = [('brown', 'SENSOR_1', 'MOSI', '+Ud'), ('white', 'SENSOR_2', 'CS', '-Ud'),
+            ('blue', 'SENSOR_3', 'SCK', 'open'), ('black', 'GND', 'GND', '-Us'),
+            ('grey', 'SENSOR_5', 'MISO', 'open'), ('pink', 'SENSOR_6', '3.3 V', '+Us')]
+p4 = {p['pad']: p['net'].lstrip('/') for p in boards['carrier'] if p['ref'] == 'P4'}
+harness = ['## Binder M8 to P4 (contact number to contact number)\n']
+harness.append('| Contact | Binder wire | Carrier net | IIS3DWB | DMS |\n| --- | --- | --- | --- | --- |')
+for i, (colour, net, spi, dms) in enumerate(expected, 1):
+    assert p4[str(i)] == net, (i, p4[str(i)], net)
+    harness.append(f'| {i} | {colour} | {net} | {spi} | {dms} |')
+if bad:
+    print(*bad, sep='\n', file=sys.stderr)
+    sys.exit(1)
+header = """# Rev A wiring check
+
+[Carrier schematic](../carrier/carrier.pdf) · [Assembly options](../carrier/bom.csv) · [M8 harness](p4-sensoranschluss.md)
+
+**Zero net mismatches.** [The build](../tools/build.ps1) exports KiCad XML netlists, [reads PCB pads](wiring/dump_pads.py) and [compares both directions](wiring/wiring_check.py) by reference and pad number. This checks assigned nets. Copper connectivity requires DRC. Datasheet pin assignments, cable continuity and electrical behavior need separate verification.
+
+| Board | Schematic parts | Numbered pads |
+| --- | ---: | ---: |"""
+intro = """
+The archived DF40 vibration card is checked independently. The Rev A carrier uses an external sensor head. Select either the SPI or DMS population before assembly. Match M8 and P4 by contact number and check the actual cable before power-up. Keep P1 and P2 clearly labeled because their housings are interchangeable.
+"""
+report = '\n'.join([header,*summary,intro,*harness,'\n## Pad coordinates relative to the KiCad auxiliary origin (100, 80 mm)',*out])+'\n'
+if args.output:
+    args.output.write_text(report,encoding='utf8')
+    print(*summary,'0 mismatches',sep='\n')
+else:
+    print(report)

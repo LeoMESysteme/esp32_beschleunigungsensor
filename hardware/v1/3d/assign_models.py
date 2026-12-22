@@ -4,20 +4,19 @@ Writes a (model ...) entry into every matching footprint of both boards and of
 both project footprint libraries. Existing model entries are replaced, so the
 script can run again after the boards are regenerated.
 
-It also adds two board-only footprints to the carrier for the assembly view:
-A1 holds the daughterboard and its spacers, A2 the enclosure. Neither has pads or a
-schematic symbol. In the 3D viewer's appearance panel, "Models marked DNP" switches the
-enclosure (A2) and "Models not in POS file" switches both off. The STEP export of the
-carrier leaves them out (--no-unspecified).
+A1 (harness) and A2 (enclosure) are board-only DNP models. Disable models
+excluded from POS in the viewer for a board-only view.
 
 Usage: python hardware/v1/3d/assign_models.py
 """
 
+import os
 import re
+import sys
 import uuid
 from pathlib import Path
 
-V1 = Path(__file__).resolve().parent.parent
+V1 = Path(os.environ.get('PCB_V1_OUTPUT', Path(__file__).resolve().parent.parent))
 LIB = "${KICAD8_3DMODEL_DIR}/"
 XIAO = "${KIPRJMOD}/../3d/XIAO-ESP32S3.step"
 
@@ -43,9 +42,26 @@ BOARD = {
     "carrier": {
         **COMMON,
         # Seeed XIAO ESP32S3 v2 model: centred on the footprint, USB-C towards +x.
-        "XIAO": (XIAO, (-1.804, -6.112, 0.25), (-90, 0, 0)),
-        # Hirose DF40 receptacle; placeholder block with the catalogue body size.
-        "DF40_Rcpt_12": ("${KIPRJMOD}/../3d/df40_rcpt_12.step", (0, 0, 0), (0, 0, 0)),
+        "XIAO_S3": (XIAO, (-1.804, -6.112, 0.25), (-90, 0, 0)),
+        **{
+            name: (LIB + path + ".step", (0, 0, 0), (0, 0, 0))
+            for name, path in {
+                "PicoBlade5": "Connector_Molex.3dshapes/Molex_PicoBlade_53398-0571_1x05-1MP_P1.25mm_Vertical",
+                "PicoBlade6": "Connector_Molex.3dshapes/Molex_PicoBlade_53398-0671_1x06-1MP_P1.25mm_Vertical",
+                "R0402": "Resistor_SMD.3dshapes/R_0402_1005Metric",
+                "R1206": "Resistor_SMD.3dshapes/R_1206_3216Metric",
+                "C0402": "Capacitor_SMD.3dshapes/C_0402_1005Metric",
+                "C1206": "Capacitor_SMD.3dshapes/C_1206_3216Metric",
+                "L2520": "Inductor_SMD.3dshapes/L_1008_2520Metric",
+                "SOD123F": "Diode_SMD.3dshapes/D_SOD-123F",
+                "SC70_5": "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5",
+                "WSON10_DSK": "Package_SON.3dshapes/WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm",
+                "QFN16_RGT": "Package_DFN_QFN.3dshapes/QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm",
+                "USON10_DQA": "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm",
+                "TSSOP28": "Package_SO.3dshapes/TSSOP-28_4.4x9.7mm_P0.65mm",
+            }.items()
+        },
+        "SD_NAND": ("${KIPRJMOD}/../3d/sd_nand_envelope.step", (0, 0, 0), (0, 0, 0)),
     },
     "vibration": {
         **COMMON,
@@ -111,18 +127,16 @@ def patch_library(folder, models):
     return count
 
 
-# Assembly view. STACK_GAP is the distance between the carrier top and the daughterboard
-# underside: the mated height of the Hirose DF40 pair (D3). Both boards share the origin.
-STACK_GAP = 1.5
-HOLES = [(9.75, 4.75), (9.75, 24.75)]
+LOCAL = "${KIPRJMOD}/../3d/"
+HARNESS = ["m8-preview", "p4-mate-preview", "p1-cable-preview", "p2-cable-preview",
+           "wire-brown", "wire-white", "wire-blue", "wire-black", "wire-grey", "wire-pink"]
 ENCLOSURE = "${KIPRJMOD}/../3d/enclosure/"
 ASSEMBLY = {
-    "Assembly_Sensor": ("A1", "Vibration daughterboard", "board_only exclude_from_pos_files exclude_from_bom",
-                        [("${KIPRJMOD}/../vibration/vibration.step", None, (0, 0, STACK_GAP), (1, 1, 1))]
-                        + [("${KIPRJMOD}/../3d/spacer_m25_hex5.step", None, (x, -y, 0), (1, 1, STACK_GAP)) for x, y in HOLES]),
-    # The enclosure origin is the carrier's top-left corner at the carrier underside.
+    # All accessories share the original case datum at the carrier underside.
+    "Assembly_Harness": ("A1", "P1 P2 and M8 harness study", "board_only exclude_from_pos_files exclude_from_bom dnp",
+                         [(LOCAL + name + ".step", None, (0, 0, -1.6), (1, 1, 1)) for name in HARNESS]),
     "Assembly_Enclosure": ("A2", "GSV-32L4 enclosure", "board_only exclude_from_pos_files exclude_from_bom dnp",
-                           [(ENCLOSURE + "case_bottom.step", 0.35, (0, 0, -1.6), (1, 1, 1)),
+                           [(LOCAL + "case-machining-preview.step", 0.35, (0, 0, -1.6), (1, 1, 1)),
                             (ENCLOSURE + "case_lid.step", 0.3, (0, 0, -1.6), (1, 1, 1)),
                             (ENCLOSURE + "case_gasket_screws.step", 0.6, (0, 0, -1.6), (1, 1, 1))]),
 }
@@ -164,8 +178,11 @@ def patch_assembly(board, folder):
     return len(blocks)
 
 
-for board, models in BOARD.items():
-    n = patch_pcb(V1 / board / f"{board}.kicad_pcb", models)
-    k = patch_library(V1 / board / "V1.pretty", models)
-    print(f"{board}: {n} footprints on the board, {k} library footprints")
-print("carrier:", patch_assembly(V1 / "carrier" / "carrier.kicad_pcb", V1 / "carrier" / "V1.pretty"), "assembly footprints")
+if __name__ == "__main__":
+    for board in sys.argv[1:] or BOARD:
+        models = BOARD[board]
+        n = patch_pcb(V1 / board / f"{board}.kicad_pcb", models)
+        k = patch_library(V1 / board / "V1.pretty", models)
+        print(f"{board}: {n} footprints on the board, {k} library footprints")
+        if board == "carrier":
+            print("carrier:", patch_assembly(V1 / board / f"{board}.kicad_pcb", V1 / board / "V1.pretty"), "assembly footprints")

@@ -1,10 +1,12 @@
 from pathlib import Path
 import math,sys,uuid,os,re,json,subprocess,csv,tempfile
 import pcbnew as pcb
+import carrier_rev_a
+apply_placement = True
 T=Path(os.environ.get('PCB_V1_BUILD') or Path(tempfile.gettempdir())/'pcb-v1-build')
 T.mkdir(parents=True,exist_ok=True)
 K=Path(sys.executable).parents[1]/'share/kicad'
-out=Path(__file__).resolve().parents[1]
+out=Path(os.environ['PCB_V1_OUTPUT']) if 'PCB_V1_OUTPUT' in os.environ else Path(__file__).resolve().parents[1]
 def uid(s):return str(uuid.uuid5(uuid.NAMESPACE_URL,'local:v1:'+board+s))
 def dims(x,y):return f'{x:.5f} {y:.5f}'
 def rows(n,x,y,w,h):return [(side*x,i*y,w,h) for side in (-1,1) for i in [side*(-j+(n-1)/2) for j in (range(n) if side==-1 else range(n))]]
@@ -37,6 +39,8 @@ fp['DF40_Plug_12']=(4.3,3.4,df40(1.355,.23,.66,1.475,.35,-1))
 fp['Speed_5']=(2.65,10.6,[(0,i*2,1.4,1.4,.85) for i in range(-2,3)])
 fp['SOD323']=(3.25,1.7,two(1.05,.60,.45))
 fp['Bridge']=(2.15,1.45,two(.49,.78,.95))
+carrier_rev_a.footprints(fp, rows, two)
+
 def add(ref,val,foot,x,y,nets,pins='',angle=0,dnp=False):
  ns=nets.split()
  ps=pins.split() if pins else [str(i+1) for i in range(len(ns))]
@@ -46,13 +50,16 @@ def r(i,v,x,y,a,b,ang=0,dnp=False,foot='R0603'):add('R'+str(i),v,foot,x,y,a+' '+
 def c(i,v,x,y,a,b='GND',ang=0):add('C'+str(i),v,'C0603',x,y,a+' '+b,'',ang)
 def tp(i,x,y,net):add('TP'+str(i),net,'Probe',x,y,net)
 def design():
+ global groups
+ if board=='carrier':
+  groups=carrier_rev_a.design(sys.modules[__name__])
+  return
  for i,y in enumerate([4.75,24.75]):add('H'+str(i+1),'M2.5','Hole',9.75,y,'-')
  # J1 (D3): SPI with INT1, I2C, a second interrupt and chip select. Odd contacts form the row
  # towards the IIS3DWB and carry the sensor signals; the other row carries GND and the
  # contacts this daughterboard leaves open. Contacts 13-16 are the retention tabs.
  pins='3V3 GND SDI SDA SDO SCL SCK INT2 CS CS2 INT1 GND MP1 MP2 MP3 MP4'
  if board=='vibration':add('J1','SENSOR','DF40_Plug_12',14.8,14.8,'V3 GND MOSI - MISO - SCK INT2 CS1 - INT1 GND - - - -',pins,90)
- else:add('J1','SENSOR','DF40_Rcpt_12',14.8,14.8,'V3 GND MOSI SDA MISO SCL SCK INT2 CS1 CS2_S INT1 GND - - - -',pins,90)
  if board=='vibration':
   add('U1','IIS3DWBTR','LGA14',10.4,10.5,'MISO GND GND INT1 VS GND GND VS INT2 - - CS1 SCK MOSI','SDO RES RES INT1 VDDIO GND GND VDD INT2 RES RES CS SPC SDI')
   c(1,'100n',10.25,12.95,'VS')
@@ -62,66 +69,13 @@ def design():
   c(3,'1u',10.2,15,'VS')
   tp(1,11,18,'GND');tp(2,9,18,'VS')
   return
- add('U1','XIAO ESP32S3','XIAO',40.7,14.75,'RPM_A IRQ STRAP CS1_IO SDA SCL TX RX SCK_IO MISO MOSI_IO V3 GND VBUS','D0_IO1 D1_IO2 D2_IO3 D3_IO4 D4_IO5 D5_IO6 D6_TX D7_RX D8_IO7 D9_IO8 D10_IO9 3V3 GND 5V')
- add('J2','FRONT END','Port_2x06',20,15,'V3 GND SDA SCL DRDY CS2 GND GND SCK MOSI MISO VMEAS','VLOG GND SDA SCL DRDY CS2 GND GND SCK SDI SDO VSW')
- add('J3','SPEED','Speed_5',1.85,14.75,'J3_1 J3_2 J3_3 J3_4 J3_5','P1 P2 P3 P4 P5')
- add('J4','DEBUG','UART_3',30,27,'TX RX GND','TX RX GND')
- add('U2','TCA9536DGKR','VSSOP8',26.15,15.2,'EN_M EN_E - GND - SCL SDA V3','P0 P1 P2 GND P3 SCL SDA VCC')
- c(1,'100n',27.72,12.65,'V3')
- for i,x,y,vin,en,rail,vo in [(3,25.15,21,'V3','EN_M','SW_M','VMEAS'),(4,20.5,5,'VIN_E','EN_E','SW_E','ENC_RAW')]:
-  add('U'+str(i),'TPS22919DCKR','SC70_6',x,y,f'{vin} GND {en} - {rail} {rail}','VIN GND ON NC QOD VOUT')
-  c(2*i-4,'1u',x-1.6,y-2.25,vin)
-  c(2*i-3,'1u',x+1.6,y-(2.55 if i==4 else 2.25),rail)
-  r(i-2,'2k7 1%',x-1.65,y+2.25,en,'GND')
-  r(i,'0R',x+1.7,y+(3 if i==4 else 2.25),rail,vo,foot='R0805')
- r(5,'0R',36.5,27.55,'VBUS','V5',foot='R0805')
- r(6,'22R',38.9,25.45,'SCK','SCK_IO')
- r(7,'22R',42.3,25.45,'MOSI','MOSI_IO')
- r(8,'22R',43.9,3.95,'CS1','CS1_IO')
- r(9,'22R DNP',45.15,1.8,'CS2','STRAP',dnp=True)
- r(10,'10k',40.75,3.95,'V3','CS1')
- r(11,'10k',28.45,25.05,'CS2','V3')
- r(12,'4k7',29.2,18.55,'V3','SDA',90)
- r(13,'4k7',28.45,20.85,'V3','SCL')
- r(14,'OPEN',37.4,2.0,'INT1','IRQ',dnp=True,foot='Bridge')
- r(15,'OPEN',40.5,2.15,'DRDY','IRQ',dnp=True,foot='Bridge')
- # J1 INT2 and CS2 have no free XIAO pin: bridges share IRQ (D1) and CS2 (D2 through R9).
- r(34,'OPEN',34.1,3.85,'INT2','IRQ',dnp=True,foot='Bridge')
- r(35,'OPEN',11.3,20.6,'CS2_S','CS2',dnp=True,foot='Bridge')
- r(33,'0R',34.1,2.0,'RPM_B','IRQ')  # Default speed track B; fitted part instead of a no-paste bridge (V1.1 plan R10)
- for i,(link,func) in enumerate([(16,'ENC_RAW'),(22,'GND'),(23,'PULSE_A'),(24,'PULSE_B'),(25,'AUX')]):
-  y=10.75+2*i
-  r(link,'0R DNP' if i in (0,4) else '0R',8.35,y,'J3_'+str(i+1),func,dnp=i in (0,4))
-  add('D'+str(i+3),['5V TVS TBD','TVS TBD','PESD24VS1UA','PESD24VS1UA','TVS TBD'][i],'SOD323',4.98,y,'J3_'+str(i+1)+' GND','K A',dnp=i in (0,1,4))
- r(17,'10k',11.35,12.75,'PULSE_A','MID_A')
- r(18,'10k',20.55,9.8,'MID_A','BASE_A')
- r(19,'10k',25.5,7.6,'GND','BASE_A',90)
- add('Q1','MMBT3904','SOT23',24.1,11.25,'BASE_A GND RPM_A','B E C')
- r(20,'10k',27.72,11.05,'V3','RPM_A')
- r(21,'4k7 DNP',14.25,3.8,'ENC_RAW','PU_A',dnp=True)
- add('D2','1N4148W','SOD123',14.8,6.05,'PULSE_A PU_A','K A',dnp=True)
- c(6,'100p',24.15,5.15,'BASE_A')
- c(7,'4u7',45.35,25.38,'V3')
- r(26,'10k',11.35,16.75,'PULSE_B','MID_B')
- r(27,'10k',27.85,8.7,'MID_B','BASE_B')
- r(28,'10k',26,1.4,'GND','BASE_B')
- add('Q2','MMBT3904','SOT23',28.15,5.85,'BASE_B GND RPM_B','B E C',90)
- r(29,'10k',30.55,2.25,'V3','RPM_B')
- r(30,'4k7 DNP',14.25,25.8,'ENC_RAW','PU_B',dnp=True)
- add('D8','1N4148W','SOD123',14.8,23.5,'PULSE_B PU_B','K A',dnp=True)
- c(8,'100p',27.45,3.0,'BASE_B')
- r(31,'0R',14.7,8.15,'V5','VIN_E')
- r(32,'0R DNP',11.5,8.15,'V3','VIN_E',dnp=True)
- tp(13,11.3,18.75,'AUX');tp(14,28.3,1.45,'RPM_B')
- for i,(net,x,y) in enumerate([('SCK',35,25.3),('MISO',36.65,25.3),('MOSI',40.4,27.7),('CS1',42.7,1.65),('SDA',33.0,25.3),('SCL',26.2,25.0),('GND',33.8,27.25),('VMEAS',24.75,25.0),('RPM_A',22.85,20.3),('V3',44.3,27.75),('VBUS',38.95,27.65),('INT1',18.9,21)],1):tp(i,x,y,net)
-
 
 
 def schematic():
  forms={}; labels=[]; symbols=[]
  def ef(sz=1.27,just='',hide=False):return f'(effects (font (size {sz} {sz})) '+(f'(justify {just})' if just else '')+(' (hide yes)' if hide else '')+')'
  def prop(n,v,x,y,h=False):return f'(property "{n}" "{v}" (at {dims(x,y)} 0) {ef(hide=h)})'
- def txt(x,y,t,z=1.45):labels.append(f'(text "{t}" (exclude_from_sim no) (at {x} {y} 0) {ef(z,"left")} (uuid "{uid(t+str(x))}"))')
+ def txt(x,y,t,z=1.45):labels.append(f'(text "{t}" (exclude_from_sim no) (at {x} {y} 0) {ef(z,"left")} (uuid "{uid(t+str(x)+(":"+str(y) if board=="carrier" else ""))}"))')
  def group(x,y,w,h,t):
   labels.append(f'(rectangle (start {x} {y}) (end {x+w} {y+h}) (stroke (width 0.254) (type default) (color 39 104 118 1)) (fill (type none)) (uuid "{uid(t+"box")}"))')
   txt(x+4,y+6,t,1.96)
@@ -129,10 +83,11 @@ def schematic():
   x=round(x/1.27)*1.27;y=round(y/1.27)*1.27
   assert ref not in done,ref
   v,f,_,_,ns,ps,_,dn=parts[ref]; n=len(ns)
-  short=ref[0] in 'RCD'; mw=2.54 if short else 10.16 if n>1 else 1.27
+  short=ref[0] in 'RCDFL' and n==2; mw=2.54 if short else 10.16 if n>1 else 1.27
   sy=max(1.27,math.ceil(n/2)*1.27)
   nm={'R':'Resistor','C':'Capacitor','D':'Diode','T':'Test','H':'Mount'}.get(ref[0],f)
-  supplylink=(ref in ('R5','R31') and board=='carrier') or (ref=='R2' and board=='vibration')
+  supplylink=ref=='R2' and board=='vibration'
+  if board=='carrier' and not short and n>1: nm=ref+'_'+f
   if supplylink:nm='Feed_'+('L' if board=='vibration' else 'R')
   pre=ref.rstrip('0123456789')
   if ref[0]=='H':n=0
@@ -143,8 +98,14 @@ def schematic():
    kind='passive'
    if supplylink:kind='power_out' if i==int(board=='carrier') else 'power_in'
    if f=='XIAO':kind=['input','input','bidirectional','output','bidirectional','output','output','input','output','input','output','power_out','power_out','power_out'][i]
+   if f=='XIAO_S3':kind=['input','input','input','output','bidirectional','output','output','input','output','input','output','power_out','power_out','power_out','output','input','output'][i]
    if f=='SC70_6':kind=['power_in','power_in','input','passive','passive','power_out'][i]
-   if f=='VSSOP8':kind=['bidirectional']*3+['power_in','bidirectional','input','bidirectional','power_in'];kind=kind[i]
+   if f=='VSSOP8':kind=['power_in','bidirectional','bidirectional','power_in','input','bidirectional','bidirectional','power_in'][i]
+   if f=='WSON10_DSK':kind=['power_out','passive','power_in','passive','passive','input','input','passive','power_in','input','passive'][i]
+   if f=='SC70_5':kind=['passive','input','power_in','output','power_in'][i]
+   if f=='QFN16_RGT':kind=(['input']+['bidirectional']*4+['power_in']+['bidirectional']*4+['open_collector','input','bidirectional','power_in','power_in','input','passive'])[i]
+   if f=='SD_NAND':kind=['bidirectional','input','input','power_in','input','tri_state','bidirectional','power_in','passive'][i]
+   if f=='TSSOP28':kind=(['power_in','power_in','input','output','power_in','power_in','input','input','passive','passive']+['input']*10+['power_in','passive','input','input','input','input','input','output'])[i]
    if f=='LGA14':kind=['tri_state','input','input','output','power_in','power_in','power_in','power_in','output','passive','passive','input','input','input'][i]
    if f=='DF40_Plug_12' and i in (0,1):kind='power_out'
    pp.append(f'(pin {kind} line (at {dims(px,py)} {0 if side<0 else 180}) (length 2.54) (name "{name}" {ef(1.02)}) (number "{i+1}" {ef(1.02)}))')
@@ -157,7 +118,7 @@ def schematic():
   def line(s):return '(polyline (pts '+''.join(f'(xy {a} {b})' for a,b in s)+') (stroke (width 0.254) (type default)) (fill (type none)))'
   body=f'(rectangle (start {-mw} {sy}) (end {mw} {-sy}) (stroke (width 0.254) (type default)) (fill (type background)))'
   if pre=='C':body=''.join(line([(s*2.54,0),(s*.508,0)])+line([(s*.508,1.5),(s*.508,-1.5)]) for s in (-1,1))
-  if pre=='D':body=line([(-2.54,0),(2.54,0)])+line([(-1.27,-1.27),(-1.27,1.27)])+line([(-1.27,0),(1.27,1.27),(1.27,-1.27),(-1.27,0)])
+  if pre=='D' and short:body=line([(-2.54,0),(2.54,0)])+line([(-1.27,-1.27),(-1.27,1.27)])+line([(-1.27,0),(1.27,1.27),(1.27,-1.27),(-1.27,0)])
   if n<=1:body='(circle (center 0 0) (radius 1.27) (stroke (width 0.254) (type default)) (fill (type none)))'
   hide='(pin_numbers hide) (pin_names (offset 0.5) hide)' if short or n<=1 else '(pin_names (offset 0.7))'
   forms[nm]=f'(symbol "V1:{nm}" {hide} (exclude_from_sim no) (in_bom yes) (on_board yes) '+prop('Reference',pre,0,sy+5.08)+prop('Value',nm,0,sy+2.54)+prop('Footprint','',0,0,True)+prop('Datasheet','',0,0,True)+f' (symbol "{nm}_0_1" {body}) (symbol "{nm}_1_1" '+''.join(pp)+'))'
@@ -168,46 +129,96 @@ def schematic():
  def col(x,y,names,p=13):
   for i,ref in enumerate(names.split()):place(ref,x,y+i*p)
  if board=='carrier':
-  txt(15,17,'01    /    MODULAR SENSOR NODE     +     CARRIER',3.3)
-  txt(305,17,'V1.0   /   ENGINEERING DRAFT     •     USB ONLY',1.8)
-  group(15,26,118,110,'A    /    Host and sensor bus')
-  place('U1',47,57);place('J1',104,57)
-  col(43,83,'R6 R7 R8 R10');col(102,83,'R9 R11 R14 R15');col(73,83,'R34 R35')
-  group(138,26,128,110,'B    /    Auxiliary measurement card')
-  place('J2',170,57);place('U2',232,57)
-  col(169,82,'R12 R13 C1');col(231,82,'R1 R2 C7')
-  txt(143,119,'V3 = always-on logic.   VMEAS = switched analog domain.')
-  txt(143,126,'Keep MISO high-Z when idle.   Reserve 0x41 for U2.')
-  group(271,26,133,110,'C    /    Switched supplies')
-  for x,i in [(303,3),(370,4)]:
-   place('U'+str(i),x,53);col(x,74,f'C{2*i-4} C{2*i-3} R{i}')
-  place('R5',303,114);txt(342,114,'Encoder supply link in section E.')
-  txt(276,127,'R5 measures the VBUS branch only.   R16 open by default.')
-  group(409,26,169,110,'D    /    Service, probe points and boot options')
-  place('J4',438,52);place('H1',487,52);place('H2',527,52)
-  for i in range(14):place('TP'+str(i+1),433+i%4*41,74+i//4*16)
-  group(15,145,263,141,'E    /    Cable entry   /   5-way, proposed bench mapping only')
-  place('J3',48,188)
-  col(109,166,'D3 D4 D5 D6 D7',15)
-  col(171,166,'R16 R22 R23 R24 R25',15)
-  col(238,166,'R31 R32 R33',19)
-  txt(22,245,'Each contact has an ESD footprint and a removable series link. Leave the supply and AUX open until the harness is defined.')
-  txt(22,255,'Select R31 for switched 5 V or R32 for switched 3.3 V. Never fit both. D3, D4 and D7 depend on the final cable map.')
-  txt(22,265,'R33 soldered selects track B on D1. R14 selects INT1. R15 selects DRDY. Close exactly one bridge.')
-  txt(22,275,'J3 pin numbers belong to this board. No encoder pinout is confirmed. Do not connect field wiring.')
-  group(285,145,293,141,'F    /    Two independent, inverting speed channels    /    common ground')
-  for y,k in [(182,0),(246,1)]:
-   txt(290,y-18,('A    /    D0, GPIO1' if k==0 else 'B    /    D1, GPIO2 via R33'),1.8)
-   place('Q'+str(k+1),317,y+5)
-   for j,x in enumerate([376,431,485,542]):
-    place('R'+str(17+k*9+j),x,y-6)
-   place('C'+str(6+k*2),376,y+13);place('R'+str(21+k*9),431,y+13);place('D'+str(2+k*6),485,y+13)
-   txt(293,y+28,'Open collector option: fit R21 and D2.' if k==0 else 'Open collector option: fit R30 and D8.')
-  group(15,295,563,53,'G    /    Operating conditions and release checks')
-  txt(22,311,'Use timer wake. Acquire vibration, speed A/B and load together. Poll the load card over I2C while D1 serves track B. Keep R9 open until GPIO3 boot checks.')
-  txt(22,321,'POWER    /    Clear P0 and P1 latches before setting outputs. P0 feeds VMEAS. P1 enables the optional encoder path. USB only. No high voltage on U4.')
-  txt(22,331,'RADIO    /    Wio-SX1262 mounts on the XIAO. Confirm NSS at reset. Keep SPI users on one driver.')
-  txt(22,341,'MOUNT    /    Stationary bearing housing. Confirm shock range before selecting IIS3DWB. Check enclosure opening and plug access.')
+  txt(15,17,'ESP32-S3    /    SENSOR CARRIER',3.3)
+  txt(450,17,'REV A    /    PROTOTYPE     +     USB    /    SPI',2.2)
+  def panel(index,title):
+   nonlocal bx,by
+   bx,by=15+(index%4)*142,25+(index//4)*170
+   group(bx,by,138,163,chr(65+index)+'    /    '+title)
+  def row(y,refs):
+   names=refs.split()
+   for ref,x in zip(names,{1:[70],2:[35,103],3:[23,69,115]}[len(names)]):
+    place(ref,bx+x,by+y)
+  def note(y,t,size=1.5):txt(bx+5,by+y,t,size)
+  bx=by=0
+  panel(0,'XIAO ESP32-S3   /   UART')
+  row(35,'U1 P5')
+  note(58,'Service header P5 uses 3.3 V logic. Cross TX and RX.')
+  note(69,'Bottom contacts on U1',1.8)
+  note(78,'TP5    GPIO39    ADC_SCLK     /     TP4    GPIO40    ADC_DOUT')
+  note(86,'TP3    GPIO41    SD_CS')
+  note(100,'Carrier test points',1.8)
+  row(113,'TP1 TP2 TP3')
+  row(130,'TP4 TP5')
+  note(146,'TP5 on the carrier is GND for an optional M8 flange bond.')
+  note(154,'TP4 on the carrier measures battery voltage after F1.')
+  panel(1,'Battery input   /   3.3 V converter')
+  row(29,'P2 D1')
+  row(49,'F1 C1 C2')
+  row(72,'U3 L1')
+  row(94,'R2 C5 R1')
+  row(110,'C3 C4')
+  row(127,'R3 R4 C6')
+  note(144,'R1 open for USB. Disconnect battery before connecting USB.')
+  note(154,'Verify reverse current and GPIO3 boot behavior before fitting R1.')
+  panel(2,'I2C   /   Power control')
+  row(34,'U2 C7')
+  row(59,'R5 R6 R7')
+  row(79,'R8 R9 R10')
+  row(99,'R12 R13')
+  note(116,'Set output latches low before enabling outputs.',1.7)
+  note(128,'U2.P1    speed supply      U2.P2    SD NAND      U2.P3    SPI supply')
+  note(140,'DMS only    /    U2.P4 and U2.P5 select the ADC input.')
+  note(151,'U2.P6 controls PDWN. U2.P7 enables the bridge supply.')
+  panel(3,'M8   /   Shared port and SPI option')
+  row(29,'P4 D2')
+  row(55,'U8 C8')
+  row(77,'C9 R31 R36')
+  row(95,'R30 R15')
+  row(113,'R29 R14')
+  note(131,'R14 is a link. Fit 33R at the external MISO source.')
+  note(142,'Connect M8 to P4 by pin number. See the table in H.')
+  note(153,'For DMS retain P4 and TP5 in this section.')
+  panel(4,'Speed   /   Schmitt inputs A and B')
+  row(25,'P1 U4')
+  row(43,'C14 R22')
+  row(61,'U5 U6')
+  for i,pair in enumerate(['D4 R16 R18','D5 R17 R19','D6 C10 C12','D7 C11 C13']):
+   row(77+13*i,pair)
+  row(131,'D8 D9')
+  row(147,'R20 R21')
+  panel(5,'SD NAND   /   Shared SPI bus')
+  row(30,'U7 U9')
+  row(53,'C15 C16')
+  row(74,'R23 R24 R25')
+  row(95,'R26 R27 R28')
+  note(115,'Bus sequence',1.8)
+  note(126,'Power both SPI loads before clocking. Hold both selects high.')
+  note(137,'Select one slave at a time. Check MISO release between transfers.')
+  note(148,'Quiesce SPI before removing power from either device.')
+  panel(6,'DMS option   /   Bridge ADC')
+  row(38,'U12 U13')
+  row(68,'R40 C26')
+  row(85,'R41 C22 R42')
+  row(102,'R44 C23 R45')
+  row(119,'R46 C24 C25')
+  row(136,'C21')
+  note(153,'AIN1, gain 128, 10 SPS. Verify bridge offset and span.')
+  panel(7,'M8 harness   /   Mounting')
+  for i,values in enumerate([('P4','Binder','IIS3DWB','DMS'),
+     ('1','Brown','MOSI','+Ud'),('2','White','CS','-Ud'),
+     ('3','Blue','SCK','Open'),('4','Black','GND','-Us'),
+     ('5','Grey','MISO','Open'),('6','Pink','3.3 V','+Us')]):
+   for x,value in zip([6,30,70,110],values):txt(bx+x,by+21+i*10,value,1.8)
+  note(96,'Use one sensor population per assembly.',1.8)
+  note(106,'Always fit P4. Never fit R36 and R40 together.')
+  note(116,'DMS leaves contacts 3 and 5 open.')
+  row(138,'H1 H2')
+  note(155,'Confirm clearances with the enclosure and harness fitted.')
+  txt(17,374,'SPI    /    Fit section D. Leave section G and R12, R13 open. This is the default population.',1.9)
+  txt(17,384,'DMS    /    Fit section G, R12 and R13. Omit U8, D2, C8, C9, R14, R15, R29, R30, R31 and R36.',1.9)
+  txt(245,384,'Label P1 and P2 at both ends. Battery positive lands on ground if swapped.',1.9)
+  txt(17,394,'SPEED    /    Default input is 5 V push-pull. The USB-powered open-collector option adds R22, R20, R21, D8 and D9.',1.9)
  else:
   txt(16,18,'02    /    VIBRATION CARD     +     IIS3DWB',3)
   group(15,27,135,81,'A    /    Sensor and stack')
@@ -224,7 +235,8 @@ def schematic():
  assert done==set(parts),set(parts)-done
  lib='\n'.join(forms.values())
  write('V1.kicad_sym','(kicad_symbol_lib (version 20231120) (generator "kicad_symbol_editor")\n'+lib.replace('"V1:','"')+')')
- title=f'(title_block (title "Sensor node  /  {board.upper()}") (rev "V1.0 DRAFT") (comment 1 "Review only - no fabrication release"))'
+ revision='A PROTOTYPE' if board=='carrier' else 'V1.0 DRAFT'
+ title=f'(title_block (title "Sensor node  /  {board.upper()}") (rev "{revision}") (comment 1 "Review only - no fabrication release"))'
  write(board+'.kicad_sch',f'(kicad_sch (version 20231120) (generator "eeschema") (uuid "{root}") (paper "{"A2" if board=="carrier" else "A4"}") {title}\n(lib_symbols {lib})\n'+'\n'.join(labels+symbols)+'\n(sheet_instances (path "/" (page "1"))))')
 
 
@@ -244,20 +256,16 @@ def init(name):
  write(board+'.kicad_pro',json.dumps(pr,indent=2))
  schematic()
  with open(folder/'bom.csv','w',encoding='utf-8',newline='') as csvf:
-  writer=csv.writer(csvf,lineterminator='\n');writer.writerow(['Reference','Value or candidate','Footprint','Assembly','X mm','Y mm','Angle deg'])
-  for ref,(v,f,x,y,ns,ps,a,dn) in parts.items():writer.writerow([ref,v,f,'DNP' if dn else 'Mechanical' if f in ('Hole','Probe') else 'Bridge' if f=='Bridge' else 'Fit',round(x,4),round(y,4),a])
+  writer=csv.writer(csvf,lineterminator='\n');writer.writerow(['Reference','Value or candidate','Footprint','Assembly','X mm','Y mm','Angle deg']+(['Side','DMS assembly'] if board=='carrier' else []))
+  for ref,(v,f,x,y,ns,ps,a,dn) in parts.items():
+   assembly='DNP' if dn else 'Mechanical' if f in ('Hole','Probe') else 'Bridge' if f=='Bridge' else 'Fit'
+   record=[ref,v,f,assembly,round(x,4),round(y,4),a]
+   if board=='carrier':
+    dms=assembly
+    if ref in groups['M8 sensor port / DMS option'] or ref in ('R12','R13'):dms='Fit'
+    if ref in groups['M8 sensor port / SPI option'] and ref not in ('P4','TP5'):dms='DNP'
+    record.extend(['B' if ref in carrier_rev_a.BOTTOM else 'F',dms])
+   writer.writerow(record)
 if __name__=='__main__':
- for name in ['carrier','vibration']:
+ for name in sys.argv[1:] or ['carrier','vibration']:
   init(name)
-
-
-
-
-
-
-
-
-
-
-
-

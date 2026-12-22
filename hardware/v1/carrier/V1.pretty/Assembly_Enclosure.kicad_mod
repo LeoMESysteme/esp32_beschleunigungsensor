@@ -4,7 +4,7 @@
 		(property "Reference" "A2" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "908619ea-875a-5687-9aa9-0899219f1663") (effects (font (size 0.5 0.5) (thickness 0.1))))
 		(property "Value" "GSV-32L4 enclosure" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "6e19bc89-c7e6-5b0c-9ffe-514eb0accbba") (effects (font (size 0.5 0.5) (thickness 0.1))))
 		(attr board_only exclude_from_pos_files exclude_from_bom dnp)
-		(model "${KIPRJMOD}/../3d/enclosure/case_bottom.step"
+		(model "${KIPRJMOD}/../3d/case-machining-preview.step"
 			(opacity 0.35)
 			(offset
 				(xyz 0 0 -1.6)

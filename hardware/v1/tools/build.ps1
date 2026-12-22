@@ -3,7 +3,7 @@
 # Needs KiCad 8.0.9 (user-local install) and Visual Studio 2022 C++ tools for the router.
 # Keep this file ASCII-only: Windows PowerShell 5.1 reads BOM-less files with the ANSI code page.
 param(
-    [string]$Order = '8 SCK_IO SCL SCK VBUS STRAP CS1_IO CS1 VS VMEAS GND SW_M BASE IRQ PU BASE_A VENC MOSI_IO PULSE SDA MOSI INT2 V5 TX ENC_RAW MISO V3 SW_E MID INT1 RPM_A'
+    [string]$Order = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -38,7 +38,9 @@ if (-not (Test-Path $router) -or (Get-Item $source).LastWriteTime -gt (Get-Item 
 Push-Location $repo
 try {
     Invoke-Step 'schematic generation' { & $python (Join-Path $tools 'gen.py') }
-    Invoke-Step 'board generation' { & $python (Join-Path $tools 'pcb.py') $Order.Split(' ') }
+    $routeArgs = @()
+    if ($Order) { $routeArgs = $Order.Split(' ') }
+    Invoke-Step 'board generation' { & $python (Join-Path $tools 'pcb.py') @routeArgs }
     Invoke-Step '3D model assignment' { & $python (Join-Path $v1 '3d\assign_models.py') }
     foreach ($b in 'carrier', 'vibration') {
         $sch = Join-Path $v1 "$b\$b.kicad_sch"
@@ -48,12 +50,15 @@ try {
         Invoke-Step "$b netlist" { & $cli sch export netlist --format kicadxml -o (Join-Path $build "$b.xml") $sch | Out-Null }
         Invoke-Step "$b PDF" { & $cli sch export pdf -o (Join-Path $v1 "$b\$b.pdf") $sch | Out-Null }
         Invoke-Step "$b STEP" { & $cli pcb export step --force --no-dnp --no-unspecified --subst-models --user-origin 100x80mm -o (Join-Path $v1 "$b\$b.step") $pcb | Out-Null }
-        foreach ($l in 'F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Fab', 'F.Silkscreen', 'Edge.Cuts') {
+        foreach ($l in 'F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Fab', 'F.Silkscreen', 'B.Fab', 'B.Silkscreen', 'Edge.Cuts') {
             Invoke-Step "$b $l SVG" { & $cli pcb export svg -l $l --page-size-mode 2 --exclude-drawing-sheet -o (Join-Path $build "$b-$l.svg") $pcb | Out-Null }
         }
     }
-    # Carrier with the daughterboard and spacers (footprint A1), without DNP parts and the enclosure.
-    Invoke-Step 'assembly STEP' { & $cli pcb export step --force --no-dnp --subst-models --user-origin 100x80mm -o (Join-Path $v1 'assembly.step') (Join-Path $v1 'carrier\carrier.kicad_pcb') | Out-Null }
+    $wiring = Join-Path $v1 'verification\wiring'
+    Invoke-Step 'pad export' { & $python (Join-Path $wiring 'dump_pads.py') $build }
+    Invoke-Step 'wiring check' { & $python (Join-Path $wiring 'wiring_check.py') $build --output (Join-Path $v1 'verification\wiring.md') }
+    # Open enclosure with populated board and cable envelopes.
+    Invoke-Step 'assembly STEP' { & $python (Join-Path $tools 'render.py') --assembly-step | Out-Null }
     Invoke-Step 'layer viewer' { & $python (Join-Path $tools 'view.py') }
     Invoke-Step 'netlist and link check' { & $python (Join-Path $tools 'check.py') }
     # Strict once the V1.1 two-layer routing mode is used (set PCB_V11_LAYOUT=1).

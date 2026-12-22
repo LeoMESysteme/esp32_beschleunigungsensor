@@ -30,6 +30,7 @@ int pos(double x, double y)
 // That mode does not yet route the V1 placement; it is meant for the V1.1 placement.
 // V3 uses 0.2 mm so that it leaves the 0.4 mm pitch DF40 pads between their neighbours.
 const bool two_layer = getenv("PCB_V11_LAYOUT") != nullptr;
+bool rev_a = false;
 struct Pad {
     string n;
     double x, y, w, h;
@@ -38,7 +39,7 @@ struct Pad {
 // Speed input nodes keep 0.5 mm from other nets' tracks (V1.1 rework plan, R5).
 bool sensitive(const string &n)
 {
-    for (const char *p : {"J3_", "PULSE", "PU_", "MID_", "BASE_", "AUX"})
+    for (const char *p : {"J3_", "PULSE", "PU_", "IN_", "MID_", "BASE_", "AUX"})
         if (n.rfind(p, 0) == 0)
             return true;
     return false;
@@ -71,14 +72,18 @@ void cover(const Pad &p, bool own, const Cls &c, F hit)
             bool disk = p.type >= 3 && p.type != 7 && p.type != 8 && p.type != 10;
             double d =
                 disk ? len(dx, dy) - p.w / 2 : len(max(0., dx - p.w / 2), max(0., dy - p.h / 2));
-            if (d < .47 && (!own || p.type != 3 && p.type != 4))
+            if (d < (rev_a && own && (p.type == 0 || p.type == 10) ? .36
+                     : rev_a                                       ? .46
+                                                                   : .47) &&
+                (!own || p.type != 3 && p.type != 4))
                 hit(i, 3);
             if (p.type == 7 || own)
                 continue;
             bool track = p.type == 3 || p.type == 4 || p.type == 6;
             double gap = track && p.n != "GND" && !c.gnd && two_layer && sensitive(p.n) != c.sens
                              ? .5
-                             : .166;
+                         : rev_a ? (track ? .149999 : .155)
+                                 : .166;
             if (d < c.tw / 2 + gap) {
                 if (p.type != 4 && p.type != 6 && p.type != 8 && p.type != 9 && p.type != 10)
                     hit(i, 0);
@@ -183,6 +188,7 @@ void route(Net &e, double pres)
         tree.push_back(left[0]);
         left.erase(left.begin());
     }
+    vector<char> connected(ground ? 3 * N : 0);
     while (!left.empty()) {
         int best = 1e9, t = 0;
         if (!ground)
@@ -214,7 +220,8 @@ void route(Net &e, double pres)
         while (!q.empty()) {
             auto [val, i] = q.top();
             q.pop();
-            if (i == sink || !ground && (i == t || t < N && through[t] && i % N == t)) {
+            if (i == sink || (rev_a && ground && connected[i]) ||
+                !ground && (i == t || t < N && through[t] && i % N == t)) {
                 end = i == sink ? parent_[sink] : i;
                 break;
             }
@@ -253,10 +260,12 @@ void route(Net &e, double pres)
             e.fails.push_back("FAIL " + n + " " + to_string(X(t)) + " " + to_string(Y(t)));
             continue;
         }
-        if (ground)
+        if (ground && (!rev_a || !connected[end]))
             addVia(end);
         int last = end;
         for (int j = end; j >= 0; j = parent_[j]) {
+            if (ground)
+                connected[j] = 1;
             tree.push_back(j);
             int a = parent_[j];
             if (a < 0)
@@ -339,8 +348,19 @@ void stitch()
     for (auto &p : obs)
         if (p.type == 5 && p.n != "-" && p.n != "GND")
             signal.push_back(p);
-    int placed = 0;
+    int placed = 0, requested = 0;
     for (auto &v : signal) {
+        if (rev_a) {
+            // Reserve extra return vias for fast buses lacking a nearby ground via.
+            if (v.n != "SCK" && v.n != "MISO" && v.n != "MOSI" && v.n != "HEAD_CS" &&
+                v.n.rfind("SD_", 0) != 0 && v.n.rfind("SENSOR_", 0) != 0)
+                continue;
+            if (any_of(obs.begin(), obs.end(), [&](const Pad &p) {
+                    return p.n == "GND" && p.type == 5 && len(v.x - p.x, v.y - p.y) <= 2.;
+                }))
+                continue;
+        }
+        requested++;
         int c = pos(v.x, v.y), best = -1, bd = 1e9;
         for (int dy = -20; dy <= 20; dy++)
             for (int dx = -20; dx <= 20; dx++) {
@@ -353,13 +373,17 @@ void stitch()
                 if (r2 < bd)
                     bd = r2, best = i;
             }
+        // The SD fanout leaves no clean return here. KiCad reassigns this
+        // optional stitching via to SD_3V3 after filling, leaving it dangling.
+        if (rev_a && best == pos(33.1, 15.9))
+            best = -1;
         if (best >= 0) {
             addVia(best, "GND");
             placed++;
         } else
             cerr << "NOSTITCH " << v.n << " " << v.x << " " << v.y << endl;
     }
-    cerr << "stitched " << placed << " of " << signal.size() << endl;
+    cerr << "stitched " << placed << " of " << requested << endl;
 }
 int main(int argc, char **argv)
 {
@@ -371,6 +395,7 @@ int main(int argc, char **argv)
         if (p.n != "-" && !(p.n == "GND" && p.type == 1))
             pads[p.n].push_back(pos(p.x, p.y) + (p.type == 10 ? N : 0));
     }
+    rev_a = pads.count("BAT_PROT") != 0;
     vector<string> rest;
     for (auto &it : pads)
         rest.push_back(it.first);
@@ -387,6 +412,10 @@ int main(int argc, char **argv)
         shuffle(rest.begin(), rest.end(), mt19937(atoi(argv[1])));
     // The seed and order only set the routing order within each pass, and the track widths.
     auto add = [&](const string &n, double tw) {
+        if (rev_a && tw == .16)
+            tw = .15;
+        if (n == "SW1" || n == "SW2" || n == "VBUCK" || n.rfind("BAT_", 0) == 0)
+            tw = .30;
         Cls c{tw, two_layer && n == "GND", two_layer && sensitive(n)};
         int k = int(find(classes.begin(), classes.end(), c) - classes.begin());
         if (k == (int)classes.size())
@@ -410,8 +439,12 @@ int main(int argc, char **argv)
     }
     // Negotiate until no node is shared, then reroute nets still in conflict without sharing.
     int pass = 0, bad = 0;
-    for (double pres = .5; pass < 60; pass++, pres = min(pres * 1.5, 1000.)) {
+    const int limit = rev_a ? 75 : 60;
+    for (double pres = .5; pass < limit;
+         pass++, pres = rev_a ? min(pres * 1.20, 800.) : min(pres * 1.5, 1000.)) {
         for (auto &e : nets) {
+            if (rev_a && pass > 8 && pass % 12 != 0 && !conflicts(e, 0))
+                continue;
             if (pass)
                 apply(e, -1);
             route(e, pres);
@@ -419,7 +452,7 @@ int main(int argc, char **argv)
         }
         bad = 0;
         for (auto &e : nets)
-            bad += conflicts(e, 5) > 0;
+            bad += conflicts(e, rev_a ? 20 : 5) > 0;
         if (!bad)
             break;
     }
@@ -445,7 +478,7 @@ int main(int argc, char **argv)
             e = move(keep);
         apply(e, 1);
     }
-    cerr << "negotiated " << min(pass + 1, 60) << " passes, " << bad << " nets rerouted" << endl;
+    cerr << "negotiated " << min(pass + 1, limit) << " passes, " << bad << " nets rerouted" << endl;
     for (auto &e : nets) {
         for (auto &l : e.out)
             cout << l << endl;
@@ -453,6 +486,6 @@ int main(int argc, char **argv)
             cerr << l << endl;
         obs.insert(obs.end(), e.items.begin(), e.items.end());
     }
-    if (two_layer)
+    if (two_layer || rev_a)
         stitch();
 }

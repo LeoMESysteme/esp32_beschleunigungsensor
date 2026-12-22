@@ -5,7 +5,7 @@ blender_scene.py imports them, replaces KiCad's colours with physical materials 
 solder mask, ENIG gold, tin, silkscreen), lights the scene with one of Blender's bundled
 studio HDRIs and area lights, and renders each view with depth of field and denoising.
 
-The carrier, the daughterboard and the accessories (spacers, enclosure) are exported as
+The carrier, the daughterboard and the accessories (wiring, enclosure) are exported as
 separate GLB files, so every view can show or hide them. Temporary board copies are
 written next to carrier.kicad_pcb so that ${KIPRJMOD} paths still resolve.
 
@@ -52,8 +52,6 @@ def export(src, out, extra, edit=None):
 
 
 def accessories(text):
-    # Keep the spacers of A1 and the enclosure of A2; the daughterboard comes from its own GLB.
-    text = re.sub(r'\t\t\(model "[^"]*vibration/vibration\.step".*?\n\t\t\)\n', "", text, flags=re.S)
     return text.replace("exclude_from_bom dnp)", "exclude_from_bom)")
 
 
@@ -61,12 +59,12 @@ def main():
     GLB.mkdir(exist_ok=True)
     carrier = V1 / "carrier" / "carrier.kicad_pcb"
     export(carrier, GLB / "carrier.glb", ["--no-dnp", *LAYERS],
-           lambda t: footprint_re("Assembly_Enclosure").sub("", footprint_re("Assembly_Sensor").sub("", t)))
+           lambda t: footprint_re("Assembly_Enclosure").sub("", footprint_re("Assembly_Harness").sub("", t)))
     export(V1 / "vibration" / "vibration.kicad_pcb", GLB / "vibration.glb", ["--no-dnp", *LAYERS])
     export(carrier, GLB / "accessories.glb", ["--no-board-body", "--component-filter", "A1,A2"], accessories)
     OUT.mkdir(exist_ok=True)
     samples = os.environ.get("RENDER_SAMPLES", "128")
-    cmd = [str(BLENDER), "-b", "--factory-startup", "-P", str(Path(__file__).with_name("blender_scene.py")), "--",
+    cmd = [str(BLENDER), "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(Path(__file__).with_name("blender_scene.py")), "--",
            str(GLB), str(OUT), samples, *sys.argv[1:]]
     r = subprocess.run(cmd)
     sys.exit(r.returncode)

@@ -1,392 +1,325 @@
-# V1 wiring and pinout review (area A)
+# Rev A wiring check
 
-**Date:** 2026-12-21 · **Scope:** V1 as committed (`hardware/v1/tools/gen.py` and the generated KiCad files), carrier and vibration daughterboard. Wiring, pin maps, footprints, cross-board connection, firmware pin compatibility, strapping and boot states, supplies and pull resistors, and a comparison with the ST reference board. SPICE and signal integrity are covered by separate reviews and are left out here. This review lists problems and open points. It does not release the design.
+[Carrier schematic](../carrier/carrier.pdf) · [Assembly options](../carrier/bom.csv) · [M8 harness](p4-sensoranschluss.md)
 
-**Result in one line:** no blocking wiring error found. Every one of the 232 pads carries the net the schematic gives it. The DF40 contacts that the daughterboard uses meet the same net on the carrier at the same physical position. The IIS3DWB, TCA9536, TPS22919, MMBT3904, PESD24VS1UA and XIAO pin maps match their datasheets. The IIS3DWB signals reach GPIO4/7/8/9 as the firmware expects. Two firmware changes are needed before a second SPI device shares the bus (findings S1, S2). Several notes cover configuration options.
+**Zero net mismatches.** [The build](../tools/build.ps1) exports KiCad XML netlists, [reads PCB pads](wiring/dump_pads.py) and [compares both directions](wiring/wiring_check.py) by reference and pad number. This checks assigned nets. Copper connectivity requires DRC. Datasheet pin assignments, cable continuity and electrical behavior need separate verification.
 
-## 1. Method
+| Board | Schematic parts | Numbered pads |
+| --- | ---: | ---: |
+| carrier | 91 | 292 |
+| vibration | 11 | 42 |
 
-1. **Source of truth.** [`gen.py`](../tools/gen.py) defines parts, footprints, pin order and nets (`design()`, lines 48–116). I read it in full and compared it with the [V1 README](../README.md), the [review checklist](../../../docs/todo/modular-sensor-pcb.md#review-checklist) and the [V1.1 rework plan](../../../docs/todo/modular-sensor-pcb-v1.1.md).
-2. **Netlists and checks, read-only.** KiCad 8.0.9 `kicad-cli`. Outputs went to a scratch folder outside the repository; nothing in the repository was written except this file and the two scripts:
-   - `sch export netlist --format kicadxml` for both boards
-   - `sch erc --severity-all`: 0 violations on both boards
-   - `pcb drc --schematic-parity --severity-all`: 0 violations, 0 unconnected pads and 0 parity problems on both boards
-3. **Pad geometry.** [`wiring/dump_pads.py`](wiring/dump_pads.py) loads both `.kicad_pcb` files with the KiCad 8.0.9 `pcbnew` module and never saves them. It writes every pad with side, global position, size and net. [`wiring/wiring_check.py`](wiring/wiring_check.py) compares each pad net with the schematic netlist, builds the DF40 table by **physical position**, not by pad number, and checks that the mounting holes line up. Both boards use the same origin (100, 80) mm. Positions below are relative to it.
-4. **Datasheets.** Local PDFs in [`docs/referenz/pdf/`](../../../docs/referenz/pdf/) and PartsPlan documents, cited by document and page. Decisive values were read on the page image, not only from extracted text.
-5. **Firmware.** [`main/iis3dwb.cpp`](../../../main/iis3dwb.cpp) (pin constants lines 16–21, init lines 131–184) and `sdkconfig.defaults`.
+The archived DF40 vibration card is checked independently. The Rev A carrier uses an external sensor head. Select either the SPI or DMS population before assembly. Match M8 and P4 by contact number and check the actual cable before power-up. Keep P1 and P2 clearly labeled because their housings are interchangeable.
 
-Rerun:
+## Binder M8 to P4 (contact number to contact number)
 
-```text
-<KiCad 8.0.9>\bin\kicad-cli.exe sch export netlist --format kicadxml -o <out>\carrier.xml hardware\v1\carrier\carrier.kicad_sch   (same for vibration)
-<KiCad 8.0.9>\bin\python.exe hardware\v1\verification\wiring\dump_pads.py <out>
-python hardware\v1\verification\wiring\wiring_check.py <out>
-```
-
-`wiring_check.py` exits with 0 and reports "87 parts, 232 pads compared; mismatches: 0" on the committed files, and again after the carrier got the F2 outline (2026-12-21, working tree). The outline change moved no pad; only the routing changed.
-
-## 2. Findings
-
-Severity: **blocking** = the board would not work as intended · **should fix** = a function or a requirement is at risk under a stated condition · **note** = no failure shown, but worth recording. Each finding states whether V1.1 already plans the change.
-
-### Blocking
-
-None found with the evidence available.
-
-### Should fix
-
-**S1 · Firmware · IIS3DWB I²C interface stays enabled on the shared SPI bus.** *Confidence: conditional.*
-- Observed: the firmware writes CTRL1_XL, CTRL3_C, CTRL6_C, the FIFO and INT1 registers, but never CTRL4_C (13h) ([`iis3dwb.cpp`, lines 158–170](../../../main/iis3dwb.cpp)). On the carrier, SCK, MOSI and MISO are shared by J1 (IIS3DWB), J2 (load card) and the Wio-SX1262 on the XIAO B2B connector ([README MCU pin map](../README.md#mcu-pin-map)).
-- Datasheet: with CS high the IIS3DWB is in "SPI idle mode / I²C communication enabled" ([IIS3DWB DS12569 Rev 8, page 3, table 1, and page 4, table 2](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=3)). SCL is the SPC pin (SCK) and SDA is the SDI pin (MOSI). `I2C_disable` (CTRL4_C bit 2) defaults to 0 ([page 34, tables 33 and 34](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=34)).
-- Applies when: the SX1262 or a J2 SPI device is addressed while the IIS3DWB CS is high. The IIS3DWB then listens to SCK/MOSI as an I²C bus. If the traffic forms a START condition and its address, it can acknowledge by pulling MOSI low and corrupt the other device's transfer. The bench never showed this because only one SPI device exists there.
-- Fix: write CTRL4_C = 0x04 (I2C_disable = 1, all other bits 0 as required by footnote 1 of table 33) right after the WHO_AM_I check, before any other SPI device is used. This also turns off the internal CS pull-up (page 4, table 2); the board has external pull-ups R1 and R10, so CS stays high. The bit resets with the sensor, so the firmware must configure the IIS3DWB before it talks to other devices after every power-up.
-- To confirm: logic analyser on SCK/MOSI/CS1 during SX1262 traffic with and without the bit.
-
-**S2 · Firmware and Wio-SX1262 · chip select of the second SPI device during boot is not established.** *Confidence: not established.*
-- Observed: SX1262 NSS is GPIO41 according to a firmware source quoted in the [Claude review, section 3](../../../docs/todo/modular-sensor-pcb-review.md#3-verified-facts) (Meshtastic `variant.h`, not a schematic). The carrier has no access to it. gen.py notes "Confirm NSS at reset" ([gen.py line 209](../tools/gen.py)).
-- Datasheet: MTDI (GPIO41) has no pull-up or pull-down at reset ([ESP32-S3 datasheet v2.2, page 17, table 2-1](https://partsplanai.com/d/2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f?page=17)).
-- Applies when: the Wio-SX1262 board has no NSS pull-up. A floating NSS can select the SX1262 while the firmware reads the IIS3DWB, and both then drive MISO.
-- Fix: in firmware, drive GPIO41 high before `spi_bus_initialize`, or confirm a pull-up on the Wio-SX1262 schematic. The [review, F4](../../../docs/todo/modular-sensor-pcb-review.md#f4-lora-kit-and-shared-spi-bus) already asks for pull-ups on both chip selects. The IIS3DWB side has them (R1, R10).
-- To confirm: the Wio-SX1262 schematic, or a measurement of NSS during reset on the kit.
-
-### Notes
-
-**N1 · INT1 is not connected to the MCU by default.** The IIS3DWB INT1 reaches the carrier on J1 contact 11 (net `INT1`) and stops at TP12 and the open bridge R14 ([gen.py line 86](../tools/gen.py)). GPIO2 carries speed track B through the fitted R33 ([line 91](../tools/gen.py)). The firmware keeps INT1 off and reads the FIFO on a timer, and it configures GPIO2 only as a plain input ([`iis3dwb.cpp`, lines 167–180](../../../main/iis3dwb.cpp)), so this matches the firmware. An INT1 wake test from the [bring-up list](../../../docs/todo/modular-sensor-pcb.md#draft-release-and-hardware-verification) needs R14 closed **and R33 removed**.
-
-**N2 · Shared `IRQ` net and the IIS3DWB power-up rule.** If R14 is closed while R33 stays fitted, R29 (10 kΩ to V3) pulls INT1 high through the off transistor Q2 while the sensor powers up. The datasheet requires INT1 to be low or open during power-up ([page 4, table 2](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=4)). If R34 is closed, INT2 ("output forced to GND" by default, same table) holds `IRQ` low and speed track B stops working. The schematic note "close exactly one bridge" covers this ([gen.py line 196](../tools/gen.py)), but R33 is now a fitted resistor, not a bridge. State the rule as "fit exactly one of R33, R14, R15, R34" on the silkscreen and in the BOM. The planned V1.1 series resistors on the `IRQ` net ([part selection, section 4](../../../docs/todo/modular-sensor-pcb-v1.1-parts.md#4-review-corrections)) prevent driver contention but not the INT1 pull-up at power-up.
-
-**N3 · MISO has no series resistor.** SCK, MOSI and CS have 22 Ω at the XIAO (R6, R7, R8). MISO goes directly from the J1 receptacle to D9. The ST sensor board puts 33 Ω in SDO, SDA/SDI, SCL and CS at its connector ([STEVAL-MKI208V1 schematic, page 1, R1–R4](../../../docs/referenz/pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf#page=1)). Whether this matters at 5 MHz is a signal-integrity question for the SI review. A 0402/0603 footprint for a series resistor at the IIS3DWB SDO would cost little.
-
-**N4 · RES pins 10 and 11 left open.** The daughterboard leaves IIS3DWB pins 10 and 11 unconnected. The datasheet allows this ("connect to VDD_IO or leave unconnected", internal pull-up, [page 3, footnote 3, and page 4](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=3)). The ST sensor board ties both to GND ([STEVAL-MKI208V1 schematic, page 1](../../../docs/referenz/pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf#page=1)), which the datasheet does not list as an option. Keep V1 as drawn. Pins 2 and 3 go to GND, which both sources allow.
-
-**N5 · DF40 rating differs between datasheet editions.** The V1.1 plan quotes 30 V, −35 to +85 °C from the 2023 edition ([plan, D3](../../../docs/todo/modular-sensor-pcb-v1.1.md#decisions)). The 2026 edition (PartsPlan 6fc195e6…, [page 5](https://partsplanai.com/d/6fc195e61a343ba6c314f7c784e9eab8194818f87222903e8ff11493042c56e6?page=5)) states 0.3 A, 50 V AC/DC, −55 to +85 °C and 30 mating cycles. Both are far above the 3.3 V, milliampere signals on J1. Update the plan's citation if the edition matters for the rail temperature question.
-
-**N6 · DF40 retention tabs and plug corner contacts are unconnected on both boards.** This follows Hirose: the plug's four corner contacts are retention tabs "not energized" ([page 14, note 3](https://partsplanai.com/d/6fc195e61a343ba6c314f7c784e9eab8194818f87222903e8ff11493042c56e6?page=14)).
-
-**N7 · Speed inputs invert.** Q1 and Q2 pull `RPM_A` and `RPM_B` low when the sensor output is high. No speed firmware exists yet. It must count the falling edge on GPIO1 and GPIO2 as the sensor's rising edge, or the V1.1 non-inverting buffer replaces this ([part selection, section 1](../../../docs/todo/modular-sensor-pcb-v1.1-parts.md#1-speed-input-per-channel-d4)).
-
-**N8 · Load-switch enables at power-up are safe.** TCA9536 P0 and P1 come up as inputs with a 100 kΩ (±20 %) internal pull-up ([TCA9536 datasheet, page 3, table 5-1, and page 15](https://partsplanai.com/d/96e8633ff5d8b9a43dcbf5062e0f9db3058027a4ce8bf8aa8442e304792afe87?page=15)). Against R1/R2 = 2.7 kΩ the `EN_M`/`EN_E` level is at most 3.6 V × 2.7/(80 + 2.7) = 0.12 V, below the TPS22919 ON-pin VIL of 0.35 V ([TPS22919 datasheet, page 4](https://partsplanai.com/d/743c59b01fb0891d2d0f1faba779161cd2d2b6c18edf68e6d5b3279016240c84?page=4)). `VMEAS` and the encoder supply stay off until the firmware writes the output register and then the configuration register (as gen.py notes, line 208). Unused P2 and P3 stay at the internal pull-up, so they do not float. U2's address 0x41 is fixed ([page 19, table 8-1](https://partsplanai.com/d/96e8633ff5d8b9a43dcbf5062e0f9db3058027a4ce8bf8aa8442e304792afe87?page=19)), as the schematic reserves.
-
-**N9 · J4 debug UART is unprotected.** J4 TX/RX go straight to GPIO43/44 (TX through a 499 Ω resistor on the XIAO, [Seeed XIAO schematic, page 4, R6](../../../docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf#page=4)). Use only 3.3 V adapters; label it. Pin 1 "TX" is the XIAO's output, so the adapter's RX goes there.
-
-**N10 · Tracks and five tented vias under the XIAO.** The carrier runs F.Cu and B.Cu tracks and five vias (`SCL`, `SDA`, `TX` and two `GND`) between the XIAO pad rows. Before the F2 outline reroute of 2026-12-21 there were six (`SCL`, `SDA`, `TX`, `STRAP`, `GND`, `VBUS`). The board plots vias tented (`viasonmask no`). The XIAO ESP32S3 has exposed pads on its underside. Their positions were not checked against these vias (not in the local Seeed schematic). Confirm with the Seeed footprint drawing in package 4.
-
-**N11 · Already planned in V1.1, confirmed here.** XIAO pads 1 (D0) and 14 (5 V) are shorter than the others and end inside the module edge (pad centres at y = 7.395 and 22.105 mm instead of 6.67 and 22.83 mm; [V1.1 R7](../../../docs/todo/modular-sensor-pcb-v1.1.md#1-starting-point)). GND tracks run under the IIS3DWB body (V1.1 R6). J2 shares SDA/SCL and SPI with an unpowered card (V1.1 R3, D5, and part selection section 4). D5/D6 conduct above about 24 V (V1.1 R2).
-
-**N12 · BOM identity.** `MMBT3904` and `1N4148W` have no manufacturer in `bom.csv`. The B-E-C order was verified for onsemi MMBT3904L ([onsemi MMBT3904LT1/D Rev. 15, page 1](https://partsplanai.com/d/4b6e35033d04749744557f94dc6c5201952c1400d4e768c613c3441cd76ac592?page=1)); confirm it for the maker actually ordered. D3, D4 and D7 are "TVS TBD" and could not be checked.
-
-**N13 · Schematic pin types (cosmetic).** The generator declares XIAO GND and the DF40 plug contacts 1 and 2 as `power_out` so that ERC passes ([gen.py lines 145 and 149](../tools/gen.py)). This does not affect the netlist. Altium's import will carry these types over.
-
-## 3. DF40 J1 across the boards
-
-**How the pair mates.** The receptacle DF40B-12DS-0.4V sits on the carrier top and the plug DF40C-12DP-0.4V on the daughterboard underside. Both footprints sit at (14.8, 14.8) mm, rotated 90°, and both boards share the origin and the mounting holes H1 (9.75, 4.75) and H2 (9.75, 24.75), which `wiring_check.py` confirms. Looking down on the stack, a plug pad at (x, y) therefore faces the receptacle pad at the same (x, y). Hirose states that neither half has polarity ([receptacle page 8, note 4; plug page 14, note 5](https://partsplanai.com/d/6fc195e61a343ba6c314f7c784e9eab8194818f87222903e8ff11493042c56e6?page=8)), so the pad positions alone set the contact mapping. The plug footprint is mirrored in y before it is flipped to the bottom ([gen.py lines 31–36](../tools/gen.py)). The table shows that this lands every plug pad n over receptacle pad n: same column (same y) and same row side (x < 14.8 or x > 14.8). The x offset between the rows (13.26 vs 13.445 mm) only reflects the different tail lengths of plug and receptacle.
-
-**Footprint against Hirose.** Receptacle: 0.2 × 0.7 mm pads, rows 3.78 mm outside and 2.38 mm inside, 0.4 mm pitch, span B = 2.0 mm for 12 positions, retention tabs 1.2 mm beyond the last contact ([page 8](https://partsplanai.com/d/6fc195e61a343ba6c314f7c784e9eab8194818f87222903e8ff11493042c56e6?page=8)); the footprint has pads at ±1.54 mm, 0.2 × 0.7 mm, tabs at ±2.2 mm. Plug: 0.23 × 0.66 mm pads, rows 3.37 mm outside and 2.05 mm inside, corner contacts 0.35 mm wide with 0.3 mm gap to the last contact ([page 14](https://partsplanai.com/d/6fc195e61a343ba6c314f7c784e9eab8194818f87222903e8ff11493042c56e6?page=14)); the footprint has pads at ±1.355 mm, corner pads at ±1.475 mm. All match. The receptacle tab pad width (0.4 mm) is not dimensioned on page 8; it follows the KiCad 10 footprint (assumed, not verified).
-
-| Contact | Carrier receptacle pad x, y (mm) | Carrier net | Facing plug pad x, y (mm) | Daughterboard net | IIS3DWB pin | Result |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 13.260, 15.800 | `V3` | 13.445, 15.800 | `V3` | 5, 8 via R2 (`VS`) | match |
-| 2 | 16.340, 15.800 | `GND` | 16.155, 15.800 | `GND` | 2, 3, 6, 7 | match |
-| 3 | 13.260, 15.400 | `MOSI` | 13.445, 15.400 | `MOSI` | 14 SDI | match |
-| 4 | 16.340, 15.400 | `SDA` | 16.155, 15.400 | open | – | open on daughterboard |
-| 5 | 13.260, 15.000 | `MISO` | 13.445, 15.000 | `MISO` | 1 SDO | match |
-| 6 | 16.340, 15.000 | `SCL` | 16.155, 15.000 | open | – | open on daughterboard |
-| 7 | 13.260, 14.600 | `SCK` | 13.445, 14.600 | `SCK` | 13 SPC | match |
-| 8 | 16.340, 14.600 | `INT2` | 16.155, 14.600 | `INT2` | 9 INT2 | match |
-| 9 | 13.260, 14.200 | `CS1` | 13.445, 14.200 | `CS1` | 12 CS | match |
-| 10 | 16.340, 14.200 | `CS2_S` | 16.155, 14.200 | open | – | open on daughterboard |
-| 11 | 13.260, 13.800 | `INT1` | 13.445, 13.800 | `INT1` | 4 INT1 | match |
-| 12 | 16.340, 13.800 | `GND` | 16.155, 13.800 | `GND` | GND | match |
-| 13–16 (tabs) | ±2.2 mm beyond the rows | open | ±1.475 mm | open | – | unconnected, as Hirose requires for the plug |
-
-## 4. GPIO map against the firmware
-
-XIAO pad to GPIO from the [Seeed XIAO schematic, page 4](../../../docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf#page=4) (ESP32-S3R8 pins 6–14 and 49/50). Reset state from the [ESP32-S3 datasheet v2.2, page 16, table 2-1](https://partsplanai.com/d/2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f?page=16) ("IE" = input enabled, no pull; blank = input disabled, no pull; WPU = weak pull-up).
-
-| XIAO pad | GPIO | Reset state | Carrier net and path | Firmware (`iis3dwb.cpp`) | Status |
-| --- | --- | --- | --- | --- | --- |
-| D0 | 1 | IE | `RPM_A`: Q1 collector, R20 10 kΩ to V3, TP9 | not used | free for speed A (inverted, N7) |
-| D1 | 2 | IE | `IRQ`: R33 0 Ω to `RPM_B` (Q2 collector, R29 10 kΩ to V3). Open: R14 `INT1`, R15 `DRDY`, R34 `INT2` | `PIN_INT1 = GPIO_NUM_2`, plain input, interrupt off | compatible; INT1 not connected by default (N1, N2) |
-| D2 | 3 | IE, strapping | `STRAP`: R9 (DNP) to `CS2` (R11 10 kΩ to V3); XIAO B2B contact 3 | not used | floating at reset; see section 5 |
-| D3 | 4 | no pull | `CS1_IO` – R8 22 Ω – `CS1` – J1.9 – IIS3DWB pin 12; R10 10 kΩ (carrier) and R1 10 kΩ (daughterboard) to 3.3 V | `PIN_CS = GPIO_NUM_4` | match |
-| D4 | 5 | no pull | `SDA`: J1.4 (open on daughterboard), J2.3, U2 SDA, R12 4.7 kΩ to V3 | not used | U2 at 0x41 needs new firmware |
-| D5 | 6 | no pull | `SCL`: J1.6, J2.4, U2 SCL, R13 4.7 kΩ to V3 | not used | as D4 |
-| D6 | 43 (U0TXD) | WPU | `TX`: J4.1 | UART0 console | match |
-| D7 | 44 (U0RXD) | WPU | `RX`: J4.2 | UART0 console | match |
-| D8 | 7 | no pull | `SCK_IO` – R6 22 Ω – `SCK` – J1.7 – IIS3DWB pin 13; J2.9 | `PIN_SCK = GPIO_NUM_7` | match |
-| D9 | 8 | no pull | `MISO` (no series resistor) – J1.5 – IIS3DWB pin 1; J2.11 | `PIN_MISO = GPIO_NUM_8` | match (N3) |
-| D10 | 9 | no pull at reset, IE after | `MOSI_IO` – R7 22 Ω – `MOSI` – J1.3 – IIS3DWB pin 14; J2.10 | `PIN_MOSI = GPIO_NUM_9` | match |
-| 3V3 | – | – | `V3`: all logic, J1.1, J2.1 (VLOG), U3 VIN | – | – |
-| 5V | – | – | `VBUS` – R5 0 Ω – `V5` – R31 0 Ω – U4 VIN | – | – |
-
-**Firmware changes needed for the carrier:** none for the IIS3DWB pins, SPI mode 0 or the clock. Before the radio or a J2 SPI card shares the bus: S1 (set `I2C_disable`) and S2 (drive SX1262 NSS high early). New code is needed for U2 (I²C on GPIO5/6, address 0x41, output register before configuration register) and for speed counting on GPIO1/GPIO2 with inverted polarity.
-
-## 5. Strapping pins, boot states and pins the XIAO uses internally
-
-- **GPIO0** (boot mode): weak pull-up at reset ([ESP32-S3 datasheet, page 32, table 3-1](https://partsplanai.com/d/2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f?page=32)); on the XIAO it has R7 10 kΩ and the BOOT button and is not on a castellated pad. The carrier cannot reach it.
-- **GPIO3** (JTAG signal source; only relevant if `EFUSE_STRAP_JTAG_SEL` is burned, same page): floating by default. On the carrier it reaches only R9 (DNP) and the XIAO B2B connector, so it floats at reset. If R9 is fitted, R11 pulls it high; with the default eFuse this changes nothing. Keep R9 open until the boot and radio checks, as the schematic says.
-- **GPIO45, GPIO46**: not connected on the XIAO (ESP32-S3R8 pins 51 and 52 carry no-connect marks, Seeed schematic page 4) and not on castellated pads.
-- **USB GPIO19/20**: used only by the XIAO's USB-C; not on castellated pads, untouched by the carrier.
-- **XIAO internal use**: GPIO21 user LED, GPIO26–37 flash and octal PSRAM, GPIO10–18 and GPIO38–48 on the B2B connector (camera or Wio-SX1262). The B2B connector also carries D2 (GPIO3) and D8–D10 (SPI). Whether the Wio-SX1262 uses D2 is not established (only a firmware source; see S2).
-- **Boot states of carrier-driven pins**: no GPIO on D0–D10 drives an output at reset (table 2-1). CS1 is held high by R1 ∥ R10 = 5 kΩ, CS2 by R11, so the IIS3DWB and a J2 device stay deselected and do not drive MISO. Q1 and Q2 pull `RPM_A`/`IRQ` only when a speed signal is present. U3/U4 stay off (N8). GPIO43 drives the ROM boot log on J4 TX, which is intended.
-
-## 6. Supplies, pull resistors and maximum ratings
-
-- **IIS3DWB supply.** VDD (pin 8) and VDDIO (pin 5) share `VS`, fed from `V3` through R2 = 4.7 Ω, with C1 = 100 nF at pin 5, C2 = 100 nF at pin 8 and C3 = 1 µF. The datasheet recommends 100 nF on each supply pin, placed as near as possible ([page 3, footnote 2; page 24, figure 20](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=24)). Placement on the PCB: pin 5 to C1 about 1.6 mm of 0.24 mm track, pin 8 to C2 about 1.8 mm; both capacitor GND pads go to a GND via within 1 mm, the sensor GND pads to vias 0.9–1.5 mm away (GND tracks under the body, N11). VDD 2.1–3.6 V and VDDIO ≤ VDD + 0.1 V ([page 8, table 4](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=8)) hold because both pins share one node. Drop across R2 at 1.3 mA maximum: 6 mV. Filtering behaviour is for the SPICE review.
-- **Signal levels into the IIS3DWB.** All four SPI lines come from the 3.3 V XIAO. The limit is −0.3 V to VDDIO + 0.3 V ([page 9, table 6](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=9)). `VS` trails `V3` by the R2·(C1+C2+C3) time constant of about 6 µs at power-up, while the ESP32-S3 outputs are still off; the only source is R10 (10 kΩ to V3 on CS), which limits any current to well under 1 mA.
-- **Pull resistors.** CS1: R1 + R10, 5 kΩ total; with S1 applied the internal CS pull-up is off, and these keep CS defined. INT1: internal pull-down only, open on the carrier by default (meets the power-up rule). INT2: driven low by the sensor by default, open on the carrier. I²C: R12/R13 4.7 kΩ to V3, one pair for the whole bus (TCA9536 requires pull-ups, [page 16](https://partsplanai.com/d/96e8633ff5d8b9a43dcbf5062e0f9db3058027a4ce8bf8aa8442e304792afe87?page=16)). Speed outputs: R20/R29 10 kΩ to V3. TPS22919 ON: R1/R2 2.7 kΩ to GND, plus the device's own 530 kΩ smart pull-down ([TPS22919, page 5](https://partsplanai.com/d/743c59b01fb0891d2d0f1faba779161cd2d2b6c18edf68e6d5b3279016240c84?page=5)). QOD tied to VOUT, NC open, as the pin table allows ([page 3](https://partsplanai.com/d/743c59b01fb0891d2d0f1faba779161cd2d2b6c18edf68e6d5b3279016240c84?page=3)).
-
-| Connector | Pins and nets | Highest level in normal use | Limit that applies |
-| --- | --- | --- | --- |
-| J1 DF40 | V3, GND, SPI, INT1/2, CS, I²C | 3.3 V, < 2 mA per contact | DF40 0.3 A, 50 V (2026 ed., N5); IIS3DWB −0.3 V to VDDIO + 0.3 V, VDD ≤ 4.8 V abs. max ([page 9](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=9)) |
-| J2 front end | VLOG = V3, VSW = VMEAS (switched V3), SDA, SCL, SPI, CS2, DRDY | 3.3 V | ESP32-S3 I/O at 3.3 V; table 5-1 of the ESP32-S3 datasheet gives no I/O-pin abs. max ([page 64](https://partsplanai.com/d/2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f?page=64)), so the card must use VLOG levels (V1.1 D5) |
-| J3 speed | J3_1 supply (R16 DNP), J3_2 GND, J3_3/J3_4 tracks (D5/D6), J3_5 AUX (R25 DNP) | ≤ 5 V sensor (V1 checklist) | PESD24VS1UA 24 V standoff (V1.1 R2); the track reaches only the MMBT3904 base through 20 kΩ / 10 kΩ, VEBO 6 V, VCEO 40 V ([onsemi, page 1](https://partsplanai.com/d/4b6e35033d04749744557f94dc6c5201952c1400d4e768c613c3441cd76ac592?page=1)); stage behaviour is for the SPICE review |
-| J4 UART | TX, RX, GND | 3.3 V | direct GPIO43/44 (N9) |
-
-## 7. Pin maps per part against the datasheets
-
-| Ref | Part, package | Datasheet pin order | Footprint pad layout | Result |
+| Contact | Binder wire | Carrier net | IIS3DWB | DMS |
 | --- | --- | --- | --- | --- |
-| U1 (vib.) | IIS3DWBTR, LGA-14 2.5 × 3.0 mm | 1 SDO, 2–3 RES, 4 INT1, 5 VDDIO, 6–7 GND, 8 VDD, 9 INT2, 10–11 RES, 12 CS, 13 SPC, 14 SDI; pins 1–4 on one short side, counter-clockwise in top view ([page 3, bottom view; page 24, top view](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=24)) | pads 1–4 left (top to bottom), 5–7 bottom (left to right), 8–11 right (bottom to top), 12–14 top (right to left), 0.5 mm pitch; matches the top view | match |
-| J1 (car.) | DF40B-12DS-0.4V | no polarity | section 3 | match |
-| J1 (vib.) | DF40C-12DP-0.4V | no polarity | section 3 | match |
-| U1 (car.) | Seeed XIAO ESP32S3 | 1 D0 … 7 D6, 8 D7 … 11 D10, 12 3V3, 13 GND, 14 5V, counter-clockwise from D0 at the USB end (Seeed schematic page 4, add-on connector) | pads 1–7 along the top from right to left, 8–14 along the bottom from left to right, USB end at +x (board edge) | match (pads 1 and 14 short, N11) |
-| U2 | TCA9536DGKR, VSSOP-8 | 1 P0, 2 P1, 3 P2, 4 GND, 5 P3/INT, 6 SCL, 7 SDA, 8 VCC ([page 3](https://partsplanai.com/d/96e8633ff5d8b9a43dcbf5062e0f9db3058027a4ce8bf8aa8442e304792afe87?page=3)) | 1–4 left top to bottom, 5–8 right bottom to top, 0.65 mm | match |
-| U3, U4 | TPS22919DCKR, SC-70-6 | 1 IN, 2 GND, 3 ON, 4 NC, 5 QOD, 6 VOUT ([page 3](https://partsplanai.com/d/743c59b01fb0891d2d0f1faba779161cd2d2b6c18edf68e6d5b3279016240c84?page=3)) | 1–3 left, 4–6 right bottom to top, 0.65 mm | match |
-| Q1, Q2 | MMBT3904, SOT-23 | 1 B, 2 E, 3 C ([onsemi, page 1](https://partsplanai.com/d/4b6e35033d04749744557f94dc6c5201952c1400d4e768c613c3441cd76ac592?page=1)) | pads 1, 2 on one side, 3 opposite | match (maker not fixed, N12) |
-| D5, D6 | PESD24VS1UA, SOD-323 | 1 K (cathode bar), 2 A ([Nexperia, page 2](https://partsplanai.com/d/05ce3dd07244d25673e8a64eaa49ab5252fb5014442d8b77a8be781d98bb7383?page=2)) | pad 1 = K on `J3_n`, pad 2 = A on GND | match; cathode on the signal as a unidirectional ESD clamp needs |
-| D3, D4, D7 | TVS TBD, SOD-323, DNP | – | pad 1 = K on `J3_n` | not checkable |
-| D2, D8 | 1N4148W, SOD-123, DNP | cathode band | pad 1 = K on `PULSE_x`, A on `PU_x` | assumed (pad 1 = cathode by KiCad convention), not verified on the page |
-| J2, J3, J4 | generic 1.27 mm / 2.00 mm / 2.54 mm headers | placeholders | – | pin functions only; connectors not selected |
+| 1 | brown | SENSOR_1 | MOSI | +Ud |
+| 2 | white | SENSOR_2 | CS | -Ud |
+| 3 | blue | SENSOR_3 | SCK | open |
+| 4 | black | GND | GND | -Us |
+| 5 | grey | SENSOR_5 | MISO | open |
+| 6 | pink | SENSOR_6 | 3.3 V | +Us |
 
-The full pad-by-pad table (both boards, 232 pads, with symbol pin name, schematic net, PCB pad net and position) is in the appendix.
+## Pad coordinates relative to the KiCad auxiliary origin (100, 80 mm)
 
-## 8. Vibration board against the ST reference (STEVAL-MKI208V1)
-
-From the [STEVAL-MKI208V1 schematic, page 1](../../../docs/referenz/pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf#page=1) and the [BOM](../../../docs/referenz/pdf/ST_STEVAL-MKI208V1K_Stueckliste.pdf):
-
-| Item | ST board | V1 daughterboard | Assessment |
-| --- | --- | --- | --- |
-| VDD decoupling | C1 100 nF + C2 1 µF on VDD | C2 100 nF at pin 8 + C3 1 µF | equivalent |
-| VDDIO decoupling | C3 100 nF | C1 100 nF at pin 5 | equivalent |
-| VDD and VDDIO | separate connector pins | one node `VS`, filtered by R2 4.7 Ω | allowed (VDDIO ≤ VDD + 0.1 V); filter is an addition |
-| Series resistors | 33 Ω in SDO, SDA/SDI, SCL, CS at the connector | none on the daughterboard; 22 Ω on SCK, MOSI, CS at the XIAO; none on MISO | N3 |
-| RES 2, 3 | GND | GND | same |
-| RES 10, 11 | GND | open | N4, V1 follows the datasheet |
-| CS pull-up | none | R1 10 kΩ (plus R10 on the carrier) | addition, needed with S1 |
-| INT1, INT2 | to the connector | to the connector | same |
-| Mounting | adhesive | two M2.5 screws and spacers | mechanical, outside this review |
-
-Nothing on the ST board is missing from the V1 daughterboard except the series resistors (N3).
-
-## 9. Not checked or not established
-
-- **IIS3DWB land pattern against ST TN0018.** The pads are 0.625 × 0.32 mm for 0.475 × 0.25 mm leads, and their outer ends stop 0.025 mm inside the package outline. TN0018 is not in the repository, so the land pattern is not verified against ST's recommendation.
-- **XIAO footprint dimensions** against Seeed's drawing, and the XIAO's underside pads against the vias under it (N10).
-- **Wio-SX1262** schematic: NSS pull-up, use of D2/GPIO3, RF switch pins (S2).
-- **PESD24VS1UA and SOD-323/SOD-123/SOT-23/SC-70/VSSOP land sizes** against the makers' recommended footprints (only pin order and pitch were checked).
-- **1N4148W** pin 1 on the printed page; **TVS TBD** parts; the **J2/J3/J4 connectors**, which are placeholders.
-- **The J3 encoder pin assignment**, which waits for the sensor datasheet.
-- **Copper routing** beyond what is stated (decoupling paths, tracks under the XIAO). Placement, return paths and coupling belong to the SI review; the input stage and supply filter behaviour belong to the SPICE review.
-- **Altium import** of pin types and nets.
-
-## Appendix: pad-by-pad table
-
-Generated by [`wiring/wiring_check.py`](wiring/wiring_check.py) from the committed boards. "Symbol pin" is the pin name in the project symbol; for the XIAO it is followed by the pad function and GPIO. Positions are relative to the board origin (100, 80) mm. Every row shows the same net in the schematic and on the PCB pad.
 ### carrier pin map
 
 | Ref | Value | Footprint | Pad | Symbol pin | Schematic net | PCB pad net | Side, x, y (mm) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| C1 | 100n | C0603 | 1 | 1 | `V3` | `V3` | F, 26.945, 12.650 |
-| C1 | 100n | C0603 | 2 | 2 | `GND` | `GND` | F, 28.495, 12.650 |
-| C2 | 1u | C0603 | 1 | 1 | `V3` | `V3` | F, 22.775, 18.750 |
-| C2 | 1u | C0603 | 2 | 2 | `GND` | `GND` | F, 24.325, 18.750 |
-| C3 | 1u | C0603 | 1 | 1 | `SW_M` | `SW_M` | F, 25.975, 18.750 |
-| C3 | 1u | C0603 | 2 | 2 | `GND` | `GND` | F, 27.525, 18.750 |
-| C4 | 1u | C0603 | 1 | 1 | `VIN_E` | `VIN_E` | F, 18.125, 2.750 |
-| C4 | 1u | C0603 | 2 | 2 | `GND` | `GND` | F, 19.675, 2.750 |
-| C5 | 1u | C0603 | 1 | 1 | `SW_E` | `SW_E` | F, 21.325, 2.450 |
-| C5 | 1u | C0603 | 2 | 2 | `GND` | `GND` | F, 22.875, 2.450 |
-| C6 | 100p | C0603 | 1 | 1 | `BASE_A` | `BASE_A` | F, 23.375, 5.150 |
-| C6 | 100p | C0603 | 2 | 2 | `GND` | `GND` | F, 24.925, 5.150 |
-| C7 | 4u7 | C0603 | 1 | 1 | `V3` | `V3` | F, 44.575, 25.380 |
-| C7 | 4u7 | C0603 | 2 | 2 | `GND` | `GND` | F, 46.125, 25.380 |
-| C8 | 100p | C0603 | 1 | 1 | `BASE_B` | `BASE_B` | F, 26.675, 3.000 |
-| C8 | 100p | C0603 | 2 | 2 | `GND` | `GND` | F, 28.225, 3.000 |
-| D2 | 1N4148W | SOD123 | 1 | K | `PULSE_A` | `PULSE_A` | F, 13.150, 6.050 |
-| D2 | 1N4148W | SOD123 | 2 | A | `PU_A` | `PU_A` | F, 16.450, 6.050 |
-| D3 | 5V TVS TBD | SOD323 | 1 | K | `J3_1` | `J3_1` | F, 3.930, 10.750 |
-| D3 | 5V TVS TBD | SOD323 | 2 | A | `GND` | `GND` | F, 6.030, 10.750 |
-| D4 | TVS TBD | SOD323 | 1 | K | `J3_2` | `J3_2` | F, 3.930, 12.750 |
-| D4 | TVS TBD | SOD323 | 2 | A | `GND` | `GND` | F, 6.030, 12.750 |
-| D5 | PESD24VS1UA | SOD323 | 1 | K | `J3_3` | `J3_3` | F, 3.930, 14.750 |
-| D5 | PESD24VS1UA | SOD323 | 2 | A | `GND` | `GND` | F, 6.030, 14.750 |
-| D6 | PESD24VS1UA | SOD323 | 1 | K | `J3_4` | `J3_4` | F, 3.930, 16.750 |
-| D6 | PESD24VS1UA | SOD323 | 2 | A | `GND` | `GND` | F, 6.030, 16.750 |
-| D7 | TVS TBD | SOD323 | 1 | K | `J3_5` | `J3_5` | F, 3.930, 18.750 |
-| D7 | TVS TBD | SOD323 | 2 | A | `GND` | `GND` | F, 6.030, 18.750 |
-| D8 | 1N4148W | SOD123 | 1 | K | `PULSE_B` | `PULSE_B` | F, 13.150, 23.500 |
-| D8 | 1N4148W | SOD123 | 2 | A | `PU_B` | `PU_B` | F, 16.450, 23.500 |
-| J1 | SENSOR | DF40_Rcpt_12 | 1 | 3V3 | `V3` | `V3` | F, 13.260, 15.800 |
-| J1 | SENSOR | DF40_Rcpt_12 | 2 | GND | `GND` | `GND` | F, 16.340, 15.800 |
-| J1 | SENSOR | DF40_Rcpt_12 | 3 | SDI | `MOSI` | `MOSI` | F, 13.260, 15.400 |
-| J1 | SENSOR | DF40_Rcpt_12 | 4 | SDA | `SDA` | `SDA` | F, 16.340, 15.400 |
-| J1 | SENSOR | DF40_Rcpt_12 | 5 | SDO | `MISO` | `MISO` | F, 13.260, 15.000 |
-| J1 | SENSOR | DF40_Rcpt_12 | 6 | SCL | `SCL` | `SCL` | F, 16.340, 15.000 |
-| J1 | SENSOR | DF40_Rcpt_12 | 7 | SCK | `SCK` | `SCK` | F, 13.260, 14.600 |
-| J1 | SENSOR | DF40_Rcpt_12 | 8 | INT2 | `INT2` | `INT2` | F, 16.340, 14.600 |
-| J1 | SENSOR | DF40_Rcpt_12 | 9 | CS | `CS1` | `CS1` | F, 13.260, 14.200 |
-| J1 | SENSOR | DF40_Rcpt_12 | 10 | CS2 | `CS2_S` | `CS2_S` | F, 16.340, 14.200 |
-| J1 | SENSOR | DF40_Rcpt_12 | 11 | INT1 | `INT1` | `INT1` | F, 13.260, 13.800 |
-| J1 | SENSOR | DF40_Rcpt_12 | 12 | GND | `GND` | `GND` | F, 16.340, 13.800 |
-| J1 | SENSOR | DF40_Rcpt_12 | 13 | MP1 | `unconnected-(J1-MP1-Pad13)` | `unconnected-(J1-MP1-Pad13)` | F, 13.260, 17.000 |
-| J1 | SENSOR | DF40_Rcpt_12 | 14 | MP2 | `unconnected-(J1-MP2-Pad14)` | `unconnected-(J1-MP2-Pad14)` | F, 16.340, 17.000 |
-| J1 | SENSOR | DF40_Rcpt_12 | 15 | MP3 | `unconnected-(J1-MP3-Pad15)` | `unconnected-(J1-MP3-Pad15)` | F, 13.260, 12.600 |
-| J1 | SENSOR | DF40_Rcpt_12 | 16 | MP4 | `unconnected-(J1-MP4-Pad16)` | `unconnected-(J1-MP4-Pad16)` | F, 16.340, 12.600 |
-| J2 | FRONT END | Port_2x06 | 1 | VLOG | `V3` | `V3` | F, 19.365, 11.825 |
-| J2 | FRONT END | Port_2x06 | 2 | GND | `GND` | `GND` | F, 20.635, 11.825 |
-| J2 | FRONT END | Port_2x06 | 3 | SDA | `SDA` | `SDA` | F, 19.365, 13.095 |
-| J2 | FRONT END | Port_2x06 | 4 | SCL | `SCL` | `SCL` | F, 20.635, 13.095 |
-| J2 | FRONT END | Port_2x06 | 5 | DRDY | `DRDY` | `DRDY` | F, 19.365, 14.365 |
-| J2 | FRONT END | Port_2x06 | 6 | CS2 | `CS2` | `CS2` | F, 20.635, 14.365 |
-| J2 | FRONT END | Port_2x06 | 7 | GND | `GND` | `GND` | F, 19.365, 15.635 |
-| J2 | FRONT END | Port_2x06 | 8 | GND | `GND` | `GND` | F, 20.635, 15.635 |
-| J2 | FRONT END | Port_2x06 | 9 | SCK | `SCK` | `SCK` | F, 19.365, 16.905 |
-| J2 | FRONT END | Port_2x06 | 10 | SDI | `MOSI` | `MOSI` | F, 20.635, 16.905 |
-| J2 | FRONT END | Port_2x06 | 11 | SDO | `MISO` | `MISO` | F, 19.365, 18.175 |
-| J2 | FRONT END | Port_2x06 | 12 | VSW | `VMEAS` | `VMEAS` | F, 20.635, 18.175 |
-| J3 | SPEED | Speed_5 | 1 | P1 | `J3_1` | `J3_1` | F, 1.850, 10.750 |
-| J3 | SPEED | Speed_5 | 2 | P2 | `J3_2` | `J3_2` | F, 1.850, 12.750 |
-| J3 | SPEED | Speed_5 | 3 | P3 | `J3_3` | `J3_3` | F, 1.850, 14.750 |
-| J3 | SPEED | Speed_5 | 4 | P4 | `J3_4` | `J3_4` | F, 1.850, 16.750 |
-| J3 | SPEED | Speed_5 | 5 | P5 | `J3_5` | `J3_5` | F, 1.850, 18.750 |
-| J4 | DEBUG | UART_3 | 1 | TX | `TX` | `TX` | F, 28.730, 27.000 |
-| J4 | DEBUG | UART_3 | 2 | RX | `RX` | `RX` | F, 30.000, 27.000 |
-| J4 | DEBUG | UART_3 | 3 | GND | `GND` | `GND` | F, 31.270, 27.000 |
-| Q1 | MMBT3904 | SOT23 | 1 | B | `BASE_A` | `BASE_A` | F, 23.162, 10.300 |
-| Q1 | MMBT3904 | SOT23 | 2 | E | `GND` | `GND` | F, 23.162, 12.200 |
-| Q1 | MMBT3904 | SOT23 | 3 | C | `RPM_A` | `RPM_A` | F, 25.037, 11.250 |
-| Q2 | MMBT3904 | SOT23 | 1 | B | `BASE_B` | `BASE_B` | F, 27.200, 6.787 |
-| Q2 | MMBT3904 | SOT23 | 2 | E | `GND` | `GND` | F, 29.100, 6.787 |
-| Q2 | MMBT3904 | SOT23 | 3 | C | `RPM_B` | `RPM_B` | F, 28.150, 4.912 |
-| R1 | 2k7 1% | R0603 | 1 | 1 | `EN_M` | `EN_M` | F, 22.675, 23.250 |
-| R1 | 2k7 1% | R0603 | 2 | 2 | `GND` | `GND` | F, 24.325, 23.250 |
-| R10 | 10k | R0603 | 1 | 1 | `V3` | `V3` | F, 39.925, 3.950 |
-| R10 | 10k | R0603 | 2 | 2 | `CS1` | `CS1` | F, 41.575, 3.950 |
-| R11 | 10k | R0603 | 1 | 1 | `CS2` | `CS2` | F, 27.625, 25.050 |
-| R11 | 10k | R0603 | 2 | 2 | `V3` | `V3` | F, 29.275, 25.050 |
-| R12 | 4k7 | R0603 | 1 | 1 | `V3` | `V3` | F, 29.200, 19.375 |
-| R12 | 4k7 | R0603 | 2 | 2 | `SDA` | `SDA` | F, 29.200, 17.725 |
-| R13 | 4k7 | R0603 | 1 | 1 | `V3` | `V3` | F, 27.625, 20.850 |
-| R13 | 4k7 | R0603 | 2 | 2 | `SCL` | `SCL` | F, 29.275, 20.850 |
-| R14 | OPEN | Bridge | 1 | 1 | `INT1` | `INT1` | F, 36.910, 2.000 |
-| R14 | OPEN | Bridge | 2 | 2 | `IRQ` | `IRQ` | F, 37.890, 2.000 |
-| R15 | OPEN | Bridge | 1 | 1 | `DRDY` | `DRDY` | F, 40.010, 2.150 |
-| R15 | OPEN | Bridge | 2 | 2 | `IRQ` | `IRQ` | F, 40.990, 2.150 |
-| R16 | 0R DNP | R0603 | 1 | 1 | `J3_1` | `J3_1` | F, 7.525, 10.750 |
-| R16 | 0R DNP | R0603 | 2 | 2 | `ENC_RAW` | `ENC_RAW` | F, 9.175, 10.750 |
-| R17 | 10k | R0603 | 1 | 1 | `PULSE_A` | `PULSE_A` | F, 10.525, 12.750 |
-| R17 | 10k | R0603 | 2 | 2 | `MID_A` | `MID_A` | F, 12.175, 12.750 |
-| R18 | 10k | R0603 | 1 | 1 | `MID_A` | `MID_A` | F, 19.725, 9.800 |
-| R18 | 10k | R0603 | 2 | 2 | `BASE_A` | `BASE_A` | F, 21.375, 9.800 |
-| R19 | 10k | R0603 | 1 | 1 | `GND` | `GND` | F, 25.500, 8.425 |
-| R19 | 10k | R0603 | 2 | 2 | `BASE_A` | `BASE_A` | F, 25.500, 6.775 |
-| R2 | 2k7 1% | R0603 | 1 | 1 | `EN_E` | `EN_E` | F, 18.025, 7.250 |
-| R2 | 2k7 1% | R0603 | 2 | 2 | `GND` | `GND` | F, 19.675, 7.250 |
-| R20 | 10k | R0603 | 1 | 1 | `V3` | `V3` | F, 26.895, 11.050 |
-| R20 | 10k | R0603 | 2 | 2 | `RPM_A` | `RPM_A` | F, 28.545, 11.050 |
-| R21 | 4k7 DNP | R0603 | 1 | 1 | `ENC_RAW` | `ENC_RAW` | F, 13.425, 3.800 |
-| R21 | 4k7 DNP | R0603 | 2 | 2 | `PU_A` | `PU_A` | F, 15.075, 3.800 |
-| R22 | 0R | R0603 | 1 | 1 | `J3_2` | `J3_2` | F, 7.525, 12.750 |
-| R22 | 0R | R0603 | 2 | 2 | `GND` | `GND` | F, 9.175, 12.750 |
-| R23 | 0R | R0603 | 1 | 1 | `J3_3` | `J3_3` | F, 7.525, 14.750 |
-| R23 | 0R | R0603 | 2 | 2 | `PULSE_A` | `PULSE_A` | F, 9.175, 14.750 |
-| R24 | 0R | R0603 | 1 | 1 | `J3_4` | `J3_4` | F, 7.525, 16.750 |
-| R24 | 0R | R0603 | 2 | 2 | `PULSE_B` | `PULSE_B` | F, 9.175, 16.750 |
-| R25 | 0R DNP | R0603 | 1 | 1 | `J3_5` | `J3_5` | F, 7.525, 18.750 |
-| R25 | 0R DNP | R0603 | 2 | 2 | `AUX` | `AUX` | F, 9.175, 18.750 |
-| R26 | 10k | R0603 | 1 | 1 | `PULSE_B` | `PULSE_B` | F, 10.525, 16.750 |
-| R26 | 10k | R0603 | 2 | 2 | `MID_B` | `MID_B` | F, 12.175, 16.750 |
-| R27 | 10k | R0603 | 1 | 1 | `MID_B` | `MID_B` | F, 27.025, 8.700 |
-| R27 | 10k | R0603 | 2 | 2 | `BASE_B` | `BASE_B` | F, 28.675, 8.700 |
-| R28 | 10k | R0603 | 1 | 1 | `GND` | `GND` | F, 25.175, 1.400 |
-| R28 | 10k | R0603 | 2 | 2 | `BASE_B` | `BASE_B` | F, 26.825, 1.400 |
-| R29 | 10k | R0603 | 1 | 1 | `V3` | `V3` | F, 29.725, 2.250 |
-| R29 | 10k | R0603 | 2 | 2 | `RPM_B` | `RPM_B` | F, 31.375, 2.250 |
-| R3 | 0R | R0805 | 1 | 1 | `SW_M` | `SW_M` | F, 25.825, 23.250 |
-| R3 | 0R | R0805 | 2 | 2 | `VMEAS` | `VMEAS` | F, 27.875, 23.250 |
-| R30 | 4k7 DNP | R0603 | 1 | 1 | `ENC_RAW` | `ENC_RAW` | F, 13.425, 25.800 |
-| R30 | 4k7 DNP | R0603 | 2 | 2 | `PU_B` | `PU_B` | F, 15.075, 25.800 |
-| R31 | 0R | R0603 | 1 | 1 | `V5` | `V5` | F, 13.875, 8.150 |
-| R31 | 0R | R0603 | 2 | 2 | `VIN_E` | `VIN_E` | F, 15.525, 8.150 |
-| R32 | 0R DNP | R0603 | 1 | 1 | `V3` | `V3` | F, 10.675, 8.150 |
-| R32 | 0R DNP | R0603 | 2 | 2 | `VIN_E` | `VIN_E` | F, 12.325, 8.150 |
-| R33 | 0R | R0603 | 1 | 1 | `RPM_B` | `RPM_B` | F, 33.275, 2.000 |
-| R33 | 0R | R0603 | 2 | 2 | `IRQ` | `IRQ` | F, 34.925, 2.000 |
-| R34 | OPEN | Bridge | 1 | 1 | `INT2` | `INT2` | F, 33.610, 3.850 |
-| R34 | OPEN | Bridge | 2 | 2 | `IRQ` | `IRQ` | F, 34.590, 3.850 |
-| R35 | OPEN | Bridge | 1 | 1 | `CS2_S` | `CS2_S` | F, 10.810, 20.600 |
-| R35 | OPEN | Bridge | 2 | 2 | `CS2` | `CS2` | F, 11.790, 20.600 |
-| R4 | 0R | R0805 | 1 | 1 | `SW_E` | `SW_E` | F, 21.175, 8.000 |
-| R4 | 0R | R0805 | 2 | 2 | `ENC_RAW` | `ENC_RAW` | F, 23.225, 8.000 |
-| R5 | 0R | R0805 | 1 | 1 | `VBUS` | `VBUS` | F, 35.475, 27.550 |
-| R5 | 0R | R0805 | 2 | 2 | `V5` | `V5` | F, 37.525, 27.550 |
-| R6 | 22R | R0603 | 1 | 1 | `SCK` | `SCK` | F, 38.075, 25.450 |
-| R6 | 22R | R0603 | 2 | 2 | `SCK_IO` | `SCK_IO` | F, 39.725, 25.450 |
-| R7 | 22R | R0603 | 1 | 1 | `MOSI` | `MOSI` | F, 41.475, 25.450 |
-| R7 | 22R | R0603 | 2 | 2 | `MOSI_IO` | `MOSI_IO` | F, 43.125, 25.450 |
-| R8 | 22R | R0603 | 1 | 1 | `CS1` | `CS1` | F, 43.075, 3.950 |
-| R8 | 22R | R0603 | 2 | 2 | `CS1_IO` | `CS1_IO` | F, 44.725, 3.950 |
-| R9 | 22R DNP | R0603 | 1 | 1 | `CS2` | `CS2` | F, 44.325, 1.800 |
-| R9 | 22R DNP | R0603 | 2 | 2 | `STRAP` | `STRAP` | F, 45.975, 1.800 |
-| TP1 | SCK | Probe | 1 | 1 | `SCK` | `SCK` | F, 35.000, 25.300 |
-| TP10 | V3 | Probe | 1 | 1 | `V3` | `V3` | F, 44.300, 27.750 |
-| TP11 | VBUS | Probe | 1 | 1 | `VBUS` | `VBUS` | F, 38.950, 27.650 |
-| TP12 | INT1 | Probe | 1 | 1 | `INT1` | `INT1` | F, 18.900, 21.000 |
-| TP13 | AUX | Probe | 1 | 1 | `AUX` | `AUX` | F, 11.300, 18.750 |
-| TP14 | RPM_B | Probe | 1 | 1 | `RPM_B` | `RPM_B` | F, 28.300, 1.450 |
-| TP2 | MISO | Probe | 1 | 1 | `MISO` | `MISO` | F, 36.650, 25.300 |
-| TP3 | MOSI | Probe | 1 | 1 | `MOSI` | `MOSI` | F, 40.400, 27.700 |
-| TP4 | CS1 | Probe | 1 | 1 | `CS1` | `CS1` | F, 42.700, 1.650 |
-| TP5 | SDA | Probe | 1 | 1 | `SDA` | `SDA` | F, 33.000, 25.300 |
-| TP6 | SCL | Probe | 1 | 1 | `SCL` | `SCL` | F, 26.200, 25.000 |
-| TP7 | GND | Probe | 1 | 1 | `GND` | `GND` | F, 33.800, 27.250 |
-| TP8 | VMEAS | Probe | 1 | 1 | `VMEAS` | `VMEAS` | F, 24.750, 25.000 |
-| TP9 | RPM_A | Probe | 1 | 1 | `RPM_A` | `RPM_A` | F, 22.850, 20.300 |
-| U1 | XIAO ESP32S3 | XIAO | 1 | D0_IO1 = D0 / GPIO1 | `RPM_A` | `RPM_A` | F, 48.320, 7.395 |
-| U1 | XIAO ESP32S3 | XIAO | 2 | D1_IO2 = D1 / GPIO2 | `IRQ` | `IRQ` | F, 45.780, 6.760 |
-| U1 | XIAO ESP32S3 | XIAO | 3 | D2_IO3 = D2 / GPIO3 | `STRAP` | `STRAP` | F, 43.240, 6.670 |
-| U1 | XIAO ESP32S3 | XIAO | 4 | D3_IO4 = D3 / GPIO4 | `CS1_IO` | `CS1_IO` | F, 40.700, 6.670 |
-| U1 | XIAO ESP32S3 | XIAO | 5 | D4_IO5 = D4 / GPIO5 | `SDA` | `SDA` | F, 38.160, 6.670 |
-| U1 | XIAO ESP32S3 | XIAO | 6 | D5_IO6 = D5 / GPIO6 | `SCL` | `SCL` | F, 35.620, 6.670 |
-| U1 | XIAO ESP32S3 | XIAO | 7 | D6_TX = D6 / GPIO43 (U0TXD) | `TX` | `TX` | F, 33.080, 6.670 |
-| U1 | XIAO ESP32S3 | XIAO | 8 | D7_RX = D7 / GPIO44 (U0RXD) | `RX` | `RX` | F, 33.080, 22.830 |
-| U1 | XIAO ESP32S3 | XIAO | 9 | D8_IO7 = D8 / GPIO7 | `SCK_IO` | `SCK_IO` | F, 35.620, 22.830 |
-| U1 | XIAO ESP32S3 | XIAO | 10 | D9_IO8 = D9 / GPIO8 | `MISO` | `MISO` | F, 38.160, 22.830 |
-| U1 | XIAO ESP32S3 | XIAO | 11 | D10_IO9 = D10 / GPIO9 | `MOSI_IO` | `MOSI_IO` | F, 40.700, 22.830 |
-| U1 | XIAO ESP32S3 | XIAO | 12 | 3V3 = 3V3 | `V3` | `V3` | F, 43.240, 22.830 |
-| U1 | XIAO ESP32S3 | XIAO | 13 | GND = GND | `GND` | `GND` | F, 45.780, 22.740 |
-| U1 | XIAO ESP32S3 | XIAO | 14 | 5V = 5V | `VBUS` | `VBUS` | F, 48.320, 22.105 |
-| U2 | TCA9536DGKR | VSSOP8 | 1 | P0 | `EN_M` | `EN_M` | F, 24.037, 14.225 |
-| U2 | TCA9536DGKR | VSSOP8 | 2 | P1 | `EN_E` | `EN_E` | F, 24.037, 14.875 |
-| U2 | TCA9536DGKR | VSSOP8 | 3 | P2 | `unconnected-(U2-P2-Pad3)` | `unconnected-(U2-P2-Pad3)` | F, 24.037, 15.525 |
-| U2 | TCA9536DGKR | VSSOP8 | 4 | GND | `GND` | `GND` | F, 24.037, 16.175 |
-| U2 | TCA9536DGKR | VSSOP8 | 5 | P3 | `unconnected-(U2-P3-Pad5)` | `unconnected-(U2-P3-Pad5)` | F, 28.262, 16.175 |
-| U2 | TCA9536DGKR | VSSOP8 | 6 | SCL | `SCL` | `SCL` | F, 28.262, 15.525 |
-| U2 | TCA9536DGKR | VSSOP8 | 7 | SDA | `SDA` | `SDA` | F, 28.262, 14.875 |
-| U2 | TCA9536DGKR | VSSOP8 | 8 | VCC | `V3` | `V3` | F, 28.262, 14.225 |
-| U3 | TPS22919DCKR | SC70_6 | 1 | VIN | `V3` | `V3` | F, 24.200, 20.350 |
-| U3 | TPS22919DCKR | SC70_6 | 2 | GND | `GND` | `GND` | F, 24.200, 21.000 |
-| U3 | TPS22919DCKR | SC70_6 | 3 | ON | `EN_M` | `EN_M` | F, 24.200, 21.650 |
-| U3 | TPS22919DCKR | SC70_6 | 4 | NC | `unconnected-(U3-NC-Pad4)` | `unconnected-(U3-NC-Pad4)` | F, 26.100, 21.650 |
-| U3 | TPS22919DCKR | SC70_6 | 5 | QOD | `SW_M` | `SW_M` | F, 26.100, 21.000 |
-| U3 | TPS22919DCKR | SC70_6 | 6 | VOUT | `SW_M` | `SW_M` | F, 26.100, 20.350 |
-| U4 | TPS22919DCKR | SC70_6 | 1 | VIN | `VIN_E` | `VIN_E` | F, 19.550, 4.350 |
-| U4 | TPS22919DCKR | SC70_6 | 2 | GND | `GND` | `GND` | F, 19.550, 5.000 |
-| U4 | TPS22919DCKR | SC70_6 | 3 | ON | `EN_E` | `EN_E` | F, 19.550, 5.650 |
-| U4 | TPS22919DCKR | SC70_6 | 4 | NC | `unconnected-(U4-NC-Pad4)` | `unconnected-(U4-NC-Pad4)` | F, 21.450, 5.650 |
-| U4 | TPS22919DCKR | SC70_6 | 5 | QOD | `SW_E` | `SW_E` | F, 21.450, 5.000 |
-| U4 | TPS22919DCKR | SC70_6 | 6 | VOUT | `SW_E` | `SW_E` | F, 21.450, 4.350 |
+| C1 | 100u 6.3V X5R | C1206 | 1 | 1 | `BAT_PROT` | `BAT_PROT` | F, 23.900, 1.500 |
+| C1 | 100u 6.3V X5R | C1206 | 2 | 2 | `GND` | `GND` | F, 26.700, 1.500 |
+| C10 | 100p C0G | C0402 | 1 | 1 | `IN_A` | `IN_A` | B, 13.450, 15.200 |
+| C10 | 100p C0G | C0402 | 2 | 2 | `GND` | `GND` | B, 12.450, 15.200 |
+| C11 | 100p C0G | C0402 | 1 | 1 | `IN_B` | `IN_B` | B, 20.400, 15.200 |
+| C11 | 100p C0G | C0402 | 2 | 2 | `GND` | `GND` | B, 19.400, 15.200 |
+| C12 | 100n | C0402 | 1 | 1 | `V3` | `V3` | B, 12.950, 13.200 |
+| C12 | 100n | C0402 | 2 | 2 | `GND` | `GND` | B, 12.950, 12.200 |
+| C13 | 100n | C0402 | 1 | 1 | `V3` | `V3` | B, 19.900, 13.200 |
+| C13 | 100n | C0402 | 2 | 2 | `GND` | `GND` | B, 19.900, 12.200 |
+| C14 | 1u | C0603 | 1 | 1 | `ENC_3V3` | `ENC_3V3` | B, 14.000, 8.225 |
+| C14 | 1u | C0603 | 2 | 2 | `GND` | `GND` | B, 14.000, 6.675 |
+| C15 | 1u | C0603 | 1 | 1 | `SD_3V3` | `SD_3V3` | B, 34.075, 14.400 |
+| C15 | 1u | C0603 | 2 | 2 | `GND` | `GND` | B, 35.625, 14.400 |
+| C16 | 100n | C0603 | 1 | 1 | `SD_3V3` | `SD_3V3` | B, 38.875, 14.400 |
+| C16 | 100n | C0603 | 2 | 2 | `GND` | `GND` | B, 37.325, 14.400 |
+| C2 | 10u | C0603 | 1 | 1 | `BAT_PROT` | `BAT_PROT` | F, 39.375, 25.350 |
+| C2 | 10u | C0603 | 2 | 2 | `GND` | `GND` | F, 37.825, 25.350 |
+| C21 | 100n | C0402 | 1 | 1 | `CAP_P` | `CAP_P` | F, 23.550, 21.500 |
+| C21 | 100n | C0402 | 2 | 2 | `CAP_N` | `CAP_N` | F, 24.550, 21.500 |
+| C22 | 10n C0G | C0402 | 1 | 1 | `AINP` | `AINP` | F, 22.600, 20.400 |
+| C22 | 10n C0G | C0402 | 2 | 2 | `AINN` | `AINN` | F, 23.600, 20.400 |
+| C23 | 10n C0G | C0402 | 1 | 1 | `REFP` | `REFP` | F, 23.650, 25.850 |
+| C23 | 10n C0G | C0402 | 2 | 2 | `REFN` | `REFN` | F, 24.650, 25.850 |
+| C24 | 100n | C0402 | 1 | 1 | `AVDD` | `AVDD` | F, 31.700, 28.100 |
+| C24 | 100n | C0402 | 2 | 2 | `GND` | `GND` | F, 32.700, 28.100 |
+| C25 | 100n | C0402 | 1 | 1 | `V3` | `V3` | F, 25.800, 26.500 |
+| C25 | 100n | C0402 | 2 | 2 | `GND` | `GND` | F, 25.800, 25.500 |
+| C26 | 1u | C0402 | 1 | 1 | `EXC_3V3` | `EXC_3V3` | F, 16.800, 23.650 |
+| C26 | 1u | C0402 | 2 | 2 | `GND` | `GND` | F, 17.800, 23.650 |
+| C3 | 10u | C0603 | 1 | 1 | `VBUCK` | `VBUCK` | F, 39.375, 28.000 |
+| C3 | 10u | C0603 | 2 | 2 | `GND` | `GND` | F, 37.825, 28.000 |
+| C4 | 10u | C0603 | 1 | 1 | `VBUCK` | `VBUCK` | F, 34.250, 26.925 |
+| C4 | 10u | C0603 | 2 | 2 | `GND` | `GND` | F, 34.250, 25.375 |
+| C5 | 100n | C0402 | 1 | 1 | `VINA` | `VINA` | F, 39.500, 26.670 |
+| C5 | 100n | C0402 | 2 | 2 | `GND` | `GND` | F, 38.500, 26.670 |
+| C6 | 100n | C0402 | 1 | 1 | `VBAT_ADC` | `VBAT_ADC` | F, 39.400, 3.350 |
+| C6 | 100n | C0402 | 2 | 2 | `GND` | `GND` | F, 39.400, 2.350 |
+| C7 | 100n | C0603 | 1 | 1 | `V3` | `V3` | F, 25.025, 14.300 |
+| C7 | 100n | C0603 | 2 | 2 | `GND` | `GND` | F, 26.575, 14.300 |
+| C8 | 1u | C0603 | 1 | 1 | `HEAD_3V3` | `HEAD_3V3` | F, 18.125, 19.300 |
+| C8 | 1u | C0603 | 2 | 2 | `GND` | `GND` | F, 19.675, 19.300 |
+| C9 | 100n | C0603 | 1 | 1 | `V3` | `V3` | F, 19.725, 21.200 |
+| C9 | 100n | C0603 | 2 | 2 | `GND` | `GND` | F, 21.275, 21.200 |
+| D1 | PMEG1020EH | SOD123F | 1 | K | `BAT_RECT` | `BAT_RECT` | F, 19.150, 1.700 |
+| D1 | PMEG1020EH | SOD123F | 2 | A | `BAT_IN` | `BAT_IN` | F, 22.250, 1.700 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 1 | IO1 | `SENSOR_1` | `SENSOR_1` | F, 8.865, 15.000 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 2 | IO2 | `SENSOR_2` | `SENSOR_2` | F, 8.865, 15.500 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 3 | GND1 | `GND` | `GND` | F, 8.865, 16.000 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 4 | IO3 | `SENSOR_3` | `SENSOR_3` | F, 8.865, 16.500 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 5 | IO4 | `SENSOR_5` | `SENSOR_5` | F, 8.865, 17.000 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 6 | NC6 | `unconnected-(D2-NC6-Pad6)` | `unconnected-(D2-NC6-Pad6)` | F, 9.635, 17.000 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 7 | NC7 | `unconnected-(D2-NC7-Pad7)` | `unconnected-(D2-NC7-Pad7)` | F, 9.635, 16.500 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 8 | GND2 | `GND` | `GND` | F, 9.635, 16.000 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 9 | NC9 | `unconnected-(D2-NC9-Pad9)` | `unconnected-(D2-NC9-Pad9)` | F, 9.635, 15.500 |
+| D2 | TPD4E05U06DQAR | USON10_DQA | 10 | NC10 | `unconnected-(D2-NC10-Pad10)` | `unconnected-(D2-NC10-Pad10)` | F, 9.635, 15.000 |
+| D4 | TSD36DYFR | SOD323 | 1 | K | `PULSE_A` | `PULSE_A` | B, 11.450, 8.600 |
+| D4 | TSD36DYFR | SOD323 | 2 | A | `GND` | `GND` | B, 9.350, 8.600 |
+| D5 | TSD36DYFR | SOD323 | 1 | K | `PULSE_B` | `PULSE_B` | B, 18.400, 8.000 |
+| D5 | TSD36DYFR | SOD323 | 2 | A | `GND` | `GND` | B, 16.300, 8.000 |
+| D6 | BZX384-C5V1 | SOD323 | 1 | K | `IN_A` | `IN_A` | B, 11.450, 17.000 |
+| D6 | BZX384-C5V1 | SOD323 | 2 | A | `GND` | `GND` | B, 9.350, 17.000 |
+| D7 | BZX384-C5V1 | SOD323 | 1 | K | `IN_B` | `IN_B` | B, 18.400, 17.000 |
+| D7 | BZX384-C5V1 | SOD323 | 2 | A | `GND` | `GND` | B, 16.300, 17.000 |
+| D8 | 1N4148WS OC only | SOD323 | 1 | K | `PULSE_A` | `PULSE_A` | B, 11.450, 19.100 |
+| D8 | 1N4148WS OC only | SOD323 | 2 | A | `PU_A` | `PU_A` | B, 9.350, 19.100 |
+| D9 | 1N4148WS OC only | SOD323 | 1 | K | `PULSE_B` | `PULSE_B` | B, 18.400, 19.100 |
+| D9 | 1N4148WS OC only | SOD323 | 2 | A | `PU_B` | `PU_B` | B, 16.300, 19.100 |
+| F1 | 1206L110TH or 0R | R1206 | 1 | 1 | `BAT_RECT` | `BAT_RECT` | F, 14.700, 1.700 |
+| F1 | 1206L110TH or 0R | R1206 | 2 | 2 | `BAT_PROT` | `BAT_PROT` | F, 17.500, 1.700 |
+| L1 | 1.5uH XFL2520-152 | L2520 | 1 | 1 | `SW2` | `SW2` | F, 45.400, 27.380 |
+| L1 | 1.5uH XFL2520-152 | L2520 | 2 | 2 | `SW1` | `SW1` | F, 45.400, 25.420 |
+| P1 | 53398-0571 SPEED | PicoBlade5 | 1 | VENC | `ENC_3V3` | `ENC_3V3` | F, 29.300, 9.100 |
+| P1 | 53398-0571 SPEED | PicoBlade5 | 2 | GND | `GND` | `GND` | F, 29.300, 7.850 |
+| P1 | 53398-0571 SPEED | PicoBlade5 | 3 | A | `PULSE_A` | `PULSE_A` | F, 29.300, 6.600 |
+| P1 | 53398-0571 SPEED | PicoBlade5 | 4 | B | `PULSE_B` | `PULSE_B` | F, 29.300, 5.350 |
+| P1 | 53398-0571 SPEED | PicoBlade5 | 5 | AUX | `unconnected-(P1-AUX-Pad5)` | `unconnected-(P1-AUX-Pad5)` | F, 29.300, 4.100 |
+| P1 | 53398-0571 SPEED | PicoBlade5 | 6 | TAB_L | `unconnected-(P1-TAB_L-Pad6)` | `unconnected-(P1-TAB_L-Pad6)` | F, 32.050, 11.650 |
+| P1 | 53398-0571 SPEED | PicoBlade5 | 7 | TAB_R | `unconnected-(P1-TAB_R-Pad7)` | `unconnected-(P1-TAB_R-Pad7)` | F, 32.050, 1.550 |
+| P2 | 53398-0571 BAT | PicoBlade5 | 1 | NC1 | `unconnected-(P2-NC1-Pad1)` | `unconnected-(P2-NC1-Pad1)` | F, 18.050, 4.400 |
+| P2 | 53398-0571 BAT | PicoBlade5 | 2 | BAT | `BAT_IN` | `BAT_IN` | F, 19.300, 4.400 |
+| P2 | 53398-0571 BAT | PicoBlade5 | 3 | NC3 | `unconnected-(P2-NC3-Pad3)` | `unconnected-(P2-NC3-Pad3)` | F, 20.550, 4.400 |
+| P2 | 53398-0571 BAT | PicoBlade5 | 4 | GND | `GND` | `GND` | F, 21.800, 4.400 |
+| P2 | 53398-0571 BAT | PicoBlade5 | 5 | NC5 | `unconnected-(P2-NC5-Pad5)` | `unconnected-(P2-NC5-Pad5)` | F, 23.050, 4.400 |
+| P2 | 53398-0571 BAT | PicoBlade5 | 6 | TAB_L | `unconnected-(P2-TAB_L-Pad6)` | `unconnected-(P2-TAB_L-Pad6)` | F, 15.500, 7.150 |
+| P2 | 53398-0571 BAT | PicoBlade5 | 7 | TAB_R | `unconnected-(P2-TAB_R-Pad7)` | `unconnected-(P2-TAB_R-Pad7)` | F, 25.600, 7.150 |
+| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 1 | MOSI_OR_SIGP | `SENSOR_1` | `SENSOR_1` | F, 12.850, 18.825 |
+| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 2 | CS_OR_SIGN | `SENSOR_2` | `SENSOR_2` | F, 12.850, 17.575 |
+| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 3 | SCK | `SENSOR_3` | `SENSOR_3` | F, 12.850, 16.325 |
+| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 4 | GND | `GND` | `GND` | F, 12.850, 15.075 |
+| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 5 | MISO | `SENSOR_5` | `SENSOR_5` | F, 12.850, 13.825 |
+| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 6 | SUPPLY | `SENSOR_6` | `SENSOR_6` | F, 12.850, 12.575 |
+| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 7 | TAB_L | `unconnected-(P4-TAB_L-Pad7)` | `unconnected-(P4-TAB_L-Pad7)` | F, 15.600, 21.375 |
+| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 8 | TAB_R | `unconnected-(P4-TAB_R-Pad8)` | `unconnected-(P4-TAB_R-Pad8)` | F, 15.600, 10.025 |
+| P5 | UART 3V3 | UART_3 | 1 | TX | `TX` | `TX` | F, 21.730, 11.000 |
+| P5 | UART 3V3 | UART_3 | 2 | RX | `RX` | `RX` | F, 23.000, 11.000 |
+| P5 | UART 3V3 | UART_3 | 3 | GND | `GND` | `GND` | F, 24.270, 11.000 |
+| R1 | 0R BAT MODE | R0805 | 1 | 1 | `VBUCK` | `VBUCK` | B, 49.000, 21.525 |
+| R1 | 0R BAT MODE | R0805 | 2 | 2 | `V3` | `V3` | B, 49.000, 19.475 |
+| R10 | 100k | R0402 | 1 | 1 | `EN_E` | `EN_E` | F, 18.920, 11.400 |
+| R10 | 100k | R0402 | 2 | 2 | `GND` | `GND` | F, 19.880, 11.400 |
+| R12 | 100k | R0402 | 1 | 1 | `EXC_EN` | `EXC_EN` | F, 32.300, 16.730 |
+| R12 | 100k | R0402 | 2 | 2 | `GND` | `GND` | F, 32.300, 15.770 |
+| R13 | 100k | R0402 | 1 | 1 | `ADC_PD` | `ADC_PD` | F, 25.900, 18.930 |
+| R13 | 100k | R0402 | 2 | 2 | `GND` | `GND` | F, 25.900, 17.970 |
+| R14 | 0R HEAD SOURCE 33R | R0402 | 1 | 1 | `MISO` | `MISO` | F, 13.400, 24.280 |
+| R14 | 0R HEAD SOURCE 33R | R0402 | 2 | 2 | `SENSOR_5` | `SENSOR_5` | F, 13.400, 23.320 |
+| R15 | 82R | R0402 | 1 | 1 | `HEAD_CS` | `HEAD_CS` | F, 13.400, 7.180 |
+| R15 | 82R | R0402 | 2 | 2 | `SENSOR_2` | `SENSOR_2` | F, 13.400, 6.220 |
+| R16 | 22k 1% | R0603 | 1 | 1 | `PULSE_A` | `PULSE_A` | B, 11.225, 10.200 |
+| R16 | 22k 1% | R0603 | 2 | 2 | `IN_A` | `IN_A` | B, 9.575, 10.200 |
+| R17 | 22k 1% | R0603 | 1 | 1 | `PULSE_B` | `PULSE_B` | B, 18.175, 10.200 |
+| R17 | 22k 1% | R0603 | 2 | 2 | `IN_B` | `IN_B` | B, 16.525, 10.200 |
+| R18 | 33k 1% | R0603 | 1 | 1 | `IN_A` | `IN_A` | B, 11.225, 15.100 |
+| R18 | 33k 1% | R0603 | 2 | 2 | `GND` | `GND` | B, 9.575, 15.100 |
+| R19 | 33k 1% | R0603 | 1 | 1 | `IN_B` | `IN_B` | B, 18.175, 15.100 |
+| R19 | 33k 1% | R0603 | 2 | 2 | `GND` | `GND` | B, 16.525, 15.100 |
+| R2 | 100R | R0402 | 1 | 1 | `BAT_PROT` | `BAT_PROT` | F, 36.450, 26.130 |
+| R2 | 100R | R0402 | 2 | 2 | `VINA` | `VINA` | F, 36.450, 25.170 |
+| R20 | 2k2 OC only | R0402 | 1 | 1 | `OC_5V` | `OC_5V` | B, 13.980, 19.150 |
+| R20 | 2k2 OC only | R0402 | 2 | 2 | `PU_A` | `PU_A` | B, 13.020, 19.150 |
+| R21 | 2k2 OC only | R0402 | 1 | 1 | `OC_5V` | `OC_5V` | B, 19.850, 19.630 |
+| R21 | 2k2 OC only | R0402 | 2 | 2 | `PU_B` | `PU_B` | B, 19.850, 18.670 |
+| R22 | 0R USB 5V OC only | R0402 | 1 | 1 | `VBUS` | `VBUS` | B, 21.000, 18.230 |
+| R22 | 0R USB 5V OC only | R0402 | 2 | 2 | `OC_5V` | `OC_5V` | B, 21.000, 17.270 |
+| R23 | 33R | R0402 | 1 | 1 | `SCK` | `SCK` | B, 35.280, 25.250 |
+| R23 | 33R | R0402 | 2 | 2 | `SD_SCK` | `SD_SCK` | B, 34.320, 25.250 |
+| R24 | 33R | R0402 | 1 | 1 | `MOSI` | `MOSI` | B, 31.400, 17.880 |
+| R24 | 33R | R0402 | 2 | 2 | `SD_DI` | `SD_DI` | B, 31.400, 16.920 |
+| R25 | 33R | R0402 | 1 | 1 | `SD_DO` | `SD_DO` | B, 31.400, 20.130 |
+| R25 | 33R | R0402 | 2 | 2 | `MISO` | `MISO` | B, 31.400, 19.170 |
+| R26 | 10k | R0402 | 1 | 1 | `SD_3V3` | `SD_3V3` | B, 37.480, 25.250 |
+| R26 | 10k | R0402 | 2 | 2 | `SD_CS` | `SD_CS` | B, 36.520, 25.250 |
+| R27 | 47k | R0402 | 1 | 1 | `SD_3V3` | `SD_3V3` | B, 31.400, 15.680 |
+| R27 | 47k | R0402 | 2 | 2 | `SD_DI` | `SD_DI` | B, 31.400, 14.720 |
+| R28 | 47k | R0402 | 1 | 1 | `SD_3V3` | `SD_3V3` | B, 31.400, 22.330 |
+| R28 | 47k | R0402 | 2 | 2 | `SD_DO` | `SD_DO` | B, 31.400, 21.370 |
+| R29 | 82R | R0402 | 1 | 1 | `SCK` | `SCK` | F, 29.720, 28.050 |
+| R29 | 82R | R0402 | 2 | 2 | `SENSOR_3` | `SENSOR_3` | F, 30.680, 28.050 |
+| R3 | 1M 0.1% | R0402 | 1 | 1 | `BAT_PROT` | `BAT_PROT` | F, 40.600, 3.230 |
+| R3 | 1M 0.1% | R0402 | 2 | 2 | `VBAT_ADC` | `VBAT_ADC` | F, 40.600, 2.270 |
+| R30 | 82R | R0402 | 1 | 1 | `MOSI` | `MOSI` | F, 36.250, 28.280 |
+| R30 | 82R | R0402 | 2 | 2 | `SENSOR_1` | `SENSOR_1` | F, 36.250, 27.320 |
+| R31 | 10k | R0402 | 1 | 1 | `HEAD_3V3` | `HEAD_3V3` | F, 8.020, 20.100 |
+| R31 | 10k | R0402 | 2 | 2 | `SENSOR_2` | `SENSOR_2` | F, 8.980, 20.100 |
+| R36 | 0R SPI supply | R0402 | 1 | 1 | `HEAD_3V3` | `HEAD_3V3` | F, 18.720, 14.750 |
+| R36 | 0R SPI supply | R0402 | 2 | 2 | `SENSOR_6` | `SENSOR_6` | F, 19.680, 14.750 |
+| R4 | 1M 0.1% | R0402 | 1 | 1 | `VBAT_ADC` | `VBAT_ADC` | F, 39.220, 4.350 |
+| R4 | 1M 0.1% | R0402 | 2 | 2 | `GND` | `GND` | F, 40.180, 4.350 |
+| R40 | 0R BRIDGE | R0402 | 1 | 1 | `EXC_3V3` | `EXC_3V3` | F, 20.720, 25.600 |
+| R40 | 0R BRIDGE | R0402 | 2 | 2 | `SENSOR_6` | `SENSOR_6` | F, 21.680, 25.600 |
+| R41 | 100R | R0402 | 1 | 1 | `SENSOR_1` | `SENSOR_1` | F, 21.620, 22.600 |
+| R41 | 100R | R0402 | 2 | 2 | `AINP` | `AINP` | F, 22.580, 22.600 |
+| R42 | 100R | R0402 | 1 | 1 | `SENSOR_2` | `SENSOR_2` | F, 21.620, 23.800 |
+| R42 | 100R | R0402 | 2 | 2 | `AINN` | `AINN` | F, 22.580, 23.800 |
+| R44 | 100R | R0402 | 1 | 1 | `SENSOR_6` | `SENSOR_6` | F, 23.520, 23.000 |
+| R44 | 100R | R0402 | 2 | 2 | `REFP` | `REFP` | F, 24.480, 23.000 |
+| R45 | 100R | R0402 | 1 | 1 | `GND` | `GND` | F, 23.520, 24.400 |
+| R45 | 100R | R0402 | 2 | 2 | `REFN` | `REFN` | F, 24.480, 24.400 |
+| R46 | 600R@100MHz FB | R0402 | 1 | 1 | `V3` | `V3` | F, 33.720, 28.300 |
+| R46 | 600R@100MHz FB | R0402 | 2 | 2 | `AVDD` | `AVDD` | F, 34.680, 28.300 |
+| R5 | 10k | R0402 | 1 | 1 | `V3` | `V3` | F, 25.770, 15.650 |
+| R5 | 10k | R0402 | 2 | 2 | `IOX_RST` | `IOX_RST` | F, 26.730, 15.650 |
+| R6 | 4k7 | R0402 | 1 | 1 | `V3` | `V3` | F, 25.920, 12.600 |
+| R6 | 4k7 | R0402 | 2 | 2 | `SDA` | `SDA` | F, 26.880, 12.600 |
+| R7 | 4k7 | R0402 | 1 | 1 | `V3` | `V3` | F, 22.500, 18.280 |
+| R7 | 4k7 | R0402 | 2 | 2 | `SCL` | `SCL` | F, 22.500, 17.320 |
+| R8 | 100k | R0402 | 1 | 1 | `EN_HEAD` | `EN_HEAD` | F, 23.520, 17.350 |
+| R8 | 100k | R0402 | 2 | 2 | `GND` | `GND` | F, 24.480, 17.350 |
+| R9 | 100k | R0402 | 1 | 1 | `EN_SD` | `EN_SD` | F, 23.920, 18.400 |
+| R9 | 100k | R0402 | 2 | 2 | `GND` | `GND` | F, 24.880, 18.400 |
+| TP1 | GND | Probe | 1 | 1 | `GND` | `GND` | F, 20.600, 12.900 |
+| TP2 | V3 | Probe | 1 | 1 | `V3` | `V3` | F, 21.800, 14.300 |
+| TP3 | VBUS | Probe | 1 | 1 | `VBUS` | `VBUS` | F, 42.000, 4.200 |
+| TP4 | BAT_PROT | Probe | 1 | 1 | `BAT_PROT` | `BAT_PROT` | F, 27.050, 3.800 |
+| TP5 | GND | Probe | 1 | 1 | `GND` | `GND` | F, 8.000, 22.200 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 1 | D0_IO1 = D0 / GPIO1 | `RPM_A` | `RPM_A` | F, 51.832, 7.395 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 2 | D1_IO2 = D1 / GPIO2 | `RPM_B` | `RPM_B` | F, 49.292, 6.880 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 3 | D2_IO3 = D2 / GPIO3 | `VBAT_ADC` | `VBAT_ADC` | F, 46.752, 6.670 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 4 | D3_IO4 = D3 / GPIO4 | `HEAD_CS` | `HEAD_CS` | F, 44.212, 6.670 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 5 | D4_IO5 = D4 / GPIO5 | `SDA` | `SDA` | F, 41.672, 6.670 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 6 | D5_IO6 = D5 / GPIO6 | `SCL` | `SCL` | F, 39.132, 6.670 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 7 | D6_TX = D6 / GPIO43 (U0TXD) | `TX` | `TX` | F, 36.592, 6.670 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 8 | D7_RX = D7 / GPIO44 (U0RXD) | `RX` | `RX` | F, 36.592, 22.830 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 9 | D8_IO7 = D8 / GPIO7 | `SCK` | `SCK` | F, 39.132, 22.830 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 10 | D9_IO8 = D9 / GPIO8 | `MISO` | `MISO` | F, 41.672, 22.830 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 11 | D10_IO9 = D10 / GPIO9 | `MOSI` | `MOSI` | F, 44.212, 22.830 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 12 | 3V3 = 3V3 | `V3` | `V3` | F, 46.752, 22.830 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 13 | GND = GND | `GND` | `GND` | F, 49.292, 22.620 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 14 | 5V = 5V | `VBUS` | `VBUS` | F, 51.832, 22.105 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 15 | TP5_IO39 = TP5 / GPIO39 | `ADC_SCLK` | `ADC_SCLK` | F, 47.707, 16.020 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 16 | TP4_IO40 = TP4 / GPIO40 | `ADC_DOUT` | `ADC_DOUT` | F, 52.787, 16.020 |
+| U1 | XIAO ESP32S3 Standard | XIAO_S3 | 17 | TP3_IO41 = TP3 / GPIO41 | `SD_CS` | `SD_CS` | F, 52.787, 13.480 |
+| U12 | ADS1234IPW | TSSOP28 | 1 | DVDD | `V3` | `V3` | F, 27.138, 18.225 |
+| U12 | ADS1234IPW | TSSOP28 | 2 | DGND | `GND` | `GND` | F, 27.138, 18.875 |
+| U12 | ADS1234IPW | TSSOP28 | 3 | CLKIN | `GND` | `GND` | F, 27.138, 19.525 |
+| U12 | ADS1234IPW | TSSOP28 | 4 | XTAL2 | `unconnected-(U12-XTAL2-Pad4)` | `unconnected-(U12-XTAL2-Pad4)` | F, 27.138, 20.175 |
+| U12 | ADS1234IPW | TSSOP28 | 5 | DGND2 | `GND` | `GND` | F, 27.138, 20.825 |
+| U12 | ADS1234IPW | TSSOP28 | 6 | DGND3 | `GND` | `GND` | F, 27.138, 21.475 |
+| U12 | ADS1234IPW | TSSOP28 | 7 | A1 | `ADC_A1` | `ADC_A1` | F, 27.138, 22.125 |
+| U12 | ADS1234IPW | TSSOP28 | 8 | A0 | `ADC_A0` | `ADC_A0` | F, 27.138, 22.775 |
+| U12 | ADS1234IPW | TSSOP28 | 9 | CAP1 | `CAP_P` | `CAP_P` | F, 27.138, 23.425 |
+| U12 | ADS1234IPW | TSSOP28 | 10 | CAP2 | `CAP_N` | `CAP_N` | F, 27.138, 24.075 |
+| U12 | ADS1234IPW | TSSOP28 | 11 | AINP1 | `AINP` | `AINP` | F, 27.138, 24.725 |
+| U12 | ADS1234IPW | TSSOP28 | 12 | AINN1 | `AINN` | `AINN` | F, 27.138, 25.375 |
+| U12 | ADS1234IPW | TSSOP28 | 13 | AINP3 | `unconnected-(U12-AINP3-Pad13)` | `unconnected-(U12-AINP3-Pad13)` | F, 27.138, 26.025 |
+| U12 | ADS1234IPW | TSSOP28 | 14 | AINN3 | `unconnected-(U12-AINN3-Pad14)` | `unconnected-(U12-AINN3-Pad14)` | F, 27.138, 26.675 |
+| U12 | ADS1234IPW | TSSOP28 | 15 | AINN4 | `unconnected-(U12-AINN4-Pad15)` | `unconnected-(U12-AINN4-Pad15)` | F, 32.863, 26.675 |
+| U12 | ADS1234IPW | TSSOP28 | 16 | AINP4 | `unconnected-(U12-AINP4-Pad16)` | `unconnected-(U12-AINP4-Pad16)` | F, 32.863, 26.025 |
+| U12 | ADS1234IPW | TSSOP28 | 17 | AINN2 | `unconnected-(U12-AINN2-Pad17)` | `unconnected-(U12-AINN2-Pad17)` | F, 32.863, 25.375 |
+| U12 | ADS1234IPW | TSSOP28 | 18 | AINP2 | `unconnected-(U12-AINP2-Pad18)` | `unconnected-(U12-AINP2-Pad18)` | F, 32.863, 24.725 |
+| U12 | ADS1234IPW | TSSOP28 | 19 | REFN | `REFN` | `REFN` | F, 32.863, 24.075 |
+| U12 | ADS1234IPW | TSSOP28 | 20 | REFP | `REFP` | `REFP` | F, 32.863, 23.425 |
+| U12 | ADS1234IPW | TSSOP28 | 21 | AGND | `GND` | `GND` | F, 32.863, 22.775 |
+| U12 | ADS1234IPW | TSSOP28 | 22 | AVDD | `AVDD` | `AVDD` | F, 32.863, 22.125 |
+| U12 | ADS1234IPW | TSSOP28 | 23 | GAIN0 | `V3` | `V3` | F, 32.863, 21.475 |
+| U12 | ADS1234IPW | TSSOP28 | 24 | GAIN1 | `V3` | `V3` | F, 32.863, 20.825 |
+| U12 | ADS1234IPW | TSSOP28 | 25 | SPEED | `GND` | `GND` | F, 32.863, 20.175 |
+| U12 | ADS1234IPW | TSSOP28 | 26 | PDWN | `ADC_PD` | `ADC_PD` | F, 32.863, 19.525 |
+| U12 | ADS1234IPW | TSSOP28 | 27 | SCLK | `ADC_SCLK` | `ADC_SCLK` | F, 32.863, 18.875 |
+| U12 | ADS1234IPW | TSSOP28 | 28 | DOUT | `ADC_DOUT` | `ADC_DOUT` | F, 32.863, 18.225 |
+| U13 | TPS22919DCKR | SC70_6 | 1 | VIN | `V3` | `V3` | F, 16.050, 25.500 |
+| U13 | TPS22919DCKR | SC70_6 | 2 | GND | `GND` | `GND` | F, 16.050, 26.150 |
+| U13 | TPS22919DCKR | SC70_6 | 3 | ON | `EXC_EN` | `EXC_EN` | F, 16.050, 26.800 |
+| U13 | TPS22919DCKR | SC70_6 | 4 | NC | `unconnected-(U13-NC-Pad4)` | `unconnected-(U13-NC-Pad4)` | F, 17.950, 26.800 |
+| U13 | TPS22919DCKR | SC70_6 | 5 | QOD | `EXC_3V3` | `EXC_3V3` | F, 17.950, 26.150 |
+| U13 | TPS22919DCKR | SC70_6 | 6 | VOUT | `EXC_3V3` | `EXC_3V3` | F, 17.950, 25.500 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 1 | RESET | `IOX_RST` | `IOX_RST` | F, 28.037, 14.050 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 2 | P0 | `unconnected-(U2-P0-Pad2)` | `unconnected-(U2-P0-Pad2)` | F, 28.037, 14.550 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 3 | P1 | `EN_E` | `EN_E` | F, 28.037, 15.050 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 4 | P2 | `EN_SD` | `EN_SD` | F, 28.037, 15.550 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 5 | P3 | `EN_HEAD` | `EN_HEAD` | F, 28.750, 16.263 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 6 | GND | `GND` | `GND` | F, 29.250, 16.263 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 7 | P4 | `ADC_A0` | `ADC_A0` | F, 29.750, 16.263 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 8 | P5 | `ADC_A1` | `ADC_A1` | F, 30.250, 16.263 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 9 | P6 | `ADC_PD` | `ADC_PD` | F, 30.963, 15.550 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 10 | P7 | `EXC_EN` | `EXC_EN` | F, 30.963, 15.050 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 11 | INT | `unconnected-(U2-INT-Pad11)` | `unconnected-(U2-INT-Pad11)` | F, 30.963, 14.550 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 12 | SCL | `SCL` | `SCL` | F, 30.963, 14.050 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 13 | SDA | `SDA` | `SDA` | F, 30.250, 13.338 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 14 | VCCP | `V3` | `V3` | F, 29.750, 13.338 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 15 | VCCI | `V3` | `V3` | F, 29.250, 13.338 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 16 | ADDR | `GND` | `GND` | F, 28.750, 13.338 |
+| U2 | TCA6408ARGTR | QFN16_RGT | 17 | EP | `GND` | `GND` | F, 29.500, 14.800 |
+| U3 | TPS63031DSKR | WSON10_DSK | 1 | VOUT | `VBUCK` | `VBUCK` | F, 43.213, 27.650 |
+| U3 | TPS63031DSKR | WSON10_DSK | 2 | L2 | `SW2` | `SW2` | F, 43.213, 27.150 |
+| U3 | TPS63031DSKR | WSON10_DSK | 3 | PGND | `GND` | `GND` | F, 43.213, 26.650 |
+| U3 | TPS63031DSKR | WSON10_DSK | 4 | L1 | `SW1` | `SW1` | F, 43.213, 26.150 |
+| U3 | TPS63031DSKR | WSON10_DSK | 5 | VIN | `BAT_PROT` | `BAT_PROT` | F, 43.213, 25.650 |
+| U3 | TPS63031DSKR | WSON10_DSK | 6 | EN | `BAT_PROT` | `BAT_PROT` | F, 40.787, 25.650 |
+| U3 | TPS63031DSKR | WSON10_DSK | 7 | PS_SYNC | `GND` | `GND` | F, 40.787, 26.150 |
+| U3 | TPS63031DSKR | WSON10_DSK | 8 | VINA | `VINA` | `VINA` | F, 40.787, 26.650 |
+| U3 | TPS63031DSKR | WSON10_DSK | 9 | GND | `GND` | `GND` | F, 40.787, 27.150 |
+| U3 | TPS63031DSKR | WSON10_DSK | 10 | FB | `VBUCK` | `VBUCK` | F, 40.787, 27.650 |
+| U3 | TPS63031DSKR | WSON10_DSK | 11 | EP | `GND` | `GND` | F, 42.000, 26.650 |
+| U4 | TPS22919DCKR | SC70_6 | 1 | VIN | `V3` | `V3` | B, 15.950, 3.850 |
+| U4 | TPS22919DCKR | SC70_6 | 2 | GND | `GND` | `GND` | B, 15.950, 4.500 |
+| U4 | TPS22919DCKR | SC70_6 | 3 | ON | `EN_E` | `EN_E` | B, 15.950, 5.150 |
+| U4 | TPS22919DCKR | SC70_6 | 4 | NC | `unconnected-(U4-NC-Pad4)` | `unconnected-(U4-NC-Pad4)` | B, 14.050, 5.150 |
+| U4 | TPS22919DCKR | SC70_6 | 5 | QOD | `ENC_3V3` | `ENC_3V3` | B, 14.050, 4.500 |
+| U4 | TPS22919DCKR | SC70_6 | 6 | VOUT | `ENC_3V3` | `ENC_3V3` | B, 14.050, 3.850 |
+| U5 | 74LVC1G17GW | SC70_5 | 1 | NC | `unconnected-(U5-NC-Pad1)` | `unconnected-(U5-NC-Pad1)` | B, 11.350, 12.050 |
+| U5 | 74LVC1G17GW | SC70_5 | 2 | A | `IN_A` | `IN_A` | B, 11.350, 12.700 |
+| U5 | 74LVC1G17GW | SC70_5 | 3 | GND | `GND` | `GND` | B, 11.350, 13.350 |
+| U5 | 74LVC1G17GW | SC70_5 | 4 | Y | `RPM_A` | `RPM_A` | B, 9.450, 13.350 |
+| U5 | 74LVC1G17GW | SC70_5 | 5 | VCC | `V3` | `V3` | B, 9.450, 12.050 |
+| U6 | 74LVC1G17GW | SC70_5 | 1 | NC | `unconnected-(U6-NC-Pad1)` | `unconnected-(U6-NC-Pad1)` | B, 18.300, 12.050 |
+| U6 | 74LVC1G17GW | SC70_5 | 2 | A | `IN_B` | `IN_B` | B, 18.300, 12.700 |
+| U6 | 74LVC1G17GW | SC70_5 | 3 | GND | `GND` | `GND` | B, 18.300, 13.350 |
+| U6 | 74LVC1G17GW | SC70_5 | 4 | Y | `RPM_B` | `RPM_B` | B, 16.400, 13.350 |
+| U6 | 74LVC1G17GW | SC70_5 | 5 | VCC | `V3` | `V3` | B, 16.400, 12.050 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 1 | DAT2 | `unconnected-(U7-DAT2-Pad1)` | `unconnected-(U7-DAT2-Pad1)` | B, 37.715, 23.490 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 2 | CS | `SD_CS` | `SD_CS` | B, 36.445, 23.490 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 3 | CLK | `SD_SCK` | `SD_SCK` | B, 35.175, 23.490 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 4 | VSS | `GND` | `GND` | B, 33.905, 23.490 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 5 | DI | `SD_DI` | `SD_DI` | B, 33.905, 16.510 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 6 | DO | `SD_DO` | `SD_DO` | B, 35.175, 16.510 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 7 | DAT1 | `unconnected-(U7-DAT1-Pad7)` | `unconnected-(U7-DAT1-Pad7)` | B, 36.445, 16.510 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 8 | VCC | `SD_3V3` | `SD_3V3` | B, 37.715, 16.510 |
+| U7 | CSNP4GCR01-DPW | SD_NAND | 9 | MP | `unconnected-(U7-MP-Pad9)` | `unconnected-(U7-MP-Pad9)` | B, 33.285, 20.047 |
+| U8 | TPS22919DCKR | SC70_6 | 1 | VIN | `V3` | `V3` | F, 17.950, 16.350 |
+| U8 | TPS22919DCKR | SC70_6 | 2 | GND | `GND` | `GND` | F, 17.950, 17.000 |
+| U8 | TPS22919DCKR | SC70_6 | 3 | ON | `EN_HEAD` | `EN_HEAD` | F, 17.950, 17.650 |
+| U8 | TPS22919DCKR | SC70_6 | 4 | NC | `unconnected-(U8-NC-Pad4)` | `unconnected-(U8-NC-Pad4)` | F, 19.850, 17.650 |
+| U8 | TPS22919DCKR | SC70_6 | 5 | QOD | `HEAD_3V3` | `HEAD_3V3` | F, 19.850, 17.000 |
+| U8 | TPS22919DCKR | SC70_6 | 6 | VOUT | `HEAD_3V3` | `HEAD_3V3` | F, 19.850, 16.350 |
+| U9 | TPS22919DCKR | SC70_6 | 1 | VIN | `V3` | `V3` | B, 36.950, 10.350 |
+| U9 | TPS22919DCKR | SC70_6 | 2 | GND | `GND` | `GND` | B, 36.950, 11.000 |
+| U9 | TPS22919DCKR | SC70_6 | 3 | ON | `EN_SD` | `EN_SD` | B, 36.950, 11.650 |
+| U9 | TPS22919DCKR | SC70_6 | 4 | NC | `unconnected-(U9-NC-Pad4)` | `unconnected-(U9-NC-Pad4)` | B, 35.050, 11.650 |
+| U9 | TPS22919DCKR | SC70_6 | 5 | QOD | `SD_3V3` | `SD_3V3` | B, 35.050, 11.000 |
+| U9 | TPS22919DCKR | SC70_6 | 6 | VOUT | `SD_3V3` | `SD_3V3` | B, 35.050, 10.350 |
 
 ### vibration pin map
 
@@ -434,5 +367,3 @@ Generated by [`wiring/wiring_check.py`](wiring/wiring_check.py) from the committ
 | U1 | IIS3DWBTR | LGA14 | 12 | CS | `CS1` | `CS1` | F, 10.900, 9.588 |
 | U1 | IIS3DWBTR | LGA14 | 13 | SPC | `SCK` | `SCK` | F, 10.400, 9.588 |
 | U1 | IIS3DWBTR | LGA14 | 14 | SDI | `MOSI` | `MOSI` | F, 9.900, 9.588 |
-
-

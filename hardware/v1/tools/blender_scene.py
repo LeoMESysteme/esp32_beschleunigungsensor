@@ -3,6 +3,7 @@
 Run by render_blender.py as: blender -b --factory-startup -P blender_scene.py -- GLB_DIR OUT_DIR SAMPLES [view ...]
 """
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +12,6 @@ from mathutils import Euler, Matrix, Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
 GLB, OUT, SAMPLES, WANTED = Path(args[0]), Path(args[1]), int(args[2]), args[3:]
-STACK_GAP = 0.0015  # mated height of the DF40 pair in metres (assign_models.STACK_GAP)
 # Tracks under the solder mask: the mask follows the copper relief. A top-down map of each copper
 # layer drives a bump of RELIEF height on the mask, and the mask over copper is a little lighter and
 # glossier, as on real black boards. RELIEF_PX sets the map resolution, RELIEF_BLUR the soft shoulder.
@@ -19,24 +19,24 @@ RELIEF, RELIEF_PX, RELIEF_BLUR = 25e-6, 60, 2.5  # m, pixels per mm, pixels
 MASK, MASK_CU = (0.012, 0.013, 0.014, 1), (0.055, 0.05, 0.042, 1)  # mask colour, mask over copper
 
 # name: (parts shown, azimuth, elevation, zoom, flip, size, f-stop, extra)
-# parts: c carrier, v daughterboard, s spacers, e enclosure base, l enclosure lid,
+# parts: c carrier, v daughterboard, s harness, e enclosure base, l enclosure lid,
 # C and V the bare carrier and daughterboard without solder mask and parts (routing views)
-# extra: target (board coordinates to aim at), beside (daughterboard next to the carrier)
+# extra: target (board coordinates to aim at), bare (darkened laminate)
 W, H = 2400, 1500  # 16:10 at 2400 px; the daughterboard views use 1950 x 1500
 VIEWS = {
-    "assembly-front": ("cvs", -38, 32, 1.5, False, (W, H), 40, {}),
+    "assembly-front": ("cs", -38, 32, 1.44, False, (W, H), 40, {}),
     "carrier-front": ("c", -38, 32, 1.5, False, (W, H), 40, {}),
-    "assembly-rear": ("cvs", 142, 32, 1.5, False, (W, H), 40, {}),
-    "assembly-top": ("cvs", -90, 89, 1.3, False, (W, H), 64, {}),
+    "assembly-rear": ("cs", 142, 32, 1.44, False, (W, H), 40, {}),
+    "assembly-top": ("cs", -90, 89, 1.3, False, (W, H), 64, {}),
     "carrier-bottom": ("c", -90, 89, 1.3, True, (W, H), 64, {}),
-    "enclosure-open": ("cvse", -38, 38, 1.4, False, (W, H), 40, {}),
-    "enclosure-closed": ("cvsel", -38, 30, 1.4, False, (W, H), 40, {}),
+    "enclosure-open": ("cse", 140, 50, 1.35, False, (W, H), 40, {}),
+    "enclosure-closed": ("csel", 122, 30, 1.39, False, (W, H), 40, {}),
     "vibration": ("v", -20, 40, 1.3, False, (1950, H), 32, {}),
     "vibration-bottom": ("v", -20, 40, 1.3, True, (1950, H), 32, {}),
-    "j1-detail": ("c", -35, 40, 3.6, False, (W, H), 22, {"target": (14.8, 14.8)}),
+    "p4-detail": ("c", -35, 51, 3.05, False, (W, H), 55, {"target": (14.1, 15.7)}),
     "logo": ("v", -25, 30, 2.9, False, (W, H), 22, {"target": (13.0, 21.0)}),
-    "layout-top": ("CV", -90, 89, 1.5, False, (W, H), 64, {"beside": True}),
-    "layout-bottom": ("CV", -90, 89, 1.5, True, (W, H), 64, {"beside": True}),
+    "layout-top": ("C", -90, 89, 1.3, False, (W, H), 64, {"bare": True}),
+    "layout-bottom": ("C", -90, 89, 1.3, True, (W, H), 64, {"bare": True}),
 }
 KIND = {}  # material name: copper, silk, mask, fr4 or part
 
@@ -191,7 +191,7 @@ def copper_relief(root, layers, scratch):
         setup_render(round(w * 1000 * RELIEF_PX), round(h * 1000 * RELIEF_PX))
         s.render.image_settings.file_format = "PNG"
         s.view_settings.view_transform, s.view_settings.look = "Standard", "None"
-        s.cycles.samples, s.cycles.use_denoising, s.cycles.filter_width = 16, False, RELIEF_BLUR
+        s.cycles.samples, s.cycles.use_denoising, s.cycles.filter_width = min(SAMPLES, 8), False, RELIEF_BLUR
         cam.data.type = "ORTHO"
         cam.data.ortho_scale = max(w, h)
         cam.data.clip_start, cam.data.clip_end = 1e-4, 1.0
@@ -251,7 +251,7 @@ def setup_render(w, h):
     s.cycles.denoiser = "OPENIMAGEDENOISE"
     s.cycles.max_bounces = 8
     s.render.resolution_x, s.render.resolution_y = w, h
-    s.render.resolution_percentage = 100
+    s.render.resolution_percentage = int(os.environ.get("RENDER_PERCENT", "100"))
     s.render.image_settings.file_format = "JPEG"
     s.render.image_settings.quality = 92
     s.view_settings.view_transform = "AgX"
@@ -273,44 +273,44 @@ def main():
                 restyle(slot.material, seen)
     bpy.context.view_layer.update()
 
-    # Board bodies: the meshes with the FR4 edge colour. Stack the daughterboard on the carrier.
-    def body(objs):
-        return [o for o in objs if any(abs(principled(sl.material).inputs["Base Color"].default_value[0] - 0.28) < 0.01
-                                       for sl in o.material_slots if principled(sl.material))]
-    c_lo, c_hi = bbox(body(meshes["carrier"]) or meshes["carrier"])
-    v_lo, _ = bbox(body(meshes["vibration"]) or meshes["vibration"])
     # Board layers (copper, mask, silkscreen, body) are the meshes directly under the GLB root;
     # parts sit under one empty per reference.
     layers = {n: [o for o in meshes[n] if o.parent and o.parent.parent == roots[n]] for n in ("carrier", "vibration")}
     for n in ("carrier", "vibration"):
-        copper_relief(roots[n], layers[n], GLB)
-    roots["vibration"].location.z += c_hi.z + STACK_GAP - v_lo.z
-    stacked = roots["vibration"].location.copy()
-    bpy.context.view_layer.update()
-
-    # Accessories: small parts are spacers, large ones the enclosure; the lid is the highest.
-    spacers, case = [], []
-    for o in meshes["accessories"]:
-        lo, hi = bbox([o])
-        (spacers if (hi - lo).length < 0.01 else case).append(o)
-    lid = max(case, key=lambda o: bbox([o])[1].z + bbox([o])[0].z) if case else None
-    grey = plastic("case", (0.55, 0.57, 0.6, 1))
-    metal = plastic("spacer", (0.8, 0.8, 0.8, 1)); setp(principled(metal), "Metallic", 1.0); setp(principled(metal), "Roughness", 0.25)
-    for o in case:
-        o.data.materials.clear(); o.data.materials.append(grey)
-    for o in spacers:
-        o.data.materials.clear(); o.data.materials.append(metal)
+        if any(n[0] in VIEWS[view][0] for view in WANTED or VIEWS):
+            copper_relief(roots[n], layers[n], GLB)
+    # KiCad exports one A1 mesh per harness model, in assign_models.HARNESS order.
+    def by_ref(ref):
+        return sorted([o for o in meshes["accessories"] if o.parent.name.split(".")[0] == ref],
+                      key=lambda o: o.parent.name)
+    harness = by_ref("A1")
+    case, lid, gasket = by_ref("A2")
+    ivory = (0.86, 0.81, 0.68)
+    rubber = (0.021, 0.025, 0.03)
+    colours = [(0.25, 0.26, 0.27), ivory, rubber, rubber, (0.19, 0.065, 0.019),
+               (0.9, 0.9, 0.9), (0.016, 0.09, 0.62), rubber, (0.32, 0.33, 0.34), (0.83, 0.16, 0.39)]
+    assert len(harness) == len(colours)
+    for i, (o, col) in enumerate(zip(harness, colours)):
+        m = plastic("harness", (*col, 1))
+        if i == 0:
+            setp(principled(m), "Metallic", 0.85)
+        o.data.materials.clear()
+        o.data.materials.append(m)
+    grey = plastic("case", (0.23, 0.24, 0.26, 1))
+    for o in [case, lid, gasket]:
+        o.data.materials.clear()
+        o.data.materials.append(grey)
     # The Hirose DF40 models carry no colour; the DF40 housing is black (Hirose product photos).
     lcp = plastic("df40", (0.015, 0.015, 0.016, 1))
     def ancestors(o):
         while o.parent:
             o = o.parent
             yield o
-    for o in meshes["carrier"] + meshes["vibration"]:
+    for o in meshes["vibration"]:
         if any(a.name.split(".")[0] == "J1" for a in ancestors(o)):
             o.data.materials.clear(); o.data.materials.append(lcp)
-    groups = {"c": meshes["carrier"], "v": meshes["vibration"], "s": spacers,
-              "e": [o for o in case if o is not lid], "l": [lid] if lid else [],
+    groups = {"c": meshes["carrier"], "v": meshes["vibration"], "s": harness,
+              "e": [case], "l": [lid, gasket],
               "C": [o for o in layers["carrier"] if kind(o) != "mask"],
               "V": [o for o in layers["vibration"] if kind(o) != "mask"]}
     # Routing views show the laminate dark, so that the gold copper stands out without the mask.
@@ -340,17 +340,15 @@ def main():
         # Bottom views turn the boards over instead of moving the camera under the floor.
         for r in roots.values():
             r.rotation_euler = Euler((math.pi if flip else 0, 0, 0))
-        # Routing views lay the daughterboard flat beside the carrier, 4 mm right of the tab.
-        roots["vibration"].location = (stacked.x + 0.0495, stacked.y, 0) if extra.get("beside") else stacked
         for o, m in bodies.items():
-            o.data.materials[0] = laminate if extra.get("beside") else m
+            o.data.materials[0] = laminate if extra.get("bare") else m
         bpy.context.view_layer.update()
         lo, hi = bbox(shown)
         floor.location = (0, 0, lo.z - 0.0002)
         centre = (lo + hi) / 2
         if "target" in extra:  # board coordinates in mm from the board origin (100, 80)
             tx, ty = extra["target"]
-            centre = Vector((tx / 1000, -ty / 1000, lo.z + 0.0017))
+            centre = Vector((tx / 1000, -ty / 1000, hi.z - 0.002 if name == "p4-detail" else lo.z + 0.0017))
         radius = (hi - lo).length / 2 / zoom
         setup_render(w, h)
         d = Vector((math.cos(math.radians(el)) * math.cos(math.radians(az)),

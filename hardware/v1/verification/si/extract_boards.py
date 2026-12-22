@@ -81,8 +81,9 @@ def dump(name):
     return data
 
 
+filename = 'rev-a-boards.json' if '--rev-a' in sys.argv else 'boards.json'
 out = {n: dump(n) for n in ('carrier', 'vibration')}
 (HERE / 'out').mkdir(exist_ok=True)
-(HERE / 'out' / 'boards.json').write_text(json.dumps(out, indent=1), encoding='utf-8')
-print('wrote', HERE / 'out' / 'boards.json', {k: (len(v['tracks']), len(v['vias']), len(v['pads'])) for k, v in out.items()})
+(HERE / 'out' / filename).write_text(json.dumps(out, indent=1), encoding='utf-8')
+print('wrote', HERE / 'out' / filename, {k: (len(v['tracks']), len(v['vias']), len(v['pads'])) for k, v in out.items()})
 sys.exit(0)

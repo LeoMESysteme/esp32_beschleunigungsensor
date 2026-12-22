@@ -1,5 +1,7 @@
 # Modular sensor PCB: V1.1 rework plan
 
+> **Historical plan.** The [Rev A carrier](../../hardware/v1/README.md) replaces the internal DF40 stack and digital load port with one M8 connection for either an external IIS3DWB or a strain-gauge bridge. Use the [current fit report](../../hardware/v1/fit.md) for machining decisions.
+
 [Project overview](../../README.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1 PCB verification](../../hardware/v1/verification/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
 
 **Status:** draft plan of 2026-12-18. D2, D3, D4 and D6 are answered. D1 is assumed as recommended and package 1 is done on that basis. D5 and D7 are open. Work that did not depend on the open decisions has started, see [progress](#5-progress). [V1 plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Claude review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)

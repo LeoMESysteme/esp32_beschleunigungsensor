@@ -1,5 +1,7 @@
 # Modular sensor PCB implementation plan
 
+> **Historical plan.** The [Rev A carrier](../../hardware/v1/README.md) replaces the internal DF40 stack and digital load port with one M8 connection for either an external IIS3DWB or a strain-gauge bridge. Use the [current fit report](../../hardware/v1/fit.md) for machining decisions.
+
 **Status:** Claude review completed and the first V1 CAD draft authorized on 2026-12-18. The draft uses the working assumptions below. The V1.1 rework plan tracks the changes since then. Company import acceptance and hardware validation remain open. [Claude review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1.1 rework plan](modular-sensor-pcb-v1.1.md)
 
 **Goal:** Build a XIAO ESP32S3 carrier that fits the existing GSV enclosure and can use different sensor assemblies.

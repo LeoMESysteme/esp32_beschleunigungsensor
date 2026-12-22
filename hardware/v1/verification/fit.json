@@ -1,0 +1,266 @@
+{
+  "carrier_case": {
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.0
+  },
+  "carrier_lid": {
+    "gap_mm": 8.2,
+    "overlap_mm3": 0
+  },
+  "XIAO_case": {
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.016
+  },
+  "XIAO_lid": {
+    "gap_mm": 3.74,
+    "overlap_mm3": 0
+  },
+  "M8_barrel_carrier": {
+    "gap_mm": 2.01,
+    "overlap_mm3": 0
+  },
+  "M8_nut_carrier": {
+    "gap_mm": 4.49,
+    "overlap_mm3": 0
+  },
+  "M8_nut_case": {
+    "gap_mm": 0.0,
+    "overlap_mm3": 0.5355
+  },
+  "M8_nut_with_0p5mm_spacing_case": {
+    "gap_mm": 0.427,
+    "overlap_mm3": 0
+  },
+  "M8_nut_with_0p5mm_spacing_carrier": {
+    "gap_mm": 3.99,
+    "overlap_mm3": 0
+  },
+  "P4_lid": {
+    "gap_mm": 6.0,
+    "overlap_mm3": 0
+  },
+  "P4_gasket": {
+    "gap_mm": 9.344,
+    "overlap_mm3": 0
+  },
+  "P4_case": {
+    "gap_mm": 2.803,
+    "overlap_mm3": 0
+  },
+  "P4_P1": {
+    "gap_mm": 12.45,
+    "overlap_mm3": 0
+  },
+  "P4_P2": {
+    "gap_mm": 3.05,
+    "overlap_mm3": 0
+  },
+  "P4_withdrawal_lid": {
+    "gap_mm": 2.5,
+    "overlap_mm3": 0
+  },
+  "P4_wire_lid": {
+    "gap_mm": 2.57,
+    "overlap_mm3": 0
+  },
+  "P4_wire_case": {
+    "gap_mm": 5.704,
+    "overlap_mm3": 0
+  },
+  "P4_wire_P1": {
+    "gap_mm": 14.107,
+    "overlap_mm3": 0
+  },
+  "P4_wire_P2": {
+    "gap_mm": 4.905,
+    "overlap_mm3": 0
+  },
+  "splice_lid": {
+    "gap_mm": 3.6,
+    "overlap_mm3": 0
+  },
+  "splice_P2": {
+    "gap_mm": 5.583,
+    "overlap_mm3": 0
+  },
+  "P2_mate_case": {
+    "gap_mm": 3.983,
+    "overlap_mm3": 0
+  },
+  "P2_mate_lid": {
+    "gap_mm": 3.684,
+    "overlap_mm3": 0
+  },
+  "P2_harness_lid": {
+    "gap_mm": 1.968,
+    "overlap_mm3": 0
+  },
+  "P2_harness_case": {
+    "gap_mm": 1.609,
+    "overlap_mm3": 0
+  },
+  "P2_harness_XIAO": {
+    "gap_mm": 13.442,
+    "overlap_mm3": 0
+  },
+  "P2_jacket_bore": {
+    "gap_mm": 0.95,
+    "overlap_mm3": 0
+  },
+  "P1_mate_case": {
+    "gap_mm": 2.534,
+    "overlap_mm3": 0
+  },
+  "P1_mate_lid": {
+    "gap_mm": 2.795,
+    "overlap_mm3": 0
+  },
+  "P1_harness_lid": {
+    "gap_mm": 2.159,
+    "overlap_mm3": 0
+  },
+  "P1_harness_case": {
+    "gap_mm": 1.622,
+    "overlap_mm3": 0
+  },
+  "P1_harness_XIAO": {
+    "gap_mm": 5.114,
+    "overlap_mm3": 0
+  },
+  "P1_jacket_bore": {
+    "gap_mm": 0.95,
+    "overlap_mm3": 0
+  },
+  "P1_P2": {
+    "gap_mm": 3.6,
+    "overlap_mm3": 0
+  },
+  "R1_bottom_case": {
+    "gap_mm": 1.7,
+    "overlap_mm3": 0
+  },
+  "U4_bottom_case": {
+    "gap_mm": 1.37,
+    "overlap_mm3": 0
+  },
+  "U5_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "D4_bottom_case": {
+    "gap_mm": 0.22,
+    "overlap_mm3": 0
+  },
+  "D6_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "D8_bottom_case": {
+    "gap_mm": 2.02,
+    "overlap_mm3": 0
+  },
+  "R16_bottom_case": {
+    "gap_mm": 1.82,
+    "overlap_mm3": 0
+  },
+  "R18_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "R20_bottom_case": {
+    "gap_mm": 2.526,
+    "overlap_mm3": 0
+  },
+  "C10_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "C12_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "U6_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "D5_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "D7_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "D9_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "R17_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "R19_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "R21_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "C11_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "C13_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "R22_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "C14_bottom_case": {
+    "gap_mm": 0.738,
+    "overlap_mm3": 0
+  },
+  "U7_bottom_case": {
+    "gap_mm": 3.15,
+    "overlap_mm3": 0
+  },
+  "U9_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "C15_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "C16_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "R23_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "R24_bottom_case": {
+    "gap_mm": 2.5,
+    "overlap_mm3": 0
+  },
+  "R25_bottom_case": {
+    "gap_mm": 2.5,
+    "overlap_mm3": 0
+  },
+  "R26_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  },
+  "R27_bottom_case": {
+    "gap_mm": 2.5,
+    "overlap_mm3": 0
+  },
+  "R28_bottom_case": {
+    "gap_mm": 2.65,
+    "overlap_mm3": 0
+  }
+}

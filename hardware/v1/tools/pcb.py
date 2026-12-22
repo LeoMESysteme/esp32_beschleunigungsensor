@@ -1,13 +1,13 @@
 import gen as g
 from gen import *
-# Outline F2 (owner's choice, 2026-12-21; hardware/v1/verification/outline-study/outline-study.md, section F):
+# Historical F2 input for outline-study/study.py. Rev A uses carrier_rev_a.EDGE below.
 # every corner is exactly 90 degrees. Left: R5.5 quarter arcs about the case column axes (1.5, 1.5) and
 # (1.5, 28.0) with tangent legs at x = 7.0 and y = 7.0 / 22.5. Right: legs at x = 47.5, R4 inside corners
 # about (51.5, 2.4) and (51.5, 27.1), straight USB tab edges at y = 6.4 and 23.1 with sharp tips at x = 52.6.
 # Points are (x, y) for lines and (mid x, mid y, end x, end y) for arcs; study.py reads this line.
 edge=[(7,0),(47.5,0),(47.5,2.4),(48.671573,5.228427,51.5,6.4),(52.6,6.4),(52.6,23.1),(51.5,23.1),(48.671573,24.271573,47.5,27.1),(47.5,29.5),(7,29.5),(7,28),(5.389087,24.110913,1.5,22.5),(0,22.5),(0,7),(1.5,7),(5.389087,5.389087,7,1.5),(7,0)]
 def coord(x,y):return dims(100+x,80+y)
-BOTTOM={'DF40_Plug_12'}  # footprints that sit on the bottom side
+LEGACY_BOTTOM={'DF40_Plug_12'}  # footprints that sit on the bottom side
 # V1.1 layout rules (rework plan, package 4): solid In2, speed node spacing, no tracks under the
 # IIS3DWB. The grid router cannot route the V1 placement with them yet, so they are opt-in.
 V11=bool(os.environ.get('PCB_V11_LAYOUT'))
@@ -23,25 +23,24 @@ def setup():
  global seg,obs,nets
  seg=[];obs=[];nets={s:i+1 for i,s in enumerate(sorted(set(n for p in parts.values() for n in p[4] if n!='-')))}
  for n,i in nets.items():seg.append(f'(net {i} "/{n}")')
- path=edge if board=='carrier' else [(7.1,1.6),(17,1.6),(17,27.9),(7.1,27.9),(7.1,1.6)]
+ path=carrier_rev_a.EDGE if board=='carrier' else [(7.1,1.6),(17,1.6),(17,27.9),(7.1,27.9),(7.1,1.6)]
  for a,b in zip(path,path[1:]):
   mid='(mid '+coord(*b[:2])+')' if len(b)==4 else ''
   seg.append(f'(gr_{"arc" if mid else "line"} (start {coord(*a[-2:])}) {mid} (end {coord(*b[-2:])}) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))')
- logo_keepout()
+ if board!='carrier':logo_keepout()
  if board=='carrier':
-  # Edge keepouts on all layers reach 0.2 mm past the outline, like the straight edge bands.
-  obs.extend([('-',26.3,0,52.6,.4,1),('-',26.3,29.5,52.6,.4,1),('-',52.6,14.75,.4,29.5,1)])
-  # Keep B.Cu tracks and vias off the right bosses (V1.1 plan R9). F.Cu waits for D2: XIAO pads sit there.
-  obs.extend([('-',44.75,4.75,5.5,5.5,9),('-',44.75,24.75,5.5,5.5,9)])
-  for m in (lambda y:y,lambda y:29.5-y):  # top cutouts, then the mirrored bottom ones
-   # Left: disc over the R5.5 arc about the column axis, rectangles over the legs at x = 7.0 and y = 7.0.
-   obs.extend([('-',1.5,m(1.5),11.4,11.4,5),('-',3.1,m(.65),8.2,1.7,1),('-',.65,m(3.1),1.7,8.2,1)])
-   # Right: disc over the R4 inside corner, rectangles over the leg at x = 47.5 and above the tab edge
-   # y = 6.4. The tab ends 0.1 mm before the USB-C receptacle so a plug overmold has room above the board.
-   obs.extend([('-',51.5,m(2.4),8.4,8.4,5),('-',49.4,m(1.1),4.2,2.6,1),('-',52.15,m(3.2),1.3,6.8,1)])
+  # Edge obstacles match the modified F2W profile; allow the right end's large corner arcs.
+  obs.extend([('-', 3.5, 14.75, 7.2, 31, 1), ('-', 31, 0, 49, .24, 1),
+              ('-', 31, 29.5, 49, .24, 1), ('-', 54.55, 14.75, .3, 31, 1),
+              ('-', 27.2, 29.5, 38.6, 1.55, 1),
+              ('-', 51.65, .35, 7.0, 2.55, 1), ('-', 54, 2.8, 2, 7.15, 1),
+              ('-', 51.65, 29.15, 7.0, 2.55, 1), ('-', 54, 26.7, 2, 7.15, 1),
+              ('-', 53, 1.5, 9.7, 9.7, 5), ('-', 53, 28, 9.7, 9.7, 5),
+              ('-', 44.75, 4.75, 5.5, 5.5, 9), ('-', 44.75, 24.75, 5.5, 5.5, 9)])
  else:
   obs.extend(([('-',10.4,10.5,3.0,2.5,8),('-',10.4,10.5,1.0,.6,0)] if V11 else [('-',10.4,10.5,3.0,2.5,7)])+[('-',7.1,14.75,.4,27,1),('-',17,14.75,.4,27,1),('-',12,1.6,10,.4,1),('-',12,27.9,10,.4,1)])
  for ref,(v,f,x,y,ns,ps,ang,dn) in parts.items():
+  bottom=ref in carrier_rev_a.BOTTOM if board=='carrier' else f in LEGACY_BOTTOM
   w,h,pads=fp[f];hole=f=='Hole';tht=len(pads[0])>4
   atr='through_hole' if tht else 'smd'
   if hole or f=='Probe':atr='exclude_from_pos_files'
@@ -50,7 +49,7 @@ def setup():
    return f'(fp_rect (start {dims(-dx,-dy)}) (end {dims(dx,dy)}) (stroke (width {0.05 if l=="CrtYd" else 0.1}) (type default)) (fill none) (layer "F.{l}"))'
   features=draw('CrtYd',w/2,h/2)+draw('Fab',w/2-.175,h/2-.175)
   if hole:features=f'(fp_circle (center 0 0) (end 2.5 0) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))'
-  if f in ('XIAO','DF40_Rcpt_12','DF40_Plug_12','Port_2x06','LGA14','Speed_5','UART_3','SC70_6','VSSOP8','SOD323','SOD123','SOT23'):
+  if f in ('XIAO','XIAO_S3','PicoBlade5','PicoBlade6','SD_NAND','QFN16_RGT','WSON10_DSK','SC70_5','USON10_DQA','TSSOP28','DF40_Rcpt_12','DF40_Plug_12','Port_2x06','LGA14','Speed_5','UART_3','SC70_6','VSSOP8','SOD323','SOD123','SOT23'):
    u,z=pads[0][:2];features+=f'(fp_circle (center {dims(u,z)}) (end {dims(u+.21,z)}) (stroke (width 0.09) (type default)) (fill solid) (layer "F.Fab"))'
   def props(ref,val):
    return f'(property "Reference" "{ref}" (at 0 0 {ang}) (layer "F.Fab") (effects (font (size 0.5 0.5) (thickness 0.08)))) (property "Value" "{val}" (at 0 {h/2+1} {ang}) (layer "F.Fab") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1))))'
@@ -60,31 +59,39 @@ def setup():
    dx,dy,pw,ph=pad[:4];n=ns[i]
    px,py,ww,hh=(x+dy,y-dx,ph,pw) if ang==90 else (x-dx,y-dy,pw,ph) if ang==180 else (x+dx,y+dy,pw,ph)
    # The plug is flipped to B.Cu after loading (see save): mirror x and mark it as a B pad.
-   if f in BOTTOM:obs.append((n,2*x-px,py,ww,hh,10))
+   if bottom:obs.append((n,2*x-px,py,ww,hh,10))
    else:obs.append((n,px,py,5.2 if hole else ww,5.2 if hole else hh,5 if hole else int(tht)))
    num='' if hole else str(i+1)
    kind='np_thru_hole circle' if hole else ('thru_hole rect' if i==0 else 'thru_hole circle') if tht else 'smd circle' if f=='Probe' else 'smd rect'
-   layer='(drill '+str(pad[4])+') (layers "*.Cu" "*.Mask")' if tht else '(layers "F.Cu" "F.Mask")' if f in ('Probe','Bridge') else '(layers "F.Cu" "F.Paste" "F.Mask")'
+   thermal = f in ('WSON10_DSK','QFN16_RGT') and i==len(pads)-1
+   layer='(drill '+str(pad[4])+') (layers "*.Cu" "*.Mask")' if tht else '(layers "F.Cu" "F.Mask")' if thermal or f in ('Probe','Bridge') else '(layers "F.Cu" "F.Paste" "F.Mask")'
    pn=f'(net {nets[n]} "/{n}")' if n!='-' else ''
    if n=='-' and not hole:
     nc=f'unconnected-({ref}-{ps[i]}-Pad{i+1})';code=len(nets)+1;nets[nc]=code;seg.insert(0,f'(net {code} "{nc}")');pn=f'(net {code} "{nc}")'
    def pd(a,net):return f'(pad "{num}" {kind} (at {dims(dx,dy)} {a}) (size {dims(pw,ph)}) {layer} {net})'
    mod+=pd(ang,pn);lib+=pd(0,'')
+  if f in ('WSON10_DSK','QFN16_RGT'):
+   w_p,h_p=((.48,.81) if f=='WSON10_DSK' else (.68,.68))
+   for xs in (-1,1):
+    for ys in (-1,1):
+     dx,dy=(xs*.3,ys*.5) if f=='WSON10_DSK' else (xs*.42,ys*.42)
+     def paste(a):
+      return f'(pad "" smd rect (at {dims(dx,dy)} {a}) (size {dims(w_p,h_p)}) (layers "F.Paste"))'
+     mod+=paste(ang);lib+=paste(0)
+  if f in ('XIAO_S3','SC70_5','SD_NAND','QFN16_RGT','USON10_DQA','WSON10_DSK','TSSOP28'):
+   mod=mod.replace('(thickness 0.08)', '(thickness 0.1)')
   if dn:mod=mod.replace('(attr smd)','(attr smd dnp)')
   seg.append(mod+')');write('V1.pretty/'+f+'.kicad_mod',lib+')')
  def silk(x,y,s,z=.8,l='F.SilkS'):
   seg.append(f'(gr_text "{s}" (at {coord(x,y)} 0) (layer "{l}") (effects (font (size {z} {z}) (thickness 0.12))))')
  if board=='carrier':
-  for x,y,s in [(2,8.5,'J3'),(14.8,11.3,'J1'),(17.9,9.6,'J2'),(30,28.75,'TX R G'),(20,24,'FE'),(36,4,'D1'),(21.5,21.9,'SW')]:silk(x,y,s)
-  silk(43,14.75,'XIAO   /   USB >',1)
-  silk(43,17.1,'WIO ABOVE')
-  silk(14,22,'SENSOR')
-  silk(1.9,21,'V1')
-  # Name, version and maker on the free underside, mirrored for B.SilkS.
-  for y,t in [(13.2,f'SENSOR NODE {REV}'),(15.6,'ME-Meßsysteme  2026')]:
-   seg.append(f'(gr_text "{t}" (at {coord(38,y)} 0) (layer "B.SilkS") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))')
+  for x,y,label in [(27.1,9.75,'P1'),(20.6,3.05,'P2 BAT'),
+                    (9.15,11.1,'P4'),(23,12.05,'P5 UART'),(13.45,26.55,'REV A')]:
+   silk(x,y,label,.8)
+  silk(41,14.7,'XIAO  /  USB >',.9)
  else:
   silk(8.7,20.85,'VIB');silk(8.7,22.05,REV)
+ if board=='carrier':return
  x0,y0,w=LOGO_AT[board];k=w/676
  for a,b,c,d in LOGO:
   for l in ['F.Cu','F.Mask']:
@@ -92,17 +99,23 @@ def setup():
  # Pin 1 dots; the daughterboard J1 plug sits on the bottom side, so its dot is on B.SilkS.
  for x,y,l in ([(12.5,15.8,'F'),(18.45,11.83,'F'),(.75,10.75,'F'),(28,27,'F')] if board=='carrier' else [(12.65,15.8,'B'),(8.45,9.15,'F')]):
   seg.append(f'(gr_circle (center {coord(x,y)}) (end {coord(x+.16,y)}) (stroke (width 0.12) (type default)) (fill yes) (layer "{l}.SilkS"))')
-def route():
+def route(args):
  data='\n'.join(' '.join(map(str,p)) for p in obs)
  (T/(board+'.in')).write_text(data)
- routes=subprocess.run([str(T/'route.exe')]+sys.argv[1:],input=data,capture_output=True,text=True,check=True)
- print(board,routes.stderr)
- # Stop before the board file is rewritten when a net stays unrouted.
- if 'FAIL' in routes.stderr:sys.exit(f'{board}: router left nets unconnected, board file not written')
- for line in routes.stdout.splitlines():
+ # Preserve the reviewed hand edits at U3, U12 and the speed input.
+ # Format: net layer x1 y1 x2 y2 width, or net V x y. Coordinates in tenths of mm.
+ if board == 'carrier' and not args:
+  copper=Path(__file__).with_name('carrier_rev_a.routes').read_text()
+ else:
+  routes=subprocess.run([str(T/'route.exe')]+args,input=data,capture_output=True,text=True,check=True)
+  print(board,routes.stderr)
+  if 'FAIL' in routes.stderr:sys.exit(f'{board}: router left nets unconnected, board file not written')
+  copper=routes.stdout
+ for line in copper.splitlines():
   n,l,*p=line.split();x,y=map(lambda a:float(a)/10,p[:2])
   if l=='V':seg.append(f'(via (at {coord(x,y)}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net {nets[n]}))')
-  else:seg.append(f'(segment (start {coord(x,y)}) (end {coord(int(p[2])/10,int(p[3])/10)}) (width {p[4]}) (layer "{l}.Cu") (net {nets[n]}))')
+  else:
+   seg.append(f'(segment (start {coord(x,y)}) (end {coord(int(p[2])/10,int(p[3])/10)}) (width {p[4]}) (layer "{l}.Cu") (net {nets[n]}))')
 def keepout(name,layers,pts):
  seg.append(f'(zone (net 0) (net_name "") (layers {" ".join(chr(34)+l+chr(34) for l in layers)}) (name "{name}") (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.25) (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour allowed) (footprints allowed)) (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts '+' '.join(f'(xy {coord(x,y)})' for x,y in pts)+')))')
 def layer(n,t,extra=''):return f'(layer "{n}" (type "{t}"){extra})'
@@ -133,20 +146,17 @@ def save():
  path=str((folder/file).absolute())
  b=pcb.LoadBoard(path)
  for f in b.GetFootprints():
-  if str(f.GetFPID().GetLibItemName()) in BOTTOM:f.Flip(f.GetPosition(),True)
+  bottom=f.GetReference() in carrier_rev_a.BOTTOM if board=='carrier' else str(f.GetFPID().GetLibItemName()) in LEGACY_BOTTOM
+  if bottom:f.Flip(f.GetPosition(),True)
  pcb.ZONE_FILLER(b).Fill(b.Zones())
  pcb.SaveBoard(path,b)
  print('pads',len(b.GetPads()),'segments+vias',len(b.GetTracks()))
-for board in ['vibration','carrier']:
- g.init(board);folder=g.folder;parts=g.parts
- setup()
- args=sys.argv
- # Daughterboard order found by search for the DF40 plug (all nets routed).
- if board=='vibration':sys.argv=['pcb.py']+'75 VS GND SCK V3 INT1 MOSI INT2 CS1 MISO'.split()
- route();save()
- sys.argv=args
-
-
-
-
-
+if __name__=='__main__':
+ board_args=sys.argv[1:]
+ selected=board_args.pop(0).split(',') if board_args and board_args[0] in ('carrier','vibration','carrier,vibration') else ['vibration','carrier']
+ for board in selected:
+  g.init(board);folder=g.folder;parts=g.parts
+  setup()
+  args='75 VS GND SCK V3 INT1 MOSI INT2 CS1 MISO'.split() if board=='vibration' else board_args
+  if os.environ.get('PCB_V1_PLACEMENT_ONLY')!='1':route(args)
+  save()

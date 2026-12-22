@@ -1,12 +1,12 @@
 """Read-only dump of every pad of both V1 boards: reference, pad number, side, global
 position, rotation, size and net. Loads the boards with pcbnew and never saves them.
 Usage (KiCad 8.0.9 python): python dump_pads.py <out_dir>"""
-import sys, json
+import os, sys, json
 from pathlib import Path
 import pcbnew as pcb
-here = Path(__file__).resolve().parents[2]
+here = Path(os.environ.get('PCB_V1_OUTPUT', Path(__file__).resolve().parents[2]))
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-for name in ('carrier', 'vibration'):
+for name in sys.argv[2:] or ('carrier', 'vibration'):
     b = pcb.LoadBoard(str(here / name / (name + '.kicad_pcb')))
     rows = []
     for f in b.GetFootprints():

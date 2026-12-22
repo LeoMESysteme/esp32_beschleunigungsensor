@@ -3,13 +3,13 @@ import re, json, os, tempfile
 d=Path(os.environ.get('PCB_V1_BUILD') or Path(tempfile.gettempdir())/'pcb-v1-build')
 out=Path(__file__).resolve().parents[1]
 imgs=[]
-for name,box in [('carrier','0 0 56.5 31.5'),('vibration','7 1.5 12 28.5')]:
+for name,box in [('carrier','6.75 0 50 31.5'),('vibration','7 1.5 12 28.5')]:
  layers=[]
- for i,layer in enumerate(('In1.Cu','In2.Cu','B.Cu','F.Cu','F.Silkscreen','F.Fab','Edge.Cuts')):
+ for i,layer in enumerate(('In1.Cu','In2.Cu','B.Cu','F.Cu','F.Silkscreen','F.Fab','B.Silkscreen','B.Fab','Edge.Cuts')):
   s=(d/(name+'-'+layer+'.svg')).read_text()
   assert 'viewBox="0.0000 0.0000 55.9816 31.9786"' in s
   g=s[s.index('<g '):s.rindex('</svg>')].strip()
-  for a,b in {'#C83434':'#ff9675','#4D7FC4':'#60beff','#AFAFAF':'#f1f5f8','#ECECEC':'#14232e','#FFFFFF':'#14232e','#CE7D2C':'#ddb167','#D0D2CD':'#edf5ff'}.items():g=g.replace(a,b)
+  for a,b in {'#C83434':'#ff9675','#4D7FC4':'#60beff','#AFAFAF':'#f1f5f8','#585D84':'#c1efff','#ECECEC':'#14232e','#FFFFFF':'#14232e','#CE7D2C':'#ddb167','#D0D2CD':'#edf5ff'}.items():g=g.replace(a,b)
   layers.append(f'<g data-layer="{i}">'+g+'</g>')
  imgs.append(f'<svg id="{name}" xmlns="http://www.w3.org/2000/svg" viewBox="{box}">'+'\n'.join(layers)+'</svg>')
 html='''<!doctype html>
@@ -31,15 +31,15 @@ aside{border-left:3px solid #b46530;background:#fff9ee;padding:10px 16px;font-si
 </style>
 <header><div><small>ENGINEERING DRAFT &nbsp; / &nbsp; V1.0</small><h1>Modular sensor node</h1></div>
 <div class="group"><a href="overview.svg">Assembly</a><a id="circuit">Schematic PDF</a><a id="bom">BOM</a><a id="step">STEP</a></div></header>
-<nav><div class="group"><button id="base">Carrier</button><button id="card">Vibration card</button></div>
+<nav><div class="group"><button id="base">Carrier</button><button id="card">Legacy vibration card</button></div>
 <div class="group"><button id="less" aria-label="Zoom out">−</button><button id="scale" title="Fit to window">100%</button><button id="more" aria-label="Zoom in">+</button></div></nav>
 <div id="panel"><div id="layers" class="group"></div><div id="window">'''+''.join(imgs)+'''</div></div>
 <footer><span id="info"></span><span>Top view · All layers share the same orientation · Select the zoom percentage to fit</span></footer>
-<aside><strong>Review only.</strong> USB-C access through the enclosure wall remains open. J2 carries logic for a future measurement card. Keep machine signals off J2.</aside>
+<aside><strong>Review only.</strong> P4 is wired for either SPI or a strain gauge, according to assembly variant. The legacy vibration card does not mate with this carrier.</aside>
 <script>
 const el=id=>document.getElementById(id);
-const layers=['L2 · GND','L3 · Signal + GND','L4 · Bottom','L1 · Top','Silkscreen','Component outlines'];
-const inks=['#7fc87f','#ddb167','#60beff','#ff9675','#f2eda1','#f1f5f8'];
+const layers=['L2 · GND','L3 · Signal + GND','L4 · Bottom','L1 · Top','Top silk','Top outlines','Bottom silk','Bottom outlines'];
+const inks=['#7fc87f','#ddb167','#60beff','#ff9675','#f2eda1','#f1f5f8','#f6bbda','#c1efff'];
 layers.forEach((s,i)=>{
  const lab=document.createElement('label'), box=document.createElement('input');
  box.type='checkbox';box.checked=i===3||i===4;
@@ -57,7 +57,10 @@ function show(isBase){
  const name=isBase?'carrier':'vibration';
  el('base').setAttribute('aria-pressed',isBase);el('card').setAttribute('aria-pressed',!isBase);
  for(const svg of document.querySelectorAll('svg'))svg.toggleAttribute('hidden',svg.id!==name);
- el('info').textContent=(isBase?'Carrier   /   52.60 × 29.50 mm':'IIS3DWB card   /   9.90 × 26.30 mm')+'   ·   1.60 mm FR4';
+ document.querySelectorAll('#layers label').forEach((lab,i)=>{
+  lab.hidden=!el(name).querySelector('[data-layer="'+i+'"] :is(path,circle,rect,polygon,polyline,text)');
+ });
+ el('info').textContent=(isBase?'Carrier   /   47.50 × 29.50 mm':'IIS3DWB card   /   9.90 × 26.30 mm')+'   ·   1.60 mm FR4';
  el('circuit').href=name+'/'+name+'.pdf';el('step').href=name+'/'+name+'.step';el('bom').href=name+'/bom.csv';zoom(1);
 }
 el('base').onclick=()=>show(true);el('card').onclick=()=>show(false);
