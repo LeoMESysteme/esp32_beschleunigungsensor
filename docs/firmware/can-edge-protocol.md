@@ -85,7 +85,7 @@ All integers are unsigned and big-endian, `f32` is IEEE 754 big-endian. The enve
 3. On any error drop only this one `0xAA` and search again from the next byte. A good frame may start inside the damaged one.
 4. **When the connection or file ends, or after that pause,** treat an incomplete frame the same way. A damaged length field can otherwise hold back or swallow complete frames that follow. The CAN Edge parser discards its buffer at this point today.
 
-The reader counts good frames of type `0xE7`, frames of other types, false starts and dropped bytes. `CycleReader.stream` shows them. A frame with a correct CRC that it cannot use is **refused**: `CycleReader.refused` holds its error, its identity and the raw payload.
+The reader counts good frames of type `0xE7`, frames of other types, false starts and dropped bytes. `CycleReader.stream` shows them. A frame with a correct CRC that it cannot use is **refused**: `CycleReader.take_refused()` hands out all of them since the last call, with error, identity and raw payload.
 
 ## 4. Section bearing
 
@@ -209,11 +209,17 @@ The data length must be exactly H + axes × (A + lines × L).
 | Frame lost on the link | Gap in the sequence number of the connection, gap in the cycle number | Counts it. The gap may fill later |
 | Cycle repeated | Known identity | Drops it and acknowledges it again as `stored` |
 | Late cycle | Lower number of a known boot | Stores it at its own time |
+| Cycle older than the memory of the gateway | It cannot tell whether the cycle is new | Stores it in a way that does no harm, see below, and acknowledges it as `stored` |
 | Node restarted | New boot ID | Numbers missing before the first cycle of the new boot are a gap. Unsent results at the end of the old boot can be lost without a trace in the numbers. `hello` reports them when the node knows |
 | Node silent | No frame for longer than two intervals | Reports the node as missing. The node cannot do this itself. The frame does not contain the interval: CAN Edge takes it from the settings of the input, later from `hello` |
 | Damaged bytes | CRC error | Drops them, see [section 3](#3-frame) |
 
-The gateway must keep the known cycle numbers over its own restart. `CycleTracker` in the reader holds them as ranges, plain JSON values, and reports gaps as ranges too. A jump in the number therefore costs no memory.
+The gateway must keep the known cycle numbers over its own restart. `CycleTracker` in the reader holds them as ranges, plain JSON values, and reports gaps as ranges too. A jump in the number therefore costs no memory. It answers `new`, `repeat` or `unknown`.
+
+**When the gateway does not know,** it must not drop the cycle. `CycleTracker` keeps 1,000 ranges per boot and forgets the oldest one when there are more. Up to that number its answer is then `unknown`:
+
+- **With a time from the node** (`node` in the table below) the points are stored as usual. A copy has the same series and time stamps, so it only overwrites itself.
+- **Without it** the time stamp of a copy would differ and the cycle would count twice. Then only the raw frame is stored (`esp_cycle_frame`), and a person can decide.
 
 **What stays the same in a repetition.** The body (payload from offset 24) of a cycle is fixed when the cycle ends. The node does not change it later, not even when it learns UTC. The common header is written anew at every sending: the sequence counts the frames of the connection, and with it the CRC changes. The gateway compares node, boot and cycle number only, never the whole frame. If it compares the bodies as well and they differ, it keeps the first one, acknowledges the second and reports a fault of the node.
 
@@ -288,11 +294,11 @@ python scripts\cycle_reader.py tests\fixtures\cycle_frames\bearing.bin --points 
 | Function | Use |
 | --- | --- |
 | `decode_payload(payload)` | After `Gsv32FrameParser`, for frames of type `0xE7` |
-| `CycleReader` | Splits the byte stream itself: `feed(data)` and `finish()` at the end of the connection. `refused` holds the frames to acknowledge as refused |
+| `CycleReader` | Splits the byte stream itself: `feed(data)` and `finish()` at the end of the connection. `take_refused()` returns the frames to acknowledge as refused, none is dropped. With `payloads=True` every record comes with its payload |
 | `refusal(payload, error)` | The same after another parser, when `decode_payload()` raises `FrameError` |
-| `CycleTracker` | Duplicates, and missing cycles as ranges |
+| `CycleTracker` | `add(record)` says `new`, `repeat` or `unknown`. `missing(node, boot)` gives the gaps as ranges |
 | `delivery_times(records, received_at, clock)` | Time stamp and its source for every cycle of a delivery. `clock` is the own clock from `hello`, if there is one |
-| `points(record, tags, ts, source, payload)` | Points of [section 8](#8-storage-in-can-edge) |
+| `points(record, tags, ts, source, payload, seen)` | Points of [section 8](#8-storage-in-can-edge). `seen` is the answer of `CycleTracker.add()`: no points for `repeat`, the rule of [section 7](#7-loss-duplicates-restarts-and-missing-time) for `unknown` |
 
 **Test files** in `tests/fixtures/cycle_frames/`, each with the expected JSON. All signals are simulated. The C++ decoder and the Python reader check the same files independently.
 
@@ -415,7 +421,7 @@ Every request has a `requestId`, the `deviceId`, an expiry time and `by`, a shor
 
 - **A machine that stands still** does not end the trial early. Its contacts are not judged, but they count as contact, so the 24 h start again each time. Only the 14 days go on. When a longer standstill is planned, a person confirms or reverts before it.
 - **A `refused` result counts as contact, not as judged.** The link works, but nobody could look at the result.
-- **Time is counted in started cycles** at the interval of the new settings: 24 h are 144 cycles at 10 min, and 14 days are 2,016. The node saves the count at the start of every cycle, before it uses the new settings. So the limits also hold without UTC, and a node that crashes in every cycle reaches them faster. Every profile must start at least one cycle per hour, also in continuous mode. The node refuses other settings.
+- **Time is counted in started cycles:** each adds the interval that applies to it, here that of the new settings. At 10 min 24 h are 144 cycles, and 14 days are 2,016. The node saves the count at the start of every cycle, before it uses the new settings. So the limits also hold without UTC, and a node that crashes in every cycle reaches them faster. Every profile must start at least one cycle per hour, also in continuous mode. The node refuses other settings.
 - **The node decides at the end of a session,** so a `confirm` in the same session is in time. It checks the two time limits at the start of a cycle.
 - **A late or repeated `confirm`** gets `noTrial` with the present `configRev`. When this is the number of the trial, the first `confirm` had worked. Otherwise the settings were rolled back: the gateway shows this to a person and does not repeat the `apply` on its own.
 
@@ -478,7 +484,7 @@ The node learns what is normal. **It never approves the result itself,** because
 - **The unconfirmed firmware tries for 10 min,** then it goes back. A watchdog covers a firmware that hangs. Until then it answers `busy` to every request that changes something.
 - **`refused` does not count.** A gateway that cannot read the new frames would lose every later result. **So CAN Edge gets its update before the nodes.**
 - **After a failure** the node reports the version and the reason in `hello`. The gateway offers the same version again only when a person asks for it, so there is no loop.
-- **An offer ends** when it is installed, when it fails, with `update.cancel`, with a newer offer, or after 14 days. So a download that never finishes, or a node whose results are never acknowledged, does not wait forever.
+- **An offer ends** when it is installed, when it fails, with `update.cancel`, with a newer offer, or after 14 days. The node counts them like those of the [trial](#113-profiles-trial-and-rollback), without UTC: every started cycle adds the interval that applies to it, and the node saves the sum at the start of the cycle. Time without power does not count. So a download that never finishes, or a node whose results are never acknowledged, does not wait forever.
 - **The settings must survive the way back.** The new firmware may write a new storage format only after its confirmation.
 
 ### 11.6 Sleep and broken links

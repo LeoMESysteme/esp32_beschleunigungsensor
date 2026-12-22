@@ -10,17 +10,18 @@ be copied. Format and rules: docs/firmware/can-edge-protocol.md.
 
 As a module:
 
-    reader = CycleReader()                        # splits the byte stream itself
-    records = reader.feed(data) + reader.finish()
+    reader = CycleReader(payloads=True)           # splits the byte stream itself
+    pairs = reader.feed(data) + reader.finish()   # (record, payload) of one delivery
+    refused = reader.take_refused()               # archive and acknowledge as refused
     record = decode_payload(payload)              # after another parser of the same envelope
-    tracker = CycleTracker()                      # duplicates and missing cycles
-    for record, (ts, source) in zip(records, delivery_times(records, received_at)):
-        if tracker.add(record): store(points(record, tags, ts, source))
+    tracker = CycleTracker()                      # repeated and missing cycles
+    times = delivery_times([record for record, _ in pairs], received_at)
+    for (record, payload), (ts, source) in zip(pairs, times):
+        store(points(record, tags, ts, source, payload, tracker.add(record)))
 """
 
 import argparse
 import base64
-from collections import deque
 from datetime import datetime, timedelta, timezone
 import json
 import math
@@ -269,13 +270,13 @@ def refusal(payload, error):
 class CycleReader:
     """Finds cycle frames in a byte stream that arrives in pieces of any size.
 
-    `refused` collects the frames with a correct CRC that decode_payload() cannot use, see
-    refusal(). Take them out after every feed() and finish(); only the last 100 are kept.
+    feed() and finish() return records, with payloads=True pairs (record, payload).
     """
 
-    def __init__(self):
+    def __init__(self, payloads=False):
         self._buffer = bytearray()
-        self.refused = deque(maxlen=100)
+        self._payloads = payloads
+        self._refused = []
         self.stream = {"bytes": 0, "cycle_frames": 0, "other_frames": 0, "rejected_frames": 0,
                        "bad_frames": 0, "discarded_bytes": 0}
 
@@ -290,6 +291,13 @@ class CycleReader:
         can hide complete ones, when a damaged length field or a stray 0xAA announced more bytes
         than came."""
         return self._scan(final=True)
+
+    def take_refused(self):
+        """The frames with a correct CRC that decode_payload() could not use since the last call,
+        see refusal(). None is ever dropped: call it after every feed() and finish(), then the
+        list is never larger than the bytes just read."""
+        refused, self._refused = self._refused, []
+        return refused
 
     def _drop_prefix(self):
         self.stream["bad_frames"] += 1
@@ -322,11 +330,12 @@ class CycleReader:
                     self.stream["other_frames"] += 1
                     continue
                 try:
-                    records.append(decode_payload(payload))
+                    record = decode_payload(payload)
+                    records.append((record, payload) if self._payloads else record)
                     self.stream["cycle_frames"] += 1
                 except FrameError as error:
                     self.stream["rejected_frames"] += 1
-                    self.refused.append(refusal(payload, error))
+                    self._refused.append(refusal(payload, error))
         return records
 
 
@@ -334,6 +343,8 @@ class CycleTracker:
     """Recognises repeated and missing cycles by node, boot and cycle number.
 
     Per boot it keeps the ranges [first, last] of the numbers seen, so a jump costs no memory.
+    Beyond KEEP ranges it forgets the oldest one: about numbers up to "forgotten_to" it knows
+    nothing any more and says so.
     `state` holds plain JSON values: save it, so that a restart of the gateway forgets nothing.
     """
 
@@ -343,31 +354,41 @@ class CycleTracker:
         self.state = state if state is not None else {}
 
     def add(self, record):
-        """True for a new cycle, False for a repeated one."""
+        """"new", "repeat", or "unknown" when the cycle is older than the memory. Only a "repeat"
+        may be dropped. points() takes the answer."""
         cycle = record["cycle"]
-        seen = self.state.setdefault(f"{record['node']}-{record['boot']}", [])
+        boot = self.state.setdefault(f"{record['node']}-{record['boot']}",
+                                     {"forgotten_to": -1, "seen": []})
+        seen = boot["seen"]
+        if cycle <= boot["forgotten_to"]:
+            return "unknown"
         after = 0  # index of the first range that starts behind this cycle
         while after < len(seen) and seen[after][0] <= cycle:
             after += 1
         if after and cycle <= seen[after - 1][1]:
-            return False
+            return "repeat"
         seen.insert(after, [cycle, cycle])
         for left in (after, after - 1):  # join with the neighbours
             if 0 <= left < len(seen) - 1 and seen[left][1] + 1 == seen[left + 1][0]:
                 seen[left:left + 2] = [[seen[left][0], seen[left + 1][1]]]
-        if len(seen) > self.KEEP:  # give up the oldest gap
-            seen[:2] = [[seen[0][0], seen[1][1]]]
-        return True
+        if len(seen) > self.KEEP:
+            boot["forgotten_to"] = seen.pop(0)[1]
+        return "new"
 
     def missing(self, node, boot):
         """Ranges [first, last] of cycle numbers that never came, up to the last one seen. A boot
-        starts at 1; for the first boot seen of a node, counting starts at its first number."""
+        starts at 1; for the first boot seen of a node, counting starts at its first number, and
+        after forgetting behind the forgotten ones."""
         key = f"{node}-{boot}"
-        seen = self.state.get(key, [])
+        if key not in self.state:
+            return []
+        seen, forgotten_to = self.state[key]["seen"], self.state[key]["forgotten_to"]
         boots = [name for name in self.state if name.startswith(f"{node}-")]
         gaps = [[left[1] + 1, right[0] - 1] for left, right in zip(seen, seen[1:])]
-        if seen and boots[0] != key and seen[0][0] > 1:
-            gaps.insert(0, [1, seen[0][0] - 1])
+        start = (forgotten_to + 1 if forgotten_to >= 0 else 1 if boots[0] != key
+                 else seen[0][0])
+        if start < seen[0][0]:
+            gaps.insert(0, [start, seen[0][0] - 1])
         return gaps
 
 
@@ -406,9 +427,18 @@ def delivery_times(records, received_at, clock=None):
     return result
 
 
-def points(record, tags, ts, source, payload=None):
+def points(record, tags, ts, source, payload=None, seen="new"):
     """The record as storage points {measurement, tags, ts, fields}, the form of the gateway's
-    point spool. Values that are not available are left out, so a field keeps one type."""
+    point spool. Values that are not available are left out, so a field keeps one type.
+
+    seen is the answer of CycleTracker.add(). A "repeat" gives no points. An "unknown" cycle is
+    never lost and never counted twice: with a time from the node the points overwrite an earlier
+    copy, without it only the raw payload is stored, because the time would differ."""
+    if seen == "repeat":
+        return []
+    raw_only = seen == "unknown" and source != "node"
+    if raw_only and payload is None:
+        raise ValueError("an unknown cycle without a time from the node needs its payload")
     tags = {**tags, "node": record["node"]}
     result = []
 
@@ -418,6 +448,10 @@ def points(record, tags, ts, source, payload=None):
             result.append({"measurement": measurement, "tags": {**tags, **extra}, "ts": ts,
                            "fields": fields})
 
+    if payload is not None:
+        add("esp_cycle_frame", {"payload": base64.b64encode(payload).decode("ascii")})
+    if raw_only:
+        return result
     window, state, health = record["window"], record["state"], record["health"]
     add("esp_cycle", {
         "boot": record["boot"], "cycle": record["cycle"], "kind": record["kind"],
@@ -438,8 +472,6 @@ def points(record, tags, ts, source, payload=None):
         "envelope_rms": record["envelope"]["rms"],
         "envelope_repetition_hz": record["envelope"]["repetition_hz"],
     })
-    if payload is not None:
-        add("esp_cycle_frame", {"payload": base64.b64encode(payload).decode("ascii")})
     if window["samples"] == 0:
         return result
     for axis in AXES:
@@ -488,13 +520,15 @@ def _code(name, names):
 
 def read_all(data, reads=()):
     """Everything in `data`, delivered in pieces of the sizes `reads` and then the rest."""
-    reader, records, at = CycleReader(), [], 0
+    reader, records, refused, at = CycleReader(), [], [], 0
     for size in (*reads, len(data)):
         records += reader.feed(data[at:at + size])
+        refused += reader.take_refused()
         at += size
     records += reader.finish()
+    refused += reader.take_refused()
     refused = [{**entry, "payload": base64.b64encode(entry["payload"]).decode("ascii")}
-               for entry in reader.refused]
+               for entry in refused]
     return {"frames": records, "refused": refused, "stream": reader.stream}
 
 
@@ -519,7 +553,7 @@ def main(argv=None):
         tracker, frames = CycleTracker(), result["frames"]
         times = delivery_times(frames, datetime.now(timezone.utc))
         result = [{**point, "ts": point["ts"].isoformat()}
-                  for record, (ts, source) in zip(frames, times) if tracker.add(record)
+                  for record, (ts, source) in zip(frames, times) if tracker.add(record) != "repeat"
                   for point in points(record, {}, ts, source)]
     print(json.dumps(result, indent=2, allow_nan=False))
     return 0

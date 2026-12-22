@@ -131,13 +131,32 @@ class Damage(unittest.TestCase):
     def test_a_refused_frame_can_be_acknowledged_and_archived(self):
         reader = cr.CycleReader()
         self.assertEqual(len(reader.feed(data("refused"))), 1)
-        self.assertEqual([(r["node"], r["boot"], r["cycle"]) for r in reader.refused],
+        refused = reader.take_refused()
+        self.assertEqual(reader.take_refused(), [])
+        self.assertEqual([(r["node"], r["boot"], r["cycle"]) for r in refused],
                          [("1a2b3c4d", "5eed0001", cycle) for cycle in (50, 51, 52)]
                          + [(None, None, None)])
-        layout, _, _, short = reader.refused
+        layout, _, _, short = refused
         self.assertEqual(data("refused")[4:4 + len(layout["payload"])], layout["payload"])
         self.assertEqual(len(short["payload"]), cr.IDENTITY_END - 1)
         self.assertEqual(cr.refusal(payload()[:cr.IDENTITY_END], "")["cycle"], 43)
+
+    def test_no_refused_frame_is_lost(self):
+        content = bytearray(payload("normal"))
+        content[24] = 2  # a later layout
+        stream = b""
+        for cycle in range(1, 251):
+            content[44:48] = cycle.to_bytes(4, "big")
+            stream += frame(bytes(content))
+        reader = cr.CycleReader()
+        self.assertEqual(reader.feed(stream), [])
+        self.assertEqual([r["cycle"] for r in reader.take_refused()], list(range(1, 251)))
+        for reads in ([], [100] * 200):
+            self.assertEqual(len(cr.read_all(stream, reads)["refused"]), 250)
+
+    def test_payloads_on_request(self):
+        (record, raw), = cr.CycleReader(payloads=True).feed(data("bearing"))
+        self.assertEqual((record, raw), (records("bearing")[0], payload()))
 
     def test_bearing_numbers_and_later_sections(self):
         section = payload()[320:]
@@ -162,14 +181,14 @@ class Storage(unittest.TestCase):
     def test_duplicates_gaps_and_restart(self):
         first, second = records("split-reads")  # cycles 42 and 47 of one boot
         tracker = cr.CycleTracker()
-        self.assertTrue(tracker.add(second))
-        self.assertTrue(tracker.add(first))  # late
-        self.assertFalse(tracker.add(first))
+        self.assertEqual(tracker.add(second), "new")
+        self.assertEqual(tracker.add(first), "new")  # late
+        self.assertEqual(tracker.add(first), "repeat")
         self.assertEqual(tracker.missing(first["node"], first["boot"]), [[43, 46]])
         restored = cr.CycleTracker(json.loads(json.dumps(tracker.state)))
-        self.assertFalse(restored.add(second))
+        self.assertEqual(restored.add(second), "repeat")
         # A later boot starts at 1, so its first numbers can be missing too.
-        self.assertTrue(restored.add({**first, "boot": "00000002", "cycle": 3}))
+        self.assertEqual(restored.add({**first, "boot": "00000002", "cycle": 3}), "new")
         self.assertEqual(restored.missing(first["node"], "00000002"), [[1, 2]])
         self.assertEqual(restored.missing(first["node"], first["boot"]), [[43, 46]])
 
@@ -177,25 +196,58 @@ class Storage(unittest.TestCase):
         record = records("normal")[0]
         tracker = cr.CycleTracker()
         for cycle in (1, 0xFFFFFFFF):
-            self.assertTrue(tracker.add({**record, "cycle": cycle}))
+            self.assertEqual(tracker.add({**record, "cycle": cycle}), "new")
         self.assertEqual(tracker.missing(record["node"], record["boot"]), [[2, 0xFFFFFFFE]])
 
     def test_ranges_against_a_plain_set(self):
         record, tracker, seen = records("normal")[0], cr.CycleTracker(), set()
         for step in range(400):
             cycle = 1 + step * 7919 % 211 + step // 100
-            self.assertEqual(tracker.add({**record, "cycle": cycle}), cycle not in seen, cycle)
+            self.assertEqual(tracker.add({**record, "cycle": cycle}),
+                             "repeat" if cycle in seen else "new", cycle)
             seen.add(cycle)
             gaps = [n for a, b in tracker.missing(record["node"], record["boot"])
                     for n in range(a, b + 1)]
             self.assertEqual(gaps, sorted(set(range(min(seen), max(seen))) - seen))
-        # Every second number: the oldest gaps are given up, the list stays short.
-        tracker = cr.CycleTracker()
-        for cycle in range(1, 2 * tracker.KEEP + 101, 2):
-            tracker.add({**record, "cycle": cycle})
-        ranges, = tracker.state.values()
-        self.assertEqual((len(ranges), ranges[0]), (tracker.KEEP, [1, 101]))
-        self.assertFalse(tracker.add({**record, "cycle": 1}))
+
+    def test_a_full_tracker_never_calls_an_unseen_cycle_a_repeat(self):
+        record, tracker = records("normal")[0], cr.CycleTracker()
+        add = lambda cycle: tracker.add({**record, "cycle": cycle})
+        for cycle in range(1, 2 * tracker.KEEP + 4, 2):  # 1, 3 ... 2003
+            self.assertEqual(add(cycle), "new")
+        boot, = tracker.state.values()
+        self.assertEqual((len(boot["seen"]), boot["forgotten_to"]), (tracker.KEEP, 3))
+        self.assertEqual([add(cycle) for cycle in (1, 2, 3)], ["unknown"] * 3)
+        self.assertEqual((add(5), add(4), add(4)), ("repeat", "new", "repeat"))
+        self.assertEqual(tracker.missing(record["node"], record["boot"])[0], [6, 6])
+        # Any order: "repeat" is only said about a number that was there.
+        tracker, seen = cr.CycleTracker(), set()
+        tracker.KEEP = 5
+        for step in range(3000):
+            cycle = step * 7919 % 101
+            answer = add(cycle)
+            self.assertTrue(answer != "repeat" or cycle in seen)
+            self.assertTrue(answer != "new" or cycle not in seen)
+            seen.add(cycle)
+
+    def test_an_unknown_cycle_is_stored_without_harm(self):
+        record, raw = records("bearing")[0], payload()
+        def store(received_at, seen, record=record):
+            (ts, source), = cr.delivery_times([record], received_at)
+            return {(p["measurement"], tuple(sorted(p["tags"].items())), p["ts"]): p["fields"]
+                    for p in cr.points(record, {}, ts, source, raw, seen)}
+        later = NOW + timedelta(days=3)
+        first = store(NOW, "new")
+        self.assertEqual(len(first), 22)
+        self.assertEqual(store(later, "unknown"), first)  # same series, time stamps and values
+        self.assertEqual(store(later, "repeat"), {})
+        # Without a time from the node the copy would count twice: only the raw frame is kept.
+        for time in ({"utc_s": None, "clock_s": 100, "sync_age_s": None},
+                     {"utc_s": None, "clock_s": None, "sync_age_s": None}):
+            blank = {**record, "time": time}
+            self.assertEqual({key[0] for key in store(later, "unknown", blank)}, {"esp_cycle_frame"})
+            with self.assertRaises(ValueError):
+                cr.points(blank, {}, later, "receipt", None, "unknown")
 
     def test_time(self):
         record = records("normal")[0]
