@@ -97,58 +97,90 @@ if ($Keep) {
     $out = Join-Path ([IO.Path]::GetTempPath()) "xyz-host-tests-$PID"
 }
 New-Item -ItemType Directory -Force $out | Out-Null
-$failed = @()
-try {
-    foreach ($test in $tests.Keys) {
-        $exe = Join-Path $out ([IO.Path]::ChangeExtension($test, '.exe'))
-        $sources = @(Join-Path $root "tests\$test") + @($tests[$test] | ForEach-Object { Join-Path $root "main\$_" })
-        & $clang @flags $sources -o $exe
-        $testOutput = @()
-        if ($LASTEXITCODE -eq 0) { $extra = @($arguments[$test] | Where-Object { $_ }); $testOutput = & $exe @extra }
-        if ($LASTEXITCODE -eq 0) {
-            Write-Host "ok      $test"
-        } else {
-            $testOutput | ForEach-Object { Write-Host "        $_" }
-            Write-Host "FAILED  $test" -ForegroundColor Red
-            $failed += $test
-        }
-    }
 
-    # Host tool for bearing_core_compare.py. Built here so that it keeps compiling.
-    & $clang @flags @('tools\bearing_replay.cpp', 'main\bearing.cpp', 'main\bearing_rules.cpp' | ForEach-Object { Join-Path $root $_ }) -o (Join-Path $out 'bearing_replay.exe')
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host 'FAILED  bearing_replay.cpp (build)' -ForegroundColor Red
-        $failed += 'bearing_replay.cpp'
-    }
-
-    # Host tool for signal_check_compare.py.
-    & $clang @flags @('tools\signal_check_replay.cpp', 'main\signal_check.cpp' | ForEach-Object { Join-Path $root $_ }) -o (Join-Path $out 'signal_check_replay.exe')
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host 'FAILED  signal_check_replay.cpp (build)' -ForegroundColor Red
-        $failed += 'signal_check_replay.cpp'
-    }
-
-    $replay = Join-Path $out 'xyz_replay.exe'
-    & $clang @flags @($replaySources | ForEach-Object { Join-Path $root $_ }) -o $replay
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host 'FAILED  xyz_replay.cpp (build)' -ForegroundColor Red
-        $failed += 'xyz_replay.cpp'
-    } else {
-        foreach ($golden in $goldens) {
-            $clip = Join-Path $root $golden.Clip
-            $expected = Join-Path $root $golden.Expected
-            $mode = if ($UpdateFixtures) { '--write-golden' } else { '--golden' }
-            # The replay checks the windows against the recorded frames in both modes.
-            $output = & $replay $clip @($golden.Options) $mode $expected --quiet
-            if ($LASTEXITCODE -eq 0) {
-                Write-Host "ok      golden $($golden.Clip)"
-            } else {
-                $output | ForEach-Object { Write-Host "        $_" }
-                Write-Host "FAILED  golden $($golden.Clip)" -ForegroundColor Red
-                $failed += $golden.Clip
+# Runs a list of commands side by side and returns exit code and output per name. Every push
+# waits for this script, and one after another the compiler runs take several minutes. At
+# most half of the processors work at the same time.
+function Invoke-Parallel([object[]]$Commands) {
+    $limit = [Math]::Max(1, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2)))
+    $results = @{}
+    $running = @()
+    $next = 0
+    try {
+        while ($next -lt $Commands.Count -or $running.Count -gt 0) {
+            while ($next -lt $Commands.Count -and $running.Count -lt $limit) {
+                $command = $Commands[$next++]
+                $start = New-Object Diagnostics.ProcessStartInfo
+                $start.FileName = $command.File
+                $start.Arguments = ($command.Arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
+                $start.WorkingDirectory = $root
+                $start.UseShellExecute = $false
+                $start.RedirectStandardOutput = $true
+                $start.RedirectStandardError = $true
+                $process = [Diagnostics.Process]::Start($start)
+                # Read both streams all the time, so that a full pipe never blocks a program.
+                $running += @{ Name = $command.Name; Process = $process
+                    Out = $process.StandardOutput.ReadToEndAsync(); Err = $process.StandardError.ReadToEndAsync() }
             }
+            $done = @($running | Where-Object { $_.Process.HasExited })
+            foreach ($job in $done) {
+                $job.Process.WaitForExit()
+                $text = ($job.Out.Result + $job.Err.Result) -split "`r?`n" | Where-Object { $_ }
+                $results[$job.Name] = @{ ExitCode = $job.Process.ExitCode; Output = @($text) }
+            }
+            $running = @($running | Where-Object { $done -notcontains $_ })
+            if ($done.Count -eq 0) { Start-Sleep -Milliseconds 50 }
         }
+    } finally {
+        foreach ($job in $running) { if (-not $job.Process.HasExited) { $job.Process.Kill() } }
     }
+    return $results
+}
+
+function Get-Build([string]$Name, [string]$Exe, [string[]]$Sources) {
+    $paths = @($Sources | ForEach-Object { Join-Path $root $_ })
+    return @{ Name = $Name; File = $clang; Arguments = @($flags + $paths + @('-o', (Join-Path $out $Exe))) }
+}
+
+$failed = @()
+function Write-Result([string]$Label, [string]$Name, $Result) {
+    if ($Result.ExitCode -eq 0) {
+        if ($Label) { Write-Host "ok      $Label" }
+        return
+    }
+    $Result.Output | ForEach-Object { Write-Host "        $_" }
+    if (-not $Label) { $Label = "$Name (build)" }
+    Write-Host "FAILED  $Label" -ForegroundColor Red
+    $script:failed += $Name
+}
+
+try {
+    $builds = @(foreach ($test in $tests.Keys) {
+        Get-Build $test ([IO.Path]::ChangeExtension($test, '.exe')) (@("tests\$test") + @($tests[$test] | ForEach-Object { "main\$_" }))
+    })
+    # Host tools of the comparison scripts (bearing_core_compare.py, signal_check_compare.py).
+    # Built here so that they keep compiling.
+    $builds += Get-Build 'bearing_replay.cpp' 'bearing_replay.exe' @('tools\bearing_replay.cpp', 'main\bearing.cpp', 'main\bearing_rules.cpp')
+    $builds += Get-Build 'signal_check_replay.cpp' 'signal_check_replay.exe' @('tools\signal_check_replay.cpp', 'main\signal_check.cpp')
+    $builds += Get-Build 'xyz_replay.cpp' 'xyz_replay.exe' $replaySources
+    $built = Invoke-Parallel $builds
+    foreach ($build in $builds) { Write-Result '' $build.Name $built[$build.Name] }
+
+    $runs = @(foreach ($test in $tests.Keys) {
+        if ($built[$test].ExitCode -ne 0) { continue }
+        @{ Name = $test; Label = $test; File = Join-Path $out ([IO.Path]::ChangeExtension($test, '.exe'))
+            Arguments = @($arguments[$test] | Where-Object { $_ }) }
+    })
+    if ($built['xyz_replay.cpp'].ExitCode -eq 0) {
+        $mode = if ($UpdateFixtures) { '--write-golden' } else { '--golden' }
+        # The replay checks the windows against the recorded frames in both modes.
+        $runs += @(foreach ($golden in $goldens) {
+            @{ Name = $golden.Clip; Label = "golden $($golden.Clip)"; File = Join-Path $out 'xyz_replay.exe'
+                Arguments = @(Join-Path $root $golden.Clip) + $golden.Options + @($mode, (Join-Path $root $golden.Expected), '--quiet') }
+        })
+    }
+    $ran = Invoke-Parallel $runs
+    foreach ($run in $runs) { Write-Result $run.Label $run.Name $ran[$run.Name] }
 } finally {
     if (-not $Keep) { Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue }
 }
