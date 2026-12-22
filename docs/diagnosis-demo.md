@@ -1,8 +1,10 @@
 # Bearing diagnosis demo
 
-[Project overview](../README.md) · [Live view](live-view.md) · [Interval mode and operating modes](firmware/intervallbetrieb-und-betriebsarten.md)
+[Bearing diagnosis at a glance](bearing-diagnosis.md) · [Result format](../tools/research/order_analysis/contract.md) · [Live view](live-view.md) · [Interval mode and operating modes](firmware/intervallbetrieb-und-betriebsarten.md)
 
-`tools/diagnosis-demo.html` shows bearing diagnosis results on a 3D model of a rolling bearing for demonstrations. It reads cycle results in the `bearing/1` format of the order analysis (package 1) and tints the component that the result names as suspect. It is a presentation tool. It computes no diagnosis of its own.
+`tools/diagnosis-demo.html` shows bearing diagnosis results on a 3D model of a rolling bearing for demonstrations. It reads cycle results in the `bearing/1` format of the order analysis (package 1) and tints the component that the result names as suspect. It is a presentation tool. It computes no diagnosis of its own, and its cycles are simulated.
+
+> **Status, 2026-12-22.** In `main` and on the [website](website.md), page "Bearing". The node sends no such results yet: the firmware on `main` has no bearing diagnosis.
 
 The page opens with a **guided tour** for visitors and keeps every tool in an **expert view**. It speaks German and English and can be embedded in a website page (see [Embedding on a website](#embedding-on-a-website)).
 
@@ -62,7 +64,7 @@ There is no web server on the ESP32 and none is planned for this page.
 
 ### Format
 
-The format is defined by package 1 in `tools/research/order_analysis/contract.md` on branch `research/order-analysis` (not in this branch, so there is no link); its examples are copied to `tools/diagnosis-examples/`. In short:
+The format is defined by package 1 in the [contract](../tools/research/order_analysis/contract.md); its examples are copied to `tools/diagnosis-examples/`. In short:
 
 - One UTF-8 JSON object per cycle with `schema` `"bearing/1"`, `cycle_number`, `config_id`, `speed_rpm`, `geometry`, `quality`, `components` (BPFO, BPFI, BSF, FTF) and `spectrum` (envelope and raw amplitudes in g from DC, `step` in orders).
 - `quality.state` is `ok`, `degraded` (isolated repaired gaps) or `invalid`. An invalid cycle carries a reason and `null` for speed, spectrum and every measured component value; geometry and orders stay.
