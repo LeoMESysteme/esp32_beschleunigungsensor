@@ -42,7 +42,7 @@ You change these on the [shell](usb-schnittstellen.md#shell-commands). The node 
 | --- | --- | --- | --- | --- |
 | Sensor range | ±2 g | 2, 4, 8, 16 g | `range` | Next capture |
 | Spectrum interval | 1 s | 0 (off) to 3600 s | `spectrum` | Next 1 s window |
-| SPI clock | 5 MHz | 1 to 10 MHz | `spi clock` | Next capture |
+| SPI clock | 5 MHz | 1 to 10 MHz, [usable from 2 MHz](#lowest-spi-clock) | `spi clock` | Next capture |
 | SPI burst mode | DMA | DMA or polling | `spi dma`, `spi poll` | Next capture |
 | Resampler | ESP-DSP | ESP-DSP or plain loop | `resampler` | Next capture |
 | Triggers | on | on, off | `trigger on`, `trigger off` | Next window |
@@ -60,6 +60,25 @@ You change these on the [shell](usb-schnittstellen.md#shell-commands). The node 
 | Data port mode | raw | raw, monitor, gsvmulti | `mode` | At once, data connection closed |
 | Data output | USB | USB, TCP | `output` | At once, data connection closed |
 | Wi-Fi credentials | none | one network | `wifi set` | At once |
+
+<a id="lowest-spi-clock"></a>
+
+> [!WARNING] At 1 MHz no recording is possible
+> The shell accepts `spi clock 1`, but the bus is then too slow for the sensor, in both profiles:
+>
+> - A block of 64 samples needs 1 + 64 × 7 = 449 bytes, that is 3592 bits.
+> - The sensor fills a block every 64 / 26,667 Hz = 2.40 ms.
+> - 3592 bits / 2.40 ms = 1.5 MHz is the lowest clock that keeps up at all, without any pause between blocks.
+>
+> | Clock | Time per block | Share of the 2.40 ms |
+> | ---: | ---: | ---: |
+> | 1 MHz | 3.59 ms | 150 %, the sensor FIFO overruns |
+> | 2 MHz | 1.80 ms | 75 % |
+> | 3 MHz | 1.20 ms | 50 % |
+> | 5 MHz (default) | 0.72 ms | 30 % |
+> | 10 MHz | 0.36 ms | 15 % |
+>
+> To test long or doubtful wires, use `spi clock 3`. Computed from the burst length in `main/iis3dwb.hpp`, not measured on the board. The first check of the sensor ID runs at 1 MHz without a problem, because it reads single registers.
 
 Not saved: `color`, `stream` and the confirmation of an impact rhythm (`trigger accept`).
 

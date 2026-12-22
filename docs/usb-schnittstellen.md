@@ -133,7 +133,7 @@ iis3dwb> status
 | Line of `status` | Healthy | Otherwise |
 | --- | --- | --- |
 | `Sensor` | `id 0x7B` | Check the [wiring](hardware/verdrahtung.md) |
-| `State` | `idle` without a capture, `recording` during one | `unavailable`: the sensor did not answer at start-up, or the FIFO could not be stopped. Restart the node |
+| `State` | `idle` without a capture, `recording` during one. `initialising`, `starting` and `finished` pass within moments | `finished` stays: a program holds the port but no longer reads. `unavailable`: the sensor did not answer at start-up, or the FIFO could not be stopped. Restart the node |
 | `Buffer` | A peak far below 128 | At 128 the capture ends: the receiver is too slow |
 | `Errors` | All 0 | The capture ended with this error, see [SPI and FIFO debugging](diagnostics/spi-fifo-debugging.md) |
 | `Core 1` | Well below 100 % | `no figures, start a capture` before the first capture |
@@ -180,7 +180,7 @@ The layouts are those of the firmware. The numbers of `stats`, `spectrum`, `base
 | --- | --- | --- | --- | --- |
 | `range 2\|4\|8\|16` | 2 | Full scale of the sensor in g. INFO carries the range and the gain, so the tools follow it | Next capture | Yes |
 | `spectrum <s>` | 1 | Averages spectra over 0 to 3600 s. `0` turns them off | Next 1 s window | Yes |
-| `spi clock <MHz>` | 5 | SPI clock, 1 to 10 MHz. 10 MHz has no timing margin, see the [concept](firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04). Only while no capture runs | Next capture | Yes |
+| `spi clock <MHz>` | 5 | SPI clock, 1 to 10 MHz. **Use at least 2 MHz**: at 1 MHz every recording ends with `fifo 1` ([calculation](config.md#lowest-spi-clock)). 10 MHz has no timing margin, see the [concept](firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04). Only while no capture runs | Next capture | Yes |
 | `spi poll\|dma` | `dma` | Reads the FIFO by polling or by DMA with interrupt. Only while no capture runs | Next capture | Yes |
 | `resampler plain\|dsp` | `dsp` | Resampler as plain loop or with ESP-DSP, for A/B measurements, see the [concept](firmware/sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04) | Next capture | Yes |
 
