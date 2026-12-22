@@ -22,10 +22,11 @@ test("capture cycle: agrees with the measured hour and with the drawn figure", (
     assert.ok(Math.abs(cycle.RATE * 3600.18e3 - number(log, /\| Samples \| ([\d,]+)/)) < 1);
 });
 test("capture cycle: what stops a recording", () => {
-    const from = cycle.view(), window = { from, to: from + 40, end: from + 70 };
+    const { from, before, after } = cycle.view(), window = { from, to: from + 40, end: from + 80 }, stops = (stall, stallAt) => cycle.run({ ...window, stall, stallAt }).overrun !== null;
     assert.equal(cycle.run({ ...window }).overrun, null);
-    assert.equal(cycle.run({ ...window, stall: 5 }).overrun, null);
-    assert.notEqual(cycle.run({ ...window, stall: 20 }).overrun, null);
+    assert.equal(cycle.run({ ...window }).highest, cycle.run({}).highest);      // the picture holds the worst case of the minute
+    assert.ok(!stops(6, after) && stops(6.5, after));                           // the pages say 6 ms
+    assert.ok(!stops(10, before) && stops(20, before));
     assert.notEqual(cycle.run({ clock: 1 }).overrun, null);                     // a burst takes longer than a block needs to arrive
     assert.equal(cycle.run({ clock: 2.5 }).overrun, null);
     assert.ok(cycle.run({ dma: false }).busy - cycle.run({}).busy > 25);        // measured on 2026-12-04: 27.9 points
