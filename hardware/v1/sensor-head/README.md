@@ -184,7 +184,7 @@ The case is an 8 kV contact discharge (IEC 61000-4-2, 30 A) into the open plug, 
 | Sensor pin behind D1 and 33 Ω, clamp voltage only | 0.9 A | 1.3 A, the peak of its 2 kV HBM rating |
 | The same on the rising edge, about 1 ns, with 0.5 nH to the ground plane | At most 1.4 A | 1.3 A, but that rating lasts about 150 ns |
 | Rising edge with a single via, as in the first draft | At most 2.2 A | |
-| Board to head without D3: 36 pF take little of the charge | 6.4 kV | Glue and mask break down at about 2.4 kV |
+| Board to head without D3: 36 pF take little of the charge | 6.5 kV | Glue and mask break down at about 2.4 kV |
 | Board to head with D3 | 324 V at 1.2 A, below 2.2 kV at 30 A | Same 2.4 kV |
 
 Without D3 the pulse would punch through the glue at an unknown place. The damage stays invisible and can later connect GND to the machine. The alternatives were rejected:
