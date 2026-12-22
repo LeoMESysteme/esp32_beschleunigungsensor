@@ -132,7 +132,7 @@ A stud longer than 4.3 mm would bottom out before the hexagon faces seat. The jo
 | Check | Result | Report |
 | --- | --- | --- |
 | ERC, DRC with schematic parity, KiCad 8.0.9 | 0 errors, 0 warnings, 0 unconnected | `build.ps1` |
-| ERC and DRC, KiCad 10.0.8 | 0 violations. Parity lists nine missing `Manufacturer` fields in footprints, a text field only | by hand |
+| ERC and DRC, KiCad 10.0.8 | 0 violations. Parity lists eleven missing `Manufacturer` fields in footprints, a text field only | by hand |
 | Net list against the pads, U1 against the data sheet, P4 contact by contact | All pads, 14 sensor pins and 6 of 6 contacts match. Nothing but D3 and pin H1 is on the net HEAD | [check.json](verification/check.json) |
 | Land pattern and pin 1 | 0.0 µm from the positions on [page 49](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=49) | [check.json](verification/check.json) |
 | Manufacturing | 0.20 mm track, 0.15 mm gap, 0.10 mm mask web, 0.30 mm drill and one via with 0.20 mm. Limits are general two-layer values: confirm them with the board maker | [check.json](verification/check.json) |
@@ -177,13 +177,13 @@ The case is an 8 kV contact discharge (IEC 61000-4-2, 30 A) into the open plug, 
 | Sensor pin behind D1 and 33 Ω, clamp voltage only | 0.9 A | 1.3 A, the peak of its 2 kV HBM rating |
 | The same on the rising edge, about 1 ns, with 0.5 nH to the ground plane | At most 1.4 A | 1.3 A, but that rating lasts about 150 ns |
 | Rising edge with a single via, as in the first draft | At most 2.2 A | |
-| Board to head without D3: 38 pF take little of the charge | 6.4 kV | Glue and mask break down at about 2.4 kV |
+| Board to head without D3: 36 pF take little of the charge | 6.4 kV | Glue and mask break down at about 2.4 kV |
 | Board to head with D3 | 500 V peak, 150 V after 25 ns, typical | |
 
 Without D3 the pulse would punch through the glue at an unknown place. The damage stays invisible and can later connect GND to the machine. The alternatives were rejected:
 
 - **Accept it and test the insulation after every ESD test.** A discharge in service goes unnoticed.
-- **1 MΩ with 10 nF.** It holds the voltage near 120 V, but couples the noise of frequency inverters into GND about 260 times more strongly than the 38 pF do, and it hides insulation faults.
+- **1 MΩ with 10 nF.** It holds the voltage near 120 V, but couples the noise of frequency inverters into GND about 280 times more strongly than the 36 pF do, and it hides insulation faults.
 - **Bare spark gap in the copper.** The potting fills it.
 
 D3 is specified for 1000 pulses. The values come from its preliminary data sheet of 2009: check the current one before ordering.

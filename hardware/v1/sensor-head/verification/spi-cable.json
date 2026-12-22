@@ -457,7 +457,7 @@
    "sensor pin, A, upper bound for about 1 ns": 1.4
   },
   "board to head": {
-   "capacitance_pF": 38,
+   "capacitance_pF": 36,
    "voltage without D3 at 8 kV, V": 6400.0,
    "glue and mask at 20 kV/mm, V": 2400,
    "D3 typical peak / clamp, V": [

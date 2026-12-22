@@ -354,8 +354,8 @@ def main():
     for name, nh in (('one via and 0.2 mm track', one), ('two vias, as drawn', 1 / sum(1 / q for q in paths))):
         kick = nh * 30 / .8
         esd[f'rising edge, {name}'] = {'inductance_nH': round(nh, 2), 'added_V': round(kick), 'sensor pin, A, upper bound for about 1 ns': round((10 + .8 * 29 + kick - 4) / 33, 1)}
-    # Ground plane to head: solder mask 20 um and glue in series, 133 mm2 of copper
-    e0, mm2 = 8.854e-12, 133e-6
+    # Ground plane to head: solder mask 20 um and glue in series, 126 mm2 of copper (check.json)
+    e0, mm2 = 8.854e-12, 126e-6
     cap = e0 * mm2 / (.02e-3 / 3.5 + P.GLUE * 1e-3 / 4)
     esd['board to head'] = {'capacitance_pF': round(cap * 1e12), 'voltage without D3 at 8 kV, V': round(8000 * 150e-12 / (150e-12 + cap), -2),
                             'glue and mask at 20 kV/mm, V': round(20000 * (P.GLUE + .02)), 'D3 typical peak / clamp, V': [500, 150]}
