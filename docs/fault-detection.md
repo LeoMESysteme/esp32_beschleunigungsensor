@@ -12,7 +12,7 @@ This page explains in 5 to 10 minutes how the node decides that something is wro
 - **An event says "unusual", not "broken".** The node does not name a cause today.
 - **Three more layers are planned.** One is for machines that knock anyway (rule B, on a branch). One names the damaged bearing part and one spots slow wear (both research).
 - **The biggest gap today is slow wear.** The learned range follows a fault that grows slowly, so nothing is reported ([layer 5](#5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse)).
-- **The evidence comes from the bench, simulations and public lab recordings.** A quiet sensor gave no event in 70 min, but 12 peak events of unknown cause in 24 h. The bearing diagnosis finds most race faults on public recordings, but also suspects many healthy bearings ([all results](#how-good-is-it)).
+- **The evidence comes from the bench, simulations and public lab recordings.** A quiet sensor gave no event in 70 min, but 12 peak events of unknown cause in 24 h. The bearing diagnosis finds many race faults on public recordings, but also suspects many healthy bearings ([all results](#how-good-is-it)).
 
 | Layer | Question it answers | State |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ One measurement window lasts 10.65 s. The method is explained step by step in [b
 **What it catches:**
 
 - **In simulation, weak faults that layers 1 to 3 do not see.** Impacts of only **0.02 g** (about 0.2 m/s²) on the outer race, the inner race or a ball were found in every valid window of 10.65 s, with the right part named. A ball fault inside a narrow load zone needs 0.08 g.
-- **On public recordings, most race faults.** With a measured speed it found 79 of 80 and 74 of 80 race faults of the Paderborn data set (CC BY-NC), but few ball faults and no cage fault ([real-data results](bearing-diagnosis.md#34-real-damaged-bearings-four-public-data-sets)).
+- **On public recordings, many race faults.** With the speed known it found 79 of 80 outer race and 74 of 80 inner race faults of the Paderborn data set (CC BY-NC). It missed all 12 outer race faults of the Ottawa set, many ball faults and every cage fault ([real-data results](bearing-diagnosis.md#34-real-damaged-bearings-four-public-data-sets)).
 
 **What it cannot do:**
 
@@ -228,8 +228,9 @@ There are no results from a real machine yet. Each table says how its numbers we
 | --- | --- | --- |
 | Is a fault of 0.02 g found? | Outer race, inner race and ball in 17 of 17 valid windows each. The cage needs 0.08 g | Simulation ([accuracy](bearing-diagnosis.md#32-bearing-diagnosis-in-simulation-found-wrong-part-healthy)) |
 | Is the wrong part named? | Default bearing 0 of 1,064 windows. Nine other geometries 166 of 5,670 | Simulation |
-| Are real race faults found? | Inner race: 2 of 2, 12 of 12, 10 of 10 and 74 of 80. Outer race: 3 of 3, **0 of 12**, 7 of 10 and 79 of 80 | Public data: CWRU, Ottawa, UORED, Paderborn (CC BY-NC) ([test](research/real-bearing-data.md)) |
-| Are healthy bearings left alone? | **Not yet.** False calls on 1 of 1, 1 of 12, 19 of 20 and 40 of 80 | The same data |
+| Are real inner race faults found? | CWRU 2 of 2, Ottawa 12 of 12, Paderborn 74 of 80. **UORED only 1 of 10**: the 10 of 10 reported first came from wrong speeds in its files | Public data, Paderborn is CC BY-NC ([test](research/real-bearing-data.md)) |
+| Are real outer race faults found? | CWRU 3 of 3, **Ottawa 0 of 12**, Paderborn 79 of 80, UORED 8 of 10 | The same data |
+| Are healthy bearings left alone? | **Not yet.** False calls on CWRU 1 of 1, Ottawa 1 of 12, Paderborn 40 of 80, UORED 20 of 20 | The same data. UORED with the speed read from the signal |
 | Do the adopted improvements help? | Paderborn false calls 18 → 0 of 40, all from one 100 Hz line on one bearing. UORED and CWRU unchanged | Held-out public data ([improvements](research/bearing-detection-improvements.md)) |
 | Does our sensor pass the signal on unchanged? | Same verdict as the original file for **34 of 36** recordings of real bearings | Bench: shaker with replayed public data ([results](diagnostics/shaker-results.md)) |
 
