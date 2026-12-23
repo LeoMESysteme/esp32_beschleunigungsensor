@@ -206,7 +206,10 @@ void Block::append(float value)
 
 void History::append(float value)
 {
-    raw[seen % raw.size()] = value;
+    const uint32_t at = seen % raw.size();
+    raw[at] = value;
+    float &largest = part_max[at / part];
+    largest = at % part == 0 ? value : std::max(largest, value);
     auto &current = blocks[(seen / hour_windows) % blocks.size()];
     if (seen % hour_windows == 0) {
         current.size = 0;
@@ -226,6 +229,25 @@ void History::copy_raw(uint32_t at, uint32_t offset, float *to, uint32_t count) 
 float History::newest(uint32_t back) const
 {
     return raw[(seen - 1 - back) % raw.size()];
+}
+
+uint8_t History::longest_run(float level) const
+{
+    impact::Run scan{0, 0};
+    for (uint32_t at = seen - std::min(seen, hour_windows); at < seen;) {
+        const uint32_t slot = at % raw.size();
+        const uint32_t end = std::min(at + part - slot % part, seen);
+        if (part_max[slot / part] > level) {
+            for (const float *value = &raw[slot]; at < end; ++at, ++value) {
+                impact::advance(scan, *value, level);
+                scan.longest = std::max(scan.longest, scan.run);
+            }
+        } else {
+            scan.run = 0;
+            at = end;
+        }
+    }
+    return scan.longest;
 }
 
 const Block &History::block(uint32_t number) const

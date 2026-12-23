@@ -333,6 +333,40 @@ double exact_quantile(const std::vector<float> &sorted, double q)
            (position - lower) * (static_cast<double>(sorted[lower + 1]) - sorted[lower]);
 }
 
+// History::longest_run passes over quiet parts. It must find what a look at every value finds.
+void check_longest_run()
+{
+    std::mt19937 rng(8);
+    std::normal_distribution<float> noise(0.0f, 1.0f);
+    static learned_set::History history;
+    size_t checks = 0;
+    size_t longest_found = 0;
+    for (const float drift : {0.0f, 0.98f}) {  // independent values, and slow swings with long runs
+        history.seen = 0;
+        float swing = 0.0f;
+        for (uint32_t i = 0; i < 3 * learned_set::hour_windows; ++i) {
+            swing = drift * swing + noise(rng);
+            history.append(swing);
+            if (i % 37 != 0 && i > 200) {
+                continue;
+            }
+            for (const float level : {-20.0f, -0.5f, 0.5f, 1.5f, 3.0f, 20.0f}) {
+                Run scan{0, 0};
+                uint8_t longest = 0;
+                for (uint32_t back = std::min(history.seen, learned_set::hour_windows);
+                     back-- > 0;) {
+                    impact::advance(scan, history.newest(back), level);
+                    longest = std::max(longest, scan.run);
+                }
+                assert(history.longest_run(level) == longest);
+                longest_found = std::max<size_t>(longest_found, longest);
+                ++checks;
+            }
+        }
+    }
+    std::printf("longest run: %zu comparisons, up to %zu\n", checks, longest_found);
+}
+
 // The hourly histograms answer the cluster queries within their bin width.
 void check_hybrid()
 {
@@ -414,6 +448,7 @@ void check_run()
 int main(int argc, char **argv)
 {
     check_run();
+    check_longest_run();
     check_hybrid();
     if (argc < 2) {
         std::printf("usage: impact_rule_test <tests/fixtures/impact_rule.txt>\n");

@@ -531,14 +531,8 @@ void rescan_runs(bool keep)
     for (size_t channel = 0; channel < channels; ++channel) {
         auto &entry = baseline[channel];
         const auto &history = learned_history[channel];
-        const uint32_t count = std::min(history.seen, learned_set::hour_windows);
-        impact::Run scan{0, 0};
-        uint8_t longest = 0;
-        for (uint32_t back = count; back-- > 0;) {
-            impact::advance(scan, history.newest(back), entry.body_on);
-            longest = std::max(longest, scan.run);
-        }
-        const bool partial = keep || history.seen > count;
+        const uint8_t longest = history.longest_run(entry.body_on);
+        const bool partial = keep || history.seen > learned_set::hour_windows;
         entry.run.longest = partial ? std::max(entry.run.longest, longest) : longest;
     }
 }

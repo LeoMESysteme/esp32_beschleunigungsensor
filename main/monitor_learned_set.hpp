@@ -34,6 +34,10 @@ struct History {
     void copy_raw(uint32_t at, uint32_t offset, float *to, uint32_t count) const;
     // The value `back` places before the newest one, for back < hour_windows. Writer only.
     float newest(uint32_t back) const;
+    // The longest run of values above `level` among the newest hour_windows values, counted as
+    // impact::advance does. Writer only. Fast enough for the capture task: the values are in PSRAM,
+    // and reading all of them for every channel took so long that the sensor FIFO overran.
+    uint8_t longest_run(float level) const;
     const Block &block(uint32_t number) const;
 
     uint32_t seen;
@@ -42,6 +46,10 @@ private:
     // The writer can advance by snapshot_margin values before touching the requested raw
     // values. Allow for the current histogram and a change of block during that margin.
     std::array<float, hour_windows + snapshot_margin> raw;
+    // Largest value of each part of `raw`, so that longest_run() can pass over quiet parts.
+    static constexpr uint32_t part = 60;
+    static_assert((hour_windows + snapshot_margin) % part == 0 && snapshot_margin >= part);
+    std::array<float, (hour_windows + snapshot_margin) / part> part_max;
     std::array<Block, max_blocks + 2> blocks;
 };
 
