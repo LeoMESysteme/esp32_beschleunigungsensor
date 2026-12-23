@@ -20,7 +20,7 @@ test("signal features: known values and the claims of the texts", () => {
     assert.ok(Number.isNaN(of(0, 0, 0, 0).kurtosis));
 });
 test("signal features: formulas and floors of the firmware", () => {
-    const code = source("main/processing.cpp");
+    const code = source("main/moments.hpp");
     assert.match(code, /m4 \/ \(m2 \* m2\)/);
     assert.match(code, /std::max\(max - mean, mean - min\)/);
     const floors = source("main/presets.cpp").match(/"machine",[\s\S]*?\{true, [\d.]+f, \{([\d.]+)f, ([\d.]+)f, ([\d.]+)f\}/).slice(1).map(Number);

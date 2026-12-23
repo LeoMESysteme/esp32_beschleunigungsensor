@@ -9,7 +9,7 @@ test("leakage: sizes and scaling of the firmware", () => {
     assert.match(head, /fft_hop = fft_size \/ 2/);
     assert.equal(w.RATE, +/output_rate_hz = (\d+)/.exec(head)[1]);
     assert.match(code, /0\.5 - 0\.5 \* std::cos\(phase\)/);
-    assert.match(code, /std::sqrt\(power\[axis\]\[bin\] \* inverse_segments\) \* scale \* edge/);
+    assert.match(code, /std::sqrt\(power_sum \* inverse_segments\) \* scale \* edge/);
 });
 test("leakage: a sine on a bin reads its amplitude, with and without window", () => {
     for (const window of [true, false]) assert.ok(Math.abs(w.at(w.spectrum({ offset: 0, weak: 0, window, noisy: false }), w.STRONG) - 1) < 1e-6);

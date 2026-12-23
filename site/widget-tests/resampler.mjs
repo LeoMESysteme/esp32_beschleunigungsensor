@@ -9,7 +9,7 @@ test("resampler: the taps are those of the firmware", () => {
     listed.forEach((v, i) => assert.ok(Math.abs(v - r.taps[i]) < 2e-8, `tap ${i}: ${v} and ${r.taps[i]}`));
 });
 test("resampler: ratio and phases of the firmware", () => {
-    const code = source("main/processing.hpp");
+    const code = source("main/resampler.hpp") + source("main/processing.hpp");
     assert.equal(+/interp = (\d+)/.exec(code)[1] / +/decim = (\d+)/.exec(code)[1], r.OUT / r.IN);
     assert.equal(+/output_rate_hz = (\d+)/.exec(code)[1], r.OUT);
 });

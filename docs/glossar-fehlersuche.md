@@ -156,6 +156,7 @@ These messages mean that the file breaks a rule of the [frame format](usb-schnit
 | `RAW length does not match its sample count`, `Unexpected RAW layout …`, `Unexpected RAW stream 0 in monitoring profile` | Raw data |
 | `Invalid SPECTRUM chunk axis … bins …`, `SPECTRUM length does not match its bin count`, `Unexpected SPECTRUM in monitoring profile` | Spectra |
 | `Baseline STATUS length …`, `Invalid baseline STATUS phase …`, `Baseline STATUS index …`, `Band header length …`, `Invalid band header layout …`, `Band header index … is not a new window start`, `Band header index … does not follow its STATS frame`, `Band channel length …`, `Band channel … at … without its header`, `Band channel … is not ordered: …` | Learned band |
+| `Stream start length …, expected 48`, `Shadow band length …, expected …` | Optional STATUS frames: the start of a joined stream, or the frequency-band values |
 | `Invalid EVENT frame …`, `Invalid monitoring EVENT start for ID …`, `Invalid monitoring EVENT end for ID …`, `Missing monitoring EVENT end for ID …`, `Event raw index … overlaps …`, `Event raw missing at 10 kHz index …`, `Event raw at 10 kHz index … is outside event range`, `Invalid monitoring STATUS sample count …` | Events and their raw data. A gap in the raw data can also mean that the PC read too slowly |
 
 ### Events and learning
@@ -203,16 +204,21 @@ A reply starts with `ok`, `busy` or `error`.
 | `busy capture active` | A recording runs | Close the program on the data port, or `stream off` |
 | `busy close data port before switching` | A program has the data port open | Close it and repeat `mode …` |
 | `busy close data connection and wait for capture to stop` | As above, for `output …` | Close it, wait a second and repeat |
-| `busy stop the capture first` | `spi …` works only in `State idle` | Close the data port. With `State unavailable` press **RESET** |
+| `busy restoring the saved settings, try again` | The node still loads its settings after the start | Repeat after a second |
+| `busy too many requests, try again` | Four requests from the shell, the setup page and the restore already wait | Repeat the command |
+| `busy capture of classic, wait` | `acquisition start` while a `classic`, `preview` or `gsvmulti` capture runs | Wait, or end that program |
+| `busy sensor.spi_burst, stop the capture first` | `spi …` works only in `State idle` | Close the data port. With `State unavailable` press **RESET** |
 | `busy stream active` | GSVmulti output already runs | Nothing |
 | `error select gsvmulti first` | `stream …` in another mode | `mode gsvmulti` |
 | `error data port closed` | `stream on` without a program on the data port | Open the port in GSVmulti first |
 | `error sensor unavailable or not ready` | `stream on` without a ready sensor | `status` |
-| `error select raw or monitor for TCP`, `error select USB for GSVmulti` | GSVmulti text runs over USB only | `output usb` for GSVmulti, `mode raw` or `mode monitor` for TCP |
+| `error conflict data.output, select raw or monitor for TCP`, `error conflict data.mode, select USB for GSVmulti` | GSVmulti text runs over USB only | `output usb` for GSVmulti, `mode raw` or `mode monitor` for TCP |
 | `error no sample yet` | Nothing was recorded since the start | Start a recording, then repeat `sample` |
 | `error no complete window yet, start a capture` | `stats` before the first full second | Wait one second |
 | `error use range 2\|4\|8\|16 (g)` | Other value | One of the four |
 | `error use spectrum 0..3600` | Other value | Whole seconds, 0 switches spectra off |
+| `error use resampler plain\|dsp` | Other value | One of the two |
+| `error use setup describe, read or status` | Other word after `setup` | One of the three. Programs send `setup {…}` ([protocol](xyz-setup-protocol.md)) |
 | `error use spi clock 1..10 (MHz) or spi poll\|dma` | Other value | For example `spi clock 5` |
 | `error unknown preset, type preset for the list`, `error the preset was refused` | Misspelt name, or values outside the limits | `preset` |
 | `error use trigger on\|off, drop on\|off, k 0.5..20, floor rms\|peak\|kurt <v>, …` | An argument is missing or out of range. The reply shows all ranges | [Shell commands](usb-schnittstellen.md#shell-commands) |
@@ -233,12 +239,15 @@ The log goes to the UART0 pads, not to USB. For normal work you do not need it. 
 | `WHO_AM_I = 0x7B` | The sensor answered at start |
 | `Sensor setup failed: …` | The line before it names the step, for example `unexpected sensor ID` or `sensor ID at capture clock` |
 | `SPI clock … kHz`, `range +/-… g` | A new clock or range took effect |
-| `settings store unavailable: …` | NVS did not open. The node runs with its defaults and saves nothing |
-| `NVS layout changed, erasing it` | Saved settings, band and Wi-Fi credentials were erased. Set them again |
-| `saved settings have an unknown layout, using defaults` | The firmware does not know the saved format |
+| `settings store unavailable: …`, `open NVS: …` | NVS did not open. The node runs with its defaults and saves nothing |
+| `NVS unusable (…), running on defaults without saving: …` | The NVS partition has no free page or a newer format. Nothing is erased and nothing saved. Erasing it is a deliberate step with a flash tool |
+| `settings at boot: …, revision …` | Where the settings came from: the saved revision, older firmware or the defaults. An unreadable or newer record is kept, and `setup read` names it |
+| `older firmware changed node/settings after the migration, not taken over` | Settings changed with older firmware in between are not used. The next saved change clears the hint |
+| `settings revision … not saved: …` | The change is active until the next restart only. The text names the reason |
 | `settings restored`, with `some values refused` where a value was out of range | Settings came from flash |
-| `band queued for restore (basis … windows)`, `saved band does not fit the settings, learning anew` | The saved band is used, or was learned with other settings |
-| `saving … failed: …` | A write to flash failed. `store` counts it |
+| `band queued for restore (basis … windows)`, `saved band not restored: …` | The saved band is used, or the text says why not, for example other settings |
+| `range changed during learning, the band is not saved any more` | Learn anew after a change of the range, so that the band is saved again |
+| `saving the band failed: …`, `writing … failed: …` | A write to flash failed. `store` counts it |
 | `FFT setup failed: 0x…` | No spectra. Report it |
 | `Wi-Fi setup failed: …`, `reconnect timer: …`, `connect: …` | Wi-Fi did not start or connect. The node tries again after 1 to 30 s |
 | `disconnected, reason …` | The connection ended. The number is the reason of ESP-IDF, see [Wi-Fi and TCP](#wi-fi-and-tcp) |
