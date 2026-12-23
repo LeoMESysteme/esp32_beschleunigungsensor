@@ -373,9 +373,9 @@ void moments_against_direct()
 void fft_against_dft(size_t n)
 {
     Lcg lcg{static_cast<uint32_t>(n)};
-    std::vector<float> data(2 * n);
-    for (auto &value : data) {
-        value = static_cast<float>(lcg.uniform());
+    std::vector<float> data(n + 2);
+    for (size_t i = 0; i < n; ++i) {
+        data[i] = static_cast<float>(lcg.uniform());
     }
     std::vector<double> cos_table(n);
     std::vector<double> sin_table(n);
@@ -383,31 +383,31 @@ void fft_against_dft(size_t n)
         cos_table[k] = std::cos(2.0 * pi * static_cast<double>(k) / n);
         sin_table[k] = std::sin(2.0 * pi * static_cast<double>(k) / n);
     }
-    std::vector<double> re(n);
-    std::vector<double> im(n);
+    std::vector<double> re(n / 2 + 1);
+    std::vector<double> im(n / 2 + 1);
     double largest = 0.0;
-    for (size_t k = 0; k < n; ++k) {
+    for (size_t k = 0; k <= n / 2; ++k) {
         double sr = 0.0;
         double si = 0.0;
         for (size_t j = 0; j < n; ++j) {
             const size_t idx = (j * k) % n;
             // x * exp(-i phase)
-            sr += data[2 * j] * cos_table[idx] + data[2 * j + 1] * sin_table[idx];
-            si += data[2 * j + 1] * cos_table[idx] - data[2 * j] * sin_table[idx];
+            sr += data[j] * cos_table[idx];
+            si -= data[j] * sin_table[idx];
         }
         re[k] = sr;
         im[k] = si;
         largest = std::max(largest, std::hypot(sr, si));
     }
-    processing::Fft fft(n);
+    processing::RealFft fft(n);
     CHECK_EQ(fft.size(), n);
     fft.transform(data.data());
     double worst = 0.0;
-    for (size_t k = 0; k < n; ++k) {
+    for (size_t k = 0; k <= n / 2; ++k) {
         worst = std::max(worst, std::hypot(data[2 * k] - re[k], data[2 * k + 1] - im[k]));
     }
     std::printf("   n = %zu: max error %.3g of the largest magnitude\n", n, worst / largest);
-    CHECK_ABS(worst / largest, 0.0, 1e-3);
+    CHECK_ABS(worst / largest, 0.0, 2e-6);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -969,6 +969,7 @@ int main()
     std::puts("4. FFT against a naive DFT");
     fft_against_dft(64);
     fft_against_dft(4096);
+    fft_against_dft(16384);  // the velocity spectrum
     welch_sine_and_noise();
     welch_velocity();
     band_edges();

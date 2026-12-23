@@ -1,12 +1,13 @@
 #include "welch.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <utility>
 
 namespace processing {
 
-Fft::Fft(size_t n) : n_(n), twiddles_(n), reversed_(n)
+RealFft::RealFft(size_t n) : n_(n), twiddles_(n), reversed_(n / 2)
 {
     for (size_t k = 0; k < n / 2; ++k) {
         const double phase = 2.0 * std::numbers::pi * static_cast<double>(k) / n;
@@ -14,10 +15,10 @@ Fft::Fft(size_t n) : n_(n), twiddles_(n), reversed_(n)
         twiddles_[2 * k + 1] = static_cast<float>(-std::sin(phase));
     }
     size_t bits = 0;
-    while ((size_t{1} << bits) < n) {
+    while ((size_t{1} << bits) < n / 2) {
         ++bits;
     }
-    for (size_t i = 0; i < n; ++i) {
+    for (size_t i = 0; i < n / 2; ++i) {
         uint32_t r = 0;
         for (size_t bit = 0; bit < bits; ++bit) {
             r |= ((i >> bit) & 1U) << (bits - 1 - bit);
@@ -26,26 +27,19 @@ Fft::Fft(size_t n) : n_(n), twiddles_(n), reversed_(n)
     }
 }
 
-void Fft::transform(float *data) const
+// Butterflies of the stages with lengths from `first` to `last` on `count` complex values.
+void RealFft::stages(float *data, size_t count, size_t first, size_t last) const
 {
-    for (size_t i = 0; i < n_; ++i) {
-        const size_t j = reversed_[i];
-        if (j > i) {
-            std::swap(data[2 * i], data[2 * j]);
-            std::swap(data[2 * i + 1], data[2 * j + 1]);
-        }
-    }
-    for (size_t length = 2; length <= n_; length *= 2) {
+    for (size_t length = first; length <= last; length *= 2) {
         const size_t half = length / 2;
         const size_t stride = n_ / length;
-        for (size_t start = 0; start < n_; start += length) {
-            for (size_t k = 0; k < half; ++k) {
-                const float wr = twiddles_[2 * k * stride];
-                const float wi = twiddles_[2 * k * stride + 1];
-                float *a = data + 2 * (start + k);
-                float *b = data + 2 * (start + k + half);
-                const float tr = b[0] * wr - b[1] * wi;
-                const float ti = b[0] * wi + b[1] * wr;
+        for (size_t start = 0; start < count; start += length) {
+            float *a = data + 2 * start;
+            float *b = a + 2 * half;
+            const float *w = twiddles_.data();
+            for (size_t k = 0; k < half; ++k, a += 2, b += 2, w += 2 * stride) {
+                const float tr = b[0] * w[0] - b[1] * w[1];
+                const float ti = b[0] * w[1] + b[1] * w[0];
                 b[0] = a[0] - tr;
                 b[1] = a[1] - ti;
                 a[0] += tr;
@@ -55,8 +49,52 @@ void Fft::transform(float *data) const
     }
 }
 
+void RealFft::transform(float *data) const
+{
+    // The even and odd points form n / 2 complex values.
+    const size_t points = n_ / 2;
+    for (size_t i = 0; i < points; ++i) {
+        const size_t j = reversed_[i];
+        if (j > i) {
+            std::swap(data[2 * i], data[2 * j]);
+            std::swap(data[2 * i + 1], data[2 * j + 1]);
+        }
+    }
+    // The short stages run block by block, so that a block stays in the data cache of the
+    // ESP32-S3 while the buffer itself lies in PSRAM.
+    constexpr size_t BLOCK = 1024;  // complex values, 8 KB
+    const size_t block = std::min(BLOCK, points);
+    for (size_t start = 0; start < points; start += block) {
+        stages(data + 2 * start, block, 2, block);
+    }
+    stages(data, points, 2 * block, points);
+    // Separate the spectra of the even and odd points and join them.
+    const float re0 = data[0];
+    const float im0 = data[1];
+    data[0] = re0 + im0;
+    data[1] = 0.0f;
+    data[n_] = re0 - im0;
+    data[n_ + 1] = 0.0f;
+    for (size_t k = 1; k <= points / 2; ++k) {
+        float *low = data + 2 * k;
+        float *high = data + 2 * (points - k);
+        const float wr = twiddles_[2 * k];
+        const float wi = twiddles_[2 * k + 1];
+        const float even_re = 0.5f * (low[0] + high[0]);
+        const float even_im = 0.5f * (low[1] - high[1]);
+        const float odd_re = 0.5f * (low[1] + high[1]);
+        const float odd_im = 0.5f * (high[0] - low[0]);
+        const float re = odd_re * wr - odd_im * wi;
+        const float im = odd_re * wi + odd_im * wr;
+        low[0] = even_re + re;
+        low[1] = even_im + im;
+        high[0] = even_re - re;
+        high[1] = im - even_im;
+    }
+}
+
 WelchAccumulator::WelchAccumulator(size_t fft_size, size_t hop)
-    : fft_(fft_size), hop_(hop), hann_(fft_size), work_(2 * fft_size)
+    : fft_(fft_size), hop_(hop), hann_(fft_size), work_(fft_size + 2)
 {
     for (size_t i = 0; i < fft_size; ++i) {
         // Periodic Hann, as scipy.signal.get_window("hann", N).
@@ -110,8 +148,7 @@ void WelchAccumulator::transform_segment()
         // pos_ is the oldest sample of the ring.
         size_t pos = pos_;
         for (size_t i = 0; i < n; ++i) {
-            work_[2 * i] = ring_[axis][pos] * hann_[i];
-            work_[2 * i + 1] = 0.0f;
+            work_[i] = ring_[axis][pos] * hann_[i];
             pos = pos + 1 == n ? 0 : pos + 1;
         }
         fft_.transform(work_.data());

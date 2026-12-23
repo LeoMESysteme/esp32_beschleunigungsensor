@@ -11,11 +11,12 @@
 // the replay compares both on recordings. scripts/window_stats.py is the reference model.
 namespace processing {
 
-// In-place radix-2 FFT of n complex values, interleaved re, im. n is a power of two.
-// Twiddles are computed in double and stored as float, like ESP-DSP's tables.
-class Fft {
+// In-place radix-2 FFT of n real values, n a power of two. Leaves the bins 0 to n / 2 as re, im,
+// so the buffer holds n + 2 values. Twiddles are computed in double and stored as float, like
+// ESP-DSP's tables.
+class RealFft {
 public:
-    explicit Fft(size_t n);
+    explicit RealFft(size_t n);
     size_t size() const
     {
         return n_;
@@ -23,6 +24,8 @@ public:
     void transform(float *data) const;
 
 private:
+    void stages(float *data, size_t count, size_t first, size_t last) const;
+
     size_t n_;
     LargeVector<float> twiddles_;  // cos, -sin of 2*pi*k/n for k < n/2
     LargeVector<uint32_t> reversed_;
@@ -74,7 +77,7 @@ public:
 private:
     void transform_segment();
 
-    Fft fft_;
+    RealFft fft_;
     size_t hop_;
     LargeVector<float> hann_;
     double hann_sum_ = 0.0;
