@@ -8,8 +8,8 @@
 
 // A finding counts when 3 of the last 5 usable measurements agree, per axis and bearing part.
 // Rule and numbers: docs/research/factory-bearing-data.md, vote() in evaluate_sca.py. A rejected
-// measurement has no vote and is counted separately, so that a node without a usable
-// measurement does not look healthy.
+// measurement, also one with repaired pulses, has no vote and is counted separately, so that a node
+// without a usable measurement does not look healthy.
 namespace bearing_vote {
 
 inline constexpr uint8_t of_last = 5;
@@ -28,7 +28,7 @@ public:
         bool usable = false;
         for (size_t i = 0; i < section.axis_count; ++i) {
             const cycle::BearingAxis &axis = section.axes[i];
-            if (axis.axis >= axes_.size() || axis.state > 1) {
+            if (axis.axis >= axes_.size() || axis.state != 0) {
                 continue;
             }
             usable = true;
@@ -59,12 +59,19 @@ public:
     {
         return hits(axis, part) >= needed;
     }
-    // Any part on any axis. Rolling element and cage are hints, so this is a notice at most.
-    bool any() const
+    // Any part on an axis that this section measured: an axis that is rejected or no longer
+    // chosen keeps its old votes but says nothing about now. The same part has to repeat on the
+    // same axis, stricter than "any part" in evaluate_sca.py. Rolling element and cage are hints,
+    // so this is a notice at most.
+    bool any(const cycle::BearingSection &section) const
     {
-        for (size_t axis = 0; axis < axes_.size(); ++axis) {
+        for (size_t i = 0; i < section.axis_count; ++i) {
+            const cycle::BearingAxis &axis = section.axes[i];
+            if (axis.axis >= axes_.size() || axis.state != 0) {
+                continue;
+            }
             for (size_t part = 0; part < cycle::bearing_components; ++part) {
-                if (found(axis, part)) {
+                if (found(axis.axis, part)) {
                     return true;
                 }
             }

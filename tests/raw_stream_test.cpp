@@ -121,6 +121,12 @@ void release()
     assert(taken);
     taken = has_result = false;
 }
+void discard()
+{
+    if (take() != nullptr) {
+        release();
+    }
+}
 }  // namespace shadow
 
 namespace capture {

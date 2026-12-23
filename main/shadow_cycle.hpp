@@ -22,7 +22,7 @@ struct Status {
     const char *phase = "off";
     uint32_t cycles = 0;   // computed since the last switch-on
     uint32_t aborted = 0;  // windows cut off by the end of a capture
-    uint32_t unsent = 0;   // results nobody fetched before the next one
+    uint32_t unsent = 0;   // results nobody fetched in their capture
     bool has_result = false;
     float speed_rpm = 0.0f;
     float speed_variation_pct = 0.0f;
@@ -48,8 +48,11 @@ void capture_boundary();
 const char *command(std::string_view arguments);
 Status status();
 
-// For the data task: the last result that was not sent yet, or nullptr. release() after use.
+// For the data task: the last result of this capture that was not sent yet, or nullptr. release()
+// after use.
 cycle::Result *take();
 void release();
+// Drops a waiting result and counts it as not sent.
+void discard();
 
 }  // namespace shadow

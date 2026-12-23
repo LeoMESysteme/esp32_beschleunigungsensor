@@ -289,9 +289,7 @@ void RawStream::prepare()
     }
     processing::spectrum_pop();
     processing::bands::pop();
-    if (shadow::take() != nullptr) {
-        shadow::release();
-    }
+    shadow::discard();
     monitor::consumer_reset();
     band_window_ = monitor::window_count();
     band_part_ = 0;

@@ -36,7 +36,7 @@ OUTPUT_HZ = 10000  # rate of the analysed samples
 AXES = ("x", "y", "z")
 KINDS = ("interval", "shadow", "command", "replay")
 FLAGS = ("utc_valid", "rate_measured", "speed_valid", "load_valid", "state_steady",
-         "health_reference", "learning", "envelope_valid", "window_short")
+         "health_reference", "learning", "envelope_valid", "window_short", "speed_test")
 QUALITY = ("gap", "saturation", "capture_error")
 LOAD_UNITS = ("none", "N", "kN", "N*m", "mV/V", "%")
 CHANNELS = tuple(f"{axis}_{feature}" for axis in AXES for feature in ("rms", "peak", "kurtosis"))

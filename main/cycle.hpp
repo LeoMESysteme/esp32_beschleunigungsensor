@@ -34,6 +34,7 @@ inline constexpr uint16_t health_reference = 1U << 5;
 inline constexpr uint16_t learning = 1U << 6;
 inline constexpr uint16_t envelope_valid = 1U << 7;
 inline constexpr uint16_t window_short = 1U << 8;
+inline constexpr uint16_t speed_test = 1U << 9;  // generated pulses, not a machine
 }  // namespace flag
 
 // Quality bits of section A; 0 is a good window.

@@ -23,7 +23,7 @@ struct Settings {
 inline constexpr uint32_t max_interval_s = 86'400;
 // Limits of the test pulse generator, in pulses per second.
 inline constexpr uint32_t min_test_hz = 5;
-inline constexpr uint32_t max_test_hz = 2'000;
+inline constexpr uint32_t max_test_hz = 1'500;
 
 // Test pulses per second, 0 when the speed does not give a whole number inside the limits.
 uint32_t test_pulse_hz(const Settings &settings);

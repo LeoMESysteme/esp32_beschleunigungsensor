@@ -75,16 +75,17 @@ const char *parse(std::string_view arguments, Settings &settings)
         next.enabled = true;
     } else if (name == "off" && count == 1) {
         next.enabled = false;
+        next.bearing_number += next.test_rpm != 0 ? 1 : 0;  // findings with test pulses
         next.test_rpm = 0;
     } else if (name == "geometry") {
         std::array<double, bearing::kComponents> orders{};
-        bool ok = count == 5 && whole(words[1], 3, 100, v[0]);
+        bool ok = count == 5 && whole(words[1], 3, 64, v[0]);
         for (size_t i = 1; i < v.size(); ++i) {
             ok = ok && number(words[i + 1], v[i]);
         }
         next.bearing.geometry = {static_cast<int>(v[0]), v[1], v[2], v[3]};
         if (!ok || !bearing::fault_orders(next.bearing.geometry, orders)) {
-            return "error use bearing geometry <balls 3..100> <ball mm> <pitch mm> <angle deg>";
+            return "error use bearing geometry <balls 3..64> <ball mm> <pitch mm> <angle deg>";
         }
         ++next.bearing_number;
     } else if (name == "pulses") {
@@ -110,6 +111,7 @@ const char *parse(std::string_view arguments, Settings &settings)
             return "error use bearing axes x, y, z or several, for example xyz";
         }
         next.axes = mask;
+        ++next.bearing_number;
     } else if (name == "interval") {
         if (count != 2 || !whole(words[1], 0, max_interval_s, v[0])) {
             return "error use bearing interval <0..86400 s>, 0 measures back to back";
@@ -137,8 +139,9 @@ const char *parse(std::string_view arguments, Settings &settings)
         }
         next.test_rpm = off ? 0 : static_cast<uint32_t>(v[0]);
         if (!off && test_pulse_hz(next) == 0) {
-            return "error the test needs a whole number of 5 to 2000 pulses per second";
+            return "error the test needs a whole number of 5 to 1500 pulses per second";
         }
+        ++next.bearing_number;
     } else {
         return "error use bearing on, off, geometry, pulses, axes, interval, speed, band or test";
     }

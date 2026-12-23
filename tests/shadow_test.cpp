@@ -196,6 +196,46 @@ void a_slow_sensor_still_gives_the_right_order()
     assert(std::fabs(wrong.speed_rpm / slow.speed_rpm - 1.0) > 0.005);
 }
 
+// One bump in the input has to appear at its own time in the kept samples, and a pulse at the
+// moment of the bump at the same place. This fails for a wrong window or filter delay.
+void a_bump_and_a_pulse_at_the_same_moment_stay_together()
+{
+    constexpr double RATE = 26'400.0;
+    constexpr size_t BLOCKS = 800;
+    constexpr double AT = 30'011.0;  // sensor sample of the bump, counted in the session
+    constexpr uint64_t FIRST = 6'400;
+    cycle::Processor processor(cycle::Config{.window_samples = 16'384});
+    std::vector<float> kept(16'384);
+    processor.keep_samples({kept.data(), nullptr, nullptr}, 1.0f);
+    processor.begin(1.0f, FIRST);
+    std::array<std::array<int16_t, 3>, 64> block{};
+    for (uint32_t i = 0; !processor.complete(); ++i) {
+        for (size_t k = 0; k < 64; ++k) {
+            const double x = (FIRST + 64.0 * i + k - AT) / 20.0;
+            block[k] = {static_cast<int16_t>(std::lround(10'000 * std::exp(-x * x))), 0, 0};
+        }
+        processor.feed(block.data(), block.size());
+    }
+    cycle::Result result;
+    processor.finish(result);
+    const double peak = std::max_element(kept.begin(), kept.end()) - kept.begin();
+
+    // A block is read when its last sample is there.
+    pulse_track::RateFit fit;
+    for (size_t i = 0; i < BLOCKS; ++i) {
+        const auto us = static_cast<int64_t>(1e6 + 64e6 * (i + 1) / RATE);
+        if (i == 0) {
+            fit.begin(us);
+        }
+        fit.add(us);
+    }
+    std::array<double, 1> pulse{1e6 + (AT - FIRST + 1) * 1e6 / RATE};
+    const size_t count =
+        pulse_track::to_window(pulse, fit, FIRST, processor.window_first_index(), 16'384);
+    std::printf("bump at %.0f, pulse at %.2f\n", peak, count == 1 ? pulse[0] * 1e4 : -1.0);
+    assert(count == 1 && std::fabs(pulse[0] * 1e4 - peak) < 1.5);
+}
+
 void kept_samples_are_the_window_of_the_features()
 {
     cycle::Processor processor(cycle::Config{.window_samples = 16'384});
@@ -224,13 +264,14 @@ void kept_samples_are_the_window_of_the_features()
     assert(std::fabs(rms / (2.0 * result.axis[0].rms) - 1.0) < 1e-4);
 }
 
-cycle::BearingSection section_with(uint8_t status, uint8_t state = 0)
+cycle::BearingSection section_with(uint8_t status, uint8_t state = 0, uint8_t axis = 2,
+                                   size_t part = 0)
 {
     cycle::BearingSection section;
     section.axis_count = 1;
-    section.axes[0].axis = 2;
+    section.axes[0].axis = axis;
     section.axes[0].state = state;
-    section.axes[0].lines[0].status = status;
+    section.axes[0].lines[part].status = status;
     return section;
 }
 
@@ -242,18 +283,51 @@ void the_vote_needs_three_of_the_last_five_usable_measurements()
     const bool hits[] = {true, false, true, false, true, false, false, true, true, true};
     const bool found[] = {false, false, false, false, true, false, false, false, true, true};
     for (size_t i = 0; i < std::size(hits); ++i) {
-        vote.add(section_with(hits[i] ? suspect : clear));
-        assert(vote.found(2, 0) == found[i] && vote.any() == found[i]);
+        const auto section = section_with(hits[i] ? suspect : clear);
+        vote.add(section);
+        assert(vote.found(2, 0) == found[i] && vote.any(section) == found[i]);
     }
-    // A rejected measurement has no vote and pushes none out.
+    // A rejected measurement or one with repaired pulses has no vote and pushes none out. The old
+    // finding of its axis does not count while the axis is not usable, nor on another axis.
     vote.add(section_with(not_scored, 2));
-    vote.add(section_with(not_scored, 2));
+    vote.add(section_with(suspect, 1));
+    assert(!vote.any(section_with(not_scored, 2)) && !vote.any(section_with(clear, 0, 0)));
     assert(vote.found(2, 0) && vote.rejected_in_a_row() == 2 && vote.rejected() == 2);
     vote.add(section_with(clear));
     assert(vote.rejected_in_a_row() == 0 && vote.rejected() == 2 && vote.cycles() == 13);
     assert(vote.hits(2, 0) == 3 && vote.votes(2) == 5 && vote.votes(0) == 0);
     vote.reset();
-    assert(!vote.any() && vote.cycles() == 0);
+    assert(!vote.found(2, 0) && vote.cycles() == 0);
+}
+
+void different_parts_or_axes_do_not_add_up_to_a_finding()
+{
+    using namespace cycle::line_status;
+    bearing_vote::Vote vote;
+    for (size_t i = 0; i < 12; ++i) {  // two axes, three parts in turn: no part twice in a row
+        const auto section = section_with(suspect, 0, i % 2, i / 2 % 3);
+        vote.add(section);
+        assert(!vote.any(section));
+    }
+    vote.reset();
+    for (int i = 0; i < 3; ++i) {
+        vote.add(section_with(hint, 0, 1, 3));
+    }
+    assert(vote.found(1, 3) && !vote.found(1, 0) && !vote.found(0, 3));
+    assert(vote.any(section_with(clear, 0, 1)));
+}
+
+bool same(const shadow::Settings &a, const shadow::Settings &b)
+{
+    const bearing::Config &x = a.bearing;
+    const bearing::Config &y = b.bearing;
+    return x.geometry.balls == y.geometry.balls && x.geometry.ball_mm == y.geometry.ball_mm &&
+           x.geometry.pitch_mm == y.geometry.pitch_mm &&
+           x.geometry.angle_deg == y.geometry.angle_deg && x.pulses_per_rev == y.pulses_per_rev &&
+           x.band_low_hz == y.band_low_hz && x.band_high_hz == y.band_high_hz &&
+           x.min_rpm == y.min_rpm && x.max_rpm == y.max_rpm && a.enabled == b.enabled &&
+           a.falling_edge == b.falling_edge && a.axes == b.axes && a.interval_s == b.interval_s &&
+           a.test_rpm == b.test_rpm && a.bearing_number == b.bearing_number;
 }
 
 void settings_change_completely_or_not_at_all()
@@ -275,6 +349,7 @@ void settings_change_completely_or_not_at_all()
     for (const char *wrong : {"",
                               "geometry 9 7.94 39.04",
                               "geometry 9 50 39 0",
+                              "geometry 65 1 200 0",
                               "geometry 9.5 7.94 39.04 0",
                               "geometry 9 7.94 39.04 0 1",
                               "geometry 9 nan 39.04 0",
@@ -299,11 +374,13 @@ void settings_change_completely_or_not_at_all()
                               "geometry 9 7.94 39.04 0 1 2 3 4"}) {
         const char *error = shadow::parse(wrong, s);
         assert(error != nullptr && std::strncmp(error, "error ", 6) == 0);
-        assert(s.bearing_number == before.bearing_number && s.axes == before.axes &&
-               s.interval_s == before.interval_s && s.test_rpm == before.test_rpm &&
-               s.enabled == before.enabled);
+        assert(same(s, before));
     }
+    // Another axis, and the end of the test pulses, make the earlier findings useless.
+    assert(shadow::parse("axes y", s) == nullptr && s.bearing_number == before.bearing_number + 1);
     assert(shadow::parse("off", s) == nullptr && !s.enabled && s.test_rpm == 0);
+    assert(s.bearing_number == before.bearing_number + 2);
+    assert(shadow::parse("off", s) == nullptr && s.bearing_number == before.bearing_number + 2);
 }
 
 }  // namespace
@@ -314,8 +391,10 @@ int main()
     a_fit_without_two_blocks_gives_no_pulses();
     speed_variation_ignores_uneven_teeth();
     kept_samples_are_the_window_of_the_features();
+    a_bump_and_a_pulse_at_the_same_moment_stay_together();
     a_slow_sensor_still_gives_the_right_order();
     the_vote_needs_three_of_the_last_five_usable_measurements();
+    different_parts_or_axes_do_not_add_up_to_a_finding();
     settings_change_completely_or_not_at_all();
     std::puts("shadow tests passed");
     return 0;

@@ -569,7 +569,7 @@ std::string_view Session::bearing_status()
                     STATUS[line.status % 4], state.vote.hits(axis.axis, part),
                     state.vote.votes(axis.axis));
             }
-            add("\r\n");
+            add(axis.state == 1 ? ", repaired pulses: no vote\r\n" : "\r\n");
         }
         add(DIM "  Cost   " RESET "  cycle %" PRIu32 " ms, bearing %" PRIu32 "/%" PRIu32 "/%" PRIu32
                 " ms, block copy at most %" PRIu32 " us, stack %" PRIu32 " B free, PSRAM %" PRIu32
