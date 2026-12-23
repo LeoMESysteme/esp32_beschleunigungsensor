@@ -6,7 +6,8 @@ const m = model("learned-band"), near = (a, b) => assert.ok(Math.abs(a - b) < 5e
 test("learned band: constants of the firmware", () => {
     const head = source("main/monitor.hpp"), of = (name) => Number(head.match(new RegExp(` ${name} = ([\\d.]+)`))[1]);
     assert.deepEqual([m.SIGMA, m.MIN_LEARNED, m.EVERY, m.DELAY], [of("sigma_per_mad"), of("min_learned"), of("recompute_every"), of("apply_delay")]);
-    assert.equal(of("off_floor_ratio"), .8);
+    assert.match(head, / off_floor_ratio = impact::end_floor_ratio;/);
+    assert.match(source("main/impact_rule.hpp"), / end_floor_ratio = 0\.8f;/);
     const machine = source("main/presets.cpp").match(/"machine",[\s\S]*?\{true, ([\d.]+)f, \{([\d.]+)f,[^}]*\}, (\d+), (\d+), (\d+), (\d+), [\d.]+f, true, false, (\d+), ([\d.]+)f, [\d.]+f\}/).slice(1).map(Number);
     assert.deepEqual([3, m.FLOOR, 3600, 2, m.POST, m.MAX, m.HORIZON, m.Q], machine);
 });

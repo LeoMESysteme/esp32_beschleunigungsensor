@@ -1,0 +1,12 @@
+Reference,Value,Manufacturer,Part number,Footprint,Assembly,X mm,Y mm,Angle deg,Purpose
+J1,M8 CABLE 6x0.25,Binder,77 3505 0000 50706-0200,WirePads6,Hand solder,0,0,0,"Cable with M8 plug, cut to 0.30 m, soldered to six pads"
+D1,TPD4E05U06DQAR,Texas Instruments,TPD4E05U06DQAR,USON10_DQA,Fit,-4.9,0,0,"ESD clamp of the four signals, flow-through"
+D2,TPD1E05U06DYAR,Texas Instruments,TPD1E05U06DYAR,SOD523_DYA,Fit,-0.05,-4.36,270,ESD clamp of the supply contact
+RN1,4x33R,Panasonic,EXB-28V330JX,RArray4x0402,Fit,-2.85,0,0,MISO source resistor; limits the ESD current into the three inputs
+R1,4R7,Yageo,RC0603FR-074R7L,R0603,Fit,1.95,-4.9,0,Damps cable inductance and capacitors
+C1,100n,Murata,GRM155R71C104KA88D,C0402,Fit,0.9,-2.6,0,"VDD, pin 8"
+C2,100n,Murata,GRM155R71C104KA88D,C0402,Fit,2.35,0.5,90,"VDD_IO, pin 5"
+C3,1u,Murata,GRM188R71C105KE15D,C0603,Fit,3.4,-3.45,0,Reservoir behind R1
+D3,SMF4L200CA,Diodes Incorporated,SMF4L200CA-7,DO219AA,Fit,2.27,4.455,207,"ESD path from GND to the metal head, open up to 200 V"
+H1,PIN 1x4,any,ISO 2338 1 m6 x 4,PinContact,Press into the head,-0.95,5.5,0,Dowel pin in the head: alignment and ESD contact
+U1,IIS3DWBTR,STMicroelectronics,IIS3DWBTR,LGA14,Fit,0,0,90,Vibration sensor

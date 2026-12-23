@@ -19,7 +19,8 @@ test("preset comparer: formulas of update_thresholds()", () => {
     assert.match(source("main/monitor.cpp"), /impact::fit\(entry\.center, entry\.spread, std::max\(entry\.hi \+ margin, floor\),\s*std::max\(entry\.hi \+ 0\.5f \* margin, off_floor_ratio \* floor\), active\.k,/);
     // Rule B keeps these stage A lines while the learned set holds no impact cluster.
     assert.match(source("main/impact_rule.cpp"), /Lines out\{stage_on, stage_off, [^}]*\};\s*if \(!\(z > 0\.0f\) \|\| cluster\.members == 0\) \{\s*return out;/);
-    assert.match(source("main/monitor.hpp"), /off_floor_ratio = 0\.8f/);
+    assert.match(source("main/monitor.hpp"), / off_floor_ratio = impact::end_floor_ratio;/);
+    assert.match(source("main/impact_rule.hpp"), / end_floor_ratio = 0\.8f;/);
     const at = (name) => compare.trigger(compare.presets.find((p) => p.name === name), 1, 2, .1);
     assert.deepEqual(["machine", "rail-carbody", "rail-bogie", "rail-axlebox"].map((n) => +at(n).toFixed(6)), [2.6, 2.8, 10, 50]);   // the example of the page
     assert.equal(+compare.end(compare.presets[0], 1, .1, .1).toFixed(6), .4);

@@ -221,6 +221,7 @@ A reply starts with `ok`, `busy` or `error`.
 | `error use setup describe, read or status` | Other word after `setup` | One of the three. Programs send `setup {…}` ([protocol](xyz-setup-protocol.md)) |
 | `error use spi clock 1..10 (MHz) or spi poll\|dma` | Other value | For example `spi clock 5` |
 | `error unknown preset, type preset for the list`, `error the preset was refused` | Misspelt name, or values outside the limits | `preset` |
+| `error outOfRange …`, `error notAllowed …`, `error wrongType …` | The value is not allowed, nothing was changed. The text names the setting and its limits | A value inside the limits |
 | `error use trigger on\|off, drop on\|off, k 0.5..20, floor rms\|peak\|kurt <v>, …` | An argument is missing or out of range. The reply shows all ranges | [Shell commands](usb-schnittstellen.md#shell-commands) |
 | `error enable trigger rhythm first`, `error rhythm already armed. Reset the baseline before relearning`, `error at least 10 training impacts are needed` | `trigger accept` too early or twice | [Impact rhythm mode](firmware/ereigniserkennung.md#8-optional-impact-rhythm-mode) |
 | `error cannot erase the store`, `error stress test failed`, `error use store stress 1..64 (sectors)` | Flash or NVS problem, or a wrong value | `store` shows the number of errors. Restart and repeat |

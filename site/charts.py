@@ -57,6 +57,7 @@ PICTURES = {
     "docs/research/figures/factory-data/record-length.svg": "the step 'whole record' is not read; every dot carries its counts",
     "docs/research/figures/factory-data/rolling-elements.svg": "date axis in one half; every dot carries its value",
     "docs/research/figures/wheel-phase-and-track-position.svg": "schematic signal",
+    "hardware/v1/sensor-head/board/schematic.svg": "circuit diagram, no axis",
 }
 # Bars whose generator draws them 2 px shorter than their value, as a gap to the neighbour.
 GAPS = {"docs/assets/perf-": 2, "docs/firmware/figures/interval-energy/charge": 2, "docs/research/figures/2026-12-18/energy-charge": 2}

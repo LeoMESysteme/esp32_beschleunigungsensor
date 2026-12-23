@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 860" font-family="Segoe UI, Arial, sans-serif"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#c3cad1"/><line x1="0" y1="0" x2="0" y2="7" stroke="#7f8b96" stroke-width="1.1"/></pattern><pattern id="hatch2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="#a9b2bb"/><line x1="0" y1="0" x2="0" y2="7" stroke="#6b7782" stroke-width="1.1"/></pattern></defs>
+<rect width="1500" height="860" fill="#ffffff"/>
+<text x="40.0" y="40.0" font-size="22" fill="#1c2733" text-anchor="start" font-weight="600">Tool for pressing the board into the glue</text>
+<text x="40.0" y="64.0" font-size="14" fill="#4a5866" text-anchor="start" font-weight="400">Printed or turned from plastic. Three feet touch only the free rim. The slot passes the soldered cable. Dimensions in mm, drawn from the 3D model.</text>
+<circle cx="400" cy="480" r="240.0" fill="none" stroke="#8b959e" stroke-width="1.4" stroke-dasharray="8 5"/>
+<circle cx="400" cy="480" r="210.0" fill="#e9f2ec" stroke="#2f7d4f" stroke-width="1.6"/>
+<path d="M302.50,498.00 L299.50,498.00 L299.50,510.00 L302.50,510.00 L326.50,510.00 L329.50,510.00 L329.50,498.00 L326.50,498.00 L325.00,498.00 L322.74,496.97 L322.03,494.60 L323.35,492.50 L325.00,492.00 L326.50,492.00 L329.50,492.00 L329.50,483.00 L326.50,483.00 L325.00,483.00 L322.74,481.97 L322.03,479.60 L323.35,477.50 L325.00,477.00 L326.50,477.00 L329.50,477.00 L329.50,468.00 L326.50,468.00 L325.00,468.00 L322.74,466.97 L322.03,464.60 L323.35,462.50 L325.00,462.00 L326.50,462.00 L329.50,462.00 L329.50,450.00 L326.50,450.00 L302.50,450.00 L299.50,450.00 L299.50,462.00 L302.50,462.00 L304.00,462.00 L306.26,463.03 L306.97,465.40 L305.65,467.50 L304.00,468.00 L302.50,468.00 L299.50,468.00 L299.50,477.00 L302.50,477.00 L304.00,477.00 L306.26,478.03 L306.97,480.40 L305.65,482.50 L304.00,483.00 L302.50,483.00 L299.50,483.00 L299.50,492.00 L302.50,492.00 L304.00,492.00 L306.26,493.03 L306.97,495.40 L305.65,497.50 L304.00,498.00 L302.50,498.00 Z M437.50,435.00 L362.50,435.00 L362.50,525.00 L437.50,525.00 L437.50,435.00 Z M267.70,517.20 L267.70,442.80 L238.30,442.80 L238.30,517.20 L267.70,517.20 Z M463.00,504.00 L463.00,510.00 L478.00,510.00 L478.00,504.00 L477.40,504.00 L477.40,486.00 L478.00,486.00 L478.00,480.00 L463.00,480.00 L463.00,486.00 L463.60,486.00 L463.60,504.00 L463.00,504.00 Z M487.00,364.50 L478.00,364.50 L478.00,388.50 L487.00,388.50 L487.00,387.60 L517.00,387.60 L517.00,388.50 L526.00,388.50 L526.00,364.50 L517.00,364.50 L517.00,365.40 L487.00,365.40 L487.00,364.50 Z M418.00,394.50 L412.00,394.50 L412.00,409.50 L418.00,409.50 L418.00,408.90 L436.00,408.90 L436.00,409.50 L442.00,409.50 L442.00,394.50 L436.00,394.50 L436.00,395.10 L418.00,395.10 L418.00,394.50 Z M386.63,367.07 L410.37,367.07 L410.37,331.33 L386.63,331.33 L386.63,367.07 Z M435.85,321.00 L434.50,321.00 L434.50,345.00 L435.85,345.00 L481.15,345.00 L482.50,345.00 L482.50,321.00 L481.15,321.00 L435.85,321.00 Z M418.60,608.72 L423.98,619.29 L410.50,626.16 L424.12,652.89 L437.60,646.02 L442.99,656.60 L517.60,618.58 L512.22,608.01 L525.70,601.14 L512.08,574.41 L498.60,581.28 L493.21,570.70 L418.60,608.72 Z" fill="#8b959e" fill-rule="evenodd" stroke="none" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="293.5" y="312.0" width="45.0" height="30.0" fill="#d9a441"/>
+<text x="316.0" y="332.0" font-size="15" fill="#1c2733" text-anchor="middle" font-weight="600">6</text>
+<rect x="241.6" y="357.0" width="45.0" height="30.0" fill="#d9a441"/>
+<text x="264.1" y="377.0" font-size="15" fill="#1c2733" text-anchor="middle" font-weight="600">2</text>
+<rect x="218.5" y="399.0" width="45.0" height="30.0" fill="#d9a441"/>
+<text x="241.0" y="419.0" font-size="15" fill="#1c2733" text-anchor="middle" font-weight="600">3</text>
+<rect x="218.5" y="531.0" width="45.0" height="30.0" fill="#d9a441"/>
+<text x="241.0" y="551.0" font-size="15" fill="#1c2733" text-anchor="middle" font-weight="600">1</text>
+<rect x="241.6" y="573.0" width="45.0" height="30.0" fill="#d9a441"/>
+<text x="264.1" y="593.0" font-size="15" fill="#1c2733" text-anchor="middle" font-weight="600">5</text>
+<rect x="293.5" y="618.0" width="45.0" height="30.0" fill="#d9a441"/>
+<text x="316.0" y="638.0" font-size="15" fill="#1c2733" text-anchor="middle" font-weight="600">4</text>
+<path d="M538.00,396.00 L718.00,396.00 L718.00,564.00 L538.00,564.00 Z" fill="#4a5058" fill-rule="evenodd" stroke="#2b3036" stroke-width="1.0" stroke-linejoin="round"/>
+<text x="628.0" y="485.0" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="400">cable</text>
+<path d="M604.43,357.16 L591.77,338.20 L577.35,320.54 L561.31,304.33 L543.80,289.73 L524.97,276.86 L505.00,265.86 L484.07,256.81 L462.37,249.80 L440.10,244.90 L417.46,242.14 L394.67,241.56 L371.92,243.16 L349.43,246.92 L338.27,249.63 L349.53,291.64 L369.70,287.37 L390.21,285.25 L410.82,285.30 L431.32,287.53 L451.46,291.91 L471.04,298.40 L489.81,306.91 L507.58,317.36 L524.15,329.63 L539.34,343.58 L552.96,359.05 L564.88,375.88 L567.15,379.57 L604.43,357.16 Z M406.81,674.88 L408.32,718.35 L431.05,716.47 L453.49,712.42 L475.44,706.25 L496.70,698.02 L517.08,687.78 L536.39,675.65 L554.45,661.73 L571.10,646.15 L586.19,629.05 L599.57,610.59 L604.43,602.84 L567.15,580.43 L555.61,597.52 L542.33,613.29 L527.46,627.57 L511.17,640.21 L493.63,651.05 L475.05,659.98 L455.63,666.90 L435.59,671.73 L421.25,673.84 L406.81,674.88 Z M209.26,439.46 L166.71,430.41 L163.04,452.92 L161.54,475.67 L162.22,498.46 L165.07,521.09 L166.71,529.59 L209.26,520.54 L206.05,500.18 L205.00,479.59 L206.13,459.00 L209.26,439.46 Z" fill="#e0793a" fill-rule="evenodd" stroke="#1c2733" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="502.3" y="231.9" font-size="16" fill="#00706c" text-anchor="middle" font-weight="600">74°</text>
+<text x="127.0" y="485.0" font-size="16" fill="#00706c" text-anchor="middle" font-weight="600">24°</text>
+<text x="538.6" y="720.2" font-size="16" fill="#00706c" text-anchor="middle" font-weight="600">57°</text>
+<circle cx="371.5" cy="645.0" r="15.0" fill="#ffffff" stroke="#1c2733" stroke-width="1.2"/>
+<circle cx="556.0" cy="408.0" r="15.0" fill="#ffffff" stroke="#1c2733" stroke-width="1.2"/>
+<text x="400.0" y="118.0" font-size="16" fill="#1c2733" text-anchor="middle" font-weight="600">Feet (orange) on the board, from above</text>
+<text x="400.0" y="790.0" font-size="14" fill="#1c2733" text-anchor="middle" font-weight="400">Feet from 31 to 105° / 168 to 192° / 272 to 329°, counted from the cable axis</text>
+<path d="M1376.00,808.60 L1370.80,811.60 L1157.60,811.60 L1144.21,798.21 L1144.21,689.40 L1035.79,689.40 L1035.79,798.21 L1022.40,811.60 L809.20,811.60 L804.00,808.60 L804.00,463.60 L809.20,460.60 L882.00,460.60 L882.00,668.60 L1298.00,668.60 L1298.00,637.40 L1355.20,637.40 L1376.00,658.20 L1376.00,808.60 Z" fill="#e3e7eb" fill-rule="evenodd" stroke="#8b959e" stroke-width="1" stroke-linejoin="round"/>
+<path d="M1272.00,640.00 L1272.00,666.00 L908.00,666.00 L908.00,640.00 L1272.00,640.00 Z" fill="#2f7d4f" fill-rule="evenodd" stroke="none" stroke-width="1.0" stroke-linejoin="round"/>
+<path d="M1022.40,630.90 L1022.40,637.40 L1009.40,637.40 L1009.40,630.90 L1009.40,629.60 L1022.40,629.60 L1022.40,630.90 Z M1122.50,618.42 L1122.50,637.92 L1119.90,637.92 L1119.90,638.70 L1109.50,638.70 L1109.50,637.92 L1070.50,637.92 L1070.50,638.70 L1060.10,638.70 L1060.10,637.92 L1057.50,637.92 L1057.50,618.42 L1122.50,618.42 Z M966.24,638.70 L966.24,638.18 L958.96,638.18 L958.96,638.70 L949.60,638.70 L949.60,635.32 L949.86,635.32 L949.86,625.18 L975.34,625.18 L975.34,635.32 L975.60,635.32 L975.60,638.70 L966.24,638.70 Z M1157.60,626.22 L1157.60,638.18 L1157.08,638.70 L1145.12,638.70 L1144.60,638.18 L1144.60,626.22 L1145.12,625.70 L1157.08,625.70 L1157.60,626.22 Z" fill="#30363c" fill-rule="evenodd" stroke="none" stroke-width="1.0" stroke-linejoin="round"/>
+<path d="M1049.70,640.00 L1041.90,640.00 L1041.90,611.40 L1042.83,607.39 L1045.43,604.21 L1049.16,602.49 L1051.00,602.30 L1129.00,602.30 L1133.01,603.23 L1136.19,605.83 L1137.91,609.56 L1138.10,611.40 L1138.10,640.00 L1130.30,640.00 L1130.30,610.10 L1049.70,610.10 L1049.70,640.00 Z" fill="#8fd0ea" fill-rule="evenodd" stroke="none" stroke-width="1.0" stroke-linejoin="round"/>
+<path d="M1454.00,634.80 L1209.60,634.80 L1209.60,619.20 L1454.00,619.20 L1454.00,634.80 Z M1209.60,504.80 L1209.60,489.20 L1454.00,489.20 L1454.00,504.80 L1209.60,504.80 Z" fill="#2b3036" fill-rule="evenodd" stroke="none" stroke-width="1.0" stroke-linejoin="round"/>
+<path d="M921.00,406.00 L921.00,640.00 L883.30,640.00 L883.30,328.00 L1038.00,328.00 L1038.00,406.00 L921.00,406.00 Z M1296.70,328.00 L1296.70,445.00 L1259.00,445.00 L1259.00,406.00 L1142.00,406.00 L1142.00,328.00 L1296.70,328.00 Z" fill="#e0793a" fill-rule="evenodd" stroke="#1c2733" stroke-width="1.4" stroke-linejoin="round"/>
+<line x1="883.3" y1="640.0" x2="772.0" y2="640.0" stroke="#00706c" stroke-width="0.7"/>
+<line x1="883.3" y1="328.0" x2="772.0" y2="328.0" stroke="#00706c" stroke-width="0.7"/>
+<line x1="778.0" y1="640.0" x2="778.0" y2="328.0" stroke="#00706c" stroke-width="1"/>
+<path d="M778.0,328.0 L775.0,337.0 L781.0,337.0 Z" fill="#00706c"/>
+<path d="M778.0,640.0 L781.0,631.0 L775.0,631.0 Z" fill="#00706c"/>
+<text x="770.0" y="489.0" font-size="14" fill="#00706c" text-anchor="end" font-weight="400">12</text>
+<line x1="1296.7" y1="640.0" x2="1362.7" y2="640.0" stroke="#00706c" stroke-width="0.7"/>
+<line x1="1296.7" y1="445.0" x2="1362.7" y2="445.0" stroke="#00706c" stroke-width="0.7"/>
+<line x1="1356.7" y1="640.0" x2="1356.7" y2="445.0" stroke="#00706c" stroke-width="1"/>
+<path d="M1356.7,445.0 L1353.7,454.0 L1359.7,454.0 Z" fill="#00706c"/>
+<path d="M1356.7,640.0 L1359.7,631.0 L1353.7,631.0 Z" fill="#00706c"/>
+<text x="1364.7" y="547.5" font-size="14" fill="#00706c" text-anchor="start" font-weight="400">slot 7.5 high, 6.6 wide</text>
+<line x1="883.3" y1="328.0" x2="883.3" y2="300.0" stroke="#00706c" stroke-width="0.7"/>
+<line x1="1296.7" y1="328.0" x2="1296.7" y2="300.0" stroke="#00706c" stroke-width="0.7"/>
+<line x1="883.3" y1="306.0" x2="1296.7" y2="306.0" stroke="#00706c" stroke-width="1"/>
+<path d="M883.3,306.0 L892.3,309.0 L892.3,303.0 Z" fill="#00706c"/>
+<path d="M1296.7,306.0 L1287.7,303.0 L1287.7,309.0 Z" fill="#00706c"/>
+<text x="1090.0" y="300.0" font-size="14" fill="#00706c" text-anchor="middle" font-weight="400">Ø15.9</text>
+<line x1="921.0" y1="406.0" x2="921.0" y2="262.0" stroke="#00706c" stroke-width="0.7"/>
+<line x1="1259.0" y1="406.0" x2="1259.0" y2="262.0" stroke="#00706c" stroke-width="0.7"/>
+<line x1="921.0" y1="268.0" x2="1259.0" y2="268.0" stroke="#00706c" stroke-width="1"/>
+<path d="M921.0,268.0 L930.0,271.0 L930.0,265.0 Z" fill="#00706c"/>
+<path d="M1259.0,268.0 L1250.0,265.0 L1250.0,271.0 Z" fill="#00706c"/>
+<text x="1090.0" y="262.0" font-size="14" fill="#00706c" text-anchor="middle" font-weight="400">Ø13 inside</text>
+<line x1="910.6" y1="608.8" x2="739.0" y2="835.2" stroke="#4a5866" stroke-width="0.9"/>
+<circle cx="910.6" cy="608.8" r="2.4" fill="#4a5866"/>
+<text x="745.0" y="840.2" font-size="14" fill="#1c2733" text-anchor="start" font-weight="400">Feet 2.6 high: relief over the solder joints</text>
+<text x="1090.0" y="118.0" font-size="16" fill="#1c2733" text-anchor="middle" font-weight="600">Section through the cable axis</text>
+</svg>

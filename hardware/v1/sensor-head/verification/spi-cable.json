@@ -1,0 +1,470 @@
+{
+ "cable": {
+  "signals": [
+   1,
+   2,
+   3,
+   5
+  ],
+  "C_pF_per_m": [
+   [
+    95.0,
+    -30.9,
+    -11.3,
+    -11.3
+   ],
+   [
+    -30.9,
+    94.9,
+    -30.8,
+    -10.7
+   ],
+   [
+    -11.3,
+    -30.8,
+    94.9,
+    -11.3
+   ],
+   [
+    -11.3,
+    -10.7,
+    -11.3,
+    94.9
+   ]
+  ],
+  "L_nH_per_m": [
+   [
+    306.0,
+    131.0,
+    88.0,
+    67.0
+   ],
+   [
+    131.0,
+    336.0,
+    131.0,
+    74.0
+   ],
+   [
+    88.0,
+    131.0,
+    306.0,
+    67.0
+   ],
+   [
+    67.0,
+    74.0,
+    67.0,
+    272.0
+   ]
+  ],
+  "Z_ohm": [
+   57.0,
+   59.0,
+   57.0,
+   54.0
+  ],
+  "delay_ns_per_m": [
+   5.39,
+   5.65,
+   5.39,
+   5.08
+  ],
+  "supply_loop_nH": 134.0,
+  "head_trace_Z_ohm": 118.0
+ },
+ "edges": {
+  "SCK nom": {
+   "t_vil_ns": 2.55,
+   "t50_ns": 3.08,
+   "t_vih_ns": 5.99,
+   "rise_10_90_ns": 8.44,
+   "overshoot_V": -0.0,
+   "undefined_level_ns": 3.44,
+   "falls_back_V": 0.0,
+   "ringback_above_VIH_V": 0.16
+  },
+  "MOSI nom": {
+   "t_vil_ns": 2.59,
+   "t50_ns": 3.19,
+   "t_vih_ns": 6.25,
+   "rise_10_90_ns": 8.84,
+   "overshoot_V": -0.0,
+   "undefined_level_ns": 3.66,
+   "falls_back_V": 0.0,
+   "ringback_above_VIH_V": 0.15
+  },
+  "CS1 nom": {
+   "t_vil_ns": 2.46,
+   "t50_ns": 2.91,
+   "t_vih_ns": 5.63,
+   "rise_10_90_ns": 8.26,
+   "overshoot_V": -0.038,
+   "undefined_level_ns": 3.18,
+   "falls_back_V": 0.0,
+   "ringback_above_VIH_V": 0.12
+  },
+  "SCK fast": {
+   "t_vil_ns": 2.37,
+   "t50_ns": 2.65,
+   "t_vih_ns": 3.75,
+   "rise_10_90_ns": 7.34,
+   "overshoot_V": -0.0,
+   "undefined_level_ns": 1.38,
+   "falls_back_V": 0.0,
+   "ringback_above_VIH_V": 0.041
+  },
+  "MOSI fast": {
+   "t_vil_ns": 2.39,
+   "t50_ns": 2.77,
+   "t_vih_ns": 3.55,
+   "rise_10_90_ns": 7.56,
+   "overshoot_V": -0.0,
+   "undefined_level_ns": 1.16,
+   "falls_back_V": 0.0,
+   "ringback_above_VIH_V": 0.039
+  },
+  "CS1 fast": {
+   "t_vil_ns": 2.33,
+   "t50_ns": 2.57,
+   "t_vih_ns": 3.47,
+   "rise_10_90_ns": 7.34,
+   "overshoot_V": -0.032,
+   "undefined_level_ns": 1.14,
+   "falls_back_V": 0.0,
+   "ringback_above_VIH_V": 0.083
+  },
+  "MISO": {
+   "t_vil_ns": 2.11,
+   "t50_ns": 3.01,
+   "t_vih_ns": 5.09,
+   "rise_10_90_ns": 6.92,
+   "overshoot_V": -0.0,
+   "undefined_level_ns": 2.98,
+   "falls_back_V": 0.0,
+   "ringback_above_VIH_V": 0.05
+  }
+ },
+ "crosstalk": {
+  "number order, braid floating": {
+   "CS1": {
+    "peak_V": 0.53,
+    "from": "SCK",
+    "limit_V": 0.99
+   },
+   "MISO": {
+    "peak_V": 0.18,
+    "from": "SCK",
+    "limit_V": 0.82
+   },
+   "SCK": {
+    "peak_V": 0.31,
+    "from": "MOSI",
+    "limit_V": 0.99
+   }
+  },
+  "number order, braid ideal ground": {
+   "CS1": {
+    "peak_V": 0.28,
+    "from": "SCK",
+    "limit_V": 0.99
+   },
+   "MISO": {
+    "peak_V": 0.02,
+    "from": "SCK",
+    "limit_V": 0.82
+   },
+   "SCK": {
+    "peak_V": 0.07,
+    "from": "MOSI",
+    "limit_V": 0.99
+   }
+  },
+  "SCK between MOSI and MISO, braid floating": {
+   "CS1": {
+    "peak_V": 0.28,
+    "from": "MISO",
+    "limit_V": 0.99
+   },
+   "MISO": {
+    "peak_V": 0.4,
+    "from": "SCK",
+    "limit_V": 0.82
+   },
+   "SCK": {
+    "peak_V": 0.57,
+    "from": "MISO",
+    "limit_V": 0.99
+   }
+  },
+  "SCK between MOSI and MISO, braid ideal ground": {
+   "CS1": {
+    "peak_V": 0.03,
+    "from": "SCK",
+    "limit_V": 0.99
+   },
+   "MISO": {
+    "peak_V": 0.19,
+    "from": "SCK",
+    "limit_V": 0.82
+   },
+   "SCK": {
+    "peak_V": 0.27,
+    "from": "MOSI",
+    "limit_V": 0.99
+   }
+  },
+  "SCK between GND and 3V3, braid floating": {
+   "CS1": {
+    "peak_V": 0.57,
+    "from": "MISO",
+    "limit_V": 0.99
+   },
+   "MISO": {
+    "peak_V": 0.18,
+    "from": "SCK",
+    "limit_V": 0.82
+   },
+   "SCK": {
+    "peak_V": 0.28,
+    "from": "MISO",
+    "limit_V": 0.99
+   }
+  },
+  "SCK between GND and 3V3, braid ideal ground": {
+   "CS1": {
+    "peak_V": 0.27,
+    "from": "MOSI",
+    "limit_V": 0.99
+   },
+   "MISO": {
+    "peak_V": 0.02,
+    "from": "SCK",
+    "limit_V": 0.82
+   },
+   "SCK": {
+    "peak_V": 0.03,
+    "from": "MOSI",
+    "limit_V": 0.99
+   }
+  }
+ },
+ "carrier_resistor": {
+  "82 Ohm nom": {
+   "t_vih_ns": 5.99,
+   "undefined_level_ns": 3.44,
+   "falls_back_V": 0.0,
+   "overshoot_V": -0.0,
+   "ringback_above_VIH_V": 0.16
+  },
+  "82 Ohm fast": {
+   "t_vih_ns": 3.75,
+   "undefined_level_ns": 1.38,
+   "falls_back_V": 0.0,
+   "overshoot_V": -0.0,
+   "ringback_above_VIH_V": 0.041
+  },
+  "56 Ohm nom": {
+   "t_vih_ns": 3.62,
+   "undefined_level_ns": 1.18,
+   "falls_back_V": 0.0,
+   "overshoot_V": -0.0,
+   "ringback_above_VIH_V": 0.128
+  },
+  "56 Ohm fast": {
+   "t_vih_ns": 2.85,
+   "undefined_level_ns": 0.52,
+   "falls_back_V": 0.0,
+   "overshoot_V": 0.0,
+   "ringback_above_VIH_V": 0.399
+  },
+  "47 Ohm nom": {
+   "t_vih_ns": 3.33,
+   "undefined_level_ns": 0.94,
+   "falls_back_V": 0.0,
+   "overshoot_V": -0.0,
+   "ringback_above_VIH_V": 0.229
+  },
+  "47 Ohm fast": {
+   "t_vih_ns": 2.75,
+   "undefined_level_ns": 0.44,
+   "falls_back_V": 0.0,
+   "overshoot_V": 0.026,
+   "ringback_above_VIH_V": 0.567
+  },
+  "33 Ohm nom": {
+   "t_vih_ns": 3.04,
+   "undefined_level_ns": 0.7,
+   "falls_back_V": 0.0,
+   "overshoot_V": 0.0,
+   "ringback_above_VIH_V": 0.413
+  },
+  "33 Ohm fast": {
+   "t_vih_ns": 2.63,
+   "undefined_level_ns": 0.36,
+   "falls_back_V": 0.0,
+   "overshoot_V": 0.32,
+   "ringback_above_VIH_V": 0.859
+  }
+ },
+ "bus_load_percent": {
+  "4 MHz": 37,
+  "5 MHz": 30,
+  "10 MHz": 15
+ },
+ "timing": [
+  {
+   "MHz": 1,
+   "case": "ideal controller",
+   "half_period_ns": 500.0,
+   "used_ns": 61.1,
+   "read_margin_ns": 438.9
+  },
+  {
+   "MHz": 1,
+   "case": "slow controller",
+   "half_period_ns": 500.0,
+   "used_ns": 96.1,
+   "read_margin_ns": 403.9
+  },
+  {
+   "MHz": 4,
+   "case": "ideal controller",
+   "half_period_ns": 125.0,
+   "used_ns": 61.1,
+   "read_margin_ns": 63.9
+  },
+  {
+   "MHz": 4,
+   "case": "slow controller",
+   "half_period_ns": 125.0,
+   "used_ns": 96.1,
+   "read_margin_ns": 28.9
+  },
+  {
+   "MHz": 5,
+   "case": "ideal controller",
+   "half_period_ns": 100.0,
+   "used_ns": 61.1,
+   "read_margin_ns": 38.9
+  },
+  {
+   "MHz": 5,
+   "case": "slow controller",
+   "half_period_ns": 100.0,
+   "used_ns": 96.1,
+   "read_margin_ns": 3.9
+  },
+  {
+   "MHz": 10,
+   "case": "ideal controller",
+   "half_period_ns": 50.0,
+   "used_ns": 61.1,
+   "read_margin_ns": -11.1
+  },
+  {
+   "MHz": 10,
+   "case": "slow controller",
+   "half_period_ns": 50.0,
+   "used_ns": 96.1,
+   "read_margin_ns": -46.1
+  }
+ ],
+ "highest_clock_MHz": {
+  "ideal controller": 8.18,
+  "slow controller": 5.2
+ },
+ "write_margin_ns": {
+  "1 MHz": {
+   "setup": 494.9,
+   "hold": 484.9
+  },
+  "4 MHz": {
+   "setup": 119.9,
+   "hold": 109.9
+  },
+  "5 MHz": {
+   "setup": 94.9,
+   "hold": 84.9
+  },
+  "10 MHz": {
+   "setup": 44.9,
+   "hold": 34.9
+  }
+ },
+ "spread": {
+  "thin core 1.10": {
+   "Z_SCK_ohm": 50,
+   "SCK overshoot_V": -0.001,
+   "read margin 5 MHz slow_ns": 2.4
+  },
+  "thick core 1.35": {
+   "Z_SCK_ohm": 61,
+   "SCK overshoot_V": -0.0,
+   "read margin 5 MHz slow_ns": 4.7
+  },
+  "dense filler 2.3": {
+   "Z_SCK_ohm": 54,
+   "SCK overshoot_V": -0.0,
+   "read margin 5 MHz slow_ns": 2.9
+  }
+ },
+ "supply": {
+  "without R1": {
+   "peak_V": 4.94,
+   "damping": 0.22,
+   "resonance_kHz": 430
+  },
+  "with R1 4.7 Ohm": {
+   "peak_V": 3.3,
+   "damping": 6.69,
+   "resonance_kHz": 430
+  },
+  "C1 and C2 alone, no R1": {
+   "resonance_kHz": 971,
+   "damping": 0.1
+  },
+  "limit_V": 4.8,
+  "R1 drop at 1.3 mA, mV": 6.1,
+  "corner with R1, kHz": 28.2,
+  "dip per SDO edge, mV": 0.11
+ },
+ "esd": {
+  "peak": {
+   "line_A": 30,
+   "clamp_V": 33.2,
+   "sensor pin through 33 Ohm, A": 0.88
+  },
+  "30 ns": {
+   "line_A": 16,
+   "clamp_V": 22.0,
+   "sensor pin through 33 Ohm, A": 0.55
+  },
+  "sensor rating, HBM 2 kV peak current, A": 1.33,
+  "supply: charge 150 pF x 8 kV into 1.2 uF, V": 1.0,
+  "rising edge, one via and 0.2 mm track": {
+   "inductance_nH": 1.19,
+   "added_V": 45,
+   "sensor pin, A, upper bound for about 1 ns": 2.2
+  },
+  "rising edge, two vias, as drawn": {
+   "inductance_nH": 0.49,
+   "added_V": 18,
+   "sensor pin, A, upper bound for about 1 ns": 1.4
+  },
+  "board to head": {
+   "capacitance_pF": 36,
+   "voltage without D3 at 8 kV, V": 6500.0,
+   "glue and mask at 20 kV/mm, V": 2400,
+   "D3 SMF4L200CA, clamp at 1.2 A, V": 324,
+   "D3 at 30 A, upper bound, V": 2148
+  },
+  "floating USB supply": {
+   "GND to head, 230 V mains, V peak": 163,
+   "at 253 V mains, V peak": 179,
+   "D3 stand-off, V": 200,
+   "current through glue and D3 at 115 V 50 Hz, uA": 2.5,
+   "D3 leakage at 200 V, max uA": 1.0
+  }
+ }
+}

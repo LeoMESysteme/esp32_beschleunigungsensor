@@ -47,6 +47,8 @@ KINDS = {
     "hardware/v1/verification/layout-study-esp32s3/": "drawing",
     "hardware/v1/verification/outline-study/": "drawing",
     "hardware/v1/verification/sensorkopf.svg": "drawing",
+    "hardware/v1/sensor-head/board/": "wires",
+    "hardware/v1/sensor-head/mechanics/": "drawing",
     "hardware/v1/verification/power-path.svg": "drawing",
     "hardware/v1/verification/signal-paths.svg": "drawing",
     "hardware/v1/verification/si/figures/carrier-reference.svg": "copper",
@@ -64,6 +66,8 @@ EXCEPTIONS = {
     "hardware/v1/verification/spice/figures/speed_transient_20k.svg": {"move": {"VIL": (-30, 0)}},
     "hardware/v1/verification/sensorkopf.svg": {"colours": {"#2f7d4f": ("#2f7d4f", "#2f7d4f"), "#3a3f47": ("#3a3f47", "#0a0c0e"), "#222222": ("#222222", "#0a0c0e"),
                                                             "#f1dfae": "fill", "#1d5534": "soft"}},
+    "hardware/v1/sensor-head/board/layout.svg": {"colours": {"#d9822b": "ochre"}},                   # VS beside CS
+    "hardware/v1/sensor-head/mechanics/section.svg": {"colours": {"#2f7d4f": ("#2f7d4f", "#2f7d4f"), "#1a7329": "teal", "#f3e4b8": "fill"}},
     "hardware/v1/verification/si/figures/carrier-reference.svg": {"colours": COPPER},
     "hardware/v1/verification/si/figures/vibration-reference.svg": {"colours": COPPER},
 }

@@ -4,7 +4,7 @@
 
 <a id="gemeinsamer-sensoranschluss-p4"></a>
 
-P4 connects the one external sensor of carrier Rev A. This page tells you which wire goes where, which parts belong to which build, how to solder the socket and what the planned sensor head looks like. State of 2026-12-22: the port is designed and checked in the board files. The assembly has not been tried, and the sensor head is only a proposal.
+P4 connects the one external sensor of carrier Rev A. This page tells you which wire goes where, which parts belong to which build, how to solder the socket and what the planned sensor head looks like. State of 2026-12-22: the port is designed and checked in the board files. The assembly has not been tried, and the sensor head is an engineering draft.
 
 The other cables are not sensors for P4: P1 takes the speed encoder, P2 the battery.
 
@@ -71,6 +71,8 @@ The two free board corners at the USB end have a radius of 1.5 mm. The cutouts f
 <a id="externer-sensorkopf-vorschlag-vom-2026-12-22-noch-nicht-entschieden"></a>
 
 ## External sensor head: proposal of 2026-12-22, not decided
+
+Worked out as a KiCad draft with metal head, drawing and checks: [Sensor head Rev A](../sensor-head/README.md). Where this page and the draft differ, the draft is newer.
 
 The vibration sensor sits outside the case on the machine. The wish: the sensor board is potted in a metal hexagon with a magnet at the bottom, and the cable leaves in a narrow shape to the side. The model is the magnetic base [PCB Piezotronics 080A27](https://www.pcb.com/products?m=080A27) (number read off the part): hexagon 19 mm, 6.86 mm high, thread 10-32, 54 N holding force according to the maker. The length of its stud still has to be measured.
 

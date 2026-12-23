@@ -503,4 +503,5 @@ def main():
         print("rendered", name, flush=True)
 
 
-main()
+if __name__ == "__main__":  # sensor-head/tools/scene.py reuses the materials and the studio
+    main()
