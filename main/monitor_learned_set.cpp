@@ -250,6 +250,45 @@ uint8_t History::longest_run(float level) const
     return scan.longest;
 }
 
+RunScan History::begin_scan(uint32_t at, float level)
+{
+    const uint32_t first = at - std::min(at, hour_windows - scan_margin);
+    return {level, first, first, 0, 0, 0};
+}
+
+void History::extend(RunScan &scan, uint32_t to) const
+{
+    for (; scan.end < to; ++scan.end) {
+        if (!(raw[scan.end % raw.size()] > scan.level)) {
+            scan.trail = 0;
+            continue;
+        }
+        ++scan.trail;
+        scan.longest = std::max(scan.longest, scan.trail);
+        if (scan.trail == scan.end - scan.first + 1) {
+            scan.lead = scan.trail;
+        }
+    }
+}
+
+uint8_t History::longest_run(float level, const RunScan &prepared) const
+{
+    const uint32_t start = seen - std::min(seen, hour_windows);
+    if (prepared.level != level || prepared.end > seen || seen - prepared.end > scan_margin ||
+        prepared.first < start || prepared.first - start > scan_margin) {
+        return longest_run(level);
+    }
+    // The values before the scan, then the scan itself, then the values after it.
+    RunScan all{level, start, start, 0, 0, 0};
+    extend(all, prepared.first);
+    all.longest = std::max({all.longest, prepared.longest, all.trail + prepared.lead});
+    all.trail = prepared.trail == prepared.end - prepared.first ? all.trail + prepared.trail
+                                                                : prepared.trail;
+    all.end = prepared.end;
+    extend(all, seen);
+    return static_cast<uint8_t>(std::min<uint32_t>(all.longest, impact::run_limit));
+}
+
 const Block &History::block(uint32_t number) const
 {
     return blocks[number % blocks.size()];

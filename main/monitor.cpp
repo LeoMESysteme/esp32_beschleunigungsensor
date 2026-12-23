@@ -60,7 +60,10 @@ struct BandJob {
     uint32_t apply_at;    // window count at which the result applies
     uint32_t basis;       // learned windows at the request
     float quantile;
-    bool cluster;  // rule B: also the impact cluster statistics
+    bool cluster;  // rule B: also the impact cluster statistics and the runs above the body line
+    float k;       // settings of the body line at the request
+    float impact_z;
+    std::array<float, features> floor;
     std::array<uint32_t, channels> seen;
     std::array<uint32_t, channels> count;  // newest values to use from that position
 };
@@ -68,6 +71,7 @@ struct BandJob {
 struct BandResult {
     BandJob job;
     std::array<learned_set::Stats, channels> stats;
+    std::array<learned_set::RunScan, channels> runs;  // with job.cluster
     uint32_t size;
     bool complete;
 };
@@ -185,6 +189,40 @@ bool copy_snapshot(size_t channel, const BandJob &job)
     return true;
 }
 
+// Trigger and body lines of one channel from its learned statistics.
+template <typename Learned>
+impact::Lines lines_of(const Learned &stats, size_t channel, float k, float floor, float impact_z)
+{
+    const float margin = k * stats.spread;
+    return impact::fit(stats.center, stats.spread, std::max(stats.hi + margin, floor),
+                       std::max(stats.hi + 0.5f * margin, off_floor_ratio * floor), k, floor,
+                       impact_z, channel % features, stats.cluster);
+}
+
+// Counts the runs above the body line this band will have, so that rescan_runs() in the capture
+// task has only the newest values left to read.
+bool prepare_runs(size_t channel, const BandJob &job, const learned_set::Stats &stats,
+                  learned_set::RunScan &scan)
+{
+    const auto &history = learned_history[channel];
+    const uint32_t seen = job.seen[channel];
+    const auto lines = lines_of(stats, channel, job.k, job.floor[channel % features], job.impact_z);
+    scan = learned_set::History::begin_scan(seen, lines.body_on);
+    while (scan.end < seen) {
+        const uint32_t to = std::min<uint32_t>(scan.end + learned_set::copy_chunk, seen);
+        portENTER_CRITICAL(&band_lock);
+        const bool available = snapshot_available(seen, history, job);
+        if (available) {
+            history.extend(scan, to);
+        }
+        portEXIT_CRITICAL(&band_lock);
+        if (!available) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Core 0, low priority. Copy the job's view and compute from that private snapshot.
 void band_task_main(void *)
 {
@@ -198,13 +236,18 @@ void band_task_main(void *)
         if (!pending) {
             continue;
         }
-        BandResult result{job, {}, ring_windows, true};
+        BandResult result{job, {}, {}, ring_windows, true};
         for (size_t channel = 0; channel < channels; ++channel) {
             if (!copy_snapshot(channel, job)) {
                 result.complete = false;
                 break;
             }
             result.stats[channel] = band_scratch.stats(job.quantile, job.cluster);
+            if (job.cluster &&
+                !prepare_runs(channel, job, result.stats[channel], result.runs[channel])) {
+                result.complete = false;
+                break;
+            }
             result.size = std::min(result.size, job.count[channel]);
         }
         portENTER_CRITICAL(&band_lock);
@@ -270,10 +313,7 @@ void update_thresholds()
             continue;
         }
         const float margin = active.k * entry.spread;
-        const auto lines =
-            impact::fit(entry.center, entry.spread, std::max(entry.hi + margin, floor),
-                        std::max(entry.hi + 0.5f * margin, off_floor_ratio * floor), active.k,
-                        floor, active.impact_z, channel % features, entry.cluster);
+        const auto lines = lines_of(entry, channel, active.k, floor, active.impact_z);
         entry.on = lines.on;
         entry.off = lines.off;
         entry.body_on = lines.body_on;
@@ -292,9 +332,16 @@ void request_band(uint32_t window_number)
     if (band_job_open || band_task == nullptr) {
         return;
     }
-    BandJob job{
-        generation, window_number + apply_delay, learned, active.quantile, active.impact_z > 0, {},
-        {}};
+    BandJob job{generation,
+                window_number + apply_delay,
+                learned,
+                active.quantile,
+                active.impact_z > 0,
+                active.k,
+                active.impact_z,
+                active.floor,
+                {},
+                {}};
     const uint32_t limit = horizon();
     for (size_t channel = 0; channel < channels; ++channel) {
         job.seen[channel] = learned_history[channel].seen;
@@ -311,8 +358,8 @@ void request_band(uint32_t window_number)
 }
 
 // Takes a finished band for window `window_number` on. A late result applies when it arrives.
-// Returns true when the band changed.
-bool take_band(uint32_t window_number)
+// Returns true when the band changed, with the runs counted by the band task in `runs`.
+bool take_band(uint32_t window_number, std::array<learned_set::RunScan, channels> &runs)
 {
     if (!band_job_open || window_number < band_job.apply_at) {
         return false;
@@ -348,6 +395,7 @@ bool take_band(uint32_t window_number)
         entry.hi = stats.hi;
         entry.cluster = stats.cluster;
     }
+    runs = result.runs;
     baseline_valid = true;
     band_basis = result.job.basis;
     band_size = result.size;
@@ -526,12 +574,16 @@ bool strongest(const std::array<float, channels> &values, size_t &best, bool &dr
 // new body trigger is found in it, as the replay does over all windows. The exact hour covers
 // them all up to 3,600 learned windows. Beyond that, or when `keep` is set because lines moved
 // while armed, a learned run is never shortened: the longer of the old and the new value stays.
-void rescan_runs(bool keep)
+// `prepared` holds the runs of a band taken in this window, else null. Without them, or when a
+// setting moved the lines since the request, the whole hour is read here.
+void rescan_runs(bool keep, const std::array<learned_set::RunScan, channels> *prepared)
 {
     for (size_t channel = 0; channel < channels; ++channel) {
         auto &entry = baseline[channel];
         const auto &history = learned_history[channel];
-        const uint8_t longest = history.longest_run(entry.body_on);
+        const uint8_t longest = prepared != nullptr
+                                    ? history.longest_run(entry.body_on, (*prepared)[channel])
+                                    : history.longest_run(entry.body_on);
         const bool partial = keep || history.seen > learned_set::hour_windows;
         entry.run.longest = partial ? std::max(entry.run.longest, longest) : longest;
     }
@@ -863,7 +915,7 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     bool changed = false;
     bool restart_rhythm = false;
     if (band_task == nullptr) {
-        xTaskCreatePinnedToCore(band_task_main, "band", 3072, nullptr, 1, &band_task, 0);
+        xTaskCreatePinnedToCore(band_task_main, "band", 4096, nullptr, 1, &band_task, 0);
         clear_baseline();
     }
     bool relearn = false;
@@ -905,7 +957,8 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     const bool armed_before = ready();
     // The band and thresholds that judged the first window of an event stay until it ends. A
     // band computed meanwhile applies at the first window after the event.
-    const bool new_band = phase != Phase::event && take_band(window_number);
+    std::array<learned_set::RunScan, channels> runs{};
+    const bool new_band = phase != Phase::event && take_band(window_number, runs);
     if (new_band || changed) {
         band_dirty = true;
     }
@@ -916,7 +969,7 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     // after a change of k, a floor or the quantile, without shortening a learned run.
     if (baseline_valid && active.impact_z > 0 && phase != Phase::event &&
         ((new_band && !armed_before) || changed)) {
-        rescan_runs(armed_before);
+        rescan_runs(armed_before, new_band && active.impact_z > 0 ? &runs : nullptr);
     }
     if (recompute && !(active.fixed && ready())) {
         request_band(window_number);

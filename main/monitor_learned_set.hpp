@@ -13,6 +13,8 @@ inline constexpr size_t max_blocks = 24;
 // Values the writer may add while the band task copies a job. The band task runs at low
 // priority and copies channel by channel, so allow for minutes of delay under Wi-Fi load.
 inline constexpr uint32_t snapshot_margin = 600;
+// Values the writer may add between the request of a RunScan and its use.
+inline constexpr uint32_t scan_margin = 60;
 inline constexpr size_t bin_cap = 320;
 inline constexpr size_t copy_chunk = 64;
 
@@ -29,15 +31,34 @@ struct Block {
     void append(float value);
 };
 
+// Runs of values above `level` at the positions first to end - 1 of a history, counted in advance.
+struct RunScan {
+    float level;
+    uint32_t first;
+    uint32_t end;
+    uint32_t lead;     // run that starts at `first`
+    uint32_t trail;    // run that ends at `end`
+    uint32_t longest;  // longest run, not limited to impact::run_limit
+};
+
 struct History {
     void append(float value);
     void copy_raw(uint32_t at, uint32_t offset, float *to, uint32_t count) const;
     // The value `back` places before the newest one, for back < hour_windows. Writer only.
     float newest(uint32_t back) const;
     // The longest run of values above `level` among the newest hour_windows values, counted as
-    // impact::advance does. Writer only. Fast enough for the capture task: the values are in PSRAM,
-    // and reading all of them for every channel took so long that the sensor FIFO overran.
+    // impact::advance does, for finite values. Writer only. The values are in PSRAM, and reading an
+    // hour of them for every channel takes so long that the sensor FIFO can overrun. This passes
+    // over quiet parts, but regular impacts leave no quiet part.
     uint8_t longest_run(float level) const;
+    // The same result from a scan prepared in another task. Reads at most 2 * scan_margin values.
+    // Looks at the whole hour when the scan has another level or is too old.
+    uint8_t longest_run(float level, const RunScan &prepared) const;
+    // An empty scan for the values before position `at`. It leaves out the oldest scan_margin
+    // values of a full hour, which may leave the hour before the scan is used.
+    static RunScan begin_scan(uint32_t at, float level);
+    // Counts the values up to position `to`.
+    void extend(RunScan &scan, uint32_t to) const;
     const Block &block(uint32_t number) const;
 
     uint32_t seen;

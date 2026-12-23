@@ -333,7 +333,44 @@ double exact_quantile(const std::vector<float> &sorted, double q)
            (position - lower) * (static_cast<double>(sorted[lower + 1]) - sorted[lower]);
 }
 
+// The same search with the runs counted `age` values ago, as the band task does.
+uint8_t prepared_run(const learned_set::History &history, float level, uint32_t age)
+{
+    const uint32_t at = history.seen - std::min(history.seen, age);
+    auto scan = learned_set::History::begin_scan(at, level);
+    while (scan.end < at) {
+        history.extend(scan, std::min<uint32_t>(scan.end + learned_set::copy_chunk, at));
+    }
+    return history.longest_run(level, scan);
+}
+
+// A quiet part ends a run: 10 values before it and 10 after it are not 20 in a row.
+void check_run_borders()
+{
+    static learned_set::History history;
+    history.seen = 0;
+    for (uint32_t i = 0; i < 180; ++i) {
+        history.append((i >= 50 && i < 60) || (i >= 120 && i < 130) ? 5.0f : 1.0f);
+    }
+    for (const uint32_t age : {0U, 55U, 60U, 125U}) {
+        assert(prepared_run(history, 1.0f, age) == 10);  // a value on the line is not above it
+    }
+    assert(history.longest_run(1.0f) == 10);
+    // A scan of another level is not used.
+    const auto other = learned_set::History::begin_scan(history.seen, 0.0f);
+    assert(history.longest_run(1.0f, other) == 10);
+    // Everything above the line: the runs of all three pieces join, and the counter saturates.
+    for (const uint32_t count : {100U, 200U, 5000U}) {
+        history.seen = 0;
+        for (uint32_t i = 0; i < count; ++i) {
+            history.append(5.0f);
+        }
+        assert(prepared_run(history, 1.0f, 7) == std::min<uint32_t>(count, impact::run_limit));
+    }
+}
+
 // History::longest_run passes over quiet parts. It must find what a look at every value finds.
+// So must the search with prepared runs, also when they are too old to be used.
 void check_longest_run()
 {
     std::mt19937 rng(8);
@@ -359,6 +396,9 @@ void check_longest_run()
                     longest = std::max(longest, scan.run);
                 }
                 assert(history.longest_run(level) == longest);
+                for (const uint32_t age : {0U, 2U, 37U, 60U, 61U, 400U}) {
+                    assert(prepared_run(history, level, age) == longest);
+                }
                 longest_found = std::max<size_t>(longest_found, longest);
                 ++checks;
             }
@@ -449,6 +489,7 @@ int main(int argc, char **argv)
 {
     check_run();
     check_longest_run();
+    check_run_borders();
     check_hybrid();
     if (argc < 2) {
         std::printf("usage: impact_rule_test <tests/fixtures/impact_rule.txt>\n");
