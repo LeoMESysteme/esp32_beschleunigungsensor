@@ -140,7 +140,7 @@ Package R, 2–4 kHz band, main speed path:
 
 **Evidence.** Clean records rejected: 0 of 172 held-out (0–2.2 %), 0 of 365 valid records overall. Corrupted held-out cycles rejected: clipping from half the peak 99–100 %, a detached sensor 97 %, dropouts of 5 to 500 ms 100 %, a single knock of 10 × the peak 100 % and of 5 × 90 %. Without the rule, corrupted cycles mostly lose faults (about 300 lost detections on the held-out part) rather than invent them (2 new false calls). **Gap:** a knock up to 3 × the record's peak changes 13 to 51 of 172 verdicts and is rejected in at most 12 %; a suspect that must repeat over cycles (section 2.4) covers that better. The corruption tests are synthetic and were designed by the rule's author; the knock and level limits were set on the tuning part.
 
-**Node cost.** About 22 ms per axis and cycle, under 1 KiB; about 0.5 % of the battery life: 388 → 386 days in the energy model of 2026-12-21, 434 → 432 in the [present one](../firmware/interval-energy-budget.md) (tuned firmware, LoRa SF7, 7 Ah, 10 min interval).
+**Node cost.** About 22 ms per axis and cycle, under 1 KiB; about 0.5 % of the battery life: 388 → 386 days in the energy model of 2026-12-21, 374 → 373 in the [present one](../firmware/interval-energy-budget.md) (tuned firmware, LoRa SF7, 7 Ah, 10 min interval).
 
 **Recommendation: adopt.** It makes no clean detection more accurate; it stops silent wrong "healthy" reports. On the node the clipping and dropout tests belong on the raw counts before the resampler, with the sensor's full scale.
 
@@ -216,7 +216,7 @@ With the outer race order set to the tuning median 3.400, the held-out trial fin
 - **Window length:** a longer window raises every stable line, the machine's own included, so it moves along the trade-off between finding and false calls instead of improving both. Race faults: 21 of 21 at 5 s and at full length. Simulation: a weak outer race fault (0.014 g) 0 of 10 at 5 s against 8 of 9 at 10.65 s. A 5 s cycle would cost 386 instead of 913 ms. **Keep 10.65 s**; try 5 s on machines with strong faults or at short intervals.
 - **Two cycles accumulated:** Paderborn (CC BY-NC) false calls down, but inner ring detections down too (36 of 40 → 14 of 20). **Drop.**
 - **Sampling rate and band:** a chain at 13.33 or 26.67 kHz with the 2–4 kHz band gives the same results as 10 kHz. Bands up to 6 kHz trade false calls for detections (2–6 kHz: Paderborn inner 34 → 38 of 40, healthy false 18 → 30 of 40), at 0.24 to 0.84 s more CPU. **Drop**; keep 10 kHz and 2–4 kHz.
-- **Three axes:** no data set has several axes at one bearing. CWRU's other measuring points added no found fault, only extra suspects. Three axes would need about 2.7 s per cycle, over the 2 s allowance, and about a fifth of the battery life (308 instead of 388 days; 337 instead of 434 in the present energy model). **Keep one axis**; the profile setting stays open for machine data.
+- **Three axes:** no data set has several axes at one bearing. CWRU's other measuring points added no found fault, only extra suspects. Three axes would need about 2.7 s per cycle, over the 2 s allowance, and about a fifth of the battery life (308 instead of 388 days; 324 instead of 374 in the present energy model, which has the measured computing times). **Keep one axis**; the profile setting stays open for machine data.
 
 ### 2.9 Extensions
 
@@ -243,7 +243,7 @@ With the outer race order set to the tuning median 3.400, the held-out trial fin
 
 ## 3. Node cost and battery
 
-Constants of [budget.py](../../tools/research/order_analysis/budget.py) (measured tap and FFT times; PSRAM and interpolation assumed) and the [interval energy model](../firmware/interval-energy-budget.md). Today's order analysis: about 0.91 s per axis and cycle at 1500 rpm and 10.65 s; interval-mode allowance about 2 s; the battery figures are the tuned firmware, LoRa SF7, 7 Ah, 10 min interval in the model of 2026-12-21 (388 days). The [present model](../firmware/interval-energy-budget.md#compute-levers) gives 434 days for the same case; the relative cost is unchanged. None of these numbers has been measured on the board.
+Constants of [budget.py](../../tools/research/order_analysis/budget.py) (measured tap and FFT times; PSRAM and interpolation assumed) and the [interval energy model](../firmware/interval-energy-budget.md). Today's order analysis: about 0.91 s per axis and cycle at 1500 rpm and 10.65 s; interval-mode allowance about 2 s; the battery figures are the tuned firmware, LoRa SF7, 7 Ah, 10 min interval in the model of 2026-12-21 (388 days). The [present model](../firmware/interval-energy-budget.md#compute-levers) gives 374 days for the same case; the relative cost is about the same. The extra times below have not been measured on the board. The order analysis itself has: [0.435 s per axis](../firmware/bearing-core.md#measured-on-the-board) instead of 0.91 s.
 
 | Adopted or to try | Extra time per axis and cycle | Memory | Battery, 10 min interval |
 | --- | ---: | ---: | --- |

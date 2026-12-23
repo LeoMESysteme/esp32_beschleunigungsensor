@@ -5,12 +5,12 @@ import { model, source } from "./load.mjs";
 
 const target = model("energy-target"), context = createContext({});
 runInContext(source("tools/energy-calculator.html").match(/<script id="energy-model">([\s\S]*?)<\/script>/)[1], context);
-const energy = context.EnergyModel, all = { sleep: true, clock: true, radio: 6, compute: true, boot: true, three: false, revA: false, minutes: 10, mah: 7000 };
+const energy = context.EnergyModel, all = { sleep: true, clock: true, radio: 6, boot: true, three: false, cores: false, revA: false, minutes: 10, mah: 7000 };
 const last = (change) => { const state = { ...all, ...change }, [, , s, revA] = target.rows(energy, state).at(-1); return Math.round(target.days(energy, s, revA, state.mah)); };
 
 test("energy target: every step as in the drawn figure", () => {
     const figure = source("docs/firmware/figures/interval-energy/path-to-target.svg").match(/<desc[^>]*>([\s\S]*?)<\/desc>/)[1];
-    const printed = figure.split("interval. ")[1].split("; ").map((step) => step.match(/^(.+): ([\d.]+) mAh, (\d+) days/)).map((m) => [m[1], +m[2], +m[3]]), rows = target.rows(energy, { ...all, three: true });
+    const printed = figure.split("interval. ")[1].split("; ").map((step) => step.match(/^(.+): ([\d.]+) mAh, (\d+) days/)).map((m) => [m[1], +m[2], +m[3]]), rows = target.rows(energy, { ...all, three: true, cores: true });
     assert.equal(printed.length, 7);
     printed.forEach(([name, mah, days], i) => {
         assert.equal(rows[i][0], name);
@@ -23,7 +23,7 @@ test("energy target: radios, axes and the supply of Rev A as in the table of the
     const page = source("docs/firmware/interval-energy-explained.md");
     for (const [radio, name] of [[1, "Wi-Fi every cycle"], [6, "Wi-Fi, every 6th cycle"], [12, "Wi-Fi, every 12th cycle"], ["lora", "LoRa SF7 every cycle"]]) {
         const cells = page.split("\n").find((l) => l.startsWith(`| ${name} |`)).split("|").map((c) => +c.replaceAll("*", ""));
-        assert.deepEqual([last({ radio }), last({ radio, three: true }), last({ radio, revA: true })], [cells[3], cells[4], cells[6]]);
+        assert.deepEqual([last({ radio }), last({ radio, three: true }), last({ radio, three: true, cores: true }), last({ radio, revA: true }), last({ radio, three: true, revA: true })], cells.slice(3, 8));
     }
 });
 test("energy target: a load at the limit lasts exactly the target", () => {

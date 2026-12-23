@@ -12,8 +12,8 @@
     rows(energy, state) {
       let kw = { interval_s: state.minutes * 60 };
       const steps = [["Today's firmware, ported unchanged", true, {}], ["Light sleep between FIFO reads", state.sleep, { record_light_sleep: true }], ["Record at 80 MHz", state.clock, { record_mhz: 80 }],
-        [RADIO_NAMES[state.radio], state.radio !== 1, RADIOS[state.radio]], ["Compute 30 % faster", state.compute, { compute_speedup: 1.3 }], ["Boot in 0.15 s", state.boot, { boot_s: .15 }],
-        ["Order analysis on three axes", state.three, { compute_factor: energy.orderComputeFactor(3) }]];
+        [RADIO_NAMES[state.radio], state.radio !== 1, RADIOS[state.radio]], ["Boot in 0.15 s", state.boot, { boot_s: .15 }],
+        ["Order analysis on three axes", state.three, { compute_factor: energy.orderComputeFactor(3) }], ["Compute on both cores", state.cores, { compute_cores: 2 }]];
       const out = steps.map(([name, used, change]) => { if (used) kw = { ...kw, ...change }; return [name, used, energy.scenario(kw), false]; });
       return [...out, ["Supply of carrier Rev A", state.revA, energy.scenario(kw), state.revA]];
     },
@@ -42,7 +42,7 @@
   });
 
   function build(host, kit, energy) {
-    const state = { sleep: true, clock: true, radio: 6, compute: true, boot: true, three: false, revA: false, minutes: 10, mah: 7000 }, ROW = 45;
+    const state = { sleep: true, clock: true, radio: 6, boot: true, three: true, cores: true, revA: false, minutes: 10, mah: 7000 }, ROW = 45;
     const set = (key) => (v) => { state[key] = v; draw(); };
     const drawing = kit.svg("svg", { role: "img", "aria-label": "Charge of one interval after each step, against the charge the target allows" }), box = kit.el("div", { style: `height:${ROW * 8 + 44}px` }, drawing), facts = kit.facts();
     function draw() {
@@ -72,11 +72,11 @@
     kit.layout(host, {
       title: "What does a year on battery need?",
       controls: [kit.choice({ label: "Wi-Fi sends every … cycle, or LoRa", options: [[1, "1"], [6, "6"], [12, "12"], ["lora", "LoRa"]], value: state.radio, input: set("radio") }),
-        tick("Light sleep between FIFO reads", "sleep"), tick("Record at 80 MHz", "clock"), tick("Compute 30 % faster", "compute"), tick("Boot in 0.15 s", "boot"), tick("Order analysis on three axes", "three"), tick("Supply of carrier Rev A", "revA"),
+        tick("Light sleep between FIFO reads", "sleep"), tick("Record at 80 MHz", "clock"), tick("Boot in 0.15 s", "boot"), tick("Order analysis on three axes", "three"), tick("Compute on both cores", "cores"), tick("Supply of carrier Rev A", "revA"),
         kit.choice({ label: "Measure every, min", options: [[10, "10"], [30, "30"], [60, "60"]], value: state.minutes, input: set("minutes") }),
         kit.choice({ label: "Battery", options: [[3500, "3.5 Ah"], [7000, "7 Ah"]], value: state.mah, input: set("mah") })],
       picture: [kit.legend([["blue", "still spent", "box"], ["teal", "saved by the step", "box"], ["vermilion", "added by the step", "box"]]), box], results: [facts.element],
-      note: "Computed with the energy model from datasheet currents and assumed times, not measured. None of the steps is in the firmware yet. LoRa has no module on carrier Rev A.",
+      note: "Computed with the energy model from datasheet currents. Only the computing time on one core is measured; both cores being 1.5 times faster is an assumption. None of the steps is in the firmware yet. LoRa has no module on carrier Rev A.",
     });
     new ResizeObserver(draw).observe(box);
   }

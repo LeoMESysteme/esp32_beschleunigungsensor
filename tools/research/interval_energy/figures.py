@@ -244,9 +244,12 @@ def fig_runtime(verbose):
 #  unfavourable value, basis of the range). apply returns (scenario, {budget constant: value})
 # or None when the assumption does not apply to the scenario.
 SENSITIVITY = (
-    ("Order analysis axes (one, compute factor 1.55)", "none (1.0)", "three (2.64)",
+    ("Order analysis axes (one, compute factor 1.19)", "none (1.0)", "three (1.56)",
      lambda s, v: (replace(s, compute_factor=budget.order_compute_factor(v)), {}), 0, 3,
-     "order analysis design, section 7: 0.91 s per axis"),
+     "measured on the board: 0.435 s per axis"),
+    ("CPU current while computing (65.9 mA, one core)", "", "87.9 mA",
+     lambda s, v: ((s, {"CPU_MA": {**budget.CPU_MA, 240: v}}) if v else None), None, 87.9,
+     "datasheet table 5-9, one core with 128-bit access: upper end for the SIMD loops"),
     ("Awake share while recording with light sleep (15 %)", "10 %", "30 %",
      lambda s, v: (replace(s, record_awake=v) if s.record_light_sleep else None, {}), 0.10, 0.30,
      "30 % from the budget page; 10 % chosen here"),
@@ -509,7 +512,7 @@ def fig_strip(verbose):
         "Three strips of battery current against time for the awake part of a cycle. " + ". ".join(desc) + ".", body)
 
 
-# --- Figure 6: from today's firmware to the target ---------------------------------------
+# --- Figure 6: from today's firmware towards the target ---------------------------------------
 
 def fig_target(verbose):
     """Waterfall of the charge one 10 min interval costs, against the charge the target allows."""
@@ -518,7 +521,7 @@ def fig_target(verbose):
     pw, xmax = width - left - right, 0.35
     sx = pw / xmax
     bottom = top + len(rows) * row
-    body = [t(24, 36, "From today's firmware to one year of battery life", "heading"),
+    body = [t(24, 36, "From today's firmware towards one year of battery life", "heading"),
             t(24, 60, "Battery charge of one 10 min interval in mAh, sleep included. Wi-Fi, 7 Ah, 10.65 s measurement. "
               "Model estimate, not measured.", "subtitle"),
             rect(24, 76, 14, 14, BLUE, 3), t(44, 88, "still spent", "label"),
@@ -552,7 +555,7 @@ def fig_target(verbose):
              t(left + pw / 2, bottom + 42, "Charge per 10 min interval (mAh)", "axis", "middle")]
     if verbose:
         print("\n".join(desc))
-    svg("path-to-target", width, bottom + 60, "Path from today's firmware to 365 days of battery life",
+    svg("path-to-target", width, bottom + 60, "Path from today's firmware towards 365 days of battery life",
         f"Waterfall. 365 days on 7 Ah allow {limit:.3f} mAh per 10 min interval. " + "; ".join(desc) + ".", body)
 
 

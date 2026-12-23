@@ -131,6 +131,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- [Energy model](docs/firmware/interval-energy-budget.md#2-the-cycle) with the computing times measured on the board (2.76 s with order analysis on one axis, 3.63 s with three) instead of estimates; the assumed speed-up of 1.3 is gone because it is done. Tuned firmware at 10 min on 7 Ah, Wi-Fi every 6th cycle: 342 days with one axis and 300 with three (before 391 and 310). The goal of 365 days with three axes is not reached; [what is left to save](docs/firmware/interval-energy-explained.md#what-is-left-to-save) ranks the options. New input: computing on both cores.
 - `scripts/check_setup.ps1` compiles and runs the host tests side by side. The 17 tests took about two minutes instead of more than seven.
 - Documentation: all pages were rewritten or revised against the code, the study data and the board files, then reviewed by a second author. Each page starts with what it answers and its status, and marks what is measured, simulated, computed or assumed, and what is in the firmware, on a branch or planned. The last German pages are now in English. Old links to sections still work.
 - Website: the build keeps drawn figures and source views in its cache, and the checks run in parallel.

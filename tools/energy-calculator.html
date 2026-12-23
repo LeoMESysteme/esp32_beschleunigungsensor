@@ -301,7 +301,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
           <div class="big"><b id="coldDays">–</b><span>days</span></div>
           <p id="coldMore">–</p>
         </div>
-        <div class="note"><b>A model prediction, not a measurement.</b> Phase currents come from manufacturer datasheets (typical values, 25 °C) and assumptions; the phase times from measured firmware CPU times and estimates. Main assumptions: 3.7 V mean cell voltage, 90 % converter efficiency awake and 75 % asleep, the cell's usable share and self-discharge, a 3 s Wi-Fi connection, the order-analysis compute estimate. Calendar ageing is not modelled. <a href="#how">How this is calculated</a></div>
+        <div class="note"><b>A model prediction, not a measurement.</b> Phase currents come from manufacturer datasheets (typical values, 25 °C) and assumptions; the computing time is measured on the board, the other phase times are estimates. Main assumptions: 3.7 V mean cell voltage, 90 % converter efficiency awake and 75 % asleep, the cell's usable share and self-discharge, a 3 s Wi-Fi connection. Calendar ageing is not modelled. <a href="#how">How this is calculated</a></div>
       </div>
 
       <dl class="cells">
@@ -347,7 +347,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
           <ol>
             <li><b>Battery-side currents.</b> A chip load on the 3.3 V rail costs <span class="eq">I<sub>bat</sub> = I<sub>3V3</sub> · 3.3 V / (3.7 V · η)</span> at the cell, with η = 0.90 awake and 0.75 in sleep. XIAO board figures given at 3.8 V are converted at constant power: <span class="eq">I<sub>bat</sub> = I<sub>board</sub> · 3.8 / 3.7</span>.</li>
             <li><b>Phases.</b> One interval is split into boot, sensor start (20 ms), record (window length), compute, save, the radio phases and sleep, each with a time <span class="eq">t<sub>i</sub></span> and a battery current <span class="eq">I<sub>i</sub></span> (table above). Radio times are divided by <i>send every n</i>; with batching, alarms sent at once add <span class="eq">alarms/day · interval / 86400 · (n − 1)</span> to the <span class="eq">1</span> contact per n cycles. <b>LoRa + Wi-Fi on demand</b> sends LoRa every cycle and counts each Wi-Fi phase with its average time per cycle: <span class="eq">t · sessions/day · interval / 86400</span>, where a session is connect, wait and send, and raw and suspicion sessions add an upload of <span class="eq">raw block / 150 kB/s</span> at 100 mA. Daily clips are spread over the cycles as an equivalent 1 s phase.</li>
-            <li><b>Compute time.</b> <span class="eq">t<sub>c</sub> = window · 0.1567 s/s · factor / speed-up · (bound · 240 / f + 1 − bound)</span>, with <span class="eq">factor = 1 + axes · 0.91 s / (10.65 s · 0.1567)</span>: 1.00, 1.55 and 2.64 for 0, 1 and 3 axes.</li>
+            <li><b>Compute time.</b> <span class="eq">t<sub>c</sub> = window · 2.324 s / 10.65 s · factor / speed-up · (bound · 240 / f + 1 − bound)</span>, with <span class="eq">factor = 1 + axes · 0.435 s / 2.324 s</span>: 1.00, 1.19 and 1.56 for 0, 1 and 3 axes. Both times are measured on the board (2026-12-23): 2.324 s for the features and spectra of all axes, 0.435 s for the bearing diagnosis of one axis. With both cores the time is divided by 1.5 (<i>assumption</i>) at the current of two busy cores.</li>
             <li><b>Recording current.</b> Without light sleep: idle (WAITI) current plus the busy share <span class="eq">min(1, 0.03 · 240 / f)</span> of the gap to the busy current, plus 5 mA memory and 1.1 mA sensor. With light sleep: <span class="eq">awake · (I<sub>CPU</sub> + 5 mA) + 1.1 mA</span> on the rail, plus <span class="eq">(1 − awake) · 2 mA</span> board light sleep.</li>
             <li><b>LoRa time on air</b> (Semtech SX1261/2 §6.1.4): <span class="eq">2<sup>SF</sup>/125 kHz · (8 + 4.25 + 8 + ⌈max(8·PL + 16 − 4·SF + 8 + 20, 0) / (4·(SF − 2·LDRO))⌉ · 5)</span>, LDRO from SF11.</li>
             <li><b>Sleep</b> fills the rest: <span class="eq">t<sub>sleep</sub> = interval − Σ t<sub>i</sub></span>. A cycle longer than the interval is rejected.</li>
@@ -386,6 +386,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
   // --- ESP32-S3 chip at 3.3 V, datasheet v2.2, table 5-9
   const CPU_MA = { 80: 42.6, 160: 54.6, 240: 65.9 };
   const WAITI_MA = { 80: 36.1, 160: 42.3, 240: 47.6 };
+  const CPU_DUAL_MA = { 80: 47.3, 160: 64.1, 240: 81.3 };
   const MEM_MA = 5.0;
   // --- XIAO ESP32S3 board at the battery pad, 3.8 V
   const XIAO_DEEP_SLEEP_MA = 0.014, XIAO_LIGHT_SLEEP_MA = 2.0, XIAO_WIFI_MA = 100.0, XIAO_V = 3.8;
@@ -401,12 +402,13 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
   // --- Carrier and battery hardware
   const CARRIER_SLEEP_MA = 0.005, BATTERY_HW_MA = 0.005;
   // --- Firmware timing and order analysis
-  const DSP_S_PER_S = 0.1567, RECORD_BUSY_240 = 0.03;
-  const CYCLE_WINDOW_S = 10.65, ORDER_AXIS_S = 0.91;
+  const RECORD_BUSY_240 = 0.03;
+  const CYCLE_WINDOW_S = 10.65, FEATURES_S = 2.324, ORDER_AXIS_S = 0.435;
+  const DSP_S_PER_S = FEATURES_S / CYCLE_WINDOW_S, DUAL_CORE_SPEEDUP = 1.5;
   const HOURS_PER_MONTH = 365.25 * 24 / 12;
 
-  function orderComputeFactor(axes) {
-    return 1 + axes * ORDER_AXIS_S / (CYCLE_WINDOW_S * DSP_S_PER_S);
+  function orderComputeFactor(axes, featureAxes = 3) {
+    return featureAxes / 3 + axes * ORDER_AXIS_S / FEATURES_S;
   }
 
   // Scenario fields and defaults, with budget.py's names.
@@ -419,7 +421,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
     wifi_raw_bytes: 1600000,
     esp_sleeps_on_air: false, boot_s: 0.35, record_mhz: 240, record_light_sleep: false,
     record_awake: 0.15, compute_mhz: 240, compute_factor: orderComputeFactor(1),
-    compute_speedup: 1.0, compute_bound: 0.7, save_s: 0.05, sleep: "deep", sensor_gated: false,
+    compute_speedup: 1.0, compute_cores: 1, compute_bound: 0.7, save_s: 0.05, sleep: "deep", sensor_gated: false,
     led_in_sleep: false, encoder_w: 0.0, encoder_eff: 0.85, clips_per_day: 0.0, clip_bytes: 8000,
     self_discharge_pct_month: 2.0, self_discharge: "proportional", usable: 0.85,
   });
@@ -444,7 +446,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
 
   function computeS(s) {
     const scale = s.compute_bound * 240 / s.compute_mhz + 1 - s.compute_bound;
-    return s.measure_s * DSP_S_PER_S * s.compute_factor / s.compute_speedup * scale;
+    return s.measure_s * DSP_S_PER_S * s.compute_factor / s.compute_speedup / (s.compute_cores === 2 ? DUAL_CORE_SPEEDUP : 1) * scale;
   }
 
   const espWaiting = (s) => (s.esp_sleeps_on_air ? board(XIAO_LIGHT_SLEEP_MA) : rail(WAITI_MA[80] + MEM_MA));
@@ -468,7 +470,8 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
         || Math.min(s.measure_s, s.boot_s, s.encoder_w) < 0
         || Math.min(s.alarms_per_day, s.wifi_raw_per_day, s.wifi_suspicion_per_day,
           s.wifi_config_per_day, s.wifi_raw_bytes) < 0
-        || s.send_every < 1 || !(0 < s.record_awake && s.record_awake <= 1)) {
+        || s.send_every < 1 || !(0 < s.record_awake && s.record_awake <= 1)
+        || (s.compute_cores !== 1 && s.compute_cores !== 2)) {
       throw new Error("Check scenario");
     }
     if (!(s.record_mhz in CPU_MA) || !(s.compute_mhz in CPU_MA)) throw new Error("Check scenario");
@@ -495,7 +498,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
       ["boot", s.boot_s, awake],
       ["sensor start", IIS_START_S, record + encoder],
       ["record", s.measure_s, record + encoder],
-      ["compute", computeS(s), rail(CPU_MA[s.compute_mhz] + MEM_MA)],
+      ["compute", computeS(s), rail((s.compute_cores === 2 ? CPU_DUAL_MA : CPU_MA)[s.compute_mhz] + MEM_MA)],
       ["save", s.save_s, awake],
     ];
     // Contacts per cycle of the per-cycle path: every n-th cycle, plus alarms in the cycles that
@@ -564,7 +567,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
   }
 
   const runtimeDays = (s, mah) => runtimeHours(s, mah) / 24;
-  const selfDischargeMa = (s, mah) => s.usable * mah / runtimeHours(s, mah) - meanMa(cycle(s));
+  const selfDischargeMa = (s, mah) => s.self_discharge_pct_month === 0 ? 0 : s.usable * mah / runtimeHours(s, mah) - meanMa(cycle(s));
   const mahPerYear = (s, mah = 7000) => s.usable * mah / runtimeHours(s, mah) * 365.25 * 24;
 
   const BATTERIES = [2600, 3500, 7000];
@@ -583,15 +586,15 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
   };
   const TUNED = {
     record_mhz: 80, record_light_sleep: true, boot_s: 0.15, esp_sleeps_on_air: true,
-    compute_speedup: 1.3, wifi_wait_ps: true,
+    compute_speedup: 1.0, wifi_wait_ps: true,
   };
 
   const CONSTANTS = {
-    V_BAT, ETA_ACTIVE, ETA_SLEEP, CPU_MA, WAITI_MA, MEM_MA, XIAO_DEEP_SLEEP_MA,
+    V_BAT, ETA_ACTIVE, ETA_SLEEP, CPU_MA, WAITI_MA, CPU_DUAL_MA, MEM_MA, XIAO_DEEP_SLEEP_MA,
     XIAO_LIGHT_SLEEP_MA, XIAO_WIFI_MA, XIAO_V, USER_LED_MA, WIFI_AUTO_LIGHT_SLEEP_MA,
     WIFI_BYTES_PER_S, IIS_ON_MA,
     IIS_PD_MA, IIS_START_S, LORA_TX_MA, LORA_RX_MA, LORA_SLEEP_MA, CARRIER_SLEEP_MA,
-    BATTERY_HW_MA, DSP_S_PER_S, RECORD_BUSY_240, CYCLE_WINDOW_S, ORDER_AXIS_S, HOURS_PER_MONTH,
+    BATTERY_HW_MA, DSP_S_PER_S, RECORD_BUSY_240, CYCLE_WINDOW_S, FEATURES_S, ORDER_AXIS_S, DUAL_CORE_SPEEDUP, HOURS_PER_MONTH,
   };
 
   root.EnergyModel = Object.freeze({
@@ -747,12 +750,14 @@ const FIELDS = [
     hint: `Share of the recording time the CPU is awake with light sleep in between. ${ASM}` },
   { key: "axes", page: true, sec: "firmware", kind: "seg", label: "Order analysis axes", opts: AXES.map((n) => [n, String(n)]),
     get: () => axesOf(S.compute_factor), set: (n) => { S.compute_factor = M.orderComputeFactor(n); },
-    hint: "Bearing diagnosis adds 0.91 s per axis and 10.65 s window (estimate) to today's DSP. Sets the compute factor." },
-  { key: "compute_factor", sec: "firmware", kind: "num", label: "Compute factor", unit: "× today", min: 0.5, max: 5, step: 0.01, digits: 4,
-    hint: "Compute work relative to today's DSP (156.7 ms per signal second). 1.55 for one axis, 2.64 for three." },
+    hint: "Bearing diagnosis adds 0.435 s per axis and 10.65 s window (measured) to the 2.32 s for the features and spectra of all axes. Sets the compute factor." },
+  { key: "compute_factor", sec: "firmware", kind: "num", label: "Compute factor", unit: "×", min: 0.3, max: 5, step: 0.01, digits: 4,
+    hint: "Compute work relative to the features and spectra of all axes (2.324 s per 10.65 s window, measured). 1.19 for one axis with order analysis, 1.56 for three." },
   { key: "compute_speedup", sec: "firmware", kind: "num", label: "Compute speed-up", unit: "×", min: 0.5, max: 4, step: 0.05, digits: 2,
-    quick: [[1, "1×"], [1.3, "1.3× tuned"], [2, "2×"]],
-    hint: `Real FFT, radix-4 and hot loops in internal RAM. Tuned firmware: 1.3×. ${ASM}` },
+    quick: [[1, "1×"], [1.5, "1.5×"], [2, "2×"]],
+    hint: `For what-if cases, against the measured times. They already contain the real FFT, the SIMD filter and the buffers in internal RAM. ${ASM}` },
+  { key: "compute_cores", sec: "firmware", kind: "seg", label: "Cores while computing", opts: [[1, "One"], [2, "Both"]],
+    hint: `Both cores: 1.5× faster at 81.3 instead of 65.9 mA (240 MHz, 3.3 V). The firmware uses one. ${ASM}` },
   { key: "compute_mhz", sec: "firmware", kind: "seg", label: "CPU clock while computing", opts: [[80, "80 MHz"], [160, "160 MHz"], [240, "240 MHz"]],
     hint: "Compute fast, then sleep: 80 MHz takes 2.4× as long at two thirds of the current." },
   { key: "compute_bound", sec: "firmware", kind: "num", label: "Clock-bound share of compute", unit: "%", min: 0, max: 100, step: 1, digits: 1, ...pct,
@@ -1180,10 +1185,13 @@ const CONST_SOURCES = {
   LORA_SLEEP_MA: ["mA", "Wio-SX1262 datasheet"],
   CARRIER_SLEEP_MA: ["mA", "assumption: carrier logic and pull-ups"],
   BATTERY_HW_MA: ["mA", "assumption: fuel gauge and boost in shutdown"],
-  DSP_S_PER_S: ["s/s", "measured on the board, 2026-12-04, 240 MHz"],
+  CPU_DUAL_MA: ["mA", "same table, both cores busy"],
+  DSP_S_PER_S: ["s/s", "FEATURES_S / CYCLE_WINDOW_S"],
+  FEATURES_S: ["s", "features and spectra of all three axes, measured on the board, 2026-12-23, 240 MHz"],
+  DUAL_CORE_SPEEDUP: ["×", "assumption: both cores computing against one"],
   RECORD_BUSY_240: ["", "measured SPI share of core 1, 2.6–4.5 %"],
   CYCLE_WINDOW_S: ["s", "order analysis window, 106,496 samples"],
-  ORDER_AXIS_S: ["s", "order analysis estimate per axis and window, 1500 rpm"],
+  ORDER_AXIS_S: ["s", "order analysis per axis and window at 1500 rpm, measured on the board, 2026-12-23"],
   HOURS_PER_MONTH: ["h", "365.25 · 24 / 12"],
 };
 function buildConstants() {

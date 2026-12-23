@@ -79,12 +79,12 @@ Further products in the [detailed analysis](research/competitor-analysis-sensor-
 
 A battery life means little without its interval. The figure puts each claim next to its interval, where our survey has one, and adds the values of our model.
 
-![Battery life in years. Vendor claims: SKF Axios 5 at one measurement per hour, SKF IMx-1 4 to 8 at overall values every 8 h, Schaeffler OPTIME up to 5, ABB up to 5 and up to 15, Siemens MS200 2 to 5, SC400 up to 2 at 5 min, Emerson 3 to 5 at 13 values per hour, Banner Q45 more than 2, Augury 3 to 5, Petasense 1 to 2 at 8 per day, KCF up to 5 at 10 min. Our model on 7 Ah: today's firmware 0.3 at 10 min, tuned Wi-Fi every 6th cycle 0.9 to 1.1 at 10 min, tuned Wi-Fi 1.7 to 2.5 at 1 h.](assets/competitors/battery-claims.svg)
+![Battery life in years. Vendor claims: SKF Axios 5 at one measurement per hour, SKF IMx-1 4 to 8 at overall values every 8 h, Schaeffler OPTIME up to 5, ABB up to 5 and up to 15, Siemens MS200 2 to 5, SC400 up to 2 at 5 min, Emerson 3 to 5 at 13 values per hour, Banner Q45 more than 2, Augury 3 to 5, Petasense 1 to 2 at 8 per day, KCF up to 5 at 10 min. Our model on 7 Ah: today's firmware 0.3 at 10 min, tuned Wi-Fi every 6th cycle 0.8 to 0.9 at 10 min, tuned Wi-Fi 1.7 to 2.4 at 1 h.](assets/competitors/battery-claims.svg)
 
-*Figure 2. Blue: vendor claims, not verified. Orange: our [energy model](firmware/interval-energy-budget.md), not measured, for a node that does not exist yet. The orange ranges span the two self-discharge assumptions; the supply of Rev A would take another 8 % at 10 min and 13 % at 1 h from the upper ends.*
+*Figure 2. Blue: vendor claims, not verified. Orange: our [energy model](firmware/interval-energy-budget.md), not measured, for a node that does not exist yet. The orange ranges span the two self-discharge assumptions; the supply of Rev A would take another 8 % at 10 min and 12 % at 1 h from the upper ends.*
 
-- **At 10 min we would be behind most vendors**, even after all planned firmware work: about a year against 2 to 5 years. KCF claims up to 5 years at 10 min [S25].
-- **At 1 h the model reaches the lower end of the field**, 1.7 to 2.5 years with a Wi-Fi connection in every cycle.
+- **At 10 min we would be behind most vendors**, even after all planned firmware work: 0.8 to 0.9 years against 2 to 5 years. KCF claims up to 5 years at 10 min [S25].
+- **At 1 h the model reaches the lower end of the field**, 1.7 to 2.4 years with a Wi-Fi connection in every cycle.
 - **The comparison is not like for like.** Our cycle records 10.65 s on three axes at the full rate and evaluates it on the node. Most vendors send a few values per measurement and a waveform once a day or less. Several use primary lithium cells; our model has a rechargeable 7 Ah cell.
 
 <a id="23-new-since-the-analysis-of-2026-12-18"></a>
@@ -123,7 +123,7 @@ A battery life means little without its interval. The figure puts each claim nex
 | Gap | Competitor standard | Our state |
 | --- | --- | --- |
 | **Field proof and installed base** | Products on sale for years, with case studies and service | Bench only. The diagnosis is tested on public lab recordings (races found in some data sets, healthy bearings often flagged), on [nine pulp mill machines](research/factory-bearing-data.md) and with recordings [replayed on a shaker](diagnostics/shaker-results.md), not with our own sensor on a machine ([how sure](bearing-diagnosis.md#38-how-sure-can-we-be)) |
-| **Battery life, published** | 2–5 years typical, up to 8 or 15 years, most with their interval | No battery operation yet. A model gives about a year at 10 min after all planned work ([what it needs](firmware/interval-energy-explained.md#4-what-a-year-of-battery-life-needs)) |
+| **Battery life, published** | 2–5 years typical, up to 8 or 15 years, most with their interval | No battery operation yet. A model gives 0.8 to 0.9 years at 10 min after all planned work ([what it needs](firmware/interval-energy-explained.md#4-what-a-year-of-battery-life-needs)) |
 | **Ruggedness and approvals** | IP67–IP69K, −40 to 85 °C, Ex ia at ABB, Emerson and Treon; stud mounting on a metal base | No IP rating, USB opening in the case, 65 °C ambient limit, plastic case, mounted response not measured. An external sensor head is [proposed](../hardware/v1/verification/p4-sensoranschluss.md), not built ([analysis, section 4.2](research/competitor-analysis-sensor-node.md#42-gaps-against-the-competition)) |
 | **Temperature** | Almost every node | None |
 | **Range and high-frequency channel** | Emerson 80 g and 20 kHz, SKF IMx-1 50 g and 10 kHz, ABB 50 g and 20 kHz on one axis | ±16 g and about 6 kHz; early bearing faults that ring at 10–30 kHz are out of reach; axle box shocks exceed the range ([deployment profiles](firmware/einsatzprofile.md)) |

@@ -68,6 +68,7 @@ function cases(py) {
         { radio: "lora", clips_per_day: 1, clip_bytes: 1600000, interval_s: 3600, esp_sleeps_on_air: true },
         { radio: "none", clips_per_day: 3 }, { encoder_w: 0.25, encoder_eff: 0.7 }, { record_mhz: 160, compute_mhz: 80 },
         { record_light_sleep: true, record_awake: 0.3, record_mhz: 160 }, { compute_factor: 2.64, compute_speedup: 2, compute_bound: 0.4 },
+        { compute_cores: 2 }, { compute_cores: 2, compute_mhz: 80, compute_factor: 1.5615 }, { compute_cores: 2, compute_mhz: 160 }, { compute_cores: 3 },
         { radio: "lora", lora_sf: 9, lora_payload: 222, lora_dbm: 14, lora_rx_s: 0.3, lora_wait_s: 1, send_every: 3 },
         { radio: "lora", lora_sf: 12, lora_payload: 1 }, { radio: "lora", lora_sf: 10, lora_payload: 17 },
         { wifi_connect_s: 1, wifi_wait_s: 12, wifi_wait_ps: true, wifi_send_s: 0.5, send_every: 6 },
@@ -105,7 +106,7 @@ info = {
     "DEFAULTS": {f.name: getattr(b.Scenario(), f.name) for f in fields(b.Scenario)},
     "CONSTANTS": {k: getattr(b, k) for k in req["constants"]},
     "airtime": [[pl, sf, b.lora_airtime_s(pl, sf)] for pl in (1, 17, 50, 222) for sf in range(7, 13)],
-    "factor": [[n, b.order_compute_factor(n)] for n in range(4)],
+    "factor": [[n, k, b.order_compute_factor(n, k)] for n in range(4) for k in (1, 3)],
 }
 res = []
 for kw in req.get("cases", []):
@@ -151,7 +152,9 @@ test("constants, defaults and named scenarios equal budget.py's", () => {
 
 test("LoRa time on air and the order-analysis compute factor match", () => {
     for (const [pl, sf, t] of meta.airtime) close(M.loraAirtimeS(pl, sf), t, `airtime ${pl} B SF${sf}`);
-    for (const [n, f] of meta.factor) close(M.orderComputeFactor(n), f, `factor ${n} axes`);
+    for (const [n, k, f] of meta.factor) close(M.orderComputeFactor(n, k), f, `factor ${n} axes, features of ${k}`);
+    // Without a second argument the features of all three axes are computed.
+    for (const [n, , f] of meta.factor.filter((x) => x[1] === 3)) close(M.orderComputeFactor(n), f, `factor ${n} axes`);
 });
 
 test(`every phase, charge, current and runtime matches budget.py (${CASES.length} cases, rel. ${REL})`, () => {
@@ -210,19 +213,19 @@ test("every row of scenarios.csv is reproduced to its printed rounding", () => {
 test("the two documented presets: baseline Wi-Fi and tuned LoRa SF7 at 10 min on 7 Ah", () => {
     const base = M.scenario({ interval_s: 600, ...M.RADIOS["Wi-Fi, 3 s connect"] });
     const tuned = M.scenario({ interval_s: 600, ...M.RADIOS["LoRa SF7, +22 dBm"], ...M.TUNED });
-    assert.equal(Math.round(M.runtimeDays(base, 7000)), 126);
-    assert.equal(Math.round(M.runtimeDays(tuned, 7000)), 434);
-    // Cold case of the budget page: 90 instead of 126 days, 1,090 instead of 1,384 at 1 h tuned LoRa.
-    assert.equal(Math.round(M.runtimeDays({ ...base, usable: 0.6 }, 7000)), 90);
-    assert.equal(Math.round(M.runtimeDays({ ...tuned, interval_s: 3600, usable: 0.6 }, 7000)), 1090);
+    assert.equal(Math.round(M.runtimeDays(base, 7000)), 125);
+    assert.equal(Math.round(M.runtimeDays(tuned, 7000)), 374);
+    // Cold case of the budget page: 89 instead of 125 days, 993 instead of 1,270 at 1 h tuned LoRa.
+    assert.equal(Math.round(M.runtimeDays({ ...base, usable: 0.6 }, 7000)), 89);
+    assert.equal(Math.round(M.runtimeDays({ ...tuned, interval_s: 3600, usable: 0.6 }, 7000)), 993);
 });
 
 test("radio split and batched sending: documented values and limiting cases", () => {
     const at = (radio, kw = {}) => M.runtimeDays(M.scenario({ interval_s: 600, ...radio, ...M.TUNED, ...kw }), 7000);
     // Radio split table of the budget page, tuned firmware, 10 min, 7 Ah.
-    assert.equal(Math.round(at(M.RADIO_SPLIT["LoRa SF7 + Wi-Fi on demand"])), 421);
-    assert.equal(Math.round(at(M.RADIO_SPLIT["Wi-Fi, batched every 6th"])), 391);
-    assert.equal(Math.round(at(M.RADIO_SPLIT["Wi-Fi, batched every 12th"])), 422);
+    assert.equal(Math.round(at(M.RADIO_SPLIT["LoRa SF7 + Wi-Fi on demand"])), 364);
+    assert.equal(Math.round(at(M.RADIO_SPLIT["Wi-Fi, batched every 6th"])), 342);
+    assert.equal(Math.round(at(M.RADIO_SPLIT["Wi-Fi, batched every 12th"])), 365);
     // Without Wi-Fi sessions the split is LoRa only; alarms cost nothing without batching.
     const lora = at(M.RADIOS["LoRa SF7, +22 dBm"]);
     assert.ok(Math.abs(at({ radio: "lora_wifi", wifi_raw_per_day: 0, wifi_suspicion_per_day: 0 }) - lora) < 1e-9 * lora);

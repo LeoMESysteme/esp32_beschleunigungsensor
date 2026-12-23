@@ -49,7 +49,7 @@ All currents are estimates. Battery: 5 days without sun, no reserve. Panel: a du
 | --- | ---: | ---: | ---: | --- |
 | **Today** | 100–130 mA | about 13 Ah | about 20 W | nothing |
 | **Measure continuously, Wi-Fi only to send** | 45–65 mA | 5–8 Ah | 8–12 W | live view, immediate notices, constant reachability |
-| **Interval:** measure 10.65 s every 10 min, then send | 1.9 mA, tuned 0.5–1.0 mA | about 0.2 Ah | under 1 W | everything between the measurements, about 98 % of the time |
+| **Interval:** measure 10.65 s every 10 min, then send | 1.9 mA, tuned 0.6–1.1 mA | about 0.2 Ah | under 1 W | everything between the measurements, about 98 % of the time |
 | **Wake on vibration** (not on carrier Rev A) | about 1.5 mA at standstill, otherwise as continuous | depends on running time | depends on running time | start of the event, weak signals below the wake threshold |
 
 The interval figures come from the [energy model](interval-energy-budget.md#3-runtime-per-battery-interval-and-radio) with 3 s of Wi-Fi per contact. Waiting for an unchanged CAN Edge to reconnect multiplies them ([section 6](#6-effect-on-can-edge)).

@@ -4,7 +4,7 @@
 
 > **Status: a measurement on a PC, 2026-12-18.** It does not say how fast the ESP32-S3 is and does not enter the energy model as a time.
 
-The energy budget looks for faster computing. This probe compares two ideas on a PC before anyone ports them: a filter with 16-bit coefficients, and a spectrum with a real instead of a complex FFT. Result: **the real FFT halves the time of the spectrum here and loses no accuracy that matters**, so it is worth a test on the ESP. The 16-bit filter gives no answer on a PC, and it needs a wide accumulator.
+The energy budget looks for faster computing. This probe compares two ideas on a PC before anyone ports them: a filter with 16-bit coefficients, and a spectrum with a real instead of a complex FFT. Result: **the real FFT halves the time of the spectrum here and loses no accuracy that matters**. It now runs on the ESP in the cycle computation ([measured there](../../../docs/firmware/bearing-core.md#measured-on-the-board)). The 16-bit filter gives no answer on a PC, and it needs a wide accumulator.
 
 Run from the repository root in an environment with NumPy and SciPy.
 
@@ -24,7 +24,7 @@ python -B tools/research/interval_energy/bench.py
 | Welch with full complex64 FFT | 1.118 | 1.634 | 1.249 / 2.460 |
 | Welch with real float32 FFT | 0.544 | 0.918 | 0.508 / 1.249 |
 
-The repeat run (same host, Python and libraries, later on 2026-12-18) passed the three checks and printed the same accuracy figures. The real transform reduced median Welch time by 51% and 59% on this host. The Q15 FIR is slower here only because NumPy has no fast 16-bit dot product with a wide accumulator; on the S3, ESP-DSP needs 307 instead of 432 cycles for a 256-tap dot product. The [energy budget](../../../docs/firmware/interval-energy-budget.md#compute-levers) estimates the S3 effects from ESP-DSP cycle counts instead. Test a real transform on the ESP first. Keep the existing ESP-DSP float FIR as the baseline. A speedup on this PC cannot be applied to the firmware's 58.3 ms spectrum or 39.1 ms resampling times. Memory placement, PIE vector instructions, alignment, cache misses and SPI contention require measurements on the S3.
+The repeat run (same host, Python and libraries, later on 2026-12-18) passed the three checks and printed the same accuracy figures. The real transform reduced median Welch time by 51% and 59% on this host. The Q15 FIR is slower here only because NumPy has no fast 16-bit dot product with a wide accumulator; on the S3, ESP-DSP needs 307 instead of 432 cycles for a 256-tap dot product. The [energy budget](../../../docs/firmware/interval-energy-budget.md#compute-levers) uses times measured on the S3 instead. Keep the existing ESP-DSP float FIR as the baseline. A speedup on this PC cannot be applied to the firmware's 58.3 ms spectrum or 39.1 ms resampling times. Memory placement, PIE vector instructions, alignment, cache misses and SPI contention require measurements on the S3.
 
 ## What the probe computes
 

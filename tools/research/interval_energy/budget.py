@@ -26,6 +26,7 @@ ETA_SLEEP = 0.75    # assumption: no SGM6029 efficiency figure below 1 mA
 # gated, all peripheral clocks enabled), one core runs 32-bit accesses, the other idles.
 CPU_MA = {80: 42.6, 160: 54.6, 240: 65.9}
 WAITI_MA = {80: 36.1, 160: 42.3, 240: 47.6}   # same table, both cores idle (WAITI)
+CPU_DUAL_MA = {80: 47.3, 160: 64.1, 240: 81.3}  # same table, both cores run 32-bit accesses
 MEM_MA = 5.0        # assumption: octal PSRAM traffic and board parts while awake
 
 # --- XIAO ESP32S3 board at the battery pad, 3.8 V (Seeed wiki specification table)
@@ -62,21 +63,28 @@ BATTERY_HW_MA = 0.005       # fuel gauge and switched boost in shutdown. The cel
                             # circuit is part of the self-discharge assumption
 
 # --- Firmware timing, ressourcen-und-optimierung.md section 2 (measured 2026-12-04, 240 MHz)
-DSP_S_PER_S = 0.1567        # resampler, statistics, Welch spectrum, monitor per signal second
 RECORD_BUSY_240 = 0.03      # SPI share of core 1, measured 2.6-4.5 %
 
-# --- Order analysis, order-analysis-design.md sections 4 and 7 (estimate, not measured)
+# --- Cycle computation, bearing-core.md "Measured on the board" (measured 2026-12-23, firmware
+# 796a004, 240 MHz, one core, no capture beside it). Contains the real-input FFT, the SIMD filter
+# and the buffers in internal RAM. Until then the model used 0.1567 s/s (the live DSP) and an
+# estimate of 0.91 s per axis.
 CYCLE_WINDOW_S = 10.65      # 106,496 samples at 10 kHz, the recommended measurement
-ORDER_AXIS_S = 0.91         # streaming order analysis of one axis and window at 240 MHz,
-                            # 1500 rpm row; includes 0.139 s resampling that today's firmware
-                            # also does (kept, so the factor stays on the safe side)
+FEATURES_S = 2.324          # features and spectra of all three axes, resampling included
+DSP_S_PER_S = FEATURES_S / CYCLE_WINDOW_S
+ORDER_AXIS_S = 0.435        # bearing diagnosis (order analysis) of one axis at 1500 rpm
+
+# Both cores computing. Assumption, not measured: 1.5 times faster than one core. Three axes on
+# two cores split 2:1, and both cores share the PSRAM.
+DUAL_CORE_SPEEDUP = 1.5
 
 
-def order_compute_factor(axes):
-    """Compute work relative to today's DSP for the same window, with order analysis on
-    the given number of axes. Both parts scale with the window length, so the factor does
-    not depend on it (assumption: the FFT's N log N growth is ignored)."""
-    return 1 + axes * ORDER_AXIS_S / (CYCLE_WINDOW_S * DSP_S_PER_S)
+def order_compute_factor(axes, feature_axes=3):
+    """Compute work relative to the features and spectra of all three axes, with order analysis
+    on the given number of axes. Both parts scale with the window length, so the factor does
+    not depend on it (assumption: the FFT's N log N growth is ignored). feature_axes below 3
+    computes the features of fewer axes (assumption: the same time for each axis)."""
+    return feature_axes / 3 + axes * ORDER_AXIS_S / FEATURES_S
 
 
 @dataclass(frozen=True)
@@ -109,8 +117,9 @@ class Scenario:
     record_light_sleep: bool = False
     record_awake: float = 0.15    # assumption: awake share with light sleep between FIFO reads
     compute_mhz: int = 240
-    compute_factor: float = order_compute_factor(1)   # 1.55: order analysis on one axis
-    compute_speedup: float = 1.0
+    compute_factor: float = order_compute_factor(1)   # 1.19: order analysis on one axis
+    compute_speedup: float = 1.0  # against the measured times; for what-if cases
+    compute_cores: int = 1        # 2: DUAL_CORE_SPEEDUP at the current of both cores
     compute_bound: float = 0.7    # assumption: share of compute time that scales with clock
     save_s: float = 0.05          # assumption: RTC/NVS state and sleep entry
     sleep: str = "deep"           # deep or light
@@ -152,7 +161,8 @@ def fft_ms(n, mhz=240, kind="fft2r"):
 
 def compute_s(s):
     scale = s.compute_bound * 240 / s.compute_mhz + 1 - s.compute_bound
-    return s.measure_s * DSP_S_PER_S * s.compute_factor / s.compute_speedup * scale
+    cores = DUAL_CORE_SPEEDUP if s.compute_cores == 2 else 1
+    return s.measure_s * DSP_S_PER_S * s.compute_factor / s.compute_speedup / cores * scale
 
 
 def esp_waiting(s):
@@ -177,7 +187,7 @@ def cycle(s=Scenario()):
             or s.lora_dbm not in LORA_TX_MA or min(s.measure_s, s.boot_s, s.encoder_w) < 0
             or min(s.alarms_per_day, s.wifi_raw_per_day, s.wifi_suspicion_per_day,
                    s.wifi_config_per_day, s.wifi_raw_bytes) < 0
-            or s.send_every < 1 or not 0 < s.record_awake <= 1):
+            or s.send_every < 1 or not 0 < s.record_awake <= 1 or s.compute_cores not in (1, 2)):
         raise ValueError("Check scenario")
     encoder = s.encoder_w * 1e3 / (V_BAT * s.encoder_eff)
     f = s.record_mhz
@@ -192,7 +202,8 @@ def cycle(s=Scenario()):
         "boot": (s.boot_s, awake),
         "sensor start": (IIS_START_S, record + encoder),
         "record": (s.measure_s, record + encoder),
-        "compute": (compute_s(s), rail(CPU_MA[s.compute_mhz] + MEM_MA)),
+        "compute": (compute_s(s), rail((CPU_DUAL_MA if s.compute_cores == 2 else CPU_MA)[s.compute_mhz]
+                                       + MEM_MA)),
         "save": (s.save_s, awake),
     }
     # Contacts per cycle of the per-cycle path: every n-th cycle, plus alarms in the cycles
@@ -269,6 +280,8 @@ def runtime_days(s, mah):
 
 def self_discharge_ma(s, mah):
     """Self-discharge averaged over the runtime."""
+    if s.self_discharge_pct_month == 0:
+        return 0.0                  # exactly, without the rounding of the difference below
     return s.usable * mah / runtime_hours(s, mah) - mean_ma(cycle(s))
 
 
@@ -292,8 +305,9 @@ RADIO_SPLIT = {
     "Wi-Fi, batched every 6th": dict(radio="wifi", send_every=6, alarms_per_day=0.1),
     "Wi-Fi, batched every 12th": dict(radio="wifi", send_every=12, alarms_per_day=0.1),
 }
+# The former compute speed-up of 1.3 (real FFT, radix-4, IRAM) is done and part of the measured times.
 TUNED = dict(record_mhz=80, record_light_sleep=True, boot_s=0.15, esp_sleeps_on_air=True,
-             compute_speedup=1.3, wifi_wait_ps=True)
+             compute_speedup=1.0, wifi_wait_ps=True)
 
 # Each lever compares two variants of the baseline: (label, without, with). The effect is
 # the charge the "with" variant saves per year, including self-discharge at 7 Ah.
@@ -317,7 +331,10 @@ LEVERS = [
     ("Record at 80 MHz instead of 240 MHz", {}, dict(record_mhz=80)),
     ("Boot 0.15 s instead of 0.35 s (no PSRAM test)", {}, dict(boot_s=0.15)),
     ("Self-discharge 1 %/month instead of 2 %/month", {}, dict(self_discharge_pct_month=1)),
-    ("Compute 30 % faster (real FFT, radix-4, IRAM)", {}, dict(compute_speedup=1.3)),
+    # Features beside a capture: 10.9 s at first, 2.9 s now (bearing-core.md), same ratio assumed here.
+    ("Fast cycle computation (done: real FFT, SIMD filter, internal RAM)",
+     dict(compute_factor=10.9 / 2.9 + ORDER_AXIS_S / FEATURES_S), {}),
+    ("Compute on both cores (assumption: 1.5 times faster)", {}, dict(compute_cores=2)),
     ("Compute at 240 MHz instead of 80 MHz", dict(compute_mhz=80), {}),
     ("Compute at 240 MHz instead of 160 MHz", dict(compute_mhz=160), {}),
     ("IIS3DWB supply switched off in sleep", {}, dict(sensor_gated=True)),
@@ -348,7 +365,7 @@ def tables(out):
     w = out.write
     for title, extra in (("Baseline: direct port of today's firmware", {}),
                          ("Tuned firmware: record at 80 MHz with light sleep, fast boot, "
-                          "ESP asleep on air, compute 30 % faster, CAN Edge wait in power save", TUNED)):
+                          "ESP asleep on air, CAN Edge wait in power save", TUNED)):
         w(f"\n### {title}\n\n| Radio | Interval | Cycle charge (mAh) | Mean (mA) | "
           + " | ".join(f"{c / 1000:g} Ah (days)" for c in BATTERIES) + " |\n")
         w("| --- | --- | ---: | ---: | " + " | ".join("---:" for _ in BATTERIES) + " |\n")

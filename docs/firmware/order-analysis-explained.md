@@ -239,6 +239,8 @@ Held-out seeds 500 to 519, 10.65 s, 1050 to 1950 rpm, 19 valid windows per row. 
 
 ### 5.6 Time and memory on the ESP32-S3
 
+**Measured since:** 0.435 s per axis at 1500 rpm and 10.65 s, about half of the estimate below ([bearing core](bearing-core.md#measured-on-the-board)).
+
 An *estimate*, scaled from the measured resampler and Welch times on the board ([resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)) for a streaming implementation. One axis. Source: [budget.csv](../../tools/research/order_analysis/budget.csv), written by [budget.py](../../tools/research/order_analysis/budget.py).
 
 | Case | FFT points | Resampling | Envelope | Decimation, angle, FFT | Total | Working memory |

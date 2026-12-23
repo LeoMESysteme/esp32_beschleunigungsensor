@@ -213,7 +213,7 @@ A follow-up study tested fixes on **held-out** records (repeat measurements of t
 - **Not solved:** the UORED and CWRU healthy false calls, ball and cage faults.
 - **Try on machine data:** an alarm only on a rise over the learned healthy level of the same machine and speed band ([section 2.4](research/bearing-detection-improvements.md#24-two-step-verdict-rise-over-the-learned-healthy-level-and-the-pattern-try-on-machine-data)), not provable on the lab data, and a mask for mains harmonics. **Tried since on factory machines:** the learned level removed no false alarm and delayed one real alarm by 8 days, so it should not be a condition for the alarm ([section 3.6](#36-factory-machines-and-more-bearing-types)).
 - **Speed requirement:** removing the shaft-locked part needs the speed to **±0.5 %** (mean, and under 0.5 % drift within the cycle), or pulses. This was tested with about 100 revolutions per window. The need grows with the number of revolutions, to about ±0.2 % at the 266 revolutions of 10.65 s at 1500 rpm (*computed*). For bearings with an order near a whole number even this is too loose: 0.2 % caused false alarms on a 6310 ([section 3.6](#36-factory-machines-and-more-bearing-types)). A pulse per turn meets the need by itself ([section 2.7](research/bearing-detection-improvements.md#27-speed-handling)).
-- **Cost:** about 25 ms more per axis and cycle; about 0.5 % less battery life (432 instead of 434 days in the energy model: tuned firmware, LoRa, 10 min, 7 Ah).
+- **Cost:** about 25 ms more per axis and cycle; about 0.4 % less battery life (373 instead of 374 days in the energy model: tuned firmware, LoRa, 10 min, 7 Ah).
 
 ### 3.6 Factory machines and more bearing types
 

@@ -4,7 +4,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from budget import (BATTERIES, DSP_S_PER_S, RADIO_SPLIT, RADIOS, TUNED, WIFI_BYTES_PER_S,
+from budget import (BATTERIES, CPU_DUAL_MA, CPU_MA, DUAL_CORE_SPEEDUP, MEM_MA, RADIO_SPLIT, RADIOS, TUNED, WIFI_BYTES_PER_S,
                     XIAO_WIFI_MA, Scenario, board, compute_s, cycle, cycle_mah, lever_rows,
                     lora_airtime_s, mean_ma, order_compute_factor, phase_table, runtime_days,
                     scenarios_csv, self_discharge_ma, tables)
@@ -46,6 +46,7 @@ class Accounting(unittest.TestCase):
     def test_invalid_scenarios(self):
         for bad in (dict(interval_s=5), dict(radio="ble"), dict(sleep="hibernate"),
                     dict(send_every=0), dict(lora_dbm=17), dict(record_awake=0),
+                    dict(compute_cores=0), dict(compute_cores=3),
                     dict(alarms_per_day=-1), dict(radio="lora_wifi", wifi_raw_per_day=-1),
                     dict(wifi_suspicion_per_day=-1), dict(wifi_raw_bytes=-1)):
             with self.assertRaises(ValueError):
@@ -59,13 +60,26 @@ class OrderAnalysisInputs(unittest.TestCase):
         # order-analysis-design.md section 4: 106,496 samples at 10 kHz.
         self.assertAlmostEqual(Scenario().measure_s, 106496 / 10e3, places=2)
 
-    def test_compute_time_adds_0_91_s_per_axis(self):
-        today = Scenario().measure_s * DSP_S_PER_S
+    def test_compute_time_is_the_measured_one(self):
+        # bearing-core.md, measured on the board on 2026-12-23: 2.324 s for the features and
+        # spectra of all axes and 0.435 s per axis with order analysis.
         for axes in (0, 1, 3):
             s = Scenario(compute_factor=order_compute_factor(axes))
-            self.assertAlmostEqual(compute_s(s), today + 0.91 * axes)
-        self.assertAlmostEqual(order_compute_factor(1), 1.55, places=2)
-        self.assertAlmostEqual(order_compute_factor(3), 2.64, places=2)
+            self.assertAlmostEqual(compute_s(s), 2.324 + 0.435 * axes)
+            # The optimisations are part of the measured times: the tuned firmware is not faster.
+            self.assertAlmostEqual(compute_s(replace(s, **TUNED)), compute_s(s))
+        self.assertAlmostEqual(order_compute_factor(1), 1.19, places=2)
+        self.assertAlmostEqual(order_compute_factor(3), 1.56, places=2)
+        # One axis alone: a third of the features and one diagnosis.
+        alone = Scenario(compute_factor=order_compute_factor(1, 1))
+        self.assertAlmostEqual(compute_s(alone), 2.324 / 3 + 0.435)
+
+    def test_both_cores(self):
+        # Shorter by the assumed speed-up, at the datasheet current of two busy cores.
+        one, two = Scenario(), Scenario(compute_cores=2)
+        self.assertAlmostEqual(compute_s(one) / compute_s(two), DUAL_CORE_SPEEDUP)
+        self.assertAlmostEqual(cycle(two)["compute"][1] / cycle(one)["compute"][1],
+                               (CPU_DUAL_MA[240] + MEM_MA) / (CPU_MA[240] + MEM_MA))
 
 
 class ColdCapacity(unittest.TestCase):
@@ -130,7 +144,8 @@ class Levers(unittest.TestCase):
         base = Scenario()
         better = [dict(radio="lora"), dict(record_mhz=80),
                   dict(record_light_sleep=True), dict(measure_s=5), dict(send_every=6),
-                  dict(boot_s=0.15), dict(compute_speedup=1.3), dict(wifi_connect_s=1)]
+                  dict(boot_s=0.15), dict(compute_speedup=1.3), dict(compute_cores=2),
+                  dict(wifi_connect_s=1)]
         for change in better:
             self.assertGreater(runtime_days(replace(base, **change), 7000),
                                runtime_days(base, 7000), change)

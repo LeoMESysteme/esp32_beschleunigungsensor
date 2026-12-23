@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="530" viewBox="0 0 1300 530" role="img" aria-labelledby="sensitivity-title sensitivity-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="560" viewBox="0 0 1300 560" role="img" aria-labelledby="sensitivity-title sensitivity-desc">
   <title id="sensitivity-title">Sensitivity of battery life to the model assumptions</title>
-  <desc id="sensitivity-desc">Tornado charts in three panels. Baseline firmware, Wi-Fi 3 s, 10 min (126 days): Order analysis axes (one, compute factor 1.55): +6 % low, -10 % high; Awake share while recording with light sleep (15 %): n/a low, n/a high; Self-discharge (2 %/month of the remaining charge): +2 % low, -5 % high; Usable capacity (85 %): +11 % low, -29 % high; Wi-Fi connect time (3 s): +21 % low, -15 % high; Memory and board current while awake (5 mA): +6 % low, -5 % high; Board light-sleep current (2 mA, Seeed): n/a low, n/a high; Boot time (0.35 s baseline, 0.15 s tuned): +1 % low, -1 % high; Board deep-sleep current (14 µA, Seeed): +0 % low, -1 % high; LoRa wait for the second receive window (2 s): n/a low, n/a high; User LED left on in sleep (off): n/a low, -30 % high. Tuned firmware, LoRa SF7, 10 min (434 days): Order analysis axes (one, compute factor 1.55): +17 % low, -22 % high; Awake share while recording with light sleep (15 %): +8 % low, -17 % high; Self-discharge (2 %/month of the remaining charge): +7 % low, -17 % high; Usable capacity (85 %): +10 % low, -27 % high; Wi-Fi connect time (3 s): n/a low, n/a high; Memory and board current while awake (5 mA): +6 % low, -5 % high; Board light-sleep current (2 mA, Seeed): +6 % low, -2 % high; Boot time (0.35 s baseline, 0.15 s tuned): +2 % low, -4 % high; Board deep-sleep current (14 µA, Seeed): +1 % low, -3 % high; LoRa wait for the second receive window (2 s): +1 % low, -1 % high; User LED left on in sleep (off): n/a low, -60 % high. Tuned firmware, LoRa SF7, 1 h (1384 days): Order analysis axes (one, compute factor 1.55): +9 % low, -14 % high; Awake share while recording with light sleep (15 %): +4 % low, -11 % high; Self-discharge (2 %/month of the remaining charge): +22 % low, -41 % high; Usable capacity (85 %): +7 % low, -21 % high; Wi-Fi connect time (3 s): n/a low, n/a high; Memory and board current while awake (5 mA): +3 % low, -3 % high; Board light-sleep current (2 mA, Seeed): +3 % low, -1 % high; Boot time (0.35 s baseline, 0.15 s tuned): +1 % low, -2 % high; Board deep-sleep current (14 µA, Seeed): +4 % low, -11 % high; LoRa wait for the second receive window (2 s): +0 % low, -1 % high; User LED left on in sleep (off): n/a low, -83 % high.</desc>
+  <desc id="sensitivity-desc">Tornado charts in three panels. Baseline firmware, Wi-Fi 3 s, 10 min (125 days): Order analysis axes (one, compute factor 1.19): +3 % low, -5 % high; CPU current while computing (65.9 mA, one core): n/a low, -6 % high; Awake share while recording with light sleep (15 %): n/a low, n/a high; Self-discharge (2 %/month of the remaining charge): +2 % low, -5 % high; Usable capacity (85 %): +11 % low, -29 % high; Wi-Fi connect time (3 s): +21 % low, -15 % high; Memory and board current while awake (5 mA): +6 % low, -5 % high; Board light-sleep current (2 mA, Seeed): n/a low, n/a high; Boot time (0.35 s baseline, 0.15 s tuned): +1 % low, -1 % high; Board deep-sleep current (14 µA, Seeed): +0 % low, -1 % high; LoRa wait for the second receive window (2 s): n/a low, n/a high; User LED left on in sleep (off): n/a low, -30 % high. Tuned firmware, LoRa SF7, 10 min (374 days): Order analysis axes (one, compute factor 1.19): +8 % low, -13 % high; CPU current while computing (65.9 mA, one core): n/a low, -14 % high; Awake share while recording with light sleep (15 %): +6 % low, -15 % high; Self-discharge (2 %/month of the remaining charge): +6 % low, -15 % high; Usable capacity (85 %): +10 % low, -27 % high; Wi-Fi connect time (3 s): n/a low, n/a high; Memory and board current while awake (5 mA): +6 % low, -5 % high; Board light-sleep current (2 mA, Seeed): +5 % low, -1 % high; Boot time (0.35 s baseline, 0.15 s tuned): +2 % low, -3 % high; Board deep-sleep current (14 µA, Seeed): +1 % low, -3 % high; LoRa wait for the second receive window (2 s): +1 % low, -1 % high; User LED left on in sleep (off): n/a low, -56 % high. Tuned firmware, LoRa SF7, 1 h (1270 days): Order analysis axes (one, compute factor 1.19): +5 % low, -8 % high; CPU current while computing (65.9 mA, one core): n/a low, -9 % high; Awake share while recording with light sleep (15 %): +4 % low, -10 % high; Self-discharge (2 %/month of the remaining charge): +20 % low, -38 % high; Usable capacity (85 %): +8 % low, -22 % high; Wi-Fi connect time (3 s): n/a low, n/a high; Memory and board current while awake (5 mA): +4 % low, -3 % high; Board light-sleep current (2 mA, Seeed): +3 % low, -1 % high; Boot time (0.35 s baseline, 0.15 s tuned): +1 % low, -2 % high; Board deep-sleep current (14 µA, Seeed): +4 % low, -10 % high; LoRa wait for the second receive window (2 s): +0 % low, -1 % high; User LED left on in sleep (off): n/a low, -82 % high.</desc>
   <style>
     text { font-family: "Segoe UI", Arial, sans-serif; fill: #191919; }
     .heading { font-size: 22px; font-weight: 700; }
@@ -14,7 +14,7 @@
     .grid { stroke: #e3e3e3; stroke-width: 1; }
     .base { stroke: #5c5c5c; stroke-width: 1; }
   </style>
-  <rect width="1300" height="530" fill="#ffffff"/>
+  <rect width="1300" height="560" fill="#ffffff"/>
   <text x="24.0" y="36.0" class="heading" text-anchor="start">Which assumptions move the battery life most</text>
   <text x="24.0" y="60.0" class="subtitle" text-anchor="start">Change in runtime on 7 Ah when one assumption takes its low or high value, everything else unchanged. Model value in brackets.</text>
   <rect x="24.00" y="74.00" width="14.00" height="14.00" fill="#257de0" rx="3"/>
@@ -23,172 +23,180 @@
   <text x="270.0" y="86.0" class="label" text-anchor="start">unfavourable end of the range</text>
   <text x="500.0" y="86.0" class="note" text-anchor="start">Bars are clipped at ±100 %; a dash means the assumption does not apply.</text>
   <text x="540.0" y="104.0" class="panel" text-anchor="middle">Baseline firmware, Wi-Fi 3 s, 10 min</text>
-  <text x="540.0" y="120.0" class="note" text-anchor="middle">126 days</text>
-  <line x1="414.0" y1="130.0" x2="414.0" y2="460.0" class="grid"/>
-  <text x="414.0" y="478.0" class="tick" text-anchor="middle">−100 %</text>
-  <line x1="477.0" y1="130.0" x2="477.0" y2="460.0" class="grid"/>
-  <text x="477.0" y="478.0" class="tick" text-anchor="middle">−50 %</text>
-  <line x1="540.0" y1="130.0" x2="540.0" y2="460.0" class="base"/>
-  <text x="540.0" y="478.0" class="tick" text-anchor="middle">0</text>
-  <line x1="603.0" y1="130.0" x2="603.0" y2="460.0" class="grid"/>
-  <text x="603.0" y="478.0" class="tick" text-anchor="middle">+50 %</text>
-  <line x1="666.0" y1="130.0" x2="666.0" y2="460.0" class="grid"/>
-  <text x="666.0" y="478.0" class="tick" text-anchor="middle">+100 %</text>
-  <rect x="502.43" y="136.00" width="37.57" height="18.00" fill="#f47230" rx="2"/>
-  <text x="498.4" y="149.0" class="value" text-anchor="end">−30 %</text>
-  <rect x="540.00" y="166.00" width="2.61" height="18.00" fill="#257de0" rx="2"/>
+  <text x="540.0" y="120.0" class="note" text-anchor="middle">125 days</text>
+  <line x1="414.0" y1="130.0" x2="414.0" y2="490.0" class="grid"/>
+  <text x="414.0" y="508.0" class="tick" text-anchor="middle">−100 %</text>
+  <line x1="477.0" y1="130.0" x2="477.0" y2="490.0" class="grid"/>
+  <text x="477.0" y="508.0" class="tick" text-anchor="middle">−50 %</text>
+  <line x1="540.0" y1="130.0" x2="540.0" y2="490.0" class="base"/>
+  <text x="540.0" y="508.0" class="tick" text-anchor="middle">0</text>
+  <line x1="603.0" y1="130.0" x2="603.0" y2="490.0" class="grid"/>
+  <text x="603.0" y="508.0" class="tick" text-anchor="middle">+50 %</text>
+  <line x1="666.0" y1="130.0" x2="666.0" y2="490.0" class="grid"/>
+  <text x="666.0" y="508.0" class="tick" text-anchor="middle">+100 %</text>
+  <rect x="502.71" y="136.00" width="37.29" height="18.00" fill="#f47230" rx="2"/>
+  <text x="498.7" y="149.0" class="value" text-anchor="end">−30 %</text>
+  <rect x="540.00" y="166.00" width="2.58" height="18.00" fill="#257de0" rx="2"/>
   <text x="546.6" y="179.0" class="value" text-anchor="start">+2 %</text>
-  <rect x="533.25" y="166.00" width="6.75" height="18.00" fill="#f47230" rx="2"/>
-  <text x="529.2" y="179.0" class="value" text-anchor="end">−5 %</text>
-  <rect x="540.00" y="196.00" width="14.16" height="18.00" fill="#257de0" rx="2"/>
+  <rect x="533.31" y="166.00" width="6.69" height="18.00" fill="#f47230" rx="2"/>
+  <text x="529.3" y="179.0" class="value" text-anchor="end">−5 %</text>
+  <rect x="540.00" y="196.00" width="14.17" height="18.00" fill="#257de0" rx="2"/>
   <text x="558.2" y="209.0" class="value" text-anchor="start">+11 %</text>
-  <rect x="504.01" y="196.00" width="35.99" height="18.00" fill="#f47230" rx="2"/>
+  <rect x="504.00" y="196.00" width="36.00" height="18.00" fill="#f47230" rx="2"/>
   <text x="500.0" y="209.0" class="value" text-anchor="end">−29 %</text>
-  <rect x="540.00" y="226.00" width="7.23" height="18.00" fill="#257de0" rx="2"/>
-  <text x="551.2" y="239.0" class="value" text-anchor="start">+6 %</text>
-  <rect x="527.67" y="226.00" width="12.33" height="18.00" fill="#f47230" rx="2"/>
-  <text x="523.7" y="239.0" class="value" text-anchor="end">−10 %</text>
-  <rect x="540.00" y="256.00" width="26.59" height="18.00" fill="#257de0" rx="2"/>
-  <text x="570.6" y="269.0" class="value" text-anchor="start">+21 %</text>
-  <rect x="521.30" y="256.00" width="18.70" height="18.00" fill="#f47230" rx="2"/>
-  <text x="517.3" y="269.0" class="value" text-anchor="end">−15 %</text>
-  <text x="540.0" y="299.0" class="note" text-anchor="middle">–</text>
-  <rect x="540.00" y="316.00" width="1.00" height="18.00" fill="#257de0" rx="2"/>
-  <text x="544.4" y="329.0" class="value" text-anchor="start">+0 %</text>
-  <rect x="538.76" y="316.00" width="1.24" height="18.00" fill="#f47230" rx="2"/>
-  <text x="534.8" y="329.0" class="value" text-anchor="end">−1 %</text>
-  <rect x="540.00" y="346.00" width="7.67" height="18.00" fill="#257de0" rx="2"/>
-  <text x="551.7" y="359.0" class="value" text-anchor="start">+6 %</text>
-  <rect x="533.16" y="346.00" width="6.84" height="18.00" fill="#f47230" rx="2"/>
-  <text x="529.2" y="359.0" class="value" text-anchor="end">−5 %</text>
-  <text x="540.0" y="389.0" class="note" text-anchor="middle">–</text>
-  <rect x="540.00" y="406.00" width="1.00" height="18.00" fill="#257de0" rx="2"/>
-  <text x="544.8" y="419.0" class="value" text-anchor="start">+1 %</text>
-  <rect x="538.52" y="406.00" width="1.48" height="18.00" fill="#f47230" rx="2"/>
-  <text x="534.5" y="419.0" class="value" text-anchor="end">−1 %</text>
-  <text x="540.0" y="449.0" class="note" text-anchor="middle">–</text>
+  <rect x="540.00" y="226.00" width="26.25" height="18.00" fill="#257de0" rx="2"/>
+  <text x="570.2" y="239.0" class="value" text-anchor="start">+21 %</text>
+  <rect x="521.47" y="226.00" width="18.53" height="18.00" fill="#f47230" rx="2"/>
+  <text x="517.5" y="239.0" class="value" text-anchor="end">−15 %</text>
+  <text x="540.0" y="269.0" class="note" text-anchor="middle">–</text>
+  <rect x="532.46" y="286.00" width="7.54" height="18.00" fill="#f47230" rx="2"/>
+  <text x="528.5" y="299.0" class="value" text-anchor="end">−6 %</text>
+  <rect x="540.00" y="316.00" width="3.32" height="18.00" fill="#257de0" rx="2"/>
+  <text x="547.3" y="329.0" class="value" text-anchor="start">+3 %</text>
+  <rect x="533.85" y="316.00" width="6.15" height="18.00" fill="#f47230" rx="2"/>
+  <text x="529.9" y="329.0" class="value" text-anchor="end">−5 %</text>
+  <rect x="540.00" y="346.00" width="1.00" height="18.00" fill="#257de0" rx="2"/>
+  <text x="544.4" y="359.0" class="value" text-anchor="start">+0 %</text>
+  <rect x="538.78" y="346.00" width="1.22" height="18.00" fill="#f47230" rx="2"/>
+  <text x="534.8" y="359.0" class="value" text-anchor="end">−1 %</text>
+  <rect x="540.00" y="376.00" width="7.69" height="18.00" fill="#257de0" rx="2"/>
+  <text x="551.7" y="389.0" class="value" text-anchor="start">+6 %</text>
+  <rect x="533.15" y="376.00" width="6.85" height="18.00" fill="#f47230" rx="2"/>
+  <text x="529.1" y="389.0" class="value" text-anchor="end">−5 %</text>
+  <text x="540.0" y="419.0" class="note" text-anchor="middle">–</text>
+  <rect x="540.00" y="436.00" width="1.00" height="18.00" fill="#257de0" rx="2"/>
+  <text x="544.7" y="449.0" class="value" text-anchor="start">+1 %</text>
+  <rect x="538.53" y="436.00" width="1.47" height="18.00" fill="#f47230" rx="2"/>
+  <text x="534.5" y="449.0" class="value" text-anchor="end">−1 %</text>
+  <text x="540.0" y="479.0" class="note" text-anchor="middle">–</text>
   <text x="844.0" y="104.0" class="panel" text-anchor="middle">Tuned firmware, LoRa SF7, 10 min</text>
-  <text x="844.0" y="120.0" class="note" text-anchor="middle">434 days</text>
-  <line x1="718.0" y1="130.0" x2="718.0" y2="460.0" class="grid"/>
-  <text x="718.0" y="478.0" class="tick" text-anchor="middle">−100 %</text>
-  <line x1="781.0" y1="130.0" x2="781.0" y2="460.0" class="grid"/>
-  <text x="781.0" y="478.0" class="tick" text-anchor="middle">−50 %</text>
-  <line x1="844.0" y1="130.0" x2="844.0" y2="460.0" class="base"/>
-  <text x="844.0" y="478.0" class="tick" text-anchor="middle">0</text>
-  <line x1="907.0" y1="130.0" x2="907.0" y2="460.0" class="grid"/>
-  <text x="907.0" y="478.0" class="tick" text-anchor="middle">+50 %</text>
-  <line x1="970.0" y1="130.0" x2="970.0" y2="460.0" class="grid"/>
-  <text x="970.0" y="478.0" class="tick" text-anchor="middle">+100 %</text>
-  <rect x="769.00" y="136.00" width="75.00" height="18.00" fill="#f47230" rx="2"/>
-  <text x="765.0" y="149.0" class="value" text-anchor="end">−60 %</text>
-  <rect x="844.00" y="166.00" width="8.96" height="18.00" fill="#257de0" rx="2"/>
-  <text x="857.0" y="179.0" class="value" text-anchor="start">+7 %</text>
-  <rect x="823.02" y="166.00" width="20.98" height="18.00" fill="#f47230" rx="2"/>
-  <text x="819.0" y="179.0" class="value" text-anchor="end">−17 %</text>
-  <rect x="844.00" y="196.00" width="12.71" height="18.00" fill="#257de0" rx="2"/>
-  <text x="860.7" y="209.0" class="value" text-anchor="start">+10 %</text>
-  <rect x="810.52" y="196.00" width="33.48" height="18.00" fill="#f47230" rx="2"/>
-  <text x="806.5" y="209.0" class="value" text-anchor="end">−27 %</text>
-  <rect x="844.00" y="226.00" width="21.31" height="18.00" fill="#257de0" rx="2"/>
-  <text x="869.3" y="239.0" class="value" text-anchor="start">+17 %</text>
-  <rect x="815.78" y="226.00" width="28.22" height="18.00" fill="#f47230" rx="2"/>
-  <text x="811.8" y="239.0" class="value" text-anchor="end">−22 %</text>
-  <text x="844.0" y="269.0" class="note" text-anchor="middle">–</text>
-  <rect x="844.00" y="286.00" width="9.60" height="18.00" fill="#257de0" rx="2"/>
-  <text x="857.6" y="299.0" class="value" text-anchor="start">+8 %</text>
-  <rect x="821.96" y="286.00" width="22.04" height="18.00" fill="#f47230" rx="2"/>
-  <text x="818.0" y="299.0" class="value" text-anchor="end">−17 %</text>
-  <rect x="844.00" y="316.00" width="1.46" height="18.00" fill="#257de0" rx="2"/>
-  <text x="849.5" y="329.0" class="value" text-anchor="start">+1 %</text>
-  <rect x="839.81" y="316.00" width="4.19" height="18.00" fill="#f47230" rx="2"/>
-  <text x="835.8" y="329.0" class="value" text-anchor="end">−3 %</text>
-  <rect x="844.00" y="346.00" width="7.35" height="18.00" fill="#257de0" rx="2"/>
-  <text x="855.4" y="359.0" class="value" text-anchor="start">+6 %</text>
-  <rect x="837.42" y="346.00" width="6.58" height="18.00" fill="#f47230" rx="2"/>
-  <text x="833.4" y="359.0" class="value" text-anchor="end">−5 %</text>
-  <rect x="844.00" y="376.00" width="6.97" height="18.00" fill="#257de0" rx="2"/>
-  <text x="855.0" y="389.0" class="value" text-anchor="start">+6 %</text>
-  <rect x="842.10" y="376.00" width="1.90" height="18.00" fill="#f47230" rx="2"/>
-  <text x="838.1" y="389.0" class="value" text-anchor="end">−2 %</text>
-  <rect x="844.00" y="406.00" width="2.66" height="18.00" fill="#257de0" rx="2"/>
-  <text x="850.7" y="419.0" class="value" text-anchor="start">+2 %</text>
-  <rect x="839.01" y="406.00" width="4.99" height="18.00" fill="#f47230" rx="2"/>
-  <text x="835.0" y="419.0" class="value" text-anchor="end">−4 %</text>
-  <rect x="844.00" y="436.00" width="1.00" height="18.00" fill="#257de0" rx="2"/>
-  <text x="848.8" y="449.0" class="value" text-anchor="start">+1 %</text>
-  <rect x="842.52" y="436.00" width="1.48" height="18.00" fill="#f47230" rx="2"/>
-  <text x="838.5" y="449.0" class="value" text-anchor="end">−1 %</text>
+  <text x="844.0" y="120.0" class="note" text-anchor="middle">374 days</text>
+  <line x1="718.0" y1="130.0" x2="718.0" y2="490.0" class="grid"/>
+  <text x="718.0" y="508.0" class="tick" text-anchor="middle">−100 %</text>
+  <line x1="781.0" y1="130.0" x2="781.0" y2="490.0" class="grid"/>
+  <text x="781.0" y="508.0" class="tick" text-anchor="middle">−50 %</text>
+  <line x1="844.0" y1="130.0" x2="844.0" y2="490.0" class="base"/>
+  <text x="844.0" y="508.0" class="tick" text-anchor="middle">0</text>
+  <line x1="907.0" y1="130.0" x2="907.0" y2="490.0" class="grid"/>
+  <text x="907.0" y="508.0" class="tick" text-anchor="middle">+50 %</text>
+  <line x1="970.0" y1="130.0" x2="970.0" y2="490.0" class="grid"/>
+  <text x="970.0" y="508.0" class="tick" text-anchor="middle">+100 %</text>
+  <rect x="773.61" y="136.00" width="70.39" height="18.00" fill="#f47230" rx="2"/>
+  <text x="769.6" y="149.0" class="value" text-anchor="end">−56 %</text>
+  <rect x="844.00" y="166.00" width="7.73" height="18.00" fill="#257de0" rx="2"/>
+  <text x="855.7" y="179.0" class="value" text-anchor="start">+6 %</text>
+  <rect x="825.56" y="166.00" width="18.44" height="18.00" fill="#f47230" rx="2"/>
+  <text x="821.6" y="179.0" class="value" text-anchor="end">−15 %</text>
+  <rect x="844.00" y="196.00" width="12.98" height="18.00" fill="#257de0" rx="2"/>
+  <text x="861.0" y="209.0" class="value" text-anchor="start">+10 %</text>
+  <rect x="810.05" y="196.00" width="33.95" height="18.00" fill="#f47230" rx="2"/>
+  <text x="806.0" y="209.0" class="value" text-anchor="end">−27 %</text>
+  <text x="844.0" y="239.0" class="note" text-anchor="middle">–</text>
+  <rect x="844.00" y="256.00" width="8.17" height="18.00" fill="#257de0" rx="2"/>
+  <text x="856.2" y="269.0" class="value" text-anchor="start">+6 %</text>
+  <rect x="824.55" y="256.00" width="19.45" height="18.00" fill="#f47230" rx="2"/>
+  <text x="820.6" y="269.0" class="value" text-anchor="end">−15 %</text>
+  <rect x="826.33" y="286.00" width="17.67" height="18.00" fill="#f47230" rx="2"/>
+  <text x="822.3" y="299.0" class="value" text-anchor="end">−14 %</text>
+  <rect x="844.00" y="316.00" width="10.56" height="18.00" fill="#257de0" rx="2"/>
+  <text x="858.6" y="329.0" class="value" text-anchor="start">+8 %</text>
+  <rect x="827.14" y="316.00" width="16.86" height="18.00" fill="#f47230" rx="2"/>
+  <text x="823.1" y="329.0" class="value" text-anchor="end">−13 %</text>
+  <rect x="844.00" y="346.00" width="1.26" height="18.00" fill="#257de0" rx="2"/>
+  <text x="849.3" y="359.0" class="value" text-anchor="start">+1 %</text>
+  <rect x="840.38" y="346.00" width="3.62" height="18.00" fill="#f47230" rx="2"/>
+  <text x="836.4" y="359.0" class="value" text-anchor="end">−3 %</text>
+  <rect x="844.00" y="376.00" width="7.64" height="18.00" fill="#257de0" rx="2"/>
+  <text x="855.6" y="389.0" class="value" text-anchor="start">+6 %</text>
+  <rect x="837.19" y="376.00" width="6.81" height="18.00" fill="#f47230" rx="2"/>
+  <text x="833.2" y="389.0" class="value" text-anchor="end">−5 %</text>
+  <rect x="844.00" y="406.00" width="5.95" height="18.00" fill="#257de0" rx="2"/>
+  <text x="854.0" y="419.0" class="value" text-anchor="start">+5 %</text>
+  <rect x="842.36" y="406.00" width="1.64" height="18.00" fill="#f47230" rx="2"/>
+  <text x="838.4" y="419.0" class="value" text-anchor="end">−1 %</text>
+  <rect x="844.00" y="436.00" width="2.28" height="18.00" fill="#257de0" rx="2"/>
+  <text x="850.3" y="449.0" class="value" text-anchor="start">+2 %</text>
+  <rect x="839.68" y="436.00" width="4.32" height="18.00" fill="#f47230" rx="2"/>
+  <text x="835.7" y="449.0" class="value" text-anchor="end">−3 %</text>
+  <rect x="844.00" y="466.00" width="1.00" height="18.00" fill="#257de0" rx="2"/>
+  <text x="848.6" y="479.0" class="value" text-anchor="start">+1 %</text>
+  <rect x="842.72" y="466.00" width="1.28" height="18.00" fill="#f47230" rx="2"/>
+  <text x="838.7" y="479.0" class="value" text-anchor="end">−1 %</text>
   <text x="1148.0" y="104.0" class="panel" text-anchor="middle">Tuned firmware, LoRa SF7, 1 h</text>
-  <text x="1148.0" y="120.0" class="note" text-anchor="middle">1384 days</text>
-  <line x1="1022.0" y1="130.0" x2="1022.0" y2="460.0" class="grid"/>
-  <text x="1022.0" y="478.0" class="tick" text-anchor="middle">−100 %</text>
-  <line x1="1085.0" y1="130.0" x2="1085.0" y2="460.0" class="grid"/>
-  <text x="1085.0" y="478.0" class="tick" text-anchor="middle">−50 %</text>
-  <line x1="1148.0" y1="130.0" x2="1148.0" y2="460.0" class="base"/>
-  <text x="1148.0" y="478.0" class="tick" text-anchor="middle">0</text>
-  <line x1="1211.0" y1="130.0" x2="1211.0" y2="460.0" class="grid"/>
-  <text x="1211.0" y="478.0" class="tick" text-anchor="middle">+50 %</text>
-  <line x1="1274.0" y1="130.0" x2="1274.0" y2="460.0" class="grid"/>
-  <text x="1274.0" y="478.0" class="tick" text-anchor="middle">+100 %</text>
-  <rect x="1043.61" y="136.00" width="104.39" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1047.6" y="149.0" class="value" text-anchor="start" style="fill:#ffffff">−83 %</text>
-  <rect x="1148.00" y="166.00" width="27.71" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1179.7" y="179.0" class="value" text-anchor="start">+22 %</text>
-  <rect x="1096.86" y="166.00" width="51.14" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1092.9" y="179.0" class="value" text-anchor="end">−41 %</text>
-  <rect x="1148.00" y="196.00" width="9.41" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1161.4" y="209.0" class="value" text-anchor="start">+7 %</text>
-  <rect x="1121.24" y="196.00" width="26.76" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1117.2" y="209.0" class="value" text-anchor="end">−21 %</text>
-  <rect x="1148.00" y="226.00" width="11.27" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1163.3" y="239.0" class="value" text-anchor="start">+9 %</text>
-  <rect x="1130.46" y="226.00" width="17.54" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1126.5" y="239.0" class="value" text-anchor="end">−14 %</text>
-  <text x="1148.0" y="269.0" class="note" text-anchor="middle">–</text>
-  <rect x="1148.00" y="286.00" width="5.26" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1157.3" y="299.0" class="value" text-anchor="start">+4 %</text>
-  <rect x="1134.60" y="286.00" width="13.40" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1130.6" y="299.0" class="value" text-anchor="end">−11 %</text>
-  <rect x="1148.00" y="316.00" width="5.23" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1157.2" y="329.0" class="value" text-anchor="start">+4 %</text>
-  <rect x="1134.67" y="316.00" width="13.33" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1130.7" y="329.0" class="value" text-anchor="end">−11 %</text>
-  <rect x="1148.00" y="346.00" width="4.06" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1156.1" y="359.0" class="value" text-anchor="start">+3 %</text>
-  <rect x="1144.20" y="346.00" width="3.80" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1140.2" y="359.0" class="value" text-anchor="end">−3 %</text>
-  <rect x="1148.00" y="376.00" width="3.85" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1155.9" y="389.0" class="value" text-anchor="start">+3 %</text>
-  <rect x="1146.92" y="376.00" width="1.08" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1142.9" y="389.0" class="value" text-anchor="end">−1 %</text>
-  <rect x="1148.00" y="406.00" width="1.49" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1153.5" y="419.0" class="value" text-anchor="start">+1 %</text>
-  <rect x="1145.13" y="406.00" width="2.87" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1141.1" y="419.0" class="value" text-anchor="end">−2 %</text>
-  <rect x="1148.00" y="436.00" width="1.00" height="18.00" fill="#257de0" rx="2"/>
-  <text x="1152.4" y="449.0" class="value" text-anchor="start">+0 %</text>
-  <rect x="1147.16" y="436.00" width="1.00" height="18.00" fill="#f47230" rx="2"/>
-  <text x="1143.2" y="449.0" class="value" text-anchor="end">−1 %</text>
+  <text x="1148.0" y="120.0" class="note" text-anchor="middle">1270 days</text>
+  <line x1="1022.0" y1="130.0" x2="1022.0" y2="490.0" class="grid"/>
+  <text x="1022.0" y="508.0" class="tick" text-anchor="middle">−100 %</text>
+  <line x1="1085.0" y1="130.0" x2="1085.0" y2="490.0" class="grid"/>
+  <text x="1085.0" y="508.0" class="tick" text-anchor="middle">−50 %</text>
+  <line x1="1148.0" y1="130.0" x2="1148.0" y2="490.0" class="base"/>
+  <text x="1148.0" y="508.0" class="tick" text-anchor="middle">0</text>
+  <line x1="1211.0" y1="130.0" x2="1211.0" y2="490.0" class="grid"/>
+  <text x="1211.0" y="508.0" class="tick" text-anchor="middle">+50 %</text>
+  <line x1="1274.0" y1="130.0" x2="1274.0" y2="490.0" class="grid"/>
+  <text x="1274.0" y="508.0" class="tick" text-anchor="middle">+100 %</text>
+  <rect x="1045.22" y="136.00" width="102.78" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1049.2" y="149.0" class="value" text-anchor="start" style="fill:#ffffff">−82 %</text>
+  <rect x="1148.00" y="166.00" width="25.55" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1177.6" y="179.0" class="value" text-anchor="start">+20 %</text>
+  <rect x="1099.69" y="166.00" width="48.31" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1095.7" y="179.0" class="value" text-anchor="end">−38 %</text>
+  <rect x="1148.00" y="196.00" width="9.73" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1161.7" y="209.0" class="value" text-anchor="start">+8 %</text>
+  <rect x="1120.51" y="196.00" width="27.49" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1116.5" y="209.0" class="value" text-anchor="end">−22 %</text>
+  <text x="1148.0" y="239.0" class="note" text-anchor="middle">–</text>
+  <rect x="1148.00" y="256.00" width="4.75" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1156.8" y="269.0" class="value" text-anchor="start">+4 %</text>
+  <rect x="1135.70" y="256.00" width="12.30" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1131.7" y="269.0" class="value" text-anchor="end">−10 %</text>
+  <rect x="1136.89" y="286.00" width="11.11" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1132.9" y="299.0" class="value" text-anchor="end">−9 %</text>
+  <rect x="1148.00" y="316.00" width="6.10" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1158.1" y="329.0" class="value" text-anchor="start">+5 %</text>
+  <rect x="1137.42" y="316.00" width="10.58" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1133.4" y="329.0" class="value" text-anchor="end">−8 %</text>
+  <rect x="1148.00" y="346.00" width="4.72" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1156.7" y="359.0" class="value" text-anchor="start">+4 %</text>
+  <rect x="1135.76" y="346.00" width="12.24" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1131.8" y="359.0" class="value" text-anchor="end">−10 %</text>
+  <rect x="1148.00" y="376.00" width="4.45" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1156.5" y="389.0" class="value" text-anchor="start">+4 %</text>
+  <rect x="1143.86" y="376.00" width="4.14" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1139.9" y="389.0" class="value" text-anchor="end">−3 %</text>
+  <rect x="1148.00" y="406.00" width="3.48" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1155.5" y="419.0" class="value" text-anchor="start">+3 %</text>
+  <rect x="1147.02" y="406.00" width="1.00" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1143.0" y="419.0" class="value" text-anchor="end">−1 %</text>
+  <rect x="1148.00" y="436.00" width="1.35" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1153.3" y="449.0" class="value" text-anchor="start">+1 %</text>
+  <rect x="1145.39" y="436.00" width="2.61" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1141.4" y="449.0" class="value" text-anchor="end">−2 %</text>
+  <rect x="1148.00" y="466.00" width="1.00" height="18.00" fill="#257de0" rx="2"/>
+  <text x="1152.4" y="479.0" class="value" text-anchor="start">+0 %</text>
+  <rect x="1147.24" y="466.00" width="1.00" height="18.00" fill="#f47230" rx="2"/>
+  <text x="1143.2" y="479.0" class="value" text-anchor="end">−1 %</text>
   <text x="396.0" y="145.0" class="label" text-anchor="end">User LED left on in sleep (off)</text>
   <text x="396.0" y="158.0" class="note" text-anchor="end">case: on</text>
   <text x="396.0" y="175.0" class="label" text-anchor="end">Self-discharge (2 %/month of the remaining charge)</text>
   <text x="396.0" y="188.0" class="note" text-anchor="end">range 1 %/month to 2 % of nominal</text>
   <text x="396.0" y="205.0" class="label" text-anchor="end">Usable capacity (85 %)</text>
   <text x="396.0" y="218.0" class="note" text-anchor="end">range 95 % to 60 % (cold)</text>
-  <text x="396.0" y="235.0" class="label" text-anchor="end">Order analysis axes (one, compute factor 1.55)</text>
-  <text x="396.0" y="248.0" class="note" text-anchor="end">range none (1.0) to three (2.64)</text>
-  <text x="396.0" y="265.0" class="label" text-anchor="end">Wi-Fi connect time (3 s)</text>
-  <text x="396.0" y="278.0" class="note" text-anchor="end">range 1 s to 5 s</text>
-  <text x="396.0" y="295.0" class="label" text-anchor="end">Awake share while recording with light sleep (15 %)</text>
-  <text x="396.0" y="308.0" class="note" text-anchor="end">range 10 % to 30 %</text>
-  <text x="396.0" y="325.0" class="label" text-anchor="end">Board deep-sleep current (14 µA, Seeed)</text>
-  <text x="396.0" y="338.0" class="note" text-anchor="end">range 7.5 µA to 33.5 µA</text>
-  <text x="396.0" y="355.0" class="label" text-anchor="end">Memory and board current while awake (5 mA)</text>
-  <text x="396.0" y="368.0" class="note" text-anchor="end">range 0 mA to 10 mA</text>
-  <text x="396.0" y="385.0" class="label" text-anchor="end">Board light-sleep current (2 mA, Seeed)</text>
-  <text x="396.0" y="398.0" class="note" text-anchor="end">range 0.46 mA to 2.45 mA</text>
-  <text x="396.0" y="415.0" class="label" text-anchor="end">Boot time (0.35 s baseline, 0.15 s tuned)</text>
-  <text x="396.0" y="428.0" class="note" text-anchor="end">range −0.1 s to +0.2 s</text>
-  <text x="396.0" y="445.0" class="label" text-anchor="end">LoRa wait for the second receive window (2 s)</text>
-  <text x="396.0" y="458.0" class="note" text-anchor="end">range 1 s to 4 s</text>
+  <text x="396.0" y="235.0" class="label" text-anchor="end">Wi-Fi connect time (3 s)</text>
+  <text x="396.0" y="248.0" class="note" text-anchor="end">range 1 s to 5 s</text>
+  <text x="396.0" y="265.0" class="label" text-anchor="end">Awake share while recording with light sleep (15 %)</text>
+  <text x="396.0" y="278.0" class="note" text-anchor="end">range 10 % to 30 %</text>
+  <text x="396.0" y="295.0" class="label" text-anchor="end">CPU current while computing (65.9 mA, one core)</text>
+  <text x="396.0" y="308.0" class="note" text-anchor="end">case: 87.9 mA</text>
+  <text x="396.0" y="325.0" class="label" text-anchor="end">Order analysis axes (one, compute factor 1.19)</text>
+  <text x="396.0" y="338.0" class="note" text-anchor="end">range none (1.0) to three (1.56)</text>
+  <text x="396.0" y="355.0" class="label" text-anchor="end">Board deep-sleep current (14 µA, Seeed)</text>
+  <text x="396.0" y="368.0" class="note" text-anchor="end">range 7.5 µA to 33.5 µA</text>
+  <text x="396.0" y="385.0" class="label" text-anchor="end">Memory and board current while awake (5 mA)</text>
+  <text x="396.0" y="398.0" class="note" text-anchor="end">range 0 mA to 10 mA</text>
+  <text x="396.0" y="415.0" class="label" text-anchor="end">Board light-sleep current (2 mA, Seeed)</text>
+  <text x="396.0" y="428.0" class="note" text-anchor="end">range 0.46 mA to 2.45 mA</text>
+  <text x="396.0" y="445.0" class="label" text-anchor="end">Boot time (0.35 s baseline, 0.15 s tuned)</text>
+  <text x="396.0" y="458.0" class="note" text-anchor="end">range −0.1 s to +0.2 s</text>
+  <text x="396.0" y="475.0" class="label" text-anchor="end">LoRa wait for the second receive window (2 s)</text>
+  <text x="396.0" y="488.0" class="note" text-anchor="end">range 1 s to 4 s</text>
 </svg>

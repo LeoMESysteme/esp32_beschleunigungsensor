@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="740" viewBox="0 0 960 740" role="img" aria-labelledby="cycle-strip-title cycle-strip-desc">
   <title id="cycle-strip-title">One measuring cycle as battery current over time</title>
-  <desc id="cycle-strip-desc">Three strips of battery current against time for the awake part of a cycle. Today's firmware, ported unchanged, Wi-Fi: 0.309 mAh per cycle, 126 days at 10 min on 7 Ah; boot 0.35 s at 70 mA, sensor start 0.02 s at 54 mA, record 10.65 s at 54 mA, compute 2.58 s at 70 mA, save 0.05 s at 70 mA, wifi connect 3.00 s at 103 mA, wifi send 0.20 s at 103 mA. Tuned firmware, Wi-Fi: 0.163 mAh per cycle, 227 days at 10 min on 7 Ah; boot 0.15 s at 70 mA, sensor start 0.02 s at 10 mA, record 10.65 s at 10 mA, compute 1.98 s at 70 mA, save 0.05 s at 70 mA, wifi connect 3.00 s at 103 mA, wifi send 0.20 s at 103 mA. Tuned firmware, LoRa SF7: 0.077 mAh per cycle, 434 days at 10 min on 7 Ah; boot 0.15 s at 70 mA, sensor start 0.02 s at 10 mA, record 10.65 s at 10 mA, compute 1.98 s at 70 mA, save 0.05 s at 70 mA, lora tx 0.10 s at 126 mA, lora rx 0.10 s at 10 mA, lora wait 2.00 s at 2 mA.</desc>
+  <desc id="cycle-strip-desc">Three strips of battery current against time for the awake part of a cycle. Today's firmware, ported unchanged, Wi-Fi: 0.312 mAh per cycle, 125 days at 10 min on 7 Ah; boot 0.35 s at 70 mA, sensor start 0.02 s at 54 mA, record 10.65 s at 54 mA, compute 2.76 s at 70 mA, save 0.05 s at 70 mA, wifi connect 3.00 s at 103 mA, wifi send 0.20 s at 103 mA. Tuned firmware, Wi-Fi: 0.178 mAh per cycle, 210 days at 10 min on 7 Ah; boot 0.15 s at 70 mA, sensor start 0.02 s at 10 mA, record 10.65 s at 10 mA, compute 2.76 s at 70 mA, save 0.05 s at 70 mA, wifi connect 3.00 s at 103 mA, wifi send 0.20 s at 103 mA. Tuned firmware, LoRa SF7: 0.092 mAh per cycle, 374 days at 10 min on 7 Ah; boot 0.15 s at 70 mA, sensor start 0.02 s at 10 mA, record 10.65 s at 10 mA, compute 2.76 s at 70 mA, save 0.05 s at 70 mA, lora tx 0.10 s at 126 mA, lora rx 0.10 s at 10 mA, lora wait 2.00 s at 2 mA.</desc>
   <style>
     text { font-family: "Segoe UI", Arial, sans-serif; fill: #191919; }
     .heading { font-size: 22px; font-weight: 700; }
@@ -50,16 +50,16 @@
   <rect x="97.47" y="231.80" width="502.92" height="44.20" fill="#257de0" rx="0"/>
   <text x="348.9" y="211.8" class="note" text-anchor="middle">Record 10.7 s</text>
   <text x="348.9" y="225.8" class="value" text-anchor="middle">54 mA, 0.159 mAh</text>
-  <rect x="600.39" y="218.23" width="121.78" height="57.77" fill="#f47230" rx="0"/>
-  <text x="718.2" y="198.2" class="note" text-anchor="end">Compute 2.6 s</text>
-  <text x="718.2" y="212.2" class="value" text-anchor="end">70 mA, 0.050 mAh</text>
-  <rect x="722.17" y="218.23" width="2.36" height="57.77" fill="#ee7fac" rx="0"/>
-  <rect x="724.53" y="191.56" width="141.67" height="84.44" fill="#00b894" rx="0"/>
-  <text x="795.4" y="171.6" class="note" text-anchor="middle">Connect 3.0 s</text>
-  <text x="795.4" y="185.6" class="value" text-anchor="middle">103 mA, 0.086 mAh</text>
-  <rect x="866.20" y="191.56" width="9.44" height="84.44" fill="#00b894" rx="0"/>
+  <rect x="600.39" y="218.23" width="130.29" height="57.77" fill="#f47230" rx="0"/>
+  <text x="726.7" y="198.2" class="note" text-anchor="end">Compute 2.8 s</text>
+  <text x="726.7" y="212.2" class="value" text-anchor="end">70 mA, 0.054 mAh</text>
+  <rect x="730.67" y="218.23" width="2.36" height="57.77" fill="#ee7fac" rx="0"/>
+  <rect x="733.04" y="191.56" width="141.67" height="84.44" fill="#00b894" rx="0"/>
+  <text x="803.9" y="171.6" class="note" text-anchor="middle">Connect 3.0 s</text>
+  <text x="803.9" y="185.6" class="value" text-anchor="middle">103 mA, 0.086 mAh</text>
+  <rect x="874.70" y="191.56" width="9.44" height="84.44" fill="#00b894" rx="0"/>
   <text x="80.0" y="114.0" class="panel" text-anchor="start">Today's firmware, ported unchanged, Wi-Fi</text>
-  <text x="930.0" y="114.0" class="value" text-anchor="end">0.309 mAh per cycle, 126 days at 10 min on 7 Ah</text>
+  <text x="930.0" y="114.0" class="value" text-anchor="end">0.312 mAh per cycle, 125 days at 10 min on 7 Ah</text>
   <text x="930.0" y="130.0" class="note" text-anchor="end">then 583 s of sleep at 0.033 mA</text>
   <line x1="80.0" y1="482.0" x2="930.0" y2="482.0" class="base"/>
   <text x="72.0" y="486.0" class="tick" text-anchor="end">0</text>
@@ -84,17 +84,17 @@
   <rect x="88.03" y="473.85" width="502.92" height="8.15" fill="#257de0" rx="0"/>
   <text x="339.5" y="453.9" class="note" text-anchor="middle">Record 10.7 s</text>
   <text x="339.5" y="467.9" class="value" text-anchor="middle">10 mA, 0.029 mAh</text>
-  <rect x="590.94" y="424.23" width="93.68" height="57.77" fill="#f47230" rx="0"/>
-  <text x="680.6" y="404.2" class="note" text-anchor="end">Compute 2.0 s</text>
-  <text x="680.6" y="418.2" class="value" text-anchor="end">70 mA, 0.039 mAh</text>
-  <rect x="684.62" y="424.23" width="2.36" height="57.77" fill="#ee7fac" rx="0"/>
-  <rect x="686.98" y="397.56" width="141.67" height="84.44" fill="#00b894" rx="0"/>
-  <text x="757.8" y="377.6" class="note" text-anchor="middle">Connect 3.0 s</text>
-  <text x="757.8" y="391.6" class="value" text-anchor="middle">103 mA, 0.086 mAh</text>
-  <rect x="828.65" y="397.56" width="9.44" height="84.44" fill="#00b894" rx="0"/>
+  <rect x="590.94" y="424.23" width="130.29" height="57.77" fill="#f47230" rx="0"/>
+  <text x="717.2" y="404.2" class="note" text-anchor="end">Compute 2.8 s</text>
+  <text x="717.2" y="418.2" class="value" text-anchor="end">70 mA, 0.054 mAh</text>
+  <rect x="721.23" y="424.23" width="2.36" height="57.77" fill="#ee7fac" rx="0"/>
+  <rect x="723.59" y="397.56" width="141.67" height="84.44" fill="#00b894" rx="0"/>
+  <text x="794.4" y="377.6" class="note" text-anchor="middle">Connect 3.0 s</text>
+  <text x="794.4" y="391.6" class="value" text-anchor="middle">103 mA, 0.086 mAh</text>
+  <rect x="865.26" y="397.56" width="9.44" height="84.44" fill="#00b894" rx="0"/>
   <text x="80.0" y="320.0" class="panel" text-anchor="start">Tuned firmware, Wi-Fi</text>
-  <text x="930.0" y="320.0" class="value" text-anchor="end">0.163 mAh per cycle, 227 days at 10 min on 7 Ah</text>
-  <text x="930.0" y="336.0" class="note" text-anchor="end">then 584 s of sleep at 0.033 mA</text>
+  <text x="930.0" y="320.0" class="value" text-anchor="end">0.178 mAh per cycle, 210 days at 10 min on 7 Ah</text>
+  <text x="930.0" y="336.0" class="note" text-anchor="end">then 583 s of sleep at 0.033 mA</text>
   <line x1="80.0" y1="688.0" x2="930.0" y2="688.0" class="base"/>
   <text x="72.0" y="692.0" class="tick" text-anchor="end">0</text>
   <line x1="80.0" y1="646.9" x2="930.0" y2="646.9" class="grid"/>
@@ -118,18 +118,18 @@
   <rect x="88.03" y="679.85" width="502.92" height="8.15" fill="#257de0" rx="0"/>
   <text x="339.5" y="659.9" class="note" text-anchor="middle">Record 10.7 s</text>
   <text x="339.5" y="673.9" class="value" text-anchor="middle">10 mA, 0.029 mAh</text>
-  <rect x="590.94" y="630.23" width="93.68" height="57.77" fill="#f47230" rx="0"/>
-  <text x="680.6" y="610.2" class="note" text-anchor="end">Compute 2.0 s</text>
-  <text x="680.6" y="624.2" class="value" text-anchor="end">70 mA, 0.039 mAh</text>
-  <rect x="684.62" y="630.23" width="2.36" height="57.77" fill="#ee7fac" rx="0"/>
-  <rect x="686.98" y="584.46" width="4.61" height="103.54" fill="#00b894" rx="0"/>
-  <rect x="691.59" y="680.12" width="4.72" height="7.88" fill="#00b894" rx="0"/>
-  <rect x="696.31" y="686.31" width="94.44" height="1.69" fill="#f2a600" rx="0"/>
-  <text x="743.5" y="666.3" class="note" text-anchor="middle">Wait 2.0 s</text>
-  <text x="743.5" y="680.3" class="value" text-anchor="middle">2 mA, 0.001 mAh</text>
+  <rect x="590.94" y="630.23" width="130.29" height="57.77" fill="#f47230" rx="0"/>
+  <text x="717.2" y="610.2" class="note" text-anchor="end">Compute 2.8 s</text>
+  <text x="717.2" y="624.2" class="value" text-anchor="end">70 mA, 0.054 mAh</text>
+  <rect x="721.23" y="630.23" width="2.36" height="57.77" fill="#ee7fac" rx="0"/>
+  <rect x="723.59" y="584.46" width="4.61" height="103.54" fill="#00b894" rx="0"/>
+  <rect x="728.20" y="680.12" width="4.72" height="7.88" fill="#00b894" rx="0"/>
+  <rect x="732.92" y="686.31" width="94.44" height="1.69" fill="#f2a600" rx="0"/>
+  <text x="780.1" y="666.3" class="note" text-anchor="middle">Wait 2.0 s</text>
+  <text x="780.1" y="680.3" class="value" text-anchor="middle">2 mA, 0.001 mAh</text>
   <text x="80.0" y="526.0" class="panel" text-anchor="start">Tuned firmware, LoRa SF7</text>
-  <text x="930.0" y="526.0" class="value" text-anchor="end">0.077 mAh per cycle, 434 days at 10 min on 7 Ah</text>
-  <text x="930.0" y="542.0" class="note" text-anchor="end">then 585 s of sleep at 0.033 mA</text>
+  <text x="930.0" y="526.0" class="value" text-anchor="end">0.092 mAh per cycle, 374 days at 10 min on 7 Ah</text>
+  <text x="930.0" y="542.0" class="note" text-anchor="end">then 584 s of sleep at 0.033 mA</text>
   <text x="505.0" y="726.0" class="axis" text-anchor="middle">Time since wake-up (s)</text>
   <text x="20.0" y="408.0" class="axis" text-anchor="middle" transform="rotate(-90 20 408.0)">Battery current (mA)</text>
 </svg>

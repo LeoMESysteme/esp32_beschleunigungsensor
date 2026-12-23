@@ -117,9 +117,9 @@ test("energy page and full calculator give the same result for the same settings
         return Math.round(here[0]);
     };
     const planned = { radio: "lora_wifi", firmware: "tuned" };
-    assert.equal(both({}), 126);
+    assert.equal(both({}), 125);
     assert.equal(EnergyInputs.address(EnergyInputs.START), "", "the start of both pages is the same");
-    assert.equal(both(planned), 421);
+    assert.equal(both(planned), 364);
     for (const radio of ["wifi", "lora", "lora_wifi"]) for (const firmware of ["today", "tuned"]) for (const minutes of [2, 10, 90, 360]) for (const axes of [0, 1, 3]) both({ radio, firmware, minutes, axes });
     both({ ...planned, seconds: 0, mah: 2600, raw: .3, clips: 2, sf: 11, leak: 3.5, cold: 45, bytes: 120 });
     both({ wait: 32, seconds: 5, mah: 3450, clips: .5, leak: 0, cold: 75, bytes: 4096 });

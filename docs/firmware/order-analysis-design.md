@@ -428,6 +428,8 @@ Input for the J3 pin assignment of the [modular sensor PCB](../todo/modular-sens
 
 ## 7. ESP32-S3 estimate
 
+**Measured since:** the C++ core takes 0.435 s per axis at 1500 rpm and 10.65 s, about half of this estimate, on top of 2.32 s for the features and spectra of all axes ([measured on 2026-12-23](bearing-core.md#measured-on-the-board)). The [energy budget](interval-energy-budget.md#2-the-cycle) uses the measured times. The table stays as the estimate of the study.
+
 Scaled from the measured processing times of the firmware: the resampler takes 39.1 ms and the Welch spectrum 58.3 ms per second for three axes ([resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)). That gives 9.65 ns per filter tap and 3.98 ms per 4096-point FFT with window and power sums. Source: [budget.csv](../../tools/research/order_analysis/budget.csv), written by [budget.py](../../tools/research/order_analysis/budget.py). One axis:
 
 | Case | FFT points | Resampling to 10 kHz | Envelope | Decimation, angle resampling and two FFTs | Total | Working memory |
@@ -446,7 +448,7 @@ Scaled from the measured processing times of the firmware: the resampler takes 3
 - **The envelope rate limits the speed.** The 2.5 kHz of this estimate reach about 5600 rpm, and the 3000 rpm row needs at least 1.32 kHz. The D4 module with its 1 kHz output stops at 2000 rpm ([section 5](#5-limits)).
 - **Memory.** The working memory holds the envelope and the low-passed raw signal at 2.5 kHz, the FFT buffer with its tables and the pulse times. With or without the whole-window buffers it fits the 5,074 KiB of free PSRAM beside the raw capture of 1,664 KiB for XYZ over 10.65 s. No internal RAM is needed beyond filter coefficients.
 - **No real-time limit.** Interval mode records first and computes afterwards, so the 3.6 ms blocking budget of the capture task does not apply. In continuous mode the computation belongs to the shadow cycle on core 0.
-- **Against the cycle estimate.** The interval mode page assumes 2 s of computing per cycle. One axis of order analysis takes about half of it. Three axes would take about 3 s.
+- **Against the cycle estimate.** The first interval mode plan assumed 2 s of computing per cycle. Measured are 2.8 s with order analysis on one axis and 3.6 s with three, features included.
 
 ## 8. Result format and the cycle result
 

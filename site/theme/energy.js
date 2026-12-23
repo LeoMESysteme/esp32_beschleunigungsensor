@@ -115,7 +115,7 @@
     for (const id of NUMBERS) if (document.activeElement !== $(id)) { $(id).value = state[id]; $(id).removeAttribute("aria-invalid"); }
     for (const row of document.querySelectorAll("[data-for]")) row.hidden = !row.dataset.for.split(" ").includes(state.radio);
     $("radio-hint").textContent = { lora_wifi: "LoRa in every cycle, Wi-Fi for raw data and updates. Rev A has no LoRa module.", lora: "Cycle results only, raw data stays on the node. Rev A has no LoRa module.", wifi: "One Wi-Fi contact in every cycle." }[state.radio];
-    $("firmware-hint").textContent = state.firmware === "tuned" ? "80 MHz with light sleep while recording, faster boot and compute. Planned." : "Today's firmware moved to interval mode without changes.";
+    $("firmware-hint").textContent = state.firmware === "tuned" ? "80 MHz with light sleep while recording, faster boot. Planned." : "Today's firmware moved to interval mode without changes.";
     $("all-inputs").href = "tools/energy-calculator.html" + EnergyInputs.address(state);
     $("basis").innerHTML = `<b>Model, not measured.</b> ${state.firmware === "tuned" ? "Planned firmware" : "Today's firmware, moved to interval mode"}, ${
       { lora_wifi: "LoRa in every cycle and Wi-Fi for raw data", lora: "LoRa only", wifi: "Wi-Fi in every cycle" }[state.radio]}. Measures ${SECONDS[state.seconds]} s every ${span(state.minutes)} from ${state.mah / 1000} Ah.`;

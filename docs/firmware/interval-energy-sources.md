@@ -2,7 +2,7 @@
 
 [Cycle budget](interval-energy-budget.md) · [Operating modes](intervallbetrieb-und-betriebsarten.md) · [PC benchmark](../../tools/research/interval_energy/bench.md) · [Model](../../tools/research/interval_energy/budget.py)
 
-> **Status, 2026-12-22.** Values checked on 2026-12-18 against the manufacturer documents named in each row; the supply of carrier Rev A was added on 2026-12-22. They are inputs to an estimate for an interval mode that is planned, not implemented. **None of them was measured on our node** ([measurement protocol](interval-energy-budget.md#6-measurement-protocol)).
+> **Status, 2026-12-23.** Values checked on 2026-12-18 against the manufacturer documents named in each row; the supply of carrier Rev A was added on 2026-12-22. They are inputs to an estimate for an interval mode that is planned, not implemented. **None of them was measured on our node** ([measurement protocol](interval-energy-budget.md#6-measurement-protocol)).
 
 This page is the evidence behind the [energy model](interval-energy-budget.md): for each part the current it draws, where the number stands and under which conditions it holds. Look here before you quote or change a constant of `budget.py`.
 
@@ -63,7 +63,7 @@ The board figures above already include the buck, charger leakage and any memory
 | 160 MHz | 27.6 / 42.3 | 39.9 / 54.6 | 54.4 / 69.2 | 49.6 / 64.1 |
 | 240 MHz | 32.9 / 47.6 | 51.2 / 65.9 | 72.4 / 87.9 | 66.2 / 81.3 |
 
-Status: verified. Footnote 3: flash access can add current (10 mA for 80 Mbit/s, 2-line SPI flash). The table does not cover octal PSRAM traffic, an FFT or SIMD loops. The model adds 5 mA for memory and board parts while awake (*assumption*).
+Status: verified. Footnote 3: flash access can add current (10 mA for 80 Mbit/s, 2-line SPI flash). The table does not cover octal PSRAM traffic, an FFT or SIMD loops. The model adds 5 mA for memory and board parts while awake (*assumption*). It computes with *one core, 32-bit access*. The SIMD loops of the cycle computation use 128-bit accesses, so the real current may lie between 65.9 and 87.9 mA (**not measured**). The case *both cores computing* uses the last column, 81.3 mA at 240 MHz. That both cores are 1.5 times as fast as one is an *assumption*.
 
 - **Table 5-7, p. 66, Wi-Fi** (3.3 V, 25 °C, TX at 100 % duty, *peak* values): TX 802.11b 1 Mbps +21 dBm 340 mA, 802.11g 54 Mbps +19 dBm 291 mA, 802.11n MCS7 HT20 +18.5 dBm 283 mA, HT40 +18 dBm 286 mA; RX HT20 88 mA, HT40 91 mA. Verified. Use for peak and battery-impedance checks, not for averages.
 - **Table 5-10, p. 68, low-power modes**: light sleep 240 µA (VDD_SPI and Wi-Fi off, GPIOs high impedance); deep sleep 7 µA (RTC memory on, RTC peripherals off) or 8 µA (both on); ULP-FSM 170 µA; ULP-RISC-V 190 µA; power off 1 µA. Footnote: add PSRAM current, **140 µA for 8 MB octal PSRAM at 3.3 V** (R8). Verified.

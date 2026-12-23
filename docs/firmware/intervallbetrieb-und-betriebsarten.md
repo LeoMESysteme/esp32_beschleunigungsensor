@@ -64,7 +64,7 @@ flowchart LR
 1. **Wake** by timer. Deep sleep ends with a firmware restart.
 2. **Check the operating state:** machine running, speed steady, load in range. Otherwise retry later or mark the cycle.
 3. **Measure:** XYZ at 26.667 kHz into PSRAM, speed edges and load at the same time, with a common time base.
-4. **Compute** from PSRAM without real-time pressure (about 2.6 s in the model): RMS, peak, crest, kurtosis, band energies, envelope spectrum, bearing fault frequencies from geometry and speed, order spectrum. Compare with the baseline of the same operating state.
+4. **Compute** from PSRAM without real-time pressure (2.8 s with order analysis on one axis, 3.6 s with three, [measured](bearing-core.md#measured-on-the-board)): RMS, peak, crest, kurtosis, band energies, envelope spectrum, bearing fault frequencies from geometry and speed, order spectrum. Compare with the baseline of the same operating state.
 5. **Send** the cycle result, or collect several and send them together. An alarm goes out at once. Raw data only as described in [section 6](#6-data-tiers-and-transmission).
 6. **Sleep:** save the state in RTC memory or NVS, power down the sensor and the encoder supply, optionally shorten the interval when indicators rise.
 
@@ -121,14 +121,14 @@ The [energy model](interval-energy-budget.md) replaces the first estimate of thi
 
 | Firmware and radio | 10 min | 30 min | 1 h |
 | --- | ---: | ---: | ---: |
-| Today's firmware, ported unchanged, Wi-Fi | 126 days | 340 | 593 |
-| The same, waiting 32 s for CAN Edge to connect | 33 days | 97 | 186 |
-| Tuned firmware, Wi-Fi in every cycle | 227 days | 569 | 919 |
-| Tuned firmware, Wi-Fi in every 6th cycle | 391 days | 881 | 1,301 |
+| Today's firmware, ported unchanged, Wi-Fi | 125 days | 337 | 588 |
+| The same, waiting 32 s for CAN Edge to connect | 33 days | 97 | 185 |
+| Tuned firmware, Wi-Fi in every cycle | 210 days | 532 | 869 |
+| Tuned firmware, Wi-Fi in every 6th cycle | 342 days | 794 | 1,200 |
 
-The target is **more than 365 days at 10 min**. The model reaches it only with tuned firmware that sends less often than it measures, and carrier Rev A's supply takes 6–9 % of these runtimes at 10 min and 10–16 % at 1 h. The 391 days assume one alarm in ten days, because every alarm opens its own connection. One alarm an hour leaves 349 days, one in every cycle 227. [What a year needs](interval-energy-explained.md#4-what-a-year-of-battery-life-needs) shows the steps and lets you try them on the website. A speed sensor is not included: many industrial sensors need 10–30 V and some mA, so its supply must be off between measurements.
+The target is **more than 365 days at 10 min**. The tuned firmware misses it over Wi-Fi: 342 days with order analysis on one axis, 300 with three. Carrier Rev A's supply takes another 6–8 % at 10 min and 10–16 % at 1 h. The 342 days assume one alarm in ten days, because every alarm opens its own connection. One alarm an hour leaves 309 days, one in every cycle 210. [What a year needs](interval-energy-explained.md#4-what-a-year-of-battery-life-needs) shows the steps, [what is left to save](interval-energy-explained.md#what-is-left-to-save), and lets you try them on the website. A speed sensor is not included: many industrial sensors need 10–30 V and some mA, so its supply must be off between measurements.
 
-![Runtime on 7 Ah from 5 to 120 min. At 10, 30 and 60 min: tuned LoRa SF7 434, 955 and 1384 days; tuned Wi-Fi 227, 569 and 919; baseline LoRa SF7 156, 411 and 700; baseline Wi-Fi 126, 340 and 593; baseline Wi-Fi with a 32 s wait 33, 97 and 186 days.](figures/interval-energy/runtime-vs-interval.svg)
+![Runtime on 7 Ah from 5 to 120 min. At 10, 30 and 60 min: tuned LoRa SF7 374, 853 and 1270 days; tuned Wi-Fi 210, 532 and 869; baseline LoRa SF7 154, 407 and 693; baseline Wi-Fi 125, 337 and 588; baseline Wi-Fi with a 32 s wait 33, 97 and 185 days.](figures/interval-energy/runtime-vs-interval.svg)
 
 *Battery life against the interval, model estimate. "Baseline" is today's firmware ported unchanged, "tuned" includes the planned savings. [Explained](interval-energy-explained.md#3-battery-life-against-the-measurement-interval)*
 
