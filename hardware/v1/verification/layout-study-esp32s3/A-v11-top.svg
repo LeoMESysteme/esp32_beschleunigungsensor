@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 725" width="1002" height="725" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Block plan of variant A after the feedback, top</title>
+<desc>Courtyard blocks on the 1310 mm2 outline, 975 mm2 used on this side. Plan of 2026-12-21, before Rev A; P3, the bus buffer and the long-wall antenna were dropped later.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="10.0" y="24.0" font-size="16" text-anchor="start" fill="#1f2933" font-weight="700">Variant A after the 2026-12-21 feedback: carrier top (block plan, scale 13 px/mm)</text>
 <text x="10.0" y="44.0" font-size="11" text-anchor="start" fill="#55606b">XIAO PCB end 0.10 mm from the USB end wall (physical test), 9 x 3.4 cut; IIS3DWB on an external head via an M8 socket in the opposite end wall; left board tab removed for the socket.</text>

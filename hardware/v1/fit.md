@@ -2,15 +2,27 @@
 
 [Hardware overview](README.md) · [Assembly STEP](assembly.step) · [FreeCAD check](verification/carrier_fit.py) · [Verification reports](verification/README.md)
 
-The carrier, its cables and the antenna clear the enclosure in the nominal model. **Two points need a trial assembly:** the XIAO touches the case model slightly at the USB end (0.016 mm³, a real XIAO fitted), and the six M8 leads are soldered above the open case with 7 to 8 mm of slack.
+This page tells you whether carrier Rev A fits its enclosure, where to machine the case and in which order to assemble the node. All clearances are **computed** from the case model and part models with nominal dimensions. Nobody has built it yet. State: 2026-12-22.
 
-![Open enclosure with carrier, M8 and two cable entries](renders/photo-enclosure-open.jpg)
+The carrier, its cables and the antenna fit the model. Four points need a trial assembly or a decision first:
+
+| Point | What the model says | What to do |
+| --- | --- | --- |
+| Two board corners at the USB end | Less than 0.01 mm to the case wall at the boss seat, 0.05 mm at the board top | Cut the corners back or try a real board. A normal routing tolerance of ±0.1 mm already collides |
+| USB-C opening | The opening on the present drawing is about 1.05 mm too low. The height tolerance is only about ±0.12 mm | [Move the opening up](#usb-c-access), measure the receptacle first |
+| Antenna | Fits after one corner is cut. It lies 3.5 mm below the ground planes | [Test the radio range](#antenna) before ordering boards |
+| M8 socket and leads | The case wall is thinner than the socket needs. The leads have 7 to 8 mm of slack for soldering | [Washer, spot-face and a trial](#cable-entries) |
+
+The XIAO touches the case model at the USB end (0.016 mm³ overlap). A [real XIAO fitted](verification/layout-study-esp32s3/layout-study.md#12-xiao-at-the-wall-confirmed-by-the-physical-test) in a real case.
+
+![Render of the open enclosure at an angle: carrier on its two screws, M8 socket in the end wall with six leads, battery and speed cable with grommets in the long wall](renders/photo-enclosure-open.jpg)
 
 ## Datum and outline
 
 Dimensions are in millimetres. In top view, x increases towards USB and y away from the cable wall. The origin is the upper left of the **original 54.50 × 29.50 study frame**. The new straight left PCB edge lies at **x = 7.00**. Subtract 7.00 from study x coordinates to measure from this board edge. Height z starts at the boss seat, with the carrier top at z = 1.60.
 
-- The four-layer PCB spans **47.50 × 29.50**. The left tab has been removed for the M8. The lower edge steps inward by 0.60 between x = 8.00 and 46.40. The free USB corners have R1.50 fillets.
+- The four-layer PCB spans **47.50 × 29.50**. The left tab has been removed for the M8. Both long edges are straight, at y = 0 and y = 29.50. The free USB corners have R1.50 fillets.
+- **Tight corners.** The board corners at (48.28, 0) and (48.28, 29.50), beside the column cutouts, lie almost on the rounded transition between column and side wall. The gap to the case model is less than 0.01 at the boss seat and 0.05 at the board top. Real cases differ from the model by about −0.1 to +0.04 ([two measurements](verification/outline-study/outline-study.md#method)), so the corners may collide. `fit.json` lists the pair board and case with a gap of 0, because the board rests on the bosses, and so hides this spot.
 - H1 and H2 are at (9.75, 4.75) and (9.75, 24.75). Check the M2.5 hardware, contact with the right bosses and retention under vibration.
 - Use [the generated outline](tools/carrier_rev_a.py) and [board](carrier/carrier.kicad_pcb) for exact geometry. The case comes from the GSV-32L4 mechanical reference. The [layout study](verification/layout-study-esp32s3/layout-study.md) records the trial with the physical Hammond 1551WHFL.
 
@@ -50,13 +62,13 @@ A silicone cap closes the opening when USB is not in use ([render](renders/photo
 
 The Seeed A-02 lies **flat on the case floor under the carrier**, cable side up. One corner has to go, because the film is 37.4 long and the screw bosses leave 30.1:
 
-![Cut line on the antenna](renders/antenna-cut.jpg)
+![Antenna film from the cable side with the only cut marked in red: the corner of 7.8 × 3.1 mm beside the text 2.4G A-02](renders/antenna-cut.jpg)
 
 - **Cut off only this corner: 7.8 × 3.1**, on the side with the text "2.4G A-02". The cut starts 29.6 from the opposite short edge.
 - The copper ends at about 29.3, so **only about 0.3 of plastic remains.** The value comes from a photo of the antenna in hand, scaled to the nominal film size, and may be off by 0.2. Hold the film against a light and cut outside the visible trace.
 - **Do not trim the long sides.** An earlier version of this page proposed a width of 14.5. The traces reach the lower and the left film edge, so that cut would have damaged the antenna.
 
-![Antenna on the case floor, carrier removed](renders/photo-enclosure-floor.jpg)
+![Antenna film flat on the case floor between the four screw bosses, its coax curls towards the XIAO, carrier removed](renders/photo-enclosure-floor.jpg)
 
 The film covers x 4.6 to 42.0 and y 4.4 to 21.9, with the cut corner at the boss below H1. Seen from above with the M8 on the left, the printed text is upside down. It clears the bosses by 0.20. The raised floor marking (0.15) lies under it. The coax passes a **4.6 × 2.6 slot** at (16.70, 21.95), marked ANT, and runs over U12 to the XIAO with a bend radius of at least 5.0. A U.FL plug for 1.13 mm cable is 3.0 wide and 1.93 high (Hirose U.FL catalogue, page 9, U.FL-LP-068HF) and passes lengthwise with 0.21 at the corners. Measure the plug of the antenna in hand. Plug it in before P1: the U.FL plug is 1.34 from the P1 housing.
 

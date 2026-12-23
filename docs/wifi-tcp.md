@@ -1,28 +1,116 @@
 # Wi-Fi station and TCP data
 
-[Setup](setup.md) · [USB shell and frame format](usb-schnittstellen.md) · [Live viewer](live-view.md)
+[Project overview](../README.md) · [Setup](setup.md) · [USB shell and frame format](usb-schnittstellen.md) · [Configuration](config.md) · [Live viewer](live-view.md) · [CAN Edge plan](superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md)
 
-The node starts in USB data mode until `output tcp` is selected. The selection is saved with the other settings ([deployment profiles](firmware/einsatzprofile.md#3-saved-settings-and-band)), so a node set to TCP comes back on TCP after a restart. With no saved credentials it leaves the Wi-Fi radio off. The USB shell stays available when TCP is selected. `store forget` resets the output to USB; it does not erase the Wi-Fi credentials, which `wifi forget` does.
+The node can send its measurements over Wi-Fi instead of USB. It joins your network as a station and offers one TCP connection on port **5001** with the same binary frames as the USB data port. This page shows how to connect it, how it behaves when the link fails, what is protected and what was measured.
+
+**Status 2026-12-22:** the monitoring profile passed a one-hour run over TCP on 2026-12-12. The full rate does **not** yet: the one-hour run of 2026-12-16 [broke off 87 times](#stability-at-full-rate). For complete full-rate recordings use USB.
+
+| Question | Answer |
+| --- | --- |
+| Which networks? | 2.4 GHz, WPA2 or WPA3 Personal, address by DHCP |
+| Which address? | `iis3dwb-xxxxxx.local` or the IPv4 address from `wifi status`, TCP port 5001 |
+| How many clients? | One. Others are closed at once while it is connected |
+| How much data? | 1.0 kB/s in monitoring without events, 201 kB/s at full rate ([with events](usb-schnittstellen.md#4-the-data-port)) |
+| Can the client send commands? | No. Settings go through the USB shell only |
+| What is saved? | Network, password and the output `tcp`. The node comes back on TCP after a restart |
 
 ## Join a network
 
-1. Open the **USB shell** with terminal local echo and session logging disabled before entering credentials.
-2. Run `wifi set "Machine Room" <password>`. Use a 2.4 GHz WPA2 or WPA3 Personal network and an 8–63-character passphrase or a 64-digit hexadecimal WPA2 PSK. Quote an argument with spaces. Inside quotes, use `\"` for a literal double quote and `\\` for a literal backslash.
-3. Run `wifi status` to see the connection state, current IPv4 address, signal strength, and the `iis3dwb-xxxxxx.local` name. The six hex digits come from the Wi-Fi MAC address. Use the IPv4 address directly if your computer does not resolve mDNS hostnames.
+1. Open the [USB shell](usb-schnittstellen.md#3-open-the-shell). Turn off session logging in the terminal, because you will type a password. The shell echoes it as `*`.
+2. Type `wifi set "Machine Room" <password>`. **Expected reply:** `ok wifi credentials saved`.
+3. Wait a few seconds and type `wifi status`. **Expected reply:** `wifi connected iis3dwb-xxxxxx.local (<address>), RSSI -65 dBm, TCP port 5001`.
+4. Note the name and the address. The six hex digits come from the Wi-Fi MAC address, so the name stays the same.
 
-The station saves one network to flash in NVS and starts connecting as soon as the settings are saved. It reuses the saved network at boot, retries with a 1–30 s backoff after disconnects, and logs disconnect reasons and the RSSI at association to the [firmware log](usb-schnittstellen.md#5-reading-the-firmware-logs). Modem sleep is disabled while Wi-Fi runs. `wifi forget` erases the credentials and stops the station.
+**Name and password.** The name has 1 to 32 characters. The password has 8 to 63 printable ASCII characters, or 64 hexadecimal digits for a WPA2 key. Put an argument with spaces in double quotes. Inside quotes write `\"` for a double quote and `\\` for a backslash.
+
+| Reply of `wifi status` | Meaning | What to do |
+| --- | --- | --- |
+| `wifi disabled` | No network saved, the radio is off | `wifi set` |
+| `wifi connecting` | The node searches, or waits for the next try | Check name, password and distance. The [firmware log](usb-schnittstellen.md#5-reading-the-firmware-logs) shows the reason of every disconnect |
+| `wifi connected …` | Ready for TCP | Compare the signal with the measurements on this page, which were made between −64 and −75 dBm |
+| `error Wi-Fi station setup failed` | The driver or the saved record failed | Restart, then `wifi set` again |
+
+`wifi forget` erases network and password and stops the radio. `store forget` does not touch them.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> disabled: no network saved
+    [*] --> connecting: network saved
+    disabled --> connecting: wifi set
+    connecting --> connected: address from DHCP
+    connected --> connecting: link or address lost
+    connecting --> connecting: retry after 1, 2, 4, 8, 16, then every 30 s
+    connected --> disabled: wifi forget
+    connecting --> disabled: wifi forget
+```
+
+The node picks the strongest access point with the saved name. It never gives up: the wait between two tries grows from 1 s to 30 s and starts again at 1 s after a connection. Modem sleep is off, so the radio draws its full current all the time ([power saving](firmware/energiesparmodus-und-sleep.md)).
 
 ## Select TCP
 
-1. Close the USB data connection. In the USB shell, set `mode monitor` for statistics and events, or `mode raw` for full-rate binary acquisition.
-2. Run `output tcp` in the USB shell. Point CAN Edge at the node's mDNS name or IPv4 address, TCP port **5001**. The first client receives the usual binary frames, starting with INFO. Additional connections are closed while that client is active.
-3. To return to USB, disconnect the TCP client and run `output usb` in the shell after the capture stops. You can also use the shell command `output` to check the selected transport.
+1. Close every program that uses the USB data port.
+2. In the USB shell choose what a connection starts: `mode monitor` for statistics and events, `mode raw` for the full rate.
+3. Type `output tcp`. **Expected reply:** `ok output tcp`.
+4. Connect the client to port **5001**. **Expected result:** the first frame is INFO. It comes after the usual wait of 350 ms.
 
-TCP is a read-only live feed on the local network. It uses neither TLS nor client authentication. The connection starts a capture in the selected mode. A network or socket error ends the TCP capture, as does a frame that cannot be queued within half a second. The next connection starts a new capture with fresh indices. There is no replay, final STATUS after a disconnected socket, or simultaneous USB data feed. GSVmulti and the browser live viewer use USB. The setup page's [preview](xyz-setup-protocol.md#previewstart-and-previewstop) is refused with `tcpOutput` while the output is TCP. When the autonomous detection runs (shell `acquisition start`), a TCP client joins its capture instead of starting one and gets a [stream start](usb-schnittstellen.md#stream-start) after INFO; disconnecting leaves the capture running.
+To return to USB, disconnect the client and type `output usb`. While the capture still stops, the shell answers `busy …`: repeat the command. `output` alone shows the present choice. GSVmulti and the browser live view work over USB only.
+
+**What a connection does:**
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    waiting: Port open, no client
+    running: Capture runs
+    ended: Connected, no data
+    [*] --> waiting: output tcp and Wi-Fi connected
+    waiting --> running: client connects, INFO first
+    running --> waiting: client closes, link lost or frame stuck for 0.5 s
+    running --> ended: sensor error or full ring, final STATUS
+    ended --> waiting: client closes
+    waiting --> [*]: output usb
+```
+
+- **Every connection is a new session**, unless the autonomous detection runs (below). Sequence and sample index start at 0. There is no replay of what was missed.
+- **No measurement without a client**, unless `acquisition start` was given. The capture starts with the connection and ends with it. The node does not learn or trigger while nobody is connected.
+- **Running autonomous detection:** after `acquisition start` a client joins the running capture instead of starting one and gets a [stream start](usb-schnittstellen.md#stream-start) after INFO. Disconnecting leaves the capture running.
+- **The setup page's [preview](xyz-setup-protocol.md#previewstart-and-previewstop)** is refused with `tcpOutput` while the output is TCP.
+- **After a final STATUS reconnect.** When a capture ends by itself, for example because the ring is full, the socket stays open but nothing follows. The client cannot send `START` over TCP.
+- **A dead client is found** after about 19 s without an answer (TCP keepalive: 10 s idle, then three probes 3 s apart), or earlier when a frame is stuck for 0.5 s. Then the port is free again.
+- A client may close its sending side and keep reading. The node closes such a socket after 5 s without data to send.
+
+### Run without a PC at the node
+
+The node needs a PC only once, to set it up. After that a USB power supply is enough. *The parts were tested on the bench, a long run on a power supply was not.*
+
+1. [Join the network](#join-a-network) over the USB shell.
+2. Type `mode monitor`, then `output tcp`. **Expected replies:** `ok mode monitor` and `ok output tcp`.
+3. Type `store`. **Expected reply:** the first line shows `Settings saved`.
+4. Move the USB cable to the power supply. The node joins the network and offers port 5001 again, now and after every restart.
+5. Connect the client. **Expected result:** INFO arrives first, with the monitoring profile.
+
+It still **measures, learns and triggers only while a client is connected**, unless the autonomous detection runs (`acquisition start`, at every boot with `acquisition autostart on`). The CAN Edge gateway is planned as this client; until then use the [recorder](#record-over-tcp). To change a setting, connect a PC to the USB shell again.
+
+### Several nodes
+
+Each node has its own name `iis3dwb-xxxxxx.local`, so several of them can work in one network. A client connects to each one separately. The data does not contain which node sent it: put the six digits into the file name. On USB you find the same digits in the [port list](usb-schnittstellen.md#2-recognise-the-ports). *Not tried with two nodes at once.*
+
+### Security
+
+> [!WARNING] Only for a trusted network
+> The TCP feed has neither encryption nor a login. Everyone who can reach the node on the network can read the measurements.
+
+- **Reading only.** The node discards everything a client sends. Settings, credentials and firmware cannot be changed over the network.
+- **One slot.** Whoever connects first occupies the only connection and keeps the gateway out. Put the node into a separate network segment or let the firewall allow only the gateway to reach port 5001.
+- **Wi-Fi** is protected by WPA2 or WPA3. The node refuses open and WEP networks.
+- **The password** lies [unencrypted in flash](config.md#runtime-settings). It does not appear in the shell or the log.
+- **mDNS** announces the name of the node to everyone in the local network.
 
 ## Record over TCP
 
-`capture_xyz.py record` accepts `tcp://host:port` in place of the data COM port. The host can be the mDNS name or the IPv4 address from `wifi status`:
+`capture_xyz.py record` accepts `tcp://host:port` in place of the data COM port. The host can be the mDNS name or the IPv4 address from `wifi status`. The commands use the project environment `.venv`, which you create once ([setup](setup.md#check-that-it-works)):
 
 ```powershell
 .venv\Scripts\python scripts\capture_xyz.py record tcp://iis3dwb-d98a98.local:5001 tcp.xyz --seconds 60 --shell COM15
@@ -30,7 +118,7 @@ TCP is a read-only live feed on the local network. It uses neither TLS nor clien
 ```
 
 - **Host name.** On the test PC, Python could not resolve `iis3dwb-d98a98.local` on 2026-12-13 (`getaddrinfo failed`), while the IPv4 address from `wifi status` worked. Use the address if the name fails.
-- **No commands over TCP.** The firmware reads and discards everything a TCP client sends, so the tool sends neither `FULL`, `MONITOR` nor `STOP`. The capture starts in the profile of the shell mode (`mode raw` = full rate, `mode monitor` = monitoring) when the socket connects. Without `--profile` the tool accepts that profile; with `--profile` it stops with an error if the device started the other one.
+- **No commands over TCP.** The firmware reads and discards everything a TCP client sends, so the tool sends neither `FULL`, `MONITOR` nor `STOP`. Without `--profile` the tool accepts that profile; with `--profile` it stops with an error if the device started the other one.
 - **`--shell COMxx`** names the USB shell port. Before connecting, the tool sends `output tcp` there and expects `ok output tcp`. After the capture, also after an error or Ctrl-C, it sends `output usb` and repeats it while the firmware answers `busy` until the capture has stopped, for up to 5 s. Without `--shell`, run `output tcp` in the shell yourself before recording and `output usb` afterwards. Close any program on the USB data port first, otherwise the shell answers `busy`.
 - **End of the capture.** The tool stops when the frames cover `--seconds` of device time: RAW block times in the full profile, STATS window times in the monitoring profile. It then closes the socket and removes a frame cut off by the close, so the file ends on a frame boundary. If the node closes the socket earlier, the report says `"closed_by": "device"` and the duration check fails. A failed recording stays as `<output>.partial`.
 
@@ -55,20 +143,31 @@ Measured on 2026-12-13 with `mode monitor`, a still sensor, an armed band and no
 
 Both match the 1,013 B/s computed in the [data budget](firmware/detection-architecture.md#41-rates): one STATS frame of 115 bytes and one band group of 10 frames (48 + 9 × 60 bytes of payload plus 31 bytes of envelope and header each) per second. TCP adds no frames. The one-hour TCP run of 2026-12-12 received 3,660,951 bytes, 1,017 B/s, with no event either.
 
-**The 14.1 KiB/s of 2026-12-11** under [memory](#memory) is not a property of TCP. In the monitoring profile the firmware sends no SPECTRUM and no sensor RAW frames ([data_stream.cpp](../main/data_stream.cpp), `next_frame`), and INFO only at the start and after a configuration change; the firmware of 2026-12-11 had the same rule. 14.1 KiB/s over 60 s is about 850 KiB, so about 790 KiB came on top of the 61 KiB of STATS and band groups. Only two sources can produce that much:
+<details>
+<summary>Why an earlier run on 2026-12-11 showed 14.1 KiB/s</summary>
 
-- **Event raw data** (RAW stream 1, 60.7 kB/s at 10 kHz XYZ): about 13 s of raw data, for example one event of about 9 s with the default 2 s before and 2 s after. A bench run with a person handling the board can trigger that easily.
+The 14.1 KiB/s under [memory](#memory) are not a property of TCP. In the monitoring profile the firmware sends no SPECTRUM and no sensor RAW frames ([data_stream.cpp](../main/data_stream.cpp), `next_frame`), and INFO only at the start and after a configuration change; the firmware of 2026-12-11 had the same rule. 14.1 KiB/s over 60 s is about 850 KiB, so about 790 KiB came on top of the 61 KiB of STATS and band groups. Only two sources can produce that much:
+
+- **Event raw data** (RAW stream 1, 60.7 kB/s at 10 kHz XYZ in full frames): about 13 s of raw data, for example one event of about 9 s with the default 2 s before and 2 s after. A bench run with a person handling the board can trigger that easily.
 - **Part of the run in the full profile** (193 KiB/s): about 4 s, for example when the session started under `mode raw` and the mode changed during the run.
 
-That recording was not kept and its report had no per-type counts, so the two cannot be told apart afterwards. `frame_types` now shows the split in every report: event raw data appears as extra `RAW` bytes with `event_raw_samples` > 0, a full-profile stretch as `RAW` and `SPECTRUM` bytes with `samples` > 0. The monitoring link budget without events is 1.0 KiB/s.
+That recording was not kept and its report had no per-type counts, so the two cannot be told apart afterwards. `frame_types` now shows the split in every report: event raw data appears as extra `RAW` bytes with `event_raw_samples` > 0, a full-profile stretch as `RAW` and `SPECTRUM` bytes with `samples` > 0.
+
+</details>
+
+Plan the link for 1.0 kB/s without events, plus 60 to 75 kB/s while an event runs ([data rate with events](usb-schnittstellen.md#4-the-data-port)).
 
 ## Hardware acceptance
 
-- Record for one hour over TCP with the node in its target network. The monitoring profile passed on 2026-12-12; the full rate [did not pass](#stability-at-full-rate) on 2026-12-16. Check association stability and RSSI and correlate any firmware disconnects with the TCP capture.
+**Status 2026-12-22:** the monitoring hour passed on 2026-12-12, the full rate did not on 2026-12-16, the comparison with CAN Edge is open. The steps:
+
+- Record for one hour over TCP with the node in its target network ([result at full rate](#stability-at-full-rate)). Check association stability and RSSI and correlate any firmware disconnects with the TCP capture.
 - With matching capture settings, compare the CAN Edge reader's results for a USB capture and a TCP capture, including INFO, STATS, EVENT and RAW interpretation.
 - Interrupt the network and confirm that the old TCP session closes and the next connection starts with a new INFO. Return to USB and exercise the live viewer.
 
 ## Memory
+
+This table is the reason for the Wi-Fi and USB buffer sizes in [`sdkconfig.defaults`](config.md#the-settings-in-sdkconfigdefaults). The full rate over TCP leaves 166 KB of internal RAM free.
 
 Measured on 2026-12-16 with `status` during full-rate captures over TCP, Wi-Fi connected, RSSI between −64 and −75 dBm:
 
@@ -91,7 +190,13 @@ Measured on 2026-12-16 with `status` during full-rate captures over TCP, Wi-Fi c
 
 ## Stability at full rate
 
-**The one-hour full-rate TCP run on 2026-12-16 did not pass.** The smaller buffers are not the visible cause, because the previous firmware failed the same way:
+**The one-hour full-rate TCP run on 2026-12-16 did not pass.** The smaller buffers are not the visible cause, because the previous firmware failed the same way.
+
+![Throughput and aborted captures of the eleven full-rate TCP runs](assets/interfaces/tcp-stability.svg)
+
+*Measured. Runs without an abort reach the full rate of the sensor.*
+
+The runs in test order:
 
 | Run on 2026-12-16 | Firmware | Aborted captures | Average throughput |
 | --- | --- | --- | --- |
@@ -110,3 +215,11 @@ Measured on 2026-12-16 with `status` during full-rate captures over TCP, Wi-Fi c
 - **Why a capture ends:** the capture ring holds 128 blocks, about 0.3 s at full rate. A longer stall on the network drops a block, and the firmware ends the capture.
 - **Two causes overlapped.** The test PC lost its Ethernet link repeatedly (29 times between 10:49 and 11:04). In the last 12 minutes of the one-hour run and in the six 5 min runs the PC side was almost free of ping losses, while pings to the node failed often. Those stalls arise between the router and the node. Whether the radio link, the access point or the node causes them is open.
 - **Limit of the comparison:** the link changed more between runs than the two firmware versions differ. A small effect of the buffers is not excluded.
+
+**Next steps** are in the [backlog](../TODO.md): repeat the run with a sound Ethernet link and the node close to the access point, log Wi-Fi disconnects from UART0, and consider a larger ring in PSRAM.
+
+## Related pages
+
+- [USB interfaces, frame format](usb-schnittstellen.md#41-raw-mode-frame-format-v1): what the bytes mean
+- [Data path and processing](firmware/datenpfad-und-verarbeitung.md): the capture ring that bridges short stalls
+- [Latency and CAN Edge plan](superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md): buffering across an outage and the gateway input

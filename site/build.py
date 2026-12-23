@@ -28,6 +28,7 @@ CACHE = HERE / "cache"
 sys.path.insert(0, str(HERE))
 import config
 import figures
+from store import stored
 from mermaid import key as mermaid_key
 
 IMAGE_PYTHON = os.environ.get("IMAGE_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe")
@@ -230,11 +231,42 @@ class Site:
                 children = [c for c in tokens[i + 1].children if c.type != "softbreak"]
                 shape = [c.type for c in children]
                 if shape == ["image"] or shape == ["link_open", "image", "link_close"]:
+                    target = posixpath.normpath(posixpath.join(posixpath.dirname(env["page"]), unquote(children[len(shape) // 2].attrGet("src"))))
+                    if len(shape) == 3 and target in config.WIDGETS:      # its controls would follow the link
+                        tokens[i + 1].children = [children[1]]
                     token.tag = tokens[i + 2].tag = "figure"
                 elif i == 3 and "link_open" in shape[:1] and " · " in tokens[i + 1].content:
                     token.attrs = {"class": "related"}
+        self.explain(tokens, env)
         for at, head in reversed(env.pop("insert", [])):
             tokens.insert(at, head)
+
+    def explain(self, tokens, env):
+        """Rows of the tables that explain terms, commands, counters or symptoms: each gets an address, and the search finds it."""
+        found, used, head, row = env.setdefault("terms", []), set(), [], None
+        for token in tokens:
+            if token.type == "table_open":
+                head = []
+            elif token.type == "tr_open":
+                row, cells = token, []
+            elif token.type == "inline" and row:
+                cells.append(token)
+            elif token.type == "tr_close":
+                if not head:
+                    head = [plain(c) for c in cells]
+                elif head[0] in config.TERM_TABLES and len(cells) > 1 and (name := plain(cells[0]).strip()):
+                    anchor = base = "term-" + (slug(name)[:60].strip("-") or "x")
+                    while anchor in used:
+                        anchor += "-"
+                    used.add(anchor)
+                    row.attrSet("id", anchor)
+                    codes = [c.content for c in cells[0].children if c.type == "code_inline"]
+                    # `trigger learn <time>` is also "trigger learn", `CONFIG_X=y` "CONFIG_X" and "CS, active low" CS.
+                    names = codes + [re.split(r"[=<\[]", c)[0].strip() for c in codes] if codes else re.split(r" *(?:[,/(]| or ) *", name) if len(name) < 40 else [name]
+                    names = [n for n in dict.fromkeys(names) if len(n) > 1]
+                    rest = [(h, plain(c).strip()) for h, c in zip(head[1:], cells[1:]) if plain(c).strip()]
+                    found.append((anchor, name, names, " · ".join(t if len(head) == 2 else f"{h}: {t}" for h, t in rest)))
+                row = None
 
     def convert(self, source):
         env = {"page": source}
@@ -247,7 +279,7 @@ class Site:
             body = f"<h1>{esc(title)}</h1>\n" + body
         elif title != heading:
             body = re.sub(r"(<h1[^>]*>).*?(?=</h1>)", lambda m: m[1] + esc(title), body, count=1, flags=re.S)
-        self.data[source] = {"title": title, "heading": heading, "headings": env["headings"], "body": body, "links": env.get("links", []),
+        self.data[source] = {"title": title, "terms": env["terms"], "heading": heading, "headings": env["headings"], "body": body, "links": env.get("links", []),
                              "sections": sections(tokens, heading), "ids": {h[2] for h in env["headings"]} | set(re.findall(r'\bid="([^"]+)"', body))}
 
 
@@ -328,7 +360,8 @@ def image_html(path, alt, page, eager=False, sizes=DOCS, cls=""):
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     common = f'width="{w}" height="{h}" alt="{esc(alt)}" {load} decoding="{"sync" if eager else "async"}"' + (f' class="{cls}"' if cls else "")
     if path.endswith(".svg"):
-        return figures.html(path, read(path), alt, (w, h), lambda file: relative(file, page), eager)
+        address = lambda file: relative(file, page) + (stamp(file)[len(file):] if file.startswith("theme/") else "")
+        return figures.html(path, read(path), alt, (w, h), address, eager)
     srcset = {k: ", ".join(f"{relative(picture(path, x, k), page)} {real}w" for x, real in widths(path, k)) for k in ("avif", "webp")}
     return (f'<picture><source type="image/avif" srcset="{srcset["avif"]}" sizes="{sizes}">'
             f'<img src="{relative(picture(path, 1800), page)}" srcset="{srcset["webp"]}" sizes="{sizes}" {common}'
@@ -492,7 +525,7 @@ def stamp(path):
 def stylesheet():
     """One file for the browser from the parts in site/theme."""
     font = "fonts/inter-latin.woff2"
-    return "".join((HERE / "theme" / f"{part}.css").read_text("utf8") for part in ("site", "tools", "figures")).replace(font, stamp("theme/" + font)[6:])
+    return "".join((HERE / "theme" / f"{part}.css").read_text("utf8") for part in ("site", "tools", "figures", "widgets")).replace(font, stamp("theme/" + font)[6:])
 
 
 STAMPS = {}
@@ -570,6 +603,7 @@ def shorten(text, limit):
 
 
 def build_pages(site, groups, dates):
+    import tools_page
     order = [p for _, pages in groups for p, _ in pages]
     labels = {p: label for _, pages in groups for p, label in pages}
     group_of = {p: name for name, pages in groups for p, _ in pages}
@@ -579,6 +613,7 @@ def build_pages(site, groups, dates):
         steps = "".join(f'<a rel="{rel}" href="{relative(page_url(order[k]), here)}"><span>{word}</span>{esc(labels[order[k]])}</a>'
                         for rel, word, k in (("prev", "Previous", at - 1), ("next", "Next", at + 1)) if 0 <= k < len(order))
         live = "".join(f'<li><a href="{relative(url, here)}">{esc(label)}</a></li>' for url, label in config.INTERACTIVE.get(source, []))
+        live += "".join(f'<li><a href="#figure-{esc(w["name"])}">{esc(w["title"])}</a></li>' for w in tools_page.widgets(site) if source in [page for page, _, _ in w["pages"]])
         side = (f'<nav class="live" aria-label="Interactive"><p>Interactive</p><ul>{live}</ul></nav>' if live else "") + toc_html(page["headings"])
         date = f"Changed {dates[source]} · " if source in dates else ""
         lang = ' lang="de"' if source in config.GERMAN else ""
@@ -586,10 +621,12 @@ def build_pages(site, groups, dates):
                 f'<main id="main"{lang}><p class="where">{"Archive · " if group_of[source] in config.ARCHIVE else ""}{esc(group_of[source])}</p><article>{page["body"]}</article>'
                 f'<footer class="page-end"><p>{date}Source <code>{esc(source)}</code></p><nav class="steps" aria-label="Neighbouring pages">{steps}</nav></footer></main>'
                 f'<div class="aside">{side}</div></div>')
-        write(here, frame(site, here, page["title"], main, "documentation", "is-docs", ("theme/figures.js",) if "data-live=" in page["body"] else (), nav))
+        scripts = [s for s, mark in (("theme/figures.js", "data-live="), ("theme/widgets.js", "data-widget=")) if mark in page["body"]]
+        write(here, frame(site, here, page["title"], main, "documentation", "is-docs", scripts, nav))
 
 
 def build_sources(site):
+    import pygments
     from pygments import highlight
     from pygments.formatters import HtmlFormatter
     from pygments.lexers import TextLexer, get_lexer_for_filename
@@ -601,7 +638,7 @@ def build_sources(site):
             lexer = get_lexer_for_filename(path, stripnl=False)
         except ClassNotFound:
             lexer = TextLexer(stripnl=False)
-        code = highlight(text, lexer, form).replace('id="L-', 'id="L')
+        code = stored("sources", (posixpath.basename(path), text, pygments.__version__), (__file__,), lambda: highlight(text, lexer, form)).replace('id="L-', 'id="L')
         main = (f'<main id="main" class="listing"><h1>{esc(posixpath.basename(path))}</h1>'
                 f'<p class="related">{esc(path)} · {len(text.splitlines())} lines · copy of the file at build time</p>{code}</main>')
         write(here, frame(site, here, posixpath.basename(path), main, "documentation"))
@@ -610,18 +647,20 @@ def build_sources(site):
 def build_search(site, groups, data):
     """Index for theme/search.js: the sections, for every word the sections that contain it, and the places that are found by
     name. The texts for the extracts lie in one file per page, which is loaded when the page is among the results."""
-    pages, rows, words = [], [], {}
+    pages, rows, words, named = [], [], {}, []
     for name, listed in groups:
         for source, label in listed:
             page, texts = site.data[source], []
-            pages.append([label, page_url(source), name, page["title"] if page["title"] != label else "", int(name in config.ARCHIVE or source == "CHANGELOG.md")])
+            pages.append([label, page_url(source), name, page["title"] if page["title"] != label else "", int(name in config.ARCHIVE or source in config.BELOW)])
+            if name in config.TERM_GROUPS:
+                named += [["term", "", term, label, f"{page_url(source)}#{anchor}", shorten(text, 170), more] for anchor, term, more, text in page["terms"]]
             for anchor, heading, text in page["sections"]:
                 at, top = len(rows), heading == page["heading"] and not texts
                 if top:
                     heading, text = " ".join(dict.fromkeys((label, page["title"], heading))), f"{page['title']}. {text}" if page["title"] != label else text
                 rows.append([len(pages) - 1, "" if top else anchor, "" if top else heading])
                 texts.append(text)
-                for word in set(re.findall(r"[^\W_]+", (heading + " " + text).lower())):
+                for word in set(re.findall(r"[^\W_]+", (heading + " " + text).lower().replace("wi-fi", "wifi"))):
                     if 1 < len(word) < 25 and not (word.isdigit() and len(word) > 5):
                         words.setdefault(word, []).append(at)
             write(f"search/{len(pages) - 1}.js", f"SEARCH.texts[{len(pages) - 1}]=" + json.dumps(texts, ensure_ascii=False, separators=(",", ":")))
@@ -632,17 +671,18 @@ def build_search(site, groups, data):
             steps.append(base36(at - last))
             last = at
         packed.append(word + " " + " ".join(steps))
-    write("search-index.js", "SEARCH=" + json.dumps({"code": stamp("theme/search.js"), "pages": pages, "rows": rows, "places": search_places(data), "words": "\n".join(packed)},
+    write("search-index.js", "SEARCH=" + json.dumps({"code": stamp("theme/search.js"), "pages": pages, "rows": rows, "places": search_places(site, data) + named, "also": config.synonyms(), "words": "\n".join(packed)},
                                                     ensure_ascii=False, separators=(",", ":")))
 
 
-def search_places(data):
+def search_places(site, data):
     """[kind, reference, name, where, address, text, further names] of the interactive pages, connections, parts and nets."""
     import tools_page
     parts, found = data["parts"], [["page", "", name, "Interactive", url, text] for url, _, name, text, _ in tools_page.ITEMS]
     found += [["page", "", "Tools", "Interactive", "tools.html", tools_page.ABOUT],
               ["page", "", "Data volume", "Energy calculator", "energy.html#volume", "Payload that reaches CAN Edge and the data a year."],
               ["page", "", "3D demonstration", "Bearing diagnosis", "bearing.html#demo", "A healthy bearing, a growing fault on the outer race and the verdict."]]
+    found += [["page", "", w["title"], f"Interactive figure in {w['pages'][0][1]}", w["pages"][0][2], "Interactive figure on " + ", ".join(label for _, label, _ in w["pages"])] for w in tools_page.widgets(site)]
     shown = set()
     for item in data["items"]:
         own = [r for r in dict.fromkeys((item["id"], *item["with"])) if r in parts]
@@ -698,15 +738,6 @@ def build_tools(site):
         write(here, text)
 
 
-def section_of(site, source, heading):
-    """Rendered part of a docs page below one heading, for the landing page."""
-    body = site.data[source]["body"]
-    start = body.index(f'id="{heading}">')
-    start = body.index("</h2>", start) + 5
-    end = body.find("<h2", start)
-    return re.sub(r'href="#', f'href="{site.urls[source]}#', body[start:end if end > 0 else None])
-
-
 def build_custom(site):
     import board
     import tool_pages
@@ -738,7 +769,7 @@ def build_custom(site):
 
     intro = re.search(r"<p>(.*?)</p>", site.data["README.md"]["body"], re.S)[1]
     write("index.html", frame(site, "index.html", config.TITLE, include(
-        "home.html", intro=intro, ways=section_of(site, "README.md", "find-your-way"), pins=board.pins(data, link=True),
+        "home.html", intro=intro, pins=board.pins(data, link=True),
         stage=board.stage(image_html, eager=True, sizes=board.HERO)), "home", "is-home", ("theme/labels.js", "theme/board-data.js", "theme/stage.js", "theme/home.js")))
     write("board.html", frame(site, "board.html", "Board overview", include(
         "board.html", stage=board.stage(image_html, eager=True), warning=board.warning(site), pins=board.pins(data), film=board.film()), "board", "is-wide",
@@ -748,7 +779,7 @@ def build_custom(site):
     write("bearing.html", frame(site, "bearing.html", "Bearing diagnosis", include("bearing.html"), "bearing", "is-wide",
                                 ("tools/diagnosis-data.js", "theme/bearing-rules.js", "theme/bearing.js")))
     tool_pages.build(site, frame, write, relative, read, HERE / "pages", data["parts"])
-    write("tools.html", frame(site, "tools.html", "Tools", tools_page.render(HERE, doc), "tools", "is-wide"))
+    write("tools.html", frame(site, "tools.html", "Tools", tools_page.render(site, doc), "tools", "is-wide"))
     return data
 
 

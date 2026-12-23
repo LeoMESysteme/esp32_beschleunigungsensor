@@ -1,17 +1,27 @@
 # Compact learned set
 
-Research for baseline v2: can a much smaller structure replace the 3.4 MB learned set and still give the same band? The prototype and its evaluation are in [`scripts/research/compact_learned_set.py`](../../scripts/research/compact_learned_set.py), with unit tests in [`tests/test_compact_learned_set.py`](../../tests/test_compact_learned_set.py). The recommendation is implemented in [the firmware](../../main/monitor_learned_set.cpp) and [the replay](../../scripts/learned_set.py). The measurements and CPU estimates below describe the prototype.
+[Project overview](../../README.md) · [The same idea, explained with pictures](hybrid-lernset.md) · [Event detection](../firmware/ereigniserkennung.md) · [Baseline v2 design](../firmware/baseline-v2-design.md#4-definitions)
 
-[Illustrated explanation with interactive examples](hybrid-lernset.md).
+**Status, 2026-12-22: finished, and the recommended hybrid is in the firmware on `main`.** "Today" and "stage A" in this report mean the firmware before that change, which kept all 24 h as float32 values.
+
+Can a much smaller structure replace the 3.3 MiB learned set (scratch included) of baseline v2 and still give the same band? This report compares the candidates, gives their errors and explains the choice. The prototype and its evaluation are in [`scripts/research/compact_learned_set.py`](../../scripts/research/compact_learned_set.py), with unit tests in [`tests/test_compact_learned_set.py`](../../tests/test_compact_learned_set.py). The recommendation is implemented in [the firmware](../../main/monitor_learned_set.cpp) and [the replay](../../scripts/learned_set.py). The measurements and CPU estimates below describe the prototype.
+
+| | Research layout | Firmware |
+| --- | --- | --- |
+| Per channel, 24 h | 44.1 KiB | 49.0 KiB with 600 spare values and two spare blocks |
+| Nine channels | 397 KiB | 441 KiB, plus 44 KiB shared scratch: **485 KiB** |
 
 ## In short
 
-- **Recommendation: a hybrid.** Keep the newest hour exactly as float32 values (3,600 values, 14 KiB). Summarise every older hour as a sparse histogram with log-spaced bins, 256 per octave, taken straight from the float32 bit pattern. That is **44 KiB per channel** for a 24 h horizon instead of 375 KiB (ring plus scratch share), so **about 400 KiB for 9 channels instead of 3.4 MB**.
+- **Recommendation: a hybrid.** Keep the newest hour exactly as float32 values (3,600 values, 14 KiB). Summarise every older hour as a sparse histogram with log-spaced bins, 256 per octave, taken straight from the float32 bit pattern. That is **44 KiB per channel** for a 24 h horizon instead of 375 KiB (ring plus scratch share), so **about 400 KiB for 9 channels instead of 3.3 MiB**.
 - **Horizons up to 1 h** (the default horizon, and fixed mode with up to 1 h of learning) **stay bit-identical** to stage A, because the raw hour is the exact set.
 - **Longer horizons:** across 4.7 million judged windows (real recordings and synthetic 24 h series), the hybrid changed **10 decisions with the default floors** and 67 with the floors set to zero. Center, lo and hi stay within 0.3 % of the exact float64 values. The spread is at most 3.8 % off, typically 0.3 %. The trigger line moved by at most 0.83 spreads, and that happened only where `hi` sat in a heavy impact tail.
 - **fp16 is not the safe choice it looked like.** The RMS channels of the bench spread over only about 0.7 % of their value, so one fp16 step is about 1/8 of a spread. The spread was up to 10 % off on real data. Values below 6·10⁻⁵, such as band energies, fall into fp16's subnormal range: the spread was then up to 207 % off and 7,722 decisions changed.
 - **Rank sketches are out.** Block summaries that keep order statistics and interpolate between them, a KLL or t-digest style, invent values in the gap between two machine states or between the quiet body and impacts. On the bimodal series the center moved by up to 108 %, and in the impact tail `hi` moved by up to 149 %.
-- **No 24 h recording exists.** The 24 h numbers come from synthetic series built from the 70 min and 120 min quiet recordings. Repeat the check on a real 24 h run before relying on them.
+- **The 24 h numbers are synthetic.** They come from series built from the 70 min and 120 min quiet recordings.
+
+> [!NOTE] Checked later on the bench
+> In a run with a horizon of 24 h, which uses the hour blocks, device and replay agreed in all 72,474 windows, but it stopped after 20.13 h. A 24 h run with a horizon of 1 h, which uses only the exact values, agreed in all 86,741 windows ([log](fault-detection-visualization-brief.md#3-current-limits-and-bench-results)). A completely full 24 h horizon has not been checked on the board.
 
 ## What the learned set must deliver
 
@@ -130,7 +140,7 @@ Use the **hybrid** with these parameters:
 | Values in a bin | `lower + width × (2j + 1) / 2n` in float32 |
 | Oldest block | thinned to ranks `(2i + 1) × n / (2 × needed)` |
 
-- **Memory:** 44.1 KiB per channel for 24 h, 397 KiB for 9 channels, against 3.4 MB today. This frees about 3 MB of PSRAM for Wi-Fi and replay buffers.
+- **Memory:** 44.1 KiB per channel for 24 h, 397 KiB for 9 channels, against 3.3 MiB today, scratch included. This frees about 3 MB of PSRAM for Wi-Fi and replay buffers.
 - **New channels:** 12 frequency-band energies cost another 530 KiB. They need no new bin layout, because the float bit mapping covers every magnitude.
 - **Shared scratch:** 14 KiB for sorting the raw hour plus 30 KiB for merging the block lists, used one channel at a time.
 - **CPU (estimate, every 10 learned windows, 9 channels):**

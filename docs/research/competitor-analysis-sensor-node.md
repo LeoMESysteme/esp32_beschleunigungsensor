@@ -1,16 +1,25 @@
 # Competitor analysis: vibration sensor node
 
-> **Update, 2026-12-21:** the plain-language [competitor comparison](../competitor-comparison.md) supersedes parts of this page. Known corrections: SKF Axios distributor prices are now €1,757 including a 5-year cloud subscription and €1,825 excluding VAT, not ≈US$1,250 per 5-pack; ifm also sells the 3-axis VVB30x with bearing analysis on the sensor, which weakens the claim that on-node diagnosis is rare; SKF IMx-1 records a waveform weekly and measures more often on alarm; partial data for Siemens SIMOTICS CONNECT 400 is now available (see the comparison's sources).
+[Project overview](../../README.md) · [Competitor comparison](../competitor-comparison.md) · [Carrier Rev A](../../hardware/v1/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Sensor node concept](../firmware/sensorknoten-konzept.md) · [V1.1 rework plan](../todo/modular-sensor-pcb-v1.1.md#6-product-goals-2026-12-18)
 
-**Status:** research report of 2026-12-18. [V1.1 rework plan, product goals](../todo/modular-sensor-pcb-v1.1.md#6-product-goals-2026-12-18) · [V1 CAD draft](../../hardware/v1/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Sensor node concept](../firmware/sensorknoten-konzept.md)
+> **Status.** Survey of 2026-12-18, checked against carrier Rev A and the comparison on 2026-12-22. The product data in sections 2 and 6 are as found on 2026-12-18 and were not looked up again. Values of competitors are **what the vendors state**, not our measurements.
 
-## Question and short answer
+This report collects about 50 products with their dimensions, ranges, battery life and prices, and tests the claim that our node is "the smallest measuring amplifier on the market". Read it for the data behind a statement. For what we can and cannot do next to the others, read the shorter [competitor comparison](../competitor-comparison.md).
 
-**Question:** which products compete with the ME-Meßsysteme vibration sensor node, is it really "the smallest measuring amplifier on the market", and what should V1.1 and V2 add or emphasise to beat the competition?
+**Question:** which products compete with the ME-Meßsysteme vibration sensor node, is it the smallest measuring amplifier, and what should the next versions add?
 
-- **The claim does not hold as stated.** ME's own GSV-6BT (50 × 20 × 17 mm, 17 cm³), FUTEK's USB225 (12.6 cm³) and several IO-Link vibration sensors (6–8 cm³) are much smaller housed products. ME's GSV-6CPU board (19 × 14 mm) and MicroStrain's SG-Link-200-OEM (41.3 × 29 mm, bridge plus RPM input plus radio) are smaller than our 54.5 × 29.5 mm carrier.
-- **A narrower claim probably holds.** We found no product that combines 3-axis wideband vibration, a speed input and a load input in a housing as small as ours (60 × 35 × 22 mm, 46 cm³ body). Devices with speed and load inputs are DIN-rail units of 600–716 cm³ (ifm VSE, SKF IMx). Every compact wireless node estimates speed from a magnetometer or nameplate data, and none measures load.
-- **The strongest differentiators are speed and load inputs, an open data path without subscription, and on-node baselines with raw-data capture.** The largest gaps are robustness (IP rating, mounting, temperature), battery operation, measuring range and commissioning.
+- **The claim does not hold.** ME's own GSV-6BT (50 × 20 × 17 mm, 17 cm³), FUTEK's USB225 (12.6 cm³) and several IO-Link vibration sensors (6–8 cm³) are much smaller housed products. ME's GSV-6CPU board (19 × 14 mm) and MicroStrain's SG-Link-200-OEM (41.3 × 29 mm, bridge plus RPM input plus radio) are smaller than our 47.5 × 29.5 mm carrier.
+- **A narrower claim is not ready either.** No compact product in this survey combines wideband 3-axis vibration, speed **and** load. Carrier Rev A does not do it either: it takes the vibration sensor **or** a strain-gauge bridge. Vibration plus a physical speed input remains as a possible claim, once that input is built and has firmware ([section 3.3](#33-verdict)).
+- **What sets us apart:** an open data path without subscription, a learned baseline with raw data on the device, and the planned speed input. **The largest gaps** are robustness (IP rating, mounting, temperature), battery operation, measuring range and commissioning.
+
+> [!NOTE] What changed after the survey
+> - **SKF Axios** costs €1,757 per 5-pack including a 5-year cloud subscription, or €1,825 excluding VAT, not about US$1,250.
+> - **ifm VVB30x**, a 3-axis sensor with bearing analysis on the device, was missing here. It weakens the statement that diagnosis on the node is rare.
+> - **SKF IMx-1** records a waveform weekly and measures more often on alarm.
+> - **Siemens SIMOTICS CONNECT 400:** partial data are now available.
+> - **Our node:** the V1 draft described on 2026-12-18 (LoRa kit, plug-in vibration board, J2 and J3) was replaced by carrier Rev A. [Section 1](#1-our-node) shows both.
+>
+> Sources and details are in the [comparison, section 2.4](../competitor-comparison.md#24-new-since-the-analysis-of-2026-12-18).
 
 ## Conventions
 
@@ -24,17 +33,18 @@ The research was split into three parts and reviewed here. Values were not indep
 
 ## 1. Our node
 
-| Property | ME sensor node V1 (draft) | Source |
-| --- | --- | --- |
-| Dimensions | Enclosure body **60.0 × 35.0 × 22.0 mm (46.2 cm³)**, **80.1 mm** over the lid's mounting ears (envelope 62.2 cm³). Carrier 52.6 × 29.5 mm (54.5 mm before the USB-C rework), vibration PCB 9.9 × 26.3 mm. Cable glands, J3 speed connector, antenna and battery enclosure are not included | [Section 3](#3-size-check-is-it-the-smallest-measuring-amplifier) |
-| Sensor | ST IIS3DWB MEMS, ±2/4/8/16 g, about 6.3 kHz bandwidth, fixed 26.667 kHz ODR, resampled to 10 kHz on the node | [Concept, section 3](../firmware/sensorknoten-konzept.md#3-data-flow) |
-| Axes | 3 | |
-| Speed / load inputs | J3: two pulse tracks (A/B) for a remote speed sensor, 5–24 V in V1.1, switched sensor supply. J2: internal digital load port (I²C, switched supply) for a strain-gauge front end | [V1 README](../../hardware/v1/README.md#connectors) |
-| On-node processing | 1 s statistics (RMS, peak, kurtosis), Welch spectrum (4096 points), baseline v2 band with events and pre/post-trigger raw clips. Envelope spectrum planned (stage 6) | [Concept](../firmware/sensorknoten-konzept.md), [baseline v2](../firmware/baseline-v2-design.md) |
-| Interfaces | USB-C (two CDC ports: data and shell), Wi-Fi TCP with the GSV-32 frame format to CAN Edge, LoRa SX1262 hardware (firmware path open), BLE in hardware (unused). No CAN bus on the node | [USB interfaces](../usb-schnittstellen.md), [Wi-Fi TCP](../wifi-tcp.md) |
-| Power | V1: USB 5 V only. Today about 100–130 mA continuous (est.). Interval mode, model estimate of the [energy budget](../firmware/interval-energy-budget.md): about 4 months at 10 min and 15–19 months at 1 h for a direct port of today's firmware, 2.2–3.6 years at 1 h with tuned firmware and LoRa, on the planned separate 7 Ah battery | [Interval mode](../firmware/intervallbetrieb-und-betriebsarten.md), [Power saving](../firmware/energiesparmodus-und-sleep.md) |
-| IP, temperature | IP rating not established (gasketed GSV case, open 13 × 7 mm USB-C opening). ESP32-S3R8 limits the ambient to 65 °C (85 °C with PSRAM ECC). IIS3DWB to 105 °C. No Ex rating | [Fit](../../hardware/v1/fit.md#usb-c-access), [checklist](../todo/modular-sensor-pcb.md#review-checklist) |
-| Price | Not set. Key parts: XIAO ESP32S3 + Wio-SX1262 kit US$9.90 at launch [N1] (DigiKey NL €15.21 [N2]), IIS3DWB budgetary US$10.78 at 1k [N3] (about US$20 at qty 1 [D35]) | |
+None of these nodes exists as a product. The bench prototype consists of ST evaluation boards and a XIAO ESP32S3.
+
+| Property | V1 draft, 2026-12-18 | Carrier Rev A (draft), 2026-12-22 | Source |
+| --- | --- | --- | --- |
+| Dimensions | Enclosure body **60.0 × 35.0 × 22.0 mm (46.2 cm³)**, **80.1 mm** over the lid's mounting ears (envelope 62.2 cm³). Carrier 52.6 × 29.5 mm (54.5 mm before the USB-C rework), vibration PCB 9.9 × 26.3 mm | Same enclosure, carrier **47.5 × 29.5 mm**. The vibration sensor is in an external head, the battery is external. Neither is in these dimensions, nor are cables and connectors | [Section 3](#3-size-check-is-it-the-smallest-measuring-amplifier), [fit](../../hardware/v1/fit.md) |
+| Sensor | ST IIS3DWB MEMS, 3 axes, ±2/4/8/16 g, about 6.3 kHz bandwidth, fixed 26.667 kHz ODR, resampled to 10 kHz on the node | Same, on an M8 cable of up to 30 cm. A second build measures a strain-gauge bridge **instead** | [Concept](../firmware/sensorknoten-konzept.md#4-signal-chain-26667-khz-to-10-khz) |
+| Speed and load | J3: two pulse tracks for a remote speed sensor. J2: digital load port | P1: two pulse tracks, for 5 V encoders as drawn. No load input beside the vibration sensor. No firmware for either | [Connectors](../../hardware/v1/README.md#connectors) |
+| On-node processing | 1 s statistics, Welch spectrum, learned band with events and raw clips | Same firmware. Envelope spectrum on a branch, order analysis as a study | [Event detection](../firmware/ereigniserkennung.md), [bearing diagnosis](../bearing-diagnosis.md) |
+| Interfaces | USB-C (data and shell), Wi-Fi TCP, LoRa SX1262 hardware without firmware, BLE unused | USB-C and Wi-Fi TCP. **No LoRa module.** BLE unused, no CAN bus | [USB interfaces](../usb-schnittstellen.md), [Wi-Fi TCP](../wifi-tcp.md) |
+| Power | USB 5 V only | USB, or an external battery through a buck-boost converter; battery operation is not tested. *Model* for 7 Ah over Wi-Fi: about 4 months at 10 min with today's firmware, about a year with all planned savings, 1.7–2.5 years at 1 h | [Interval energy](../firmware/interval-energy-explained.md) |
+| IP, temperature | IP rating not established, open 13 × 7 mm USB-C opening. ESP32-S3R8 limits the ambient to 65 °C (85 °C with PSRAM ECC). IIS3DWB to 105 °C. No Ex rating | Not rated: 9.2 × 3.5 mm USB-C opening with an optional silicone cap, two cable grommets. Same 65 °C limit | [Fit](../../hardware/v1/fit.md#usb-c-access) |
+| Price | Not set. Key parts: XIAO ESP32S3 + Wio-SX1262 kit US$9.90 at launch [N1] (DigiKey NL €15.21 [N2]), IIS3DWB budgetary US$10.78 at 1k [N3] (about US$20 at qty 1 [D35]) | Not set | |
 
 ## 2. Competitor survey
 
@@ -43,7 +53,7 @@ The research was split into three parts and reviewed here. Values were not indep
 | Product | Dimensions (mm) | Volume (cm³) | Sensor, range, bandwidth, sampling | Axes | Speed / load / other inputs | On-node processing | Interfaces | Power, battery life | IP, temperature | Price |
 |---|---|---|---|---|---|---|---|---|---|---|
 | SKF Enlight Collect IMx-1 [W1] | Ø33.7 × 78.2; 142 g | ≈70 | Type n/p; acc. 10 Hz–10 kHz, 50 g; Fmax 50 Hz–10 kHz, up to 6400 lines (fw v1.1: 10 kHz, 1600 lines) | n/p | Temperature. Speed/phase only on the gateway, "planned" | Overall values, alarms, waveform on anomaly | 2.4 GHz mesh, NFC/BLE commissioning, gateway Wi-Fi/LAN/LTE | Li-SOCl₂, 4–8 years (overall every 8 h, weekly waveform) | IP69K, −40 to 85 °C, Zone 1 applied for | n/p |
-| SKF Axios [W2] | 52.8 × 43.0 × 24.9; 54 g | ≈57 | 3-axis MEMS, 16 g, 6 kHz, 26.7 kHz | 3 | Temperature | Hourly measurement; ML baseline and ISO 20816-1 zones in the cloud | BLE 5 to gateway (50 sensors), NFC | Lithium primary, 5 years at 1/h | IP69, −20 to 80 °C | ≈US$1,250 per 5-pack incl. subscription (s) [W3] |
+| SKF Axios [W2] | 52.8 × 43.0 × 24.9; 54 g | ≈57 | 3-axis MEMS, 16 g, 6 kHz, 26.7 kHz | 3 | Temperature | Hourly measurement; ML baseline and ISO 20816-1 zones in the cloud | BLE 5 to gateway (50 sensors), NFC | Lithium primary, 5 years at 1/h | IP69, −20 to 80 °C | ≈US$1,250 per 5-pack incl. subscription (s) [W3]; corrected on 2026-12-21, see the note above |
 | Schaeffler OPTIME 3/5 [W4][W5] | 86.0 (incl. bolt) × 32.6 × 30.6; 100 g | ≈86 | ±2–16 g; 10 Hz–3 kHz (OPTIME 3) / 10 Hz–5 kHz (OPTIME 5); sampling n/p | 3 | Temperature | KPIs (RMS, kurtosis, ISO velocity, demodulation) every 4 h, waveform daily; diagnosis in the cloud | Wirepas mesh 2.4 GHz, NFC; gateway 2G/LTE-M/Wi-Fi/Ethernet | Li-SOCl₂, up to 5 years | IP69K, −40 to 85 °C | n/p |
 | ABB Ability Smart Sensor, standard [W7] | 75 × 58 × 33; 130 g | ≈144 | Acc. 16 g, 0.1 Hz–1.5 kHz; magnetometer to 250 Hz; microphone 100 Hz–80 kHz | 3 | Speed, supply frequency, power, starts derived from internal sensors [W6] | Health indices (bearing, misalignment), cloud subscription | BLE 5.0, gateway | AA, up to 5 years | IP66/67, −40 to 85 °C, Ex ia | n/p |
 | ABB Ability Smart Sensor, high performance [W7] | 82 × 69 × 45; 185 g | ≈255 | As standard plus Z channel 50 g, 100 Hz–20 kHz | 3 (+HF) | As standard | As standard | BLE 5.0 | C cell, up to 15 years | IP66/67, −40 to 85 °C, Ex ia | n/p |
@@ -111,16 +121,18 @@ Further products (GSV-1L, GSV-15L, GSV-6L, GSV-11H, GSV-1H, GSV-1A4, GSV-2MSD-DI
 - **The sensor is not a differentiator.** Petasense VM4, Treon Node X, SKF Axios and Banner QM30VT3 publish the IIS3DWB's figures (26.7 kHz, ±2–16 g, 0.061 mg/LSB, 75 µg/√Hz). That they use the same chip is an inference from matching figures, not a vendor statement. ST itself ships the IIS3DWB in the US$144 STWIN.box kit.
 - **Nobody compact measures speed or load.** Speed comes from a magnetometer (ABB, Treon, Petasense, Augury) or from vibration plus nameplate speed (Emerson). SKF lists a speed input on the IMx-1 gateway as "planned". Physical tacho inputs exist only in DIN-rail electronics (ifm VSE, SKF IMx) of 600–716 cm³ costing over €1,100 before sensors. ME's GSV-6BT and the discontinued SG-Link-200-OEM combine a bridge and a pulse input, but neither measures wideband vibration.
 - **Bandwidth and range: we are mid-field.** Premium nodes add a high-frequency channel (Emerson 20 kHz at 80 g, ABB HP 20 kHz at 50 g, SKF IMx-1 10 kHz at 50 g, Augury 8 kHz at 60 g, ADcmXL3021 10 kHz at 50 g). Low-cost nodes stop at 1.5–5 kHz. The IIS3DWB's ±16 g clips on impacts earlier than most.
-- **On-node diagnosis is rare.** Most vendors compute KPIs on the node and do baselines or ML in their cloud (Axios, MS200, OPTIME, Augury). Baselines on the device: Banner VIBE-IQ, SICK MPB10 teach-in, Emerson PeakVue Plus, Augury edge AI. Our baseline v2 with raw clips is in this group.
+- **On-node diagnosis is not common.** Most vendors compute KPIs on the node and do baselines or ML in their cloud (Axios, MS200, OPTIME, Augury). Baselines on the device: Banner VIBE-IQ, SICK MPB10 teach-in, Emerson PeakVue Plus, Augury edge AI. Our baseline v2 with raw clips is in this group. The ifm VVB30x, found later, computes bearing indicators on the sensor too.
 - **Ecosystems are closed.** Most nodes need the vendor's gateway, cloud and subscription. Open exceptions are Banner (Modbus, IO-Link), Emerson (WirelessHART), the IO-Link sensors and the DAQ front ends.
 - **Robustness is the entry ticket.** Nearly every competitor is IP67–IP69K, −40 to 85 °C, stud-mounted on a metal base. Several have Ex ia (ABB, Emerson, Treon X Ex).
 - **Battery life claims are 3–5 years** (SKF IMx-1 4–8 years, ABB HP up to 15 years) at hourly or slower intervals. Wi-Fi nodes do worse (Petasense 1–2 years in the pre-release sheet, Fluke ≥ 1 year).
 - **Commissioning is a phone tap.** NFC plus an app (SKF, Schaeffler, ABB, Treon, Augury), self-organising meshes, or Petasense's optical Wi-Fi provisioning.
-- **Published prices** cluster at US$250–465 per sensor: Axios ≈US$250 in a 5-pack with subscription (s), Banner QM30VT3 US$325, SICK MPB10 €331, Erbessd US$400, ifm VVB001 €464, Balluff BCM0001 €465. The big vendors publish no prices.
+- **Published prices** cluster at US$250–465 per sensor: Axios ≈US$250 in a 5-pack with subscription (s, corrected to about €350–365 on 2026-12-21), Banner QM30VT3 US$325, SICK MPB10 €331, Erbessd US$400, ifm VVB001 €464, Balluff BCM0001 €465. The big vendors publish no prices.
 
 ## 3. Size check: is it the smallest measuring amplifier?
 
 ### 3.1 Our dimensions, measured
+
+Measured on 2026-12-18 with the V1 draft. Rev A uses the same enclosure, so the volumes still apply, but the sensor now sits in a separate head outside.
 
 The brief gave the GSV-32L4 enclosure as about 82 × 52 × 25 mm. The committed enclosure STEP files do not confirm that. FreeCAD 26.3 tight bounding boxes (`optimalBoundingBox`) of [case_bottom.step, case_lid.step and case_gasket_screws.step](../../hardware/v1/3d/enclosure/), which [make_parts.py](../../hardware/v1/3d/make_parts.py) cut from the company assembly model, give:
 
@@ -149,7 +161,7 @@ Housed products by volume, smallest first (body volume for our node):
 | 8 | ifm VVB001 | 24.2 | 1-axis vibration, IO-Link |
 | 9 | ME GSV-1M | 33.7 | 1 bridge, analog |
 | 10 | Erbessd Phantom Gen 3 | ≈40 | 3-axis vibration, BLE, battery |
-| 11 | **ME sensor node (body)** | **46.2** | 3-axis vibration + speed + load, USB, Wi-Fi, LoRa |
+| 11 | **ME sensor node (body)** | **46.2** | 3-axis vibration, USB, Wi-Fi; speed input planned. Battery and sensor head are outside |
 | 12 | burster 9235 / 9206 | 55–57 | 1 bridge |
 | 13 | SKF Axios | ≈57 | 3-axis vibration, BLE, battery |
 | – | ME sensor node (with ears) | 62.2 | |
@@ -158,16 +170,17 @@ Housed products by volume, smallest first (body volume for our node):
 | 16 | Schaeffler OPTIME | ≈86 | 3-axis vibration, mesh, battery |
 | 17 | MicroStrain G-Link-200 | 88.2 | 3-axis vibration, 1 kHz, radio, battery |
 
-Board level: ME's GSV-6CPU (266 mm²), GSV-6L, GSV-5L, GSV-15L, Mantracourt ICA1H and T24-SAf, MicroStrain G-Link-200-OEM (1105 mm²) and SG-Link-200-OEM (1198 mm²) are all smaller than our carrier (about 1552 mm² since the USB-C rework, 1608 mm² before).
+Board level: ME's GSV-6CPU (266 mm²), GSV-6L, GSV-5L, GSV-15L, Mantracourt ICA1H and T24-SAf, MicroStrain G-Link-200-OEM (1105 mm²) and SG-Link-200-OEM (1198 mm²) are all smaller than our carrier. That was 1552 mm² on 2026-12-18 and is about 1400 mm² (47.5 × 29.5 mm) in Rev A, so the order has not changed.
 
 ### 3.3 Verdict
 
 | Claim | Holds? | Why |
 | --- | --- | --- |
 | "Smallest measuring amplifier on the market" | **No** | At least ten housed amplifiers and sensors are smaller, three of them ME's own (GSV-6BT, GSV-6K, GSV-1M). Our node is about 2.7 times the volume of the GSV-6BT. |
-| "Smallest amplifier board" | **No** | The GSV-6CPU is a sixth of the carrier's area. The SG-Link-200-OEM combines bridge, RPM input and radio on 41.3 × 29 mm. |
+| "Smallest amplifier board" | **No** | The GSV-6CPU has about a fifth of the carrier's area. The SG-Link-200-OEM combines bridge, RPM input and radio on 41.3 × 29 mm. |
 | "Smallest wireless vibration node" | **No** | Erbessd Phantom Gen 3 (≈40 cm³) is smaller. SKF Axios is about the same as our envelope with ears but includes its battery. |
-| "Smallest node that measures 3-axis vibration to 6 kHz together with shaft speed and load" | **Probably yes** | No product in this survey combines the three. Comparable functions need DIN-rail electronics of 600–716 cm³ plus separate sensors. Our figure excludes the battery and connectors, so state what is included. |
+| "Smallest node that measures 3-axis vibration to 6 kHz together with shaft speed and load" | **Not with Rev A** | No product in this survey combines the three, and neither does Rev A: a node measures vibration or a strain-gauge bridge. On 2026-12-18 this row said "probably yes", because the V1 draft had both ports. |
+| "Smallest node that measures 3-axis vibration to 6 kHz together with shaft speed" | **Possible, not yet** | No compact product with a physical speed input was found; comparable functions need DIN-rail electronics of 600–716 cm³ plus separate sensors. Our speed input is a board draft without firmware, and the 6 kHz of the mounted sensor are not measured. The volume excludes battery, sensor head and connectors, so state what is included. |
 
 Claims of being the smallest must be provable under German unfair-competition law (UWG §5), so a qualified claim with a stated survey date and scope is safer than a superlative. Before external use, extend the search to further condition-monitoring makers not covered here (for example Wilcoxon, Waites, Hansford wireless and Asian OEMs). This is a general caution, not legal advice.
 
@@ -175,29 +188,41 @@ Claims of being the smallest must be provable under German unfair-competition la
 
 ### 4.1 Differentiators to build on
 
-1. **Speed and load on the node.** A real encoder input and a load port allow order tracking, bearing defect frequencies at the actual speed and baselines per load state. Competitors estimate speed from a magnetometer at best and never measure load. Our detection work already needs this: the [load-cycle notes](../../TODO.md) and the [detection architecture](../firmware/detection-architecture.md) call for operating states.
+1. **Speed on the node (planned).** A real encoder input allows order tracking and bearing defect frequencies at the actual speed. Compact competitors estimate speed from a magnetometer at best. A load input beside it would allow baselines per load state, but Rev A cannot measure load and vibration on one node. Our detection work already needs this: the [load-cycle notes](../../TODO.md) and the [detection architecture](../firmware/detection-architecture.md) call for operating states.
 2. **Open data path without subscription.** Raw data over USB and TCP, a documented frame format, the shell, GSVmulti and CAN Edge. A customer can use the node without a vendor cloud.
 3. **On-node baselines with raw clips.** Baseline v2 learns the normal band on the device and sends events with pre- and post-trigger raw data at 10 kHz ([concept, section 5.4](../firmware/sensorknoten-konzept.md#54-event-recording-and-smart-compression)). Only a few premium products do similar work on the device.
 4. **Continuous full-rate streaming.** Battery nodes send snapshots; we can stream all three axes continuously over USB for bench setups and training runs. Full rate over Wi-Fi TCP is not yet stable for an hour ([runs](../wifi-tcp.md#stability-at-full-rate)).
-5. **Three links in one node.** USB-C, Wi-Fi and LoRa. LoRa is rare in this survey (only Banner offers sub-GHz).
-6. **Modularity.** The vibration daughterboard can be swapped for a different sensor without a new carrier.
+5. **USB and Wi-Fi in one node.** LoRa was a third link in the V1 draft. It has a very low priority since 2026-12-21, and Rev A has no module.
+6. **Modularity.** The sensor head sits on a cable, and the same carrier can be built for vibration or for a strain-gauge bridge.
 7. **ME measuring-amplifier heritage and portfolio.** ME already builds bridge amplifiers with encoder inputs (GSV-6BT) and 19 × 14 mm amplifier boards (GSV-6CPU). That is a credible basis for the load channel.
-8. **Low parts cost.** The key parts cost about US$20–35 (XIAO + LoRa kit and IIS3DWB), against US$250–465 per sensor for the cheapest published competitors. The full BOM, enclosure and assembly cost still have to be calculated.
+8. **Low parts cost.** The key parts of the V1 draft cost about US$20–35 (XIAO + LoRa kit and IIS3DWB; the parts of Rev A are not priced), against about €330–470 per sensor for the cheapest published competitors. This compares parts with a selling price: enclosure, assembly, certification and margin are missing on our side.
 
 ### 4.2 Gaps against the competition
 
 | Gap | Competitor standard | Our state |
 | --- | --- | --- |
-| Ingress protection | IP67–IP69K | Not rated, open USB-C wall relief |
+| Ingress protection | IP67–IP69K | Not rated, USB-C opening in the wall |
 | Temperature | −40 to 85 °C, some to 105–125 °C | 65 °C ambient limit (ESP32-S3R8 with octal PSRAM) |
-| Mounting and coupling | Stud on a stainless or aluminium base | Plastic case, screws, frequency response not yet measured |
+| Mounting and coupling | Stud on a stainless or aluminium base | External sensor head proposed (metal hex with magnet), not built; mounted frequency response not measured |
 | Range and HF channel | 50–80 g, up to 10–20 kHz on one axis | ±16 g, 6 kHz |
 | Temperature measurement | Nearly every node | None |
-| Battery operation | Integrated, 3–5 years claimed | V1 is USB powered; a separate 7 Ah battery enclosure is planned, life estimates only |
+| Battery operation | Integrated, 3–5 years claimed | Rev A has an input for an external battery; not built, life from a model only |
 | Commissioning | NFC + app, self-organising mesh | USB shell |
 | Certification | CE/RED, often Ex ia | None yet |
 
 ## 5. Priorities for V1.1 and V2
+
+Proposals of 2026-12-18. What became of them by 2026-12-22:
+
+| Proposal | State |
+| --- | --- |
+| 1 Temperature sensor | not on Rev A |
+| 2 Speed input | on the Rev A draft for 5 V encoders; 24 V sensors would need another divider; no firmware |
+| 3 Load channel | strain-gauge front end on Rev A, as an alternative build to vibration |
+| 4 Mechanical coupling | external sensor head [proposed](../../hardware/v1/verification/p4-sensoranschluss.md#externer-sensorkopf-vorschlag-vom-2026-12-22-noch-nicht-entschieden), not decided |
+| 5 Sealing | smaller USB opening with a cap, no IP target chosen |
+| 6 Battery and interval mode | battery input on Rev A, interval mode [planned](../firmware/intervallbetrieb-und-betriebsarten.md) |
+| 7 to 11 | open |
 
 ### 5.1 V1.1 (fits the current rework)
 
@@ -218,11 +243,13 @@ Claims of being the smallest must be provable under German unfair-competition la
 
 ### 5.3 Marketing message
 
-Replace "smallest measuring amplifier" with a qualified claim, such as "the smallest node we know of that measures 3-axis vibration up to 6 kHz together with shaft speed and load, with an open data path and no subscription". Add the survey date and state what the dimensions include.
+Do not use "smallest measuring amplifier". The replacement proposed on 2026-12-18, "the smallest node we know of that measures 3-axis vibration up to 6 kHz together with shaft speed and load", cannot be used with Rev A either ([section 3.3](#33-verdict)).
+
+What can be said today: an **open data path without a cloud or subscription**, and a **normal band learned on the device with raw data around every event**, shown on the bench. Once the speed input runs, "vibration up to 6 kHz together with a physical speed input in a compact node" can follow, with the survey date and a statement of what the dimensions include.
 
 ## 6. Sources
 
-All web sources were accessed on 2026-12-18.
+All web sources were accessed on 2026-12-18; the links were not opened again on 2026-12-22.
 
 ### Local
 
@@ -341,6 +368,7 @@ All web sources were accessed on 2026-12-18.
 
 ## 7. Limits of this survey
 
+- Values of competitors come from data sheets, product pages and distributors. No product was tested.
 - KCF, Siemens SIMOTICS CONNECT 400, the Banner Q45 dimensions, the STWIN.box dimensions and the Voyager4 IP rating were not published or not reachable.
 - Wilcoxon, Waites and Asian OEM nodes were not covered.
 - Some volumes rest on an assumed shape (Erbessd, Treon, Augury).

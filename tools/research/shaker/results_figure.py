@@ -2,15 +2,23 @@
 """Figure of docs/diagnostics/shaker-results.md, drawn from the tables of evaluate_series.py.
 
     python results_figure.py results/2026-12-22 ../../../docs/diagnostics/shaker-results.svg
+
+Plain Python. The helpers and colours are those of ../order_analysis/figures.py. The website reads the axes of this
+figure (site/charts.py): keep the tick labels of a panel in one row of their own, the axis titles beside them, one colour per
+series, and marks of the legend outside the panel or drawn as lines.
 """
 import csv
 import math
-import sys
 from pathlib import Path
+import sys
 
-INK, SOFT, GRID, SHADE = "#191919", "#666666", "#e4e4e4", "#f3f3f3"
-BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
-W, H = 1200, 470
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "order_analysis"))
+import figures                                                                      # noqa: E402
+from figures import GRID, INK, INK2, PLANE, Scale, Svg, frame                       # noqa: E402
+
+BLUE, ORANGE, AQUA, VIOLET, RED = "#257de0", "#f47230", "#00b894", "#6a4ce2", "#ec4647"
+WINDOW = 10.65                          # length of a cycle window, s
+MINUS = lambda v: f"{v:g}".replace("-", "−")                                        # noqa: E731
 
 
 def rows(path):
@@ -18,95 +26,96 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
-def text(x, y, s, size=13, fill=INK, anchor="start", weight=400, extra=""):
-    return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}"{extra}>{s}</text>'
+def dashed(svg, x1, y1, x2, y2, colour=INK2):
+    svg.line(x1, y1, x2, y2, colour, 1.5, dash="6 4")
 
 
-class Panel:
-    def __init__(self, x, w, title, sub, xr, yr, xt, yt, xl, yl, log=False):
-        self.x, self.y, self.w, self.h, self.xr, self.yr, self.log = x, 104, w, 282, xr, yr, log
-        o = self.o = [text(x - 44, 44, title, 16, weight=600), text(x - 44, 64, sub, 13, SOFT)]
-        for v in yt:
-            o.append(f'<line x1="{x}" x2="{x+w}" y1="{self.py(v):.1f}" y2="{self.py(v):.1f}" stroke="{GRID}"/>')
-            o.append(text(x - 8, self.py(v) + 4, str(v).replace("-", "−"), 12, SOFT, "end"))
-        for v in xt:
-            o.append(text(self.px(v), self.y + self.h + 20, f"{v:,}".replace("-", "−"), 12, SOFT, "middle"))
-        o.append(text(x + w/2, self.y + self.h + 42, xl, 12, SOFT, "middle"))
-        o.append(text(x - 44, 92, yl, 12, SOFT))
+def key(svg, x, y, colour, label, dot=False):
+    if dot:
+        svg.circle(x + 6, y - 4, 4.5, colour)
+    else:
+        svg.line(x - 6, y - 4, x + 12, y - 4, colour, 2.5, cap="round")
+    svg.text(x + 20, y, label, fill=INK)
 
-    def px(self, v):
-        a, b = self.xr
-        return self.x + self.w*((math.log(v/a)/math.log(b/a)) if self.log else (v - a)/(b - a))
 
-    def py(self, v):
-        a, b = self.yr
-        return self.y + self.h*(1 - (v - a)/(b - a))
+def growth(svg, folder):
+    auto = [r for r in rows(folder / "windows.csv") if r["name"] == "growth-outer"]
+    hand = rows(folder / "by-hand" / "windows.csv")
+    x, y = Scale(0, 120, 74, 520), Scale(0, 50, 312, 96)
+    svg.text(20, 60, "1. Outer race damage that grows", size=14, fill=INK, weight=600)
+    svg.text(20, 78, "Score of the outer race in every window of 10.65 s. Dots stand at the middle of the window.")
+    svg.rect(x(2.05), 96, x(42.05) - x(2.05), 216, PLANE)
+    frame(svg, x, y, range(0, 121, 20), range(0, 51, 10), xlabel="Time in the file (s)", ylabel="Score (dB)")
+    dashed(svg, 74, y(16), 520, y(16))
+    svg.text(80, y(16) - 7, "named from 16 dB", size=11)
+    svg.text(80, 112, "nearly healthy: 3 mg impacts", size=11)
+    for table, column, colour in ((auto, "model_BPFO_db", AQUA), (hand, "BPFO_db", BLUE), (auto, "BPFO_db", ORANGE)):
+        points = [(x(float(r["from_s"]) + WINDOW / 2), y(float(r[column]))) for r in table]
+        svg.polyline(points, colour)
+        for p in points:
+            svg.circle(*p, 4.5, colour)
+    for i, (colour, label, more) in enumerate(((AQUA, "model", "what the file should give"), (BLUE, "played by hand", "about 9 dB louder, 2 to 4 kHz"),
+                                               (ORANGE, "automatic series", "named one window later"))):
+        key(svg, 552, 126 + 44 * i, colour, label)
+        svg.text(572, 142 + 44 * i, more, size=11)
+    first = lambda table: next(r for r in table if float(r["BPFO_db"]) >= 16)         # noqa: E731
+    return [(name, first(t)["window"]) for name, t in (("hand", hand), ("auto", auto))]
 
-    def line(self, pts, color, dots=False):
-        self.o.append('<polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="%s" points="%s"/>'
-                      % (color, " ".join(f"{self.px(a):.1f},{self.py(b):.1f}" for a, b in pts)))
-        for a, b in pts if dots else ():
-            self.dot(a, b, color)
 
-    def dot(self, a, b, color, title=""):
-        self.o.append(f'<circle cx="{self.px(a):.1f}" cy="{self.py(b):.1f}" r="4.5" fill="{color}" stroke="#fff" stroke-width="1.5"><title>{title}</title></circle>')
+def recordings(svg, folder):
+    x, y = Scale(0, 60, 74, 384), Scale(0, 60, 722, 452)
+    svg.text(20, 396, "2. 36 recordings of real bearings", size=14, fill=INK, weight=600)
+    svg.text(20, 414, "Four scores each, before and after the shaker.")
+    frame(svg, x, y, range(0, 61, 10), range(0, 61, 10), xlabel="Score of the original file (dB)", ylabel="Score after the shaker (dB)", xgrid=True)
+    dashed(svg, x(0), y(0), x(60), y(60))
+    n = tipped = 0
+    dots = {VIOLET: [], RED: []}
+    for r in rows(folder / "records.csv"):
+        changed = set(r["original"].split("+")) ^ set(r["got"].split("+"))
+        for p in figures.KEYS:
+            if r[f"original_{p}_db"] and r[f"{p}_db"]:
+                n, tipped = n + 1, tipped + (p in changed)
+                dots[RED if p in changed else VIOLET].append((max(0, float(r[f"original_{p}_db"])), max(0, float(r[f"{p}_db"]))))
+    for colour, points in dots.items():                 # the tipped ones on top
+        for a, b in points:
+            svg.circle(x(a), y(b), 4 if colour == VIOLET else 5, colour, width=1)
+    key(svg, 74, 436, VIOLET, "same verdict", True)
+    key(svg, 188, 436, RED, f"tipped at 16 dB ({tipped} of {n})", True)
+    return n, tipped
 
-    def level(self, v, label, anchor="start"):
-        y = self.py(v)
-        self.o.append(f'<line x1="{self.x}" x2="{self.x+self.w}" y1="{y:.1f}" y2="{y:.1f}" stroke="{SOFT}" stroke-width="1.5" stroke-dasharray="6 4"/>')
-        self.o.append(text(self.x + (4 if anchor == "start" else self.w - 4), y - 6, label, 12, SOFT, anchor))
 
-    def key(self, x, y, color, label):
-        self.o.append(f'<circle cx="{x}" cy="{y-4}" r="4.5" fill="{color}"/>' + text(x + 10, y, label, 12, INK))
+def response(svg, folder):
+    x, y = Scale(100, 4500, 468, 740, log=True), Scale(-20, 5, 716, 452)
+    svg.text(414, 396, "3. What the set-up passes on", size=14, fill=INK, weight=600)
+    svg.text(414, 414, "Motion of the table over drive, 160 Hz near 0 dB.")
+    svg.rect(x(2000), 452, x(4000) - x(2000), 264, PLANE)
+    frame(svg, x, y, (100, 200, 500, 1000, 2000, 4000), range(-20, 6, 5), xfmt=lambda v: f"{v:,}", yfmt=MINUS, xlabel="Frequency (Hz, log scale)", ylabel="Level (dB)")
+    svg.text(x(2828), 466, "searched band", size=11, anchor="middle")
+    ends = {}
+    for name, colour in (("response-mean", BLUE), ("response-tracked-mean", ORANGE)):
+        columns = {}                                    # mean of the lines that share a pixel column
+        for q in rows(folder / f"{name}.csv"):
+            if 100 <= float(q["hz"]) <= 4500:
+                columns.setdefault(round(x(float(q["hz"]))), []).append((float(q["hz"]), 20 * math.log10(float(q["magnitude"]))))
+        curve = [[sum(v) / len(v) for v in zip(*c)] for _, c in sorted(columns.items())]
+        svg.polyline([(x(f), y(max(-20, v))) for f, v in curve], colour, 1.6)
+        ends[name] = min(v for f, v in curve if 2000 <= f <= 4000)
+    key(svg, 484, 678, BLUE, "one clock for 30 s")
+    key(svg, 484, 698, ORANGE, "clock drift removed")
+    return ends
 
 
 def main(folder, target):
-    folder = Path(folder)
-    auto = [r for r in rows(folder/"windows.csv") if r["name"] == "growth-outer"]
-    hand = rows(folder/"by-hand"/"windows.csv")
-    a = Panel(64, 320, "Growing outer race damage", "Outer race score of every 10.65 s window", (0, 122), (0, 50),
-              (0, 40, 80, 120), (0, 10, 20, 30, 40, 50), "time in the file, s", "dB")
-    x0, x1 = a.px(2.05), a.px(42.05)
-    a.o.append(f'<rect x="{x0:.1f}" y="{a.y}" width="{x1-x0:.1f}" height="{a.h}" fill="{SHADE}"/>' + text(x0 + 6, a.y + 78, "nearly healthy", 12, SOFT))
-    a.level(16, "suspect from 16 dB")
-    mid = lambda r: float(r["from_s"]) + 5.3                # noqa: E731
-    a.line([(mid(r), float(r["model_BPFO_db"])) for r in auto], AQUA, True)
-    a.line([(mid(r), float(r["BPFO_db"])) for r in hand], BLUE, True)
-    a.line([(mid(r), float(r["BPFO_db"])) for r in auto], ORANGE, True)
-    for k, (c, s) in enumerate(((AQUA, "model"), (BLUE, "played by hand"), (ORANGE, "automatic, about 9 dB quieter"))):
-        a.key(a.x + 10, a.y + 14 + 18*k, c, s)
-
-    b = Panel(476, 290, "36 recordings of real bearings", "Four scores each: original file against the shaker", (0, 60), (0, 60),
-              (0, 20, 40, 60), (0, 20, 40, 60), "score of the original file, dB", "score after the shaker, dB")
-    b.o.append(f'<line x1="{b.px(0)}" y1="{b.py(0)}" x2="{b.px(60)}" y2="{b.py(60)}" stroke="{SOFT}" stroke-width="1.5" stroke-dasharray="6 4"/>')
-    b.o.append(text(b.px(43), b.py(48.5), "no change", 12, SOFT, "end"))
-    n = tipped = 0
-    for r in rows(folder/"records.csv"):
-        changed = set(r["original"].split("+")) ^ set(r["got"].split("+"))
-        for p in ("BPFO", "BPFI", "BSF", "FTF"):
-            if r[f"original_{p}_db"] and r[f"{p}_db"]:
-                u, v = float(r[f"original_{p}_db"]), float(r[f"{p}_db"])
-                hit = p in changed
-                n, tipped = n + 1, tipped + hit
-                b.dot(max(0, u), max(0, v), ORANGE if hit else BLUE, f"{r['set']} {r['name']}, {p}: {u:.1f} to {v:.1f} dB")
-    b.key(b.x + 10, b.y + 14, BLUE, "same verdict")
-    b.key(b.x + 10, b.y + 32, ORANGE, f"tipped at the 16 dB limit ({tipped} of {n})")
-
-    c = Panel(862, 316, "What the set-up passes on", "Table over drive, 1 = 0 dB, mean of three runs", (50, 4500), (-20, 5),
-              (100, 300, 1000, 3000), (-20, -15, -10, -5, 0, 5), "frequency, Hz", "dB", log=True)
-    x0, x1 = c.px(2000), c.px(4000)
-    c.o.append(f'<rect x="{x0:.1f}" y="{c.y}" width="{x1-x0:.1f}" height="{c.h}" fill="{SHADE}"/>' + text(x0 + 4, c.y + 16, "2–4 kHz", 12, SOFT))
-    for name, color in (("response-mean", BLUE), ("response-tracked-mean", ORANGE)):
-        r = [(float(q["hz"]), 20*math.log10(float(q["magnitude"]))) for q in rows(folder/f"{name}.csv")]
-        c.line([(f, max(-20, v)) for f, v in r if f >= 50], color)
-    c.key(c.x + 10, c.y + c.h - 30, BLUE, "one clock for 30 s")
-    c.key(c.x + 10, c.y + c.h - 12, ORANGE, "clock drift removed")
-
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" role="img">'
-           "<title>Shaker results of 2026-12-22: growing damage, real recordings and frequency response</title>"
-           f'<rect width="{W}" height="{H}" fill="#fff"/>' + "".join(a.o + b.o + c.o) + "</svg>\n")
-    Path(target).write_text(svg, "utf-8", newline="\n")
-    print(n, "scores,", tipped, "tipped")
+    folder, target = Path(folder), Path(target).resolve()
+    svg = Svg(760, 770, "Shaker results of 2026-12-22", "")
+    svg.text(20, 28, "Simulated and recorded bearing damage, played into the sensor on a shaker", size=15, fill=INK, weight=600)
+    first, (n, tipped), low = growth(svg, folder), recordings(svg, folder), response(svg, folder)
+    svg.desc = (f"Three charts. 1: the outer race score over a file with growing damage follows the model and passes 16 dB in window {first[0][1]} by hand and window "
+                f"{first[1][1]} in the automatic series. 2: {n} scores of 36 real recordings lie near the line of no change, {tipped} tipped at the limit of 16 dB. "
+                "3: the table passes 160 Hz unchanged and the band from 2 to 4 kHz several dB too low.")
+    figures.OUT = target.parent
+    svg.save(target.name)
+    print(n, "scores,", tipped, "tipped,", first, low)
 
 
 main(*sys.argv[1:3])

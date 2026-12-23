@@ -33,8 +33,9 @@ def text(o, x, y, s, size=11, anchor='start', col=C['dim'], weight='normal'):
              % (x, y, size, anchor, col, weight, esc(s)))
 
 
-def svg(w, h, body, path):
+def svg(w, h, body, path, title, desc):
     out = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" %s>' % (w, h, w, h, FONT),
+           '<title>%s</title>' % esc(title), '<desc>%s</desc>' % esc(desc),
            '<rect width="100%" height="100%" fill="white"/>'] + body + ['</svg>']
     path.write_text('\n'.join(out) + '\n', encoding='utf8', newline='\n')
 
@@ -135,7 +136,9 @@ def write_top():
     text(o, 20, yb, 'Physical test (owner, 2026-12-21): a real XIAO pushed against the inner end wall of a real 1551WHFL fits between the columns, the receptacle sits in the milled cut and a', 11, col=C['ok'])
     text(o, 20, yb + 16, 'standard cable plugs in fully, with play. The STEP model therefore draws the columns at least %.2f mm (upper) and %.2f mm (lower) too far inward at PCB height.' % (max(ov2['upper'], 0), max(ov2['lower'], 0)), 11, col=C['ok'])
     text(o, 20, yb + 32, 'Columns are not milled; the column-relief and wall-pocket variants are dropped.', 11, col=C['ok'])
-    svg(int(30 + 2 * 14.5 * k + 120), int(yb + 50), o, HERE / 'xiao-wall-top.svg')
+    svg(int(30 + 2 * 14.5 * k + 120), int(yb + 50), o, HERE / 'xiao-wall-top.svg',
+        'XIAO ESP32S3 between the corner columns at the USB end',
+        'Two top views of the case model. At +1.80 mm the XIAO board has 0.28 mm to the columns. At the wall the model shows 0.02 mm overlap per side, but a real XIAO fits a real case.')
     return ov1, ov2
 
 
@@ -144,7 +147,7 @@ def write_usb():
     k = 16
     o = []
     text(o, 20, 26, 'USB-C: confirmed setup (option A, shell-only cut)', 15, weight='bold')
-    text(o, 20, 44, 'XIAO PCB end 0.1 mm from the inner wall; 9 x 3.4 mm cut from Herr Kabelitz\'s machining drawing (confirmed by physical test, size to be measured). Silicone dust cap shown dashed.', 10.5)
+    text(o, 20, 44, 'XIAO PCB end 0.1 mm from the inner wall; 9 x 3.4 mm cut from the machining drawing (confirmed by physical test, size to be measured). Silicone dust cap shown dashed.', 10.5)
     # section x-z
     X0, X1, Z0, Z1 = 38.0, 76.0, -7.0, 17.0
     ox, oy = 30, 70
@@ -222,7 +225,9 @@ def write_usb():
     ]
     for i, s in enumerate(notes):
         text(o, 20, yb + 16 * i, s, 10.5)
-    svg(int(fx + (Y1f - Y0f) * kf + 30), int(yb + 16 * len(notes) + 10), o, HERE / 'usb-confirmed.svg')
+    svg(int(fx + (Y1f - Y0f) * kf + 30), int(yb + 16 * len(notes) + 10), o, HERE / 'usb-confirmed.svg',
+        'Chosen USB-C setup with a shell-only cut',
+        'Section and outside view. The XIAO board ends 0.10 mm from the inner wall, the receptacle front lies 1.43 mm inside the wall and 0.79 mm behind the outer face.')
 
 
 # ----------------------------------------------------------------------------- external sensor head and connector block
@@ -251,10 +256,11 @@ def write_external():
     rect(-0.29, 2.2, YC - 5.75, YC + 5.75, 'none', '#444', 'stroke-dasharray="2 2"')
     text(o, P(-6.5, YC)[0], P(-6.5, YC)[1] - 70, 'M8 6-pin flange socket', 10, 'middle')
     text(o, P(-6.5, YC)[0], P(-6.5, YC)[1] - 57, 'Binder 76 6018 0111 00006-0200', 9.5, 'middle')
-    text(o, P(3.5, 8.0)[0], P(3.5, 8.0)[1] - 4, 'left board tab removed (x < 7)', 9.5)
+    text(o, P(13.0, 7.6)[0], P(13.0, 7.6)[1], 'left board tab removed (x < 7)', 9.5)
     # 6 wires to a PicoBlade 6-pin header
     rect(8.5, 14.1, 9.0, 21.85, '#fff3cd', '#9a7b12')
-    text(o, P(14.4, 15.5)[0] + 2, P(14.4, 15.5)[1], 'P4 PicoBlade 6-pin (53398-0671) or 6 solder pads', 9.5)
+    text(o, P(14.4, 15.0)[0] + 2, P(14.4, 15.0)[1], 'P4: PicoBlade 6-pin', 9.5)
+    text(o, P(14.4, 16.5)[0] + 2, P(14.4, 16.5)[1], '(53398-0671) or 6 solder pads', 9.5)
     for i in range(6):
         a, b = P(3.0, YC - 2.5 + i)
         c, d = P(8.5, 10.0 + 2.0 * i)
@@ -325,7 +331,9 @@ def write_external():
     for i, (a_, b_) in enumerate(rows):
         text(o, 20, yy + 20 + 34 * i, a_, 10.5, weight='bold')
         text(o, 30, yy + 36 + 34 * i, b_, 10)
-    svg(1240, int(yy + 20 + 34 * len(rows) + 10), o, HERE / 'external-sensor.svg')
+    svg(1240, int(yy + 20 + 34 * len(rows) + 10), o, HERE / 'external-sensor.svg',
+        'External IIS3DWB head and its connector on the carrier',
+        'Left the case from above with the M8 socket opposite USB-C and the wires to P4. Right a section of the proposed sensor head with stud, board and potting. Proposal of 2026-12-21.')
 
 
 # ----------------------------------------------------------------------------- Wio stack
@@ -363,7 +371,9 @@ def write_wio():
     text(o, P(30, -8.5)[0], P(30, -8.5)[1] + 14, 'through a full XIAO-size hole in the carrier, which leaves the castellated pads no land. Does not fit.', 10, col=C['red'])
     text(o, P(74, -8.5)[0], P(74, -8.5)[1], 'Right: XIAO underside at z 9.2: receptacle centre at z 11.9, above the rim (10.7) and', 10, col=C['red'])
     text(o, P(74, -8.5)[0], P(74, -8.5)[1] + 14, 'the lid lip (9.8); receptacle top 13.7 hits the lid plate (13.3). Does not fit.', 10, col=C['red'])
-    svg(int(ox + 88 * k + 40), int(P(0, -8.5)[1] + 40), o, HERE / 'wio-stack.svg')
+    svg(int(ox + 88 * k + 40), int(P(0, -8.5)[1] + 40), o, HERE / 'wio-stack.svg',
+        'Why the Wio-SX1262 cannot be stacked on the XIAO',
+        'Two sections. With the XIAO soldered flat the radio module reaches 1.7 mm into the case floor. With the XIAO raised on headers the USB receptacle hits the lid.')
 
 
 def main():

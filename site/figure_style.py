@@ -34,6 +34,7 @@ TOKENS = GREYS | HUES
 # wiring picture it is the colour of the wire.
 KINDS = {
     "docs/assets/system-overview.svg": "diagram",
+    "docs/assets/fault-places.svg": "diagram",
     "docs/assets/fault-detection/": "diagram",
     "docs/assets/can-edge-": "diagram",
     "docs/assets/hybrid-": "diagram",
@@ -42,9 +43,12 @@ KINDS = {
     "docs/assets/iis3dwb-xiao-wiring.svg": "wires",
     "docs/assets/mkigibv2-dil24.svg": "wires",
     "docs/assets/xiao-esp32s3-pinout.svg": "wires",
+    "docs/assets/sensor-axes.svg": "wires",
     "hardware/v1/verification/layout-study-esp32s3/": "drawing",
     "hardware/v1/verification/outline-study/": "drawing",
     "hardware/v1/verification/sensorkopf.svg": "drawing",
+    "hardware/v1/verification/power-path.svg": "drawing",
+    "hardware/v1/verification/signal-paths.svg": "drawing",
     "hardware/v1/verification/si/figures/carrier-reference.svg": "copper",
     "hardware/v1/verification/si/figures/vibration-reference.svg": "copper",
 }

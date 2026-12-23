@@ -55,10 +55,25 @@ test("search finds pages, parts and nets by name", () => {
     const context = load("site/dist/search-index.js", "site/dist/theme/search.js"), index = context.SEARCH, { find, extract, marker } = context.SiteSearch(index);
     for (const [query, name, url] of [["P2", "P2 Battery", "board.html#P2"], ["battery", "P2 Battery", "board.html#P2"], ["GND", "GND net", "board.html#net-GND"], ["net gnd", "GND net", "board.html#net-GND"],
         ["R15", "R15 82R", "board.html#part-R15"], ["U2", "U2 Port expander", "board.html#U2"], ["ADS1234", "U12 Bridge converter", "board.html#U12"], ["energy calculator", "Energy calculator", "energy.html"],
+        ["tag_errors", "tag_errors", /datenpfad-und-verarbeitung.html#term-/], ["what does tag_errors mean", "tag_errors", /#term-/], ["WHO_AM_I", "WHO_AM_I", /#term-/], ["Abtastrate", "Sample rate", /#term-/],
+        ["how do I flash", null, /quickstart/], ["how long does the battery last", null, /interval-energy/], ["Batterielaufzeit", null, /interval-energy/], ["Lagerdiagnose", "Bearing diagnosis", "bearing.html"], ["Akku", "P2 Battery", "board.html#P2"],
         ["copper layers", "Copper layers", "hardware/v1/layout.html"], ["board overview", "Board overview", "board.html"], ["learned set", "Learned set", "tools/hybrid-lernset.html"], ["project overview", "Project overview", "README.html"]]) {
         const [first] = find(query);
-        assert.deepEqual([`${first?.ref} ${first?.name}`.trim(), first?.url], [name, url], query);
+        if (name) assert.equal(`${first?.ref} ${first?.name}`.trim(), name, query);
+        if (url instanceof RegExp) assert.match(first?.url ?? "nothing", url, query); else assert.equal(first?.url, url, query);
     }
+    // Every word of the docs that stands for another one (config.SYNONYMS) finds a page that has all of it, and the reader sees what was searched.
+    for (const [typed, word] of Object.entries(index.also)) {
+        const hits = find(typed);
+        assert.ok(hits.length && hits.some((h) => h.query === word), `${typed}: nothing for ${word}`);
+        assert.equal(find(word).also, undefined, word);
+    }
+    assert.equal(find("Batterielaufzeit").also, "battery life");
+    // The exact name of a term leads, also in a question and with other marks between its words.
+    for (const query of ["what does tag_errors mean", "tag errors", "TAG_ERRORS?"]) assert.ok(find(query)[0].score >= 1095 && find(query)[0].name === "tag_errors", query);
+    // A typed word that is frequent itself does not push out the word of the docs.
+    for (const typed of ["cost", "interface", "last"]) if (index.also[typed]) assert.ok(find(typed).filter((h) => h.query === index.also[typed]).length >= Math.min(12, find(index.also[typed]).length), typed);
+    assert.ok(find("battery flash gyroscope").length, "a word too many still finds the rest");
     const values = find("100n").map((h) => h.url);
     assert.ok(values[0].startsWith("board.html#part-C") && values.findIndex((u) => !u.startsWith("board.html")) <= 5, "100n: parts, then pages");
     // Plans and study files: after every page of the documentation, unless the page itself is named.
@@ -70,7 +85,7 @@ test("search finds pages, parts and nets by name", () => {
     const nets = new Set(Object.values(BOARD.parts).flatMap((p) => p.pads.map((x) => x[1]))), copper = new Set(LAYERS.carrier.nets.map((n) => n[0]));
     for (const [kind, ref, , , url] of index.places) {
         const id = url.split("#")[1];
-        assert.ok({ page: true, item: items.includes(id), part: id === `part-${ref}` && ref in BOARD.parts, net: id === `net-${ref}` && nets.has(ref) && copper.has(ref) }[kind], url);
+        assert.ok({ page: true, term: id?.startsWith("term-") && ref === "", item: items.includes(id), part: id === `part-${ref}` && ref in BOARD.parts, net: id === `net-${ref}` && nets.has(ref) && copper.has(ref) }[kind], url);
     }
     index.texts = {};
     for (const h of find("gravity").filter((h) => h.page !== undefined).slice(0, 5)) {

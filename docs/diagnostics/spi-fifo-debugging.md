@@ -1,9 +1,78 @@
 # SPI and FIFO tag fault debugging
 
-This page covers the IIS3DWB fault reported on 2026-12-04. The page has five parts: the analysis, the diagnostic commands in the firmware, a step-by-step procedure, how to read the results, and a hardware test plan.
+[Project overview](../../README.md) · [Data path: why INT1 is off](../firmware/datenpfad-und-verarbeitung.md#why-int1-is-off) · [INT1 hypothesis](usb-rohdaten-int1-hypothese.md) · [Wiring](../hardware/verdrahtung.md) · [Troubleshooting](../glossar-fehlersuche.md#troubleshooting)
 
-> [!NOTE]
-> The fault is fixed on `main`: the firmware keeps the INT1 output off and reads the FIFO on a timer ([why INT1 is off](../firmware/datenpfad-und-verarbeitung.md#why-int1-is-off)). The diagnostic commands described here, such as `sensor diag`, `sensor selftest`, `spi quiet` and `sensor int1`, exist only in the diagnostic firmware on branch `diag/quiet-burst`. That branch is kept for reference and is not merged.
+From the afternoon of 2026-12-04 to 2026-12-09, full-rate recordings stopped with a FIFO tag error, mostly within a second. This page explains the fault, its trigger, the proof and the fix, and keeps the complete log of 173 bench runs below.
+
+**Status: fixed on 2026-12-09.** The trigger is the INT1 output of the IIS3DWB. The firmware on `main` keeps it off and reads the FIFO on a timer. A one-hour recording passed without an error. Why the output disturbs the SPI transfer inside the sensor is still unknown.
+
+![Time until the fault or the end of each run on a logarithmic scale. With the INT1 output on, 150 of 164 runs failed, mostly within a second; nine of them are not drawn, because their length was not recorded. The 14 clean ones had little or no USB traffic. With the output off, all 9 runs were clean, the last one for one hour.](../assets/spi-fault-runs.svg)
+
+## In short
+
+| Question | Answer |
+| --- | --- |
+| **What happened?** | In the middle of an SPI burst the sensor lost its place. It sent `0xFF`, zeros, its own register map or data shifted by a bit. The next tag byte was wrong and the recording stopped. Often its configuration registers read zero afterwards. |
+| **What triggers it?** | The INT1 output of the sensor, when it switches back during a burst. That happens where the FIFO level falls below the watermark, a few entries into the burst. |
+| **How do we know?** | With the output on, every alternating run failed within 0.25 s. With it off, all were clean on the same bench, minutes apart ([runs 161-171](#165-int1-on-against-int1-off-runs-161-171)). |
+| **Does an open INT1 wire help?** | No. The output switches inside the sensor even with nothing connected. That is why INT1 looked innocent for days. |
+| **What is the fix?** | `INT1_CTRL` = `0x00`, and the FIFO read after a 4 ms wait instead of an interrupt. Commit `b102318`. |
+| **What does it cost?** | The oldest sample waits longer in the FIFO, and there is less room for delays ([numbers](../firmware/datenpfad-und-verarbeitung.md#24-why-int1-is-off)). |
+
+## If you see a tag error today
+
+A tag error on the current firmware is a **new** fault, because the known trigger is off.
+
+1. Read the reason: `status` on the shell shows the counters and a text such as `tag=0x00 slot=0 expected=1 entry=5`.
+2. Check that the output is really off. Every capture start reads `INT1_CTRL` back and compares it with `0x00`. A mismatch appears as `SPI range/clock check error`, not as a tag error.
+3. Check supply, ground and the four SPI wires against the [wiring table](../hardware/verdrahtung.md).
+4. Note the entry number over several runs. A fixed entry points to the FIFO level, a random one to the wiring.
+5. For register dumps and a scope trigger, use the diagnostic firmware on branch `diag/quiet-burst` ([its commands](#4-shell-commands)). It is kept for reference and not merged.
+
+## The decisive runs
+
+| Runs | Test | Result | What it showed |
+| --- | --- | --- | --- |
+| [4](#92-captures) | Burst without DMA | failed | DMA is not the cause |
+| [1, 2, 5](#93-what-the-results-prove) | Registers after the fault, in runs 2 and 5 with a marker in `CTRL10_C` | `00h` to `12h` zero, marker intact | The sensor did not reset. It took read clocks for a write starting at `00h` |
+| [19, 20](#105-oscilloscope) | Oscilloscope on CS, SCK and MISO | CS stays low, register map inside the burst | The sensor restarts the frame by itself, at the adapter the bus looks clean |
+| [31-92](#122-series-overview) | Resistors, adapter, ground wire, XIAO, breadboard, USB cable swapped in turn | 62 of 62 failed | No single part of the bench is the cause |
+| [96-100](#142-self-test-without-host-traffic-runs-96-100) | No program on the PC reads the ports | 5 of 5 clean, 30 s each | USB traffic makes the fault likely |
+| [110-113](#145-usb-load-on-the-shell-port-runs-110-113) | USB load on the shell port only | 3 of 3 failed, clean without load | The raw data path is not needed |
+| [123-128, 130, 131](#153-results-with-the-gate-firmware) | USB sending blocked during bursts | failed | The overlap itself is not the mechanism |
+| [155-160](#164-spi-clock-runs-155-160) | SPI at 2.5 and 10 MHz | fault moves from entry 7-9 to entry 4 | The place follows the FIFO level, not time or byte count |
+| [161-171](#165-int1-on-against-int1-off-runs-161-171) | INT1 output on and off, alternating | on: 4 of 4 failed, off: 7 of 7 clean | **The INT1 output is the trigger** |
+| [173](#166-long-captures-runs-172-and-173) | Fixed firmware, full rate, 1 h | 96,335,808 samples, no error | The fix holds |
+
+**Why the place moves.** A burst reads 64 entries while the sensor keeps adding one every 37.5 µs. At 5 MHz each entry read lowers the level by 0.70. Starting at about 66 entries, the level falls below the watermark of 64 at about entry 4, exactly where most faults sat. A slower clock lowers the level more slowly, so the fault comes later in the burst.
+
+**Why USB load mattered.** Traffic and extra work change how long the task needs from the interrupt to the burst. That shifts the FIFO level at the start and with it the moment in the burst at which INT1 switches back.
+
+## What remains unknown
+
+- **The mechanism inside the sensor.** Its output driver may disturb the SPI input electrically, or the INT1 logic may interfere with the SPI interface. No measurement separates the two.
+- **Why it started on 2026-12-04.** The same bench recorded clean data with INT1 in use until about 14:35 that day. No change found explains it.
+- **The signals at the sensor pins.** CS, SCK and VDD were only measured at the adapter, with 15 cm ground leads.
+- **ST's view.** No ST errata sheet on this is known here. A [community report](https://community.st.com/mems-sensors-48/errata-sheet-for-iis3dwb-3139) describes the same remedy; its content was not verified here.
+- **A second test was never run:** moving the watermark to see whether the fault moves with it ([hypothesis page](usb-rohdaten-int1-hypothese.md#second-test-does-the-fault-move)).
+
+INT1 can only return, for lower latency, once the mechanism is understood ([catalogue](../firmware/optimierungen.md#int1-back)).
+
+## How the explanation changed
+
+Several explanations were plausible at the time and turned out wrong. The log keeps them, so read a conclusion there together with this table.
+
+| Date | Runs | Explanation at that time | What became of it |
+| --- | --- | --- | --- |
+| 2026-12-04 | – | The sensor resets, or its supply is marginal | Refuted: the registers do not show a reset (runs 1-5) |
+| 2026-12-04 | [1-30](#9-board-results-2026-12-04) | CS is briefly inactive at the sensor, a contact or ground problem | Not confirmed: no CS pulse on the scope. INT1 was wrongly ruled out, because only its wire was open |
+| 2026-12-09 | [31-95](#12-board-results-2026-12-09-runs-31-95) | By elimination, the PC and its supply | Refuted the same day: clean on the same PC without traffic |
+| 2026-12-09 | [96-120](#14-board-results-2026-12-09-afternoon-runs-96-120) | USB traffic during the bursts | Half right: traffic makes the fault likely but is not the trigger |
+| 2026-12-09 | [121-160](#15-usb-gate-test-2026-12-09-evening-runs-121-138) | USB transfers or chip activity overlap the burst | Refuted: blocking them did not help |
+| 2026-12-09 | [161-173](#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening) | **The INT1 output switches during the burst** | Confirmed and fixed |
+
+<details>
+<summary>The status notes of 2026-12-04 and 2026-12-09 in full, newest first</summary>
 
 **Status (2026-12-09, late evening):** The trigger is the INT1 output of the IIS3DWB. With `INT1_CTRL` = `0x00` and the FIFO read on a 4 ms timer, every run was clean, including full raw captures and monitoring under heavy shell load, while every alternating run with INT1 on failed ([section 16](#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening)). The fault sits where the FIFO level falls below the watermark during a burst, as predicted in the [INT1 hypothesis](usb-rohdaten-int1-hypothese.md). Quiet bursts did not help. The fix is on branch `fix/int1-timed-fifo` and passed a 1-hour acceptance capture (run 173).
 
@@ -14,6 +83,22 @@ This page covers the IIS3DWB fault reported on 2026-12-04. The page has five par
 **Status (2026-12-09, morning):** 65 more board runs (31-95) are recorded in [section 12](#12-board-results-2026-12-09-runs-31-95). Every run failed. Together with the swaps of 2026-12-04 (sensor board, ribbon cable), the fault has now survived a change of every part on the bench except the PC and the mains outlet: a new adapter, a new XIAO, a rebuilt breadboard with new jumpers, series resistors, an extra ground wire, another USB cable and PC port, nearby devices switched off, and the old `568cb3b` build. The median time to the fault per series is 123-228 ms, against 117 ms on 2026-12-04. Some faults are not a frame restart at 00h but a clean 1-bit shift of the byte stream. By elimination, the PC and its USB supply and ground path are the main remaining suspect. This is not proven. Firmware older than `568cb3b` has not been tested on today's hardware. Section 2.1 is corrected: the clean captures of 2026-12-04 came from builds older than `568cb3b`. The remaining options are in [section 13](#13-remaining-options).
 
 **Status (2026-12-04, end of day):** 30 board runs and one oscilloscope session are recorded in [section 9](#9-board-results-2026-12-04) and [section 10](#10-board-results-runs-6-30-and-oscilloscope-2026-12-04). INT1 was disconnected in all of them. They prove that the sensor starts a new SPI frame at register 00h in the middle of a burst, while CS stays low at the adapter. DMA, pad D3, the sensor's I2C interface, the ribbon cable, the sensor chip and the pad drive strength are ruled out. SPI mode 3 does not fix the fault, but it roughly triples the time to the fault. The cause is not found yet. Work resumes on 2026-12-09 with the list in [section 11](#11-next-steps-from-2026-12-09).
+
+</details>
+
+## The log
+
+Everything below was written during the search and is kept as it was, with later corrections marked. "Now", "open" and "next" refer to the date of the section. The commands exist only in the diagnostic firmware.
+
+| Sections | Content |
+| --- | --- |
+| [1](#1-symptom), [2](#2-analysis) | Symptom and first analysis, 2026-12-04 |
+| [3](#3-what-the-diagnostic-firmware-adds) to [7](#7-hardware-test-plan) | Diagnostic firmware: dumps, commands, procedure, how to read the results, test plan |
+| [8](#8-changes-and-test-results) | Changes and host tests |
+| [9](#9-board-results-2026-12-04), [10](#10-board-results-runs-6-30-and-oscilloscope-2026-12-04) | Runs 1-30 and the oscilloscope, 2026-12-04 |
+| [11](#11-next-steps-from-2026-12-09), [13](#13-remaining-options) | Plans of that time, superseded |
+| [12](#12-board-results-2026-12-09-runs-31-95), [14](#14-board-results-2026-12-09-afternoon-runs-96-120), [15](#15-usb-gate-test-2026-12-09-evening-runs-121-138) | Runs 31-138, 2026-12-09 |
+| [16](#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening) | Runs 139-173, the solution |
 
 ## 1. Symptom
 
@@ -82,7 +167,7 @@ Suggested A/B builds on the failing setup, newest first: `568cb3b`, `7d427a4`, `
 
 ## 3. What the diagnostic firmware adds
 
-Branch `diag/spi-fifo-debugging`. Every SPI access, including the ones the shell asks for, runs in the capture task. The shell posts a request, the capture task runs it between sessions, and the shell then reads the stored result under a mutex. While a capture starts or records, the shell answers `busy stop the capture first`.
+*These functions are not on `main`.* Branch `diag/spi-fifo-debugging`. Every SPI access, including the ones the shell asks for, runs in the capture task. The shell posts a request, the capture task runs it between sessions, and the shell then reads the stored result under a mutex. While a capture starts or records, the shell answers `busy stop the capture first`.
 
 The data path is unchanged except for one 448-byte copy of each good burst into internal RAM. This copy is needed because the DMA buffer of the previous burst is already being refilled when the next burst fails. The USB protocols and the live view are unchanged.
 
@@ -255,6 +340,8 @@ Do not treat `sensor_reset_suspected` as proof of a power-on reset. The register
 
 ## 7. Hardware test plan
 
+*Superseded on 2026-12-09 by the fix. Tests that were not run are listed in [section 13](#13-remaining-options).*
+
 **Status (2026-12-04):** test 2 was run with an oscilloscope instead of a logic analyser, probed at the adapter instead of at the sensor pins (section 10.5). Part of test 4 was run: doubled wires and a new ribbon cable (section 10.2). The other tests are open. [Section 11](#11-next-steps-from-2026-12-09) sets the order for the next session and replaces the order below.
 
 **Update (2026-12-09):** test 1 was run in part: VDD on the scope at `JP1/1`, with 15 cm ground leads, not at the sensor pins (section 12.5). Test 4 was extended: a new adapter, a second ground wire and a rebuilt breadboard (section 12). Test 5 was run with `568cb3b` only, not with `72c7738` (section 12.7).
@@ -327,7 +414,7 @@ After each fault, `spi check` and every later read were clean. `WHO_AM_I` never 
 - **The sensor does not reset.** A reset sets `PIN_CTRL` to `0x3F`, `CTRL3_C` to `0x04` and `CTRL10_C` to `0x00`. That is what `SW_RESET` produced in 9.1. After the faults in runs 1 and 2, the first two read `0x00` and the sentinel stayed `0x20`.
 - **The sensor received writes it was never sent.** 00h-12h are zero, and the registers above 12h are untouched. Zero bytes written from 00h with auto-increment produce exactly this, because the write of `0x00` to `CTRL3_C` clears `IF_INC` and stops the run. The firmware never writes 00h-06h, and it writes nothing during a burst.
 - **The sensor dropped out of a read and the FIFO did not advance** (run 4). MISO went high for the rest of the transaction, and the same entry came back in the next read.
-- **INT1 is not involved.** Every run had INT1 disconnected.
+- **INT1 is not involved.** Every run had INT1 disconnected. *Corrected on 2026-12-09: wrong. Only the wire was open. The output inside the sensor kept switching and is the trigger ([section 16.5](#165-int1-on-against-int1-off-runs-161-171)).*
 
 ### 9.4 Conclusion
 
@@ -491,7 +578,7 @@ So in run 20 the sensor started a new **read** frame at 00h in the middle of the
 | Sensor chip | Run 11, second sensor board |
 | Pad drive strength | Section 10.3, statistically. The edge rate was not verified |
 | CS jumper wire | Run 5, replaced |
-| INT1 | Disconnected in all runs |
+| INT1 | Disconnected in all runs. *Wrong, corrected on 2026-12-09: the output in the sensor was on (section 16.5)* |
 | SPI mode 0 as the sole cause | Section 10.4: mode 3 fails too |
 
 **Remaining suspects, none of them measured:**
@@ -509,6 +596,8 @@ So in run 20 the sensor started a new **read** frame at 00h in the middle of the
 - Why did run 20 start a read frame, while the other runs started write frames?
 
 ## 11. Next steps from 2026-12-09
+
+*Superseded by the fix. Kept for the recipes and for what was done in which form.*
 
 Work through these steps in order. Record each run as a new row in section 10, numbered from run 31.
 
@@ -742,7 +831,7 @@ Checked from the session logs of 2026-12-04. The four capture files were verifie
 | DMA against CPU transfer | Run 4, `nodma` |
 | CS pad | D3 (series E and F) and D4 (runs 12-72) both fail |
 | The sensor's I2C interface | Runs 14 and 15 |
-| INT1 | Open in all diagnostic runs. Connected in run 95, which fails too |
+| INT1 | Open in all diagnostic runs. Connected in run 95, which fails too. *Only the wire is ruled out, not the output in the sensor (section 16.5)* |
 | CS jumper wire | Run 5 |
 | Firmware from `568cb3b` on | Runs 93-95 |
 | USB cable and PC port | Series F, runs 83-92 |
@@ -1106,6 +1195,8 @@ The wake period is 7.4 ms on average, not 4 ms: the task reads and processes eve
 | FIFO headroom | 512 entries are about 19 ms. A wake finds about 197 entries on average, so about 12 ms are left, against about 17 ms with the watermark interrupt | run 173 |
 | Capture ring | high water 14-15 of 128 blocks in the full profile | runs 168 and 170 |
 | Wake-ups | 136 timer wakes per second with 3.1 blocks each, instead of about 417 watermark interrupts (forecast was about 250) | run 173 |
+
+*Corrected on 2026-12-22: 7.4 ms and 197 entries belong to a whole cycle from wake to wake. When the wait ends, about 165 entries are waiting and the oldest is about 6 ms old, so about 13 ms are left ([model](../firmware/datenpfad-und-verarbeitung.md#22-one-block-step-by-step)).*
 
 **Production:** the fault also occurs without heavy USB traffic (runs 137, 139, 140, 151). The fix therefore matters for every profile, including monitoring over Wi-Fi or CAN, not only for the raw USB stream. For the 1 s windows, the 10 s event pre-trigger and the 10 Hz GSVmulti stream, 2-3 ms of extra latency are negligible.
 

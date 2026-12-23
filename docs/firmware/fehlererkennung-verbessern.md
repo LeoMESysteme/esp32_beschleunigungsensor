@@ -1,22 +1,31 @@
 # Improving fault detection: what the research shows
 
-[Project overview](../../README.md) · [Event detection](ereigniserkennung.md) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Optimisation catalogue](optimierungen.md) · [Full research report](../research/detection-improvements.md)
+[Project overview](../../README.md) · [How fault detection works](../fault-detection.md) · [Event detection](ereigniserkennung.md) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Optimisation catalogue](optimierungen.md) · [Full research report](../research/detection-improvements.md)
 
-This page explains the [detection research report](../research/detection-improvements.md) of 2026-12-11 for readers who know basic programming but no signal processing. It also records what the project takes from it. The report itself stays the detailed reference with all numbers, sources and scripts. Nothing on this page is implemented in the firmware yet.
+**Status, 2026-12-22: research of 2026-12-11 with the project's assessment.** Of the recommendations, only the smaller learned set is in the firmware.
+
+The node reports sudden changes well. Which faults does it miss, and what would help? This page explains the answers of the [detection research report](../research/detection-improvements.md) without assuming knowledge of signal processing, and records what the project takes from them. The report stays the detailed reference with all numbers, sources and scripts.
+
+> [!NOTE] What changed since this research
+>
+> - **The memory problem is solved.** The [hybrid learned set](../research/hybrid-lernset.md) needs 49 KiB per channel instead of 337.5 KiB. Twelve band channels would take about 588 KiB, and 5,074 KiB of PSRAM are free (2026-12-16).
+> - **The target is interval mode since 2026-12-18.** The node measures every 10 min to 1 h, reads speed and load itself and diagnoses bearings itself. Envelope analysis and order tracking are therefore planned **on the node**, not on the gateway ([interval mode](intervallbetrieb-und-betriebsarten.md), [bearing diagnosis](../bearing-diagnosis.md)).
+> - **On 2026-12-21 the split was decided:** the node evaluates everything locally, the gateway monitors remotely and keeps the history ([detection architecture](detection-architecture.md)).
+> - **Knocking machines** get their own rule ([rule B](impact-threshold-explained.md)), chosen on 2026-12-18.
 
 **In short:**
 
 - **The node catches sudden changes well,** but it can miss two kinds of fault: a weak fault that hides in one frequency band, and a fault that grows so slowly that the learning band follows it.
 - **Slow drift is the most important finding.** The continuous band absorbed 83–100 % of a slowly growing fault and never alarmed. A frozen health reference with a smoothed trend (EWMA) caught the same drift after 39–89 s. This is design stage C.
 - **A few frequency-band energies** found a real bearing fault that the time features mostly missed: 56 of 56 fault windows against 6 of 56. Add them as extra channels, first in shadow mode (logged, no alarms).
-- **Memory, not CPU, limits new channels.** Each one needs 337 KiB of learned history in float32. The learned set has to shrink first.
-- **Heavier methods start on the gateway** (CAN Edge on the Raspberry Pi): envelope analysis, order tracking, track-position matching and fault-class hints.
+- **Memory, not CPU, limited new channels** at the time. The smaller learned set removed that limit.
+- **The research put heavier methods on the gateway** (CAN Edge on the Raspberry Pi): envelope analysis, order tracking, track-position matching and fault-class hints. For machines the first two are now planned on the node.
 - **Not now:** Mahalanobis distance, Isolation Forest, One-Class SVM and TinyML on the node.
 - **The samples are small.** The results show a direction, not ready-made thresholds.
 
 ## What the node detects today
 
-Every 1 s window, the node computes RMS, peak and kurtosis for each axis: nine channels. For each channel it learns a band: a center (median), a spread (1.4826 × MAD) and a normal range from `lo` to `hi`. A value above `max(hi + k × spread, floor)` starts an event, and the node sends raw data from before and after the trigger. A fast path checks the peak of every 100 ms chunk for short impacts. In the default `continuous` mode the band keeps learning, so it follows slow, normal changes. The spectrum is computed only in the full profile and is not used for detection. Details: [event detection](ereigniserkennung.md).
+Every second the node computes RMS, peak and kurtosis for each axis and compares these nine values with a learned band. A value outside the band starts an event with raw data. By default the band keeps learning, so it follows slow changes. The spectrum is computed only in the full profile and is not used for detection. [Event detection](ereigniserkennung.md) has the exact rules.
 
 ## The four questions the research asked
 
@@ -39,7 +48,7 @@ The continuous band learns every value inside its end lines. If a value creeps u
 - **Continuous stage A** absorbed 83–100 % of the injected growth into its center over three hours, depending on the horizon, and raised no alarm with the default RMS floor.
 - **A frozen reference with an EWMA** (a slowly forgetting average, see [methods](#methods-in-plain-words)) warned after 39–89 s, with no alarm in 616 s of quiet data.
 - **CUSUM and Page–Hinkley** warned earlier, after 32–73 s, but raised 2 and 1 alarms in the same quiet data.
-- **Why the band cannot catch up.** For a steady ramp, the report calculates that the trigger stays about 0.73 × slope × horizon above the current value. The trigger moves up as fast as the value, so the value never reaches it.
+- **Why the band cannot catch up.** For a steady ramp, the report calculates that the trigger stays about 1.1 × slope × horizon above the current value at the default margin of 3 spreads. The trigger moves up as fast as the value, so the value never reaches it.
 - **Limit.** The background was a still bench recording whose RMS barely varies. On a running machine the noise is larger, and the warning will come later. [Report: slow drift](../research/detection-improvements.md#slow-drift-and-adaptation)
 
 This is why the [design note](baseline-v2-design.md#2-concept-two-baselines-with-different-jobs) has two baselines: an adaptive band for sudden changes and a reference that never learns by itself.
@@ -74,7 +83,7 @@ One reference per state works best, but the node must know the state. That needs
 
 ## Methods in plain words
 
-Costs are the report's **calculated** estimates for the ESP32-S3 at 240 MHz, per 1 s window, unless marked measured. "Gateway" means CAN Edge on the Raspberry Pi.
+Costs are the report's **calculated** estimates for the ESP32-S3 at 240 MHz, per 1 s window, unless marked measured. "Gateway" means CAN Edge on the Raspberry Pi. The last column is the recommendation of 2026-12-11; envelope and order tracking are now planned on the node.
 
 | Method | What it does | Everyday analogy | Cost on the ESP32-S3 | Where it belongs |
 | --- | --- | --- | --- | --- |
@@ -88,7 +97,7 @@ Costs are the report's **calculated** estimates for the ESP32-S3 at 240 MHz, per
 | **Page–Hinkley** | Like CUSUM, but measured against a running mean | The same piggy bank, compared with a moving target | Like EWMA | Gateway comparison |
 | **Mann–Kendall** | Counts whether later values are more often higher than earlier ones | Asking "did things get worse more often than better?" | Below 0.1 ms, about 300 B per channel | Gateway, for trends over days |
 | **Mahalanobis distance** | One distance over all features that knows which ones usually move together | A tall, very light person is unusual, although height and weight are each normal | 0.02–0.08 ms, about 1.9 KiB per state | Not now |
-| **Isolation Forest / One-Class SVM** | Learn the shape of normal data and score how far a new point lies outside it | How many yes/no questions it takes to single someone out of a crowd; or a fence around a flock | 0.04–0.22 ms for a small forest; SVM about 8 KiB and up | Not now |
+| **Isolation Forest / One-Class SVM** | Learn the shape of normal data and score how far a new point lies outside it | How many yes/no questions it takes to single someone out of a crowd; or a fence around a flock | 0.04–0.21 ms for a small forest; SVM about 8 KiB and up | Not now |
 | **TinyML autoencoder** | A tiny neural network learns to copy normal feature patterns; a poor copy means "unfamiliar" | A student who can only redraw pictures they have seen before | Arithmetic below 0.1 ms; runtime and memory unmeasured | Not now |
 
 <details>
@@ -108,7 +117,7 @@ The hard part is choosing the band. The ringing frequency depends on the housing
 3. **Low-pass and decimate:** smooth the bumps into a slow curve, the envelope, and keep fewer samples.
 4. **Spectrum of the envelope:** the click rate shows up as a peak, for example near 45 Hz for the rolling element on the CITEF rig.
 
-The click rate depends on the bearing geometry and the shaft speed. This is why envelope analysis and order tracking belong together, and why both start on the gateway, where speed is available.
+The click rate depends on the bearing geometry and the shaft speed. This is why envelope analysis and order tracking belong together, and why both need a speed signal. [Bearing diagnosis](../bearing-diagnosis.md) shows the whole chain with figures.
 
 </details>
 
@@ -142,7 +151,7 @@ The report labels every number:
 | Label | Meaning | Example |
 | --- | --- | --- |
 | **Measured** | Offline replay of real recordings or public datasets with the Python scripts in `scripts/research/`. Not a test on the device | CITEF 56/56, EWMA 39–89 s |
-| **Calculated** | A formula or cost model for the ESP32-S3, still to be measured on the board | 337.5 KiB per channel, 3–6 ms per envelope |
+| **Calculated** | A formula or cost model for the ESP32-S3, still to be measured on the board | 3–6 ms per envelope |
 | **Literature** | Published specifications, tests and standards | HS2 ranges, wheel-flat peaks of 24–93 g |
 | **Proposed** | A setting or test input chosen for the study | The 2700 Hz test signal, the 12.5 m match radius |
 
@@ -173,11 +182,13 @@ The work is careful within these limits: every result names its data, its counti
 1. **A fixed health reference per operating state plus an EWMA trend (design stage C).** This is the most important finding for us. The continuous band absorbed 83–100 % of a slowly growing fault within hours and never alarmed, so a slowly worsening machine would look normal. A frozen, approved reference with an EWMA health notice caught the same drift after 39–89 s, without alarms in the quiet data. The [design note](baseline-v2-design.md#6-reference-and-health) already plans the reference; its health ratio warns only at 2.0 (RMS +100 %). Add the EWMA notice to it.
 2. **A few frequency-band energies as extra channels, first in shadow mode.** They are logged and shown, but raise no alarms until real recordings set their thresholds. On the CITEF rig a single carrier band flagged 56/56 fault windows against 6/56 for the time features.
    - **Prototype (2026-12-16):** [band energies in shadow mode](../research/band-energy-shadow.md) has the band edges per preset, the replay, a frame format and a firmware plan. Single bands drift more than RMS, so stage C needs a wider limit for them.
-   - **CPU is fine.** The monitoring profile must then compute the spectrum: 58 ms per window, about 6 points of core 1 (measured 2026-12-04). Core 1 measured 18.9 % with the full profile on 2026-12-11, so even counted on top it stays near 25 %. [CPU time](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)
-   - **Memory is the blocker.** Every new channel adds 337.5 KiB of learned history (24 h of float32 values). Twelve band channels (four bands × three axes) would need about 4 MiB, more than the 2.9 MB of free PSRAM (measured 2026-12-11). The learned set must shrink first, for example to fp16 or a histogram. [Learned set as fp16](optimierungen.md#learned-set-as-fp16)
+   - **CPU is fine.** The monitoring profile must then compute the spectrum: 58 ms per window, about 6 points of core 1 (measured 2026-12-04). Core 1 measured 22.8 % with the full profile over TCP on 2026-12-16, and that already includes the spectrum. [CPU time](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)
+   - **Memory is no longer the blocker.** Twelve band channels (four bands × three axes) need about 588 KiB with the hybrid learned set. With the float32 history of 2026-12-11 it would have been about 4 MiB, more than was free.
 3. **Axlebox: confirm with a high-g reference sensor.** Published axlebox peaks of 24–93 g confirm the warning in the `rail-axlebox` preset. Mount a high-range reference sensor next to the node at the intended position before choosing the sensor. [Sensor limits](einsatzprofile.md#2-sensor-limits-per-mounting-position)
 
 ### Try on the gateway first
+
+*Assessment of 2026-12-11. For machines in interval mode, envelope analysis and order tracking are now planned on the node.*
 
 Envelope analysis, order tracking (needs speed or wheel phase from the vehicle), track-position matching across passes, and fault-class hypotheses ("short, regular impacts: check the bearing"). The gateway has the speed, the position, the storage and the CPU. A method moves to the node only when it has proven useful there and its CPU and memory cost is bounded.
 
@@ -202,7 +213,7 @@ flowchart LR
     gw -.->|"proven and bounded"| node
 ```
 
-Dashed lines are planned additions. The gateway side as a whole is still being built ([plan, package B](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording)).
+The figure shows the split of 2026-12-11. Dashed lines are planned additions. The gateway side as a whole is still being built ([plan, package B](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording)).
 
 ### Not now
 
@@ -211,10 +222,10 @@ Mahalanobis distance, Isolation Forest, One-Class SVM and TinyML on the node. Th
 ## What this changes in the plan
 
 - **Stage C gets high priority.** The reference and an EWMA health notice protect against the drift blind spot. The stage C acceptance in the [design](baseline-v2-design.md#9-stages-and-acceptance) also expects adoption notices from stage B, so build B and C together or split the reference and EWMA part out of C. The research report's own numbering differs in one place ([it says so](../research/detection-improvements.md#recommended-implementation-order)); this project follows the design note.
-- **Shrink the learned set before adding channels.** fp16 halves it; a histogram or a shorter horizon for band channels shrinks it further. [Optimisation catalogue](optimierungen.md#learned-set-as-fp16) · [Design memory budget](baseline-v2-design.md#10-bandwidth-and-memory)
+- **Shrink the learned set before adding channels: done.** The firmware uses the [hybrid learned set](../research/hybrid-lernset.md) instead of the fp16 ring first planned.
 - **Compute the spectrum in the monitoring profile** once band channels exist. Today that profile skips it.
 - **Plan a high-g reference sensor for axleboxes** before any axlebox deployment. [Deployment profiles, open points](einsatzprofile.md#5-open-points)
-- **Put the gateway work into CAN Edge:** envelope, order tracking, track matching and fault hints, after the first gateway slice from a recording. [Gateway plan, package B](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording) · [Concept, gateway side](sensorknoten-konzept.md#10-gateway-side-can-edge)
+- **Gateway work in CAN Edge:** track matching across passes and fault hints for rail, after the first gateway slice from a recording. Envelope and order tracking moved to the node. [Gateway plan, package B](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording) · [Concept, gateway side](sensorknoten-konzept.md#10-gateway-side-can-edge)
 - **Revisit the preset ranges** after the first vehicle recordings, and note the 2026 edition of EN IEC 61373. [Deployment profiles, open points](einsatzprofile.md#5-open-points)
 
 The order of the next work packages is kept in the [project TODO](../../TODO.md).

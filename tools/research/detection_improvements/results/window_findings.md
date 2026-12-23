@@ -1,5 +1,21 @@
 # Window length, sampling rate and band, axes: findings
 
+[Summary of the study](../../../../docs/research/bearing-detection-improvements.md) · [Independent review](review_findings.md) · [Extensions](ext_findings.md) · [Signal features](features_findings.md) · [Bearing diagnosis](../../../../docs/bearing-diagnosis.md) · [Glossary](../../../../docs/glossar-fehlersuche.md)
+
+> **Research record of 2026-12-21.** Nothing on this page is in the firmware.
+
+| | |
+| --- | --- |
+| Question | Does another window length, a higher sampling rate, a wider band or three axes make the diagnosis more accurate? |
+| Data | 368 [public lab recordings](../../../../docs/research/real-bearing-data.md#1-data): CWRU, Ottawa, UORED and Paderborn (CC BY-NC); a small simulation for weak faults |
+| Result | No. 5 s finds the same race faults as the full record (21 of 21), but in simulation it misses a weak outer race fault that 10.65 s finds in 8 of 9 windows |
+| Outcome | Nothing changed: **keep 10.65 s, 10 kHz, 2–4 kHz and one axis**. 5 s (644 instead of 388 days, calculated) and three axes: try on machine data |
+| Rebuild | `window_length.py`, `window_sim.py`, `window_band.py`, `window_axes.py` ([commands](#reproduce)) |
+| Battery days | From the energy model of 2026-12-21 (388 days for the default). The [present model](../../../../docs/firmware/interval-energy-budget.md) gives 434; compare the variants, not the totals |
+| Corrected 2026-12-22 | extra suspects of the CWRU measuring points, Ottawa and UORED records found at 4 s, reason for trying 5 s |
+
+Terms: *Tune part* and *test part* are the records used for choosing parameters and the records held out for scoring ([split](../../../../docs/research/bearing-detection-improvements.md#11-data-and-the-held-out-split)). *Found* means the damaged part is among the suspects, *alone* that it is the only suspect. *Package R* is the rule set that every variant is compared with ([rules](../../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). In the tables *w* and *m* count records with a wrong part and missed records.
+
 Detection improvement study, prefix `window_`, 2026-12-21. Chain: package R, main speed path, unchanged `analysis.analyse()`. Split as fixed in `common.py`. All Paderborn numbers are **Paderborn (CC BY-NC; clarify with KAt before product use)**; this also applies to the Paderborn rows of every `window_*.csv`.
 
 **In short**
@@ -7,7 +23,7 @@ Detection improvement study, prefix `window_`, 2026-12-21. Chain: package R, mai
 - **None of the three topics makes the detection more accurate on the held-out records.** The window length trades found faults against false calls, the sampling rate changes nothing, and wider or higher bands are worse than 2-4 kHz.
 - **Window length:** keep 10.65 s as the default. A longer window raises the contrast of every stable line, the fault lines and the machine's own lines alike. On the real records 5 s finds the same race faults as 10 s (21 of 21 on the test part of CWRU, Ottawa inner and combined, UORED), but in simulation the weakest detectable fault grows by about a factor 1.4 per halving. 5 s is a battery setting worth a trial on machine data (644 instead of 388 days). Two cycles accumulated do not help ball faults on real data.
 - **Sampling rate and band:** 13.33 kHz and 26.67 kHz with the 2-4 kHz band give the baseline within one record. Bands up to 6 kHz were not chosen on the tune part in any leave-one-dataset-out rotation. Drop.
-- **Axes:** no public set has several axes at one bearing, so there is no fair test. CWRU's second and third measuring points add no found fault and one more extra suspect. Three axes cost 1.83 s more CPU and about 20 % of the battery life. Keep one axis; try on machine data.
+- **Axes:** no public set has several axes at one bearing, so there is no fair test. CWRU's second and third measuring points add no found fault and two more extra suspects (files 145 and 235). Three axes cost 1.83 s more CPU and about 20 % of the battery life. Keep one axis; try on machine data.
 
 ## A. Window length
 
@@ -72,8 +88,8 @@ Paired against the full record, test part (better / same / worse): 2 s: CWRU 2/6
 
 - **Race faults are found from 4 to 5 s on.** On the test part, the strong race faults of CWRU, Ottawa (inner, combined) and UORED give 21 of 21 at 5 s and at full length. At 2 s UORED inner falls to 3 of 4 (11 of 20 over all sub-windows) and Paderborn loses 7 of 80 (outer 39 to 36, inner 34 to 30 of 40).
 - **A longer window also raises the false calls.** The contrast of any line that stays at its order grows by about 3 dB per doubling of the window. That holds for a fault line and for the machine's own lines (shaft harmonics, mains). Paderborn healthy: 2 of 40 false at 1.95 s, 18 of 40 at 3.9 s (the line at order 4.000). UORED healthy: 5 of 8 at 2 s, 8 of 8 from 4 s; tune part 6, 8, 11 of 12 at 2 s, 5 s, full. So the window length moves along the trade-off between found and false; it does not improve it. The false calls need the rule changes of the other packages (whole-order notch, alarm on a rise), not a shorter window.
-- **Ball faults:** only UORED shows a gain with length (tune 0, 3, 5 of 6 at 2 s, 5 s, full; test 0, 1, 2 of 4), within noise for the test part alone. Ottawa ball (0 of 4) and cage (0 of 4) stay unfound at any length; CWRU 1 of 2 at any length.
-- **Ottawa outer race** stays unfound at any length (the wrong part appears more often the longer the window).
+- **Ball faults:** only UORED shows a gain with length (tune 0, 3, 5 of 6 at 2 s, 5 s, full; test 0, 1, 2 of 4), within noise for the test part alone. Ottawa ball (0 of 4) stays unfound at any length, UORED cage too except for 1 of 4 at 4 s; CWRU 1 of 2 at any length.
+- **Ottawa outer race** stays unfound at any length except for 1 of 4 at 4 s (the wrong part appears more often the longer the window).
 
 ### Accumulating two cycles
 
@@ -140,7 +156,7 @@ Energy model `interval_energy/budget.py` (`window_energy.csv`); the measurement 
 | Idea | Verdict | Reason |
 | --- | --- | --- |
 | Keep 10.65 s as the default | **keep** | 388 days at 10 min with the tuned firmware meets the 365 day target; 3 dB more margin for weak faults than 5 s in simulation; UORED ball faults gain with length |
-| 5 s for race faults only | **try on machine data** | same race detections on the test part (21 of 21), +66 % battery life (644 days), fewer false calls on Paderborn and UORED; but weaker faults are lost in simulation (0.014 g outer race: 0 of 10 at 5 s, 8 of 9 at 10.65 s) and the 900 rpm misses of Paderborn come from too few revolutions |
+| 5 s for race faults only | **try on machine data** | same race detections on the test part (21 of 21), +66 % battery life (644 days), fewer false calls on the UORED tune part (8 instead of 11 of 12; test part 8 of 8 at both lengths); but weaker faults are lost in simulation (0.014 g outer race: 0 of 10 at 5 s, 8 of 9 at 10.65 s) and the 900 rpm misses of Paderborn come from too few revolutions |
 | 2 s | **drop** | loses race faults (Paderborn 73 to 66 of 80, UORED inner 11 of 20 sub-windows) |
 | Two cycles accumulated (power average) | **drop** as a detection aid | no ball fault gained, inner race lost on Paderborn (36 of 40 to 14 of 20); it is a false-call filter and belongs to the alarm logic (a suspect in several cycles), which the other packages cover |
 | One coherent 21.3 s window | **drop** at 10 min, **try on machine data** at 1 h | +3 dB for weak faults in simulation only; 222 days at 10 min, 905 days at 1 h; 1.85 s CPU is at the edge of the 2 s allowance; 1.2 MiB work memory |
@@ -247,7 +263,7 @@ Assumed: resampler and envelope time scale with the rate; no resampler at the se
 ## Reproduce
 
 ```powershell
-$py = "C:/Users/PaulBrand/Desktop/esp32-s3_stevalmki_project/.venv/Scripts/python.exe"
+$py = "../../../.venv/Scripts/python.exe"   # from the script folder
 cd tools/research/detection_improvements
 & $py -I window_length.py --cache <cache>
 & $py -I window_sim.py --background <stage3-quiet60-20261204.xyz>

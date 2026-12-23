@@ -1,8 +1,22 @@
 # Modular sensor PCB implementation plan
 
-> **Historical plan.** The [Rev A carrier](../../hardware/v1/README.md) replaces the internal DF40 stack and digital load port with one M8 connection for either an external IIS3DWB or a strain-gauge bridge. Use the [current fit report](../../hardware/v1/fit.md) for machining decisions.
+[Carrier Rev A, the current design](../../hardware/v1/README.md) · [Plan review](modular-sensor-pcb-review.md) · [V1.1 rework plan](modular-sensor-pcb-v1.1.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md) · [Backlog](../../TODO.md)
 
-**Status:** Plan review completed and the first V1 CAD draft authorized on 2026-12-18. The draft uses the working assumptions below. The V1.1 rework plan tracks the changes since then. Company import acceptance and hardware validation remain open. [Plan review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1.1 rework plan](modular-sensor-pcb-v1.1.md)
+This is the plan of 2026-12-18 for the first own circuit board, V1. V1 was a stack of two boards inside the case: a carrier and a vibration daughterboard on a DF40 connector, with a separate port for a load card. It was drawn but never built.
+
+> [!NOTE] Historical plan
+> [Carrier Rev A](../../hardware/v1/README.md) replaced this design on 2026-12-22. It has one M8 connection for either an external IIS3DWB or a strain-gauge bridge. Use its pages for every current question, and the [fit report](../../hardware/v1/fit.md) for machining.
+
+| Part of this plan | Still used for Rev A? |
+| --- | --- |
+| Company handoff in KiCad 8 for the Altium import | Yes, the import is still open |
+| Mechanical reference GSV-32L4, board height and screw positions | Yes |
+| Shared SPI bus, same sensor pins, speed inputs on GPIO1 and GPIO2 | Yes |
+| [Review checklist](#review-checklist): encoder datasheet, expected vibration, temperature at the bearing housing | Yes, all three are open |
+| Vibration daughterboard, DF40 pair, load port J2, LoRa kit on the XIAO | No |
+| Bring-up order | In outline. LoRa and J2 steps do not apply |
+
+**Status on 2026-12-18:** the review was completed and the first V1 CAD draft authorized. The rest of the page is unchanged in substance.
 
 **Goal:** Build a XIAO ESP32S3 carrier that fits the existing GSV enclosure and can use different sensor assemblies.
 
@@ -12,7 +26,7 @@
 
 ## Requirements and references
 
-- Following the discussion with Herr Kabelitz, the project gets its own board in several sensor variants. Use the GSV-32L4 SG Rev01 project only as the mechanical reference. The GSV schematic and its firmware do not define compatibility requirements for the new board.
+- By decision of the project lead, the project gets its own board in several sensor variants. Use the GSV-32L4 SG Rev01 project only as the mechanical reference. The GSV schematic and its firmware do not define compatibility requirements for the new board.
 - Company handoff requires an editable Altium project with its schematic, PCB and project-specific libraries. Use KiCad 8.0.9 for both V1 drafts and KiCad 10 for reference inspection and mechanical checks on separate copies. The company environment still needs to demonstrate that it can import and edit the KiCad projects. [Altium format support](https://www.altium.com/documentation/altium-designer/design-tools-interfacing) · [KiCad file compatibility](https://docs.kicad.org/8.0/en/introduction/introduction.html)
 - The Rev01 PCB outline measures **54.5 × 29.5 mm** and has two **Ø2.6 mm** unplated holes. Relative to the upper-left outline bounding corner in the imported top view, the hole centers are **(9.75, 4.75) mm** and **(9.75, 24.75) mm**. Copy the actual outline and cutouts from the reference layout. The enclosure model and a physical fit check are needed for connector positions, tolerances and installed height.
 - The XIAO's preinstalled board-to-board socket takes the LoRa module. Reserve clearance for the module, antenna and cable on the new carrier. Verify the exact XIAO and LoRa module revisions before fixing the pin map.

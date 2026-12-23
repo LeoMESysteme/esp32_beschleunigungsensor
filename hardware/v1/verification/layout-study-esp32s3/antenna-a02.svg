@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="902" height="1418" viewBox="0 0 902 1418" font-family="Segoe UI, Arial, sans-serif">
+<title>Eight placements of the antenna A-02 in the case</title>
+<desc>Sections across the case with the lid on the machine. The long-wall L, the floor channel and the flat position at mid height fit. Flat on the floor the uncut radiator hits the screw bosses. Rev A later cut one corner and uses the floor.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="20" y="26" font-size="16" font-weight="700" fill="#333">Seeed A-02 FPC antenna (37.4 x 17.5 mm, 65 mm cable) in the 1551WHFL: placements, sections across the case</text>
 <text x="20" y="45" font-size="11" fill="#333">Lid on the machine (grey band = steel at z 15.8). FreeCAD against the case, lid, gasket and screws (antenna_a02_fit.py, antenna_a02_diag.py). Radiator 0.3 mm, bends R3.</text>

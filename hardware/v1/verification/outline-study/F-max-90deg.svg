@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 1516" width="888" height="1516" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>F  Every corner at most 90 degrees: variants F1 and F2</title>
+<desc>Two top views. F1: cutouts concentric with the columns, tab tips 94 degrees. F2, the chosen one: R4 inside corners, straight tab edges, sharp 90 degree tips, 0.50 mm to the right columns.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <defs>
 <pattern id="F1rem" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#d1495b" fill-opacity="0.15"/><line x1="0" y1="0" x2="0" y2="5" stroke="#d1495b" stroke-width="1.6"/></pattern>

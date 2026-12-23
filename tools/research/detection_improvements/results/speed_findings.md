@@ -1,5 +1,20 @@
 # Speed handling: findings
 
+[Summary of the study](../../../../docs/research/bearing-detection-improvements.md) · [Independent review](review_findings.md) · [Rules](rules_findings.md) · [Window, band, axes](window_findings.md) · [Bearing diagnosis](../../../../docs/bearing-diagnosis.md) · [Glossary](../../../../docs/glossar-fehlersuche.md)
+
+> **Research record of 2026-12-21.** Nothing on this page is in the firmware.
+
+| | |
+| --- | --- |
+| Question | How exact must the shaft speed be, can it be estimated without a sensor, and does a wrong speed explain the failures on Ottawa and UORED? |
+| Data | 368 [public lab recordings](../../../../docs/research/real-bearing-data.md#1-data): CWRU, Ottawa, UORED and Paderborn (CC BY-NC) |
+| Result | With whole-order removal the speed must be right to ±0.5 %. The Ottawa outer race line lies 3.4 to 6.7 % below its calculated order; 30 of 60 UORED file speeds are off by more than 3 % |
+| Outcome | Speed requirement, ratio limit and the `comb_speed` check **recommended for adoption**. Mains mask, `track_speed` and a learned order correction: try on machine data. The [review](review_findings.md#7-ottawa-outer-race) limits the Ottawa result to one bearing |
+| Rebuild | `speed_eval.py`, `speed_tolerance.py`, `speed_mains.py`, `speed_window.py`, each with `python -I <script> --cache <record cache>` ([all scripts](#files)) |
+| Corrected 2026-12-22 | range and count of the 100 Hz line, effect of a constant speed error, level of the Ottawa sidebands |
+
+Terms: *Tune part* and *test part* are the records used for choosing parameters and the records held out for scoring ([split](../../../../docs/research/bearing-detection-improvements.md#11-data-and-the-held-out-split)). *Found* means the damaged part is among the suspects, *alone* that it is the only suspect. *Package R* is the rule set that every variant is compared with ([rules](../../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). An *order* is a frequency divided by the shaft speed. *Tacholess* means estimating the speed from the vibration itself.
+
 Analyst topic `speed_`, 2026-12-21. Chain: package R of commit `a25b8c0`, 2–4 kHz band, cached records (368). Parameters were chosen on the tune part only; what was looked at on the test part is listed in section 8. Paderborn numbers are marked **Paderborn (CC BY-NC; clarify with KAt before product use)**.
 
 ## In short
@@ -7,8 +22,8 @@ Analyst topic `speed_`, 2026-12-21. Chain: package R of commit `a25b8c0`, 2–4 
 | # | Finding or proposal | Test part, baseline → variant | Recommendation |
 | --- | --- | --- | --- |
 | 1 | **Ottawa outer race is not mislabelled.** The fault line is at 3.33–3.45 orders, 3.4–6.7 % below the kinematic 3.572 and outside the ±2.5 % window. The "inner race" line the chain reports is this carrier plus 2 shaft orders. | outer race 0/4 → 4/4 found (2 alone) when the outer race order is set to the tune median 3.400; healthy 0/4 false, inner 4/4, combined 4/4 unchanged | use the records; the ±2.5 % slip tolerance is too tight for lightly loaded bearings → **try on machine data** (order correction learned per installation) |
-| 2 | **Mains-locked lines cause the Paderborn false calls**, not shaft harmonics: a line at 99.95 Hz is in all 40 healthy 900 rpm and 1500 rpm records; at 1500 rpm it is order 4.000. Mask lines at fixed mains frequencies in Hz (`indicators_mains`). | Paderborn (CC BY-NC) healthy false 18/40 → 0/40 [0, 8.8 %]; outer 39/40 and inner 34/40 unchanged. UORED healthy 8/8 → 7/8 (noise) | **adopt** as the Hz-based replacement of the whole-order notch (mains harmonics); the mains/2 variant **try on machine data** |
-| 3 | **Speed accuracy requirement.** Package R survives a constant speed error of ±2 % (found and false unchanged, scores within 1 dB). The whole-order notch needs ±0.5 % at 97 revolutions (about ±0.2 % at 266). A drift within the window costs 1–3 dB at 0.5 %, 4–10 dB at 2 %. | see section 2 | requirement for the speed input: **±0.5 % mean, drift below 0.5 %** unless given as pulses |
+| 2 | **Mains-locked lines cause the Paderborn false calls**, not shaft harmonics: a line at 99.95 Hz is in 73 of the 80 healthy 900 rpm and 1500 rpm records (tune and test); at 1500 rpm it is order 4.000. Mask lines at fixed mains frequencies in Hz (`indicators_mains`). | Paderborn (CC BY-NC) healthy false 18/40 → 0/40 [0, 8.8 %]; outer 39/40 and inner 34/40 unchanged. UORED healthy 8/8 → 7/8 (noise) | **adopt** as the Hz-based replacement of the whole-order notch (mains harmonics); the mains/2 variant **try on machine data** |
+| 3 | **Speed accuracy requirement.** Package R survives a constant speed error of ±2 %: race scores stay within 1.5 dB, Paderborn (CC BY-NC) inner found stays at 34–39 and healthy false at 13–26 of 40; UORED inner drops to 1 of 4 at −1 %. The whole-order notch needs ±0.5 % at 97 revolutions (about ±0.2 % at 266). A drift within the window costs 1–3 dB at 0.5 %, 4–10 dB at 2 %. | see section 2 | requirement for the speed input: **±0.5 % mean, drift below 0.5 %** unless given as pulses |
 | 4 | **UORED file speeds are wrong** in 30 of 60 records by more than 3 %. The shaft line is at 29.5–29.8 Hz (bearings 1–15, 20) or 19.3–19.5 Hz (bearings 16–19) whatever the file says. With the corrected speed the healthy false calls stay (8/8), and the inner race detections disappear. | healthy false 8/8 → 8/8; inner 4/4 → 0/4; outer 4/4 → 4/4; ball 2/4 → 1/4; cage 0/4 → 0/4 | UORED false calls are **not** a speed artefact; UORED inner race "found" **is** one. Do not use UORED for rule tuning without the corrected speed |
 | 5 | **Speed ratio limit 2.4** comes from the 32-order angular low-pass, not from the method. 48 orders allow 3.6. | no test record is invalid; 172 of 172 unchanged. Tune: 3 invalid → 0 invalid, 193 unchanged | **adopt** (raise the cutoff only when the ratio needs it); do not shorten the window |
 | 6 | **`track_speed`**: comb path plus phase of the shaft harmonics, any speed ratio. | Ottawa valid 16/20 (old `tracked`: 8/20); inner 3/4 (old 2/4, encoder 4/4), combined 2/4 (old 0/4, encoder 4/4), healthy false 0/4 | **try on machine data** as the fallback without a speed sensor; replaces `tacholess.tracked` |
@@ -96,7 +111,7 @@ Paired against the encoder: test 16 same, 4 worse (the 4 invalid); tune 32 same,
 | UORED outer (4) / inner (4) | 4 / 4 | 4 / 1 | 4 / 3 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 3 | 4 / 3 | 4 / 2 |
 | UORED healthy false (8) | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 5 |
 
-Median score of the damaged part (test): flat within 1 dB from −2 % to +2 %. With drift: CWRU outer 51.5 → 49.8 / 46.1 / 41.5 / 35.4 dB at 0.5 / 1 / 2 / 4 %; Paderborn (CC BY-NC) inner 27.6 → 27.1 / 26.4 / 24.3 / 22.0 dB; UORED outer 41.3 → 40.2 / 37.6 / 34.0 / 30.0 dB.
+Median score of the damaged part (test): flat within 1.5 dB from −2 % to +2 % for the race faults that are found (CWRU ball: 4 dB lower at −2 %). With drift: CWRU outer 51.5 → 49.8 / 46.1 / 41.5 / 35.4 dB at 0.5 / 1 / 2 / 4 %; Paderborn (CC BY-NC) inner 27.6 → 27.1 / 26.4 / 24.3 / 22.0 dB; UORED outer 41.3 → 40.2 / 37.6 / 34.0 / 30.0 dB.
 
 **Test part, with the whole-order notch prototype** (Paderborn, CC BY-NC):
 
@@ -144,7 +159,7 @@ Paired: tune 22 same, 4 better, 10 worse; test 19 same, 5 worse.
 
 | Records | Strongest families in the envelope order spectrum | Sidebands | Shaft lines |
 | --- | --- | --- | --- |
-| O-* (10 valid of 12) | carrier at **3.332–3.453** (22–27 dB), its double (15–24 dB), in every band up to 4 kHz | **±2 orders** at 17–24 dB (1.33–1.45 and 5.34–5.45); ±1 absent (−5 to 9 dB) | 2× strongest (23–30 dB), 1× weak |
+| O-* (10 valid of 12) | carrier at **3.332–3.453** (22–27 dB), its double (15–24 dB), in every band up to 4 kHz | **±2 orders** at 16–24 dB (1.33–1.45 and 5.34–5.45); ±1 absent (−5 to 9 dB) | 2× strongest (23–30 dB), 1× weak |
 | I-* (12) | 5.404–5.443 (26–34 dB) and 10.88, in every band up to 64 kHz | **±1 order** at 12–21 dB in 2–4 kHz, up to 27 dB above 4 kHz; ±2 at 17–33 dB | 1×, 2×, 3× at 18–28 dB |
 | C-* (combined, 12) | 5.42–5.48 (21–29 dB) and 3.43–3.47; in C-A-1 above 4 kHz also 3.57 (26–31 dB) | ±2 | 2×, 3× |
 | H-* | nothing above 18 dB at either order | | 1×, 2× |
@@ -161,7 +176,7 @@ Paired: tune 22 same, 4 better, 10 worse; test 19 same, 5 worse.
 
 ## 5. Mains-locked lines (found during the speed diagnosis)
 
-`speed_fixed_lines.csv`: in the envelope spectrum in Hz, 73 of the 80 healthy Paderborn records (CC BY-NC) have a line of 12 dB or more at **99.92–99.95 Hz**: at 900 rpm 20 of 20 (where it is order 6.66 and harms nothing), at 1500 rpm 53 of 60 (where it is order 4.000 inside the window of twice the rolling element order 3.993). It is twice the 50 Hz mains, not a shaft harmonic. The whole-order notch removes it only because 1500 rpm happens to be mains-synchronous.
+`speed_fixed_lines.csv`: in the envelope spectrum in Hz, 73 of the 80 healthy Paderborn records (CC BY-NC) have a line of 12 dB or more at **99.85–100.01 Hz** (median 99.95 Hz): at 900 rpm 20 of 20 (where it is order 6.66 and harms nothing), at 1500 rpm 53 of 60 (where it is order 4.000 inside the window of twice the rolling element order 3.993). It is twice the 50 Hz mains, not a shaft harmonic. The whole-order notch removes it only because 1500 rpm happens to be mains-synchronous.
 
 `indicators_mains()` leaves the bins within 0.35 Hz (at least 1.5 spectrum steps) of k × mains / divisor out of the line search of every component; floor and pattern rules see the unmasked spectrum. Divisor 1 masks mains harmonics; divisor 2 also the synchronous speed of a four-pole motor and its harmonics. Not applied when the speed changes by more than 5 % within the window.
 

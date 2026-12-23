@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1566 568" width="1566" height="568" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Variants A, B and C side by side, first round</title>
+<desc>Three top views in the same case: XIAO ESP32S3 at the USB end, ESP32-S3-WROOM-1U and ESP32-S3-MINI-1U in the middle of the board with a separate USB-C receptacle. A was chosen.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <g transform="translate(0,0)"><text x="10.0" y="18.0" font-size="12.5" text-anchor="start" fill="#1f2933" font-weight="700">A  XIAO ESP32S3 without the Wio-SX1262 (main variant)</text>
 <path d="M17.2,46.0 H493.2 V322.0 H17.2 Z M34.9,63.7 V304.3 H475.5 V63.7 Z" fill="#d9d9d9" fill-rule="evenodd" stroke="#8c8c8c" stroke-width="0.8"/>

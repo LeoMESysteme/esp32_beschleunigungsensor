@@ -1,8 +1,10 @@
 # Replaying bearing damage on a shaker
 
-[Project overview](../../README.md) · [Bearing damage detection](../bearing-diagnosis.md) · [Order analysis design](../firmware/order-analysis-design.md) · [Wiring](../hardware/verdrahtung.md) · [Live view](../live-view.md) · [Scripts](../../tools/research/shaker/)
+[Results](shaker-results.md) · [Bearing diagnosis at a glance](../bearing-diagnosis.md) · [Order analysis design](../firmware/order-analysis-design.md) · [Wiring](../hardware/verdrahtung.md) · [Live view](../live-view.md) · [Scripts](../../tools/research/shaker/)
 
-> **Status, 2026-12-22: first series measured, 7 of 8 pass criteria met.** See the [results](shaker-results.md). They include the response, the noise and the level of our set-up. The predictions on this page come from a model of the sensor and the node's own 10 kHz resampler and were written before the measurement.
+> **Status, 2026-12-22: first series measured, 7 of the 8 criteria checked are met; the ninth, the blind test, has not been done.** See the [results](shaker-results.md). They include the response, the noise and the level of our set-up. The predictions on this page come from a model of the sensor and the node's own 10 kHz resampler and were written before the measurement.
+
+This page is the test plan: how files with simulated and recorded bearing damage are played into our own sensor, what the shaker can do, how to mount the board, and which result counts as a pass. It was written before the first run and is kept as it was; what came out is in the [results](shaker-results.md).
 
 **In short:**
 

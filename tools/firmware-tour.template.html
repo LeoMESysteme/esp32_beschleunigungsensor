@@ -978,7 +978,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "tasks",
     "title": "One core for the sensor, one for the rest",
-    "body": "`capture` gets core 1 to itself at priority 8, because it must keep up with the sensor. `data_stream` (priority 4) and `shell` (priority 3) share core 0 with USB and Wi-Fi. A slow PC or a busy network therefore cannot delay a sensor read. `app_main` then waits until the sensor is set up.",
+    "body": "`capture` runs on core 1 at priority 8, because it must keep up with the sensor. Only the TinyUSB task (priority 5) shares that core and runs while `capture` waits. `data_stream` (priority 4) and `shell` (priority 3) run on core 0 with Wi-Fi. A slow PC or a busy network therefore cannot delay a sensor read. `app_main` then waits until the sensor is set up.",
     "doc": [
      "../docs/firmware/datenpfad-und-verarbeitung.md#1-overview",
      "All tasks"
@@ -1600,7 +1600,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "edge",
     "title": "The timer wakes the task",
-    "body": "After 4 ms the wait ends. With the work on the previous blocks, a wake comes every 7.4 ms on average, so the task finds about three complete blocks and reads them one after another. The FIFO holds 19 ms of data, which leaves about 12 ms of slack. The drawing follows one of those blocks.",
+    "body": "After 4 ms the wait ends. With the work on the previous blocks, a wake comes every 7.4 ms on average, so the task finds about three complete blocks and reads them one after another. The FIFO holds 19 ms of data, which leaves about 13 ms of slack on average. The drawing follows one of those blocks.",
     "doc": [
      "../docs/firmware/datenpfad-und-verarbeitung.md#22-one-block-step-by-step",
      "One block, step by step"
@@ -1769,7 +1769,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "processing.cpp",
-      "anchor": "accumulators[axis].add(output[axis]);",
+      "anchor": "const bool complete = window_stats.add(output, axes);",
       "until": "monitor::push(output, outputs);"
      },
      {
@@ -1983,7 +1983,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "processing.cpp",
-      "anchor": "if (++in_window == window_samples) {",
+      "anchor": "if (complete) {",
       "until": "monitor::window(latest_window, outputs);"
      },
      {
@@ -2118,7 +2118,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      {
       "file": "monitor.cpp",
       "anchor": "const float margin = active.k * entry.spread;",
-      "until": "entry.drop_off = drops"
+      "until": "entry.split = lines.split;"
      },
      {
       "file": "monitor.cpp",
@@ -3031,7 +3031,7 @@ const PARTS = {
   sensor: { title: "STEVAL-MKI208V1", rows: [["Chip", "IIS3DWB, 3-axis, 26.667 kHz"], ["Range", "±2 g by default, up to ±16 g"], ["Connector", "J1, 12-way ribbon"], ["Axes", "+X away from J1, +Y right, +Z up"]], text: "The vibration sensor. Its FIFO holds up to 512 samples. The firmware keeps the INT1 output off.", link: ["../docs/hardware/verdrahtung.md", "Wiring and electrical checks"] },
   ribbon: { title: "Ribbon cable", rows: [["From", "Sensor J1"], ["To", "Adapter J1"], ["Wiring", "Contact n to contact n"]], text: "Carries power, SPI and the unused interrupt lines. The sensor board has 33 Ω series resistors in the SPI lines.", link: ["../docs/hardware/anschlussbilder.md", "Wiring diagrams"] },
   adapter: { title: "STEVAL-MKIGIBV2", rows: [["Headers", "DIL24, JP1 1–12, JP2 13–24"], ["Used", "JP1/1, JP1/2, JP2/13, 14, 19–22"]], text: "Passes the ribbon contacts straight through to breadboard rows. It has no active parts.", link: ["../docs/hardware/verdrahtung.md", "Pin assignments"] },
-  xiao: { title: "XIAO ESP32S3", rows: [["SoC", "ESP32-S3, 2 cores, 240 MHz"], ["SPI", "SPI2_HOST, DMA"], ["Firmware", "ESP-IDF 6.0.2"]], text: "Core 1 belongs to the capture task. Core 0 runs USB, Wi-Fi, data_stream, the shell and two background tasks.", link: ["../docs/hardware/xiao-esp32s3-pinout.md", "XIAO pinout"] },
+  xiao: { title: "XIAO ESP32S3", rows: [["SoC", "ESP32-S3, 2 cores, 240 MHz"], ["SPI", "SPI2_HOST, DMA"], ["Firmware", "ESP-IDF 6.0.2"]], text: "Core 1 runs the capture task and, in its pauses, the USB stack. Core 0 runs Wi-Fi, data_stream, the shell and two background tasks.", link: ["../docs/hardware/xiao-esp32s3-pinout.md", "XIAO pinout"] },
   usb: { title: "USB-C socket", rows: [["Pins", "GPIO19, GPIO20"], ["Mode", "TinyUSB, 2 × CDC-ACM"], ["Flashing", "ROM USB-Serial/JTAG"]], text: "One cable, two COM ports while the application runs: data on MI_00, shell on MI_02.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
   pc: { title: "PC", rows: [["Data port", "xyz-live.html, capture_xyz.py"], ["Shell port", "Any serial terminal"]], text: "Opening the data port starts a session while the output is USB. The shell answers typed commands.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
   antenna: { title: "2.4 GHz antenna", rows: [["Connector", "U.FL on the XIAO"], ["Used by", "Wi-Fi station"], ["Name", "iis3dwb-xxxxxx.local"]], text: "The radio stays off until a network is saved with the shell command wifi set.", link: ["../docs/wifi-tcp.md", "Wi-Fi and TCP"] },
