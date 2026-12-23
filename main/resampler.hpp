@@ -89,6 +89,8 @@ public:
         inputs_ = first_input;
         // Smallest n with floor(8n / 3) >= first_input.
         outputs_ = (first_input * interp + decim - 1) / decim;
+        next_input_ = outputs_ * decim / interp;
+        phase_ = static_cast<uint32_t>(outputs_ * decim % interp);
         primed_ = false;
     }
 
@@ -120,10 +122,15 @@ public:
         }
         pos_ = pos_ + 1 == PER_PHASE ? 0 : pos_ + 1;
 
-        if (outputs_ * decim / interp != inputs_++) {
+        // next_input_ is floor(8n / 3) and phase_ is 8n mod 3 of the next output n. They are
+        // carried along, because 64-bit divisions are emulated on the ESP32-S3.
+        if (next_input_ != inputs_++) {
             return false;
         }
-        const size_t phase = outputs_ * decim % interp;
+        const size_t phase = phase_;
+        phase_ += decim % interp;
+        next_input_ += decim / interp + (phase_ >= interp ? 1 : 0);
+        phase_ -= phase_ >= interp ? interp : 0;
         const size_t shift = pos_ % ALIGN;
         const float *taps = resampler_aligned_taps[phase][shift].data();
         for (size_t axis = 0; axis < xyz.size(); ++axis) {
@@ -140,6 +147,8 @@ private:
     size_t pos_ = 0;
     uint64_t inputs_ = 0;
     uint64_t outputs_ = 0;
+    uint64_t next_input_ = 0;
+    uint32_t phase_ = 0;
     bool primed_ = false;
 };
 

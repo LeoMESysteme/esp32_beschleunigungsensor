@@ -114,6 +114,7 @@ WelchAccumulator::WelchAccumulator(size_t fft_size, size_t hop)
 void WelchAccumulator::reset()
 {
     pos_ = 0;
+    next_segment_ = 0;
     for (auto &ring : ring_) {
         ring.assign(ring.size(), 0.0f);
     }
@@ -135,10 +136,13 @@ void WelchAccumulator::push(const std::array<float, 3> &value, uint64_t count)
         ring_[axis][pos_] = value[axis];
     }
     pos_ = pos_ + 1 == n ? 0 : pos_ + 1;
-    if (count < n || (count - n) % hop_ != 0) {
-        return;
+    if (next_segment_ == 0) {
+        next_segment_ = count <= n ? n : n + (count - n + hop_ - 1) / hop_ * hop_;
     }
-    transform_segment();
+    if (count == next_segment_) {
+        next_segment_ += hop_;
+        transform_segment();
+    }
 }
 
 void WelchAccumulator::transform_segment()

@@ -60,6 +60,7 @@ public:
     void reset();
     // Forgets the sums only, as at the end of an averaging period.
     void clear_sums();
+    // `count` grows by one per call until the next reset().
     void push(const std::array<float, 3> &value, uint64_t count);
 
     // Mean |X|^2 of one bin over the segments.
@@ -84,6 +85,7 @@ private:
     double hann_square_sum_ = 0.0;
     std::array<LargeVector<float>, 3> ring_;
     size_t pos_ = 0;
+    uint64_t next_segment_ = 0;  // count of the next segment, 0 not known yet
     LargeVector<float> work_;
     std::array<LargeVector<double>, 3> power_;
     uint16_t segments_ = 0;
