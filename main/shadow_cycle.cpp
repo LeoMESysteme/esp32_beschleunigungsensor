@@ -48,7 +48,7 @@ constexpr size_t WINDOW_BLOCKS =
      capture::samples_per_block - 1) /
         capture::samples_per_block +
     1;
-constexpr size_t MAX_PULSES = 16'384;  // 1,538 per second over the window
+constexpr size_t MAX_PULSES = 17'408;  // 1,500 per second, also with a sensor 5 % slow
 // More edges than this in 10 ms are noise, not a speed sensor.
 constexpr int64_t EDGE_SLOT_US = 10'000;
 constexpr uint32_t MAX_SLOT_EDGES = 64;
@@ -266,9 +266,16 @@ void stop_test_pulses()
 // The pin drives itself: the generator writes it and the capture reads it back.
 esp_err_t start_test_pulses(uint32_t hz)
 {
+    // The divider has steps of 1/256 and ends at 1023. The largest one that fits gives the
+    // frequency best, within 0.001 % instead of 0.08 % at 1500 Hz.
+    constexpr uint32_t XTAL_HZ = 40'000'000;
+    uint32_t bits = 1;
+    while (XTAL_HZ / (hz << bits) >= 1000) {
+        ++bits;
+    }
     ledc_timer_config_t timer{};
     timer.speed_mode = LEDC_LOW_SPEED_MODE;
-    timer.duty_resolution = LEDC_TIMER_14_BIT;
+    timer.duty_resolution = static_cast<ledc_timer_bit_t>(bits);
     timer.timer_num = LEDC_TIMER_0;
     timer.freq_hz = hz;
     timer.clk_cfg = LEDC_USE_XTAL_CLK;
@@ -278,7 +285,7 @@ esp_err_t start_test_pulses(uint32_t hz)
     channel.speed_mode = LEDC_LOW_SPEED_MODE;
     channel.channel = LEDC_CHANNEL_0;
     channel.timer_sel = LEDC_TIMER_0;
-    channel.duty = 1U << 13;
+    channel.duty = 1U << (bits - 1);
     ESP_RETURN_ON_ERROR(ledc_channel_config(&channel), TAG, "test pulse channel");
     ESP_RETURN_ON_ERROR(gpio_set_drive_capability(PIN_SPEED, GPIO_DRIVE_CAP_0), TAG, "drive");
     return gpio_input_enable(PIN_SPEED);
@@ -467,6 +474,12 @@ void compute(Buffers &buffers, const Settings &settings, uint8_t axes)
     result.bearing_count = 1;
     result.bearings[0] = section;
 
+    // A changed bearing makes this window useless. Locked until the result waits, so that
+    // command() finds and drops it.
+    std::unique_lock publishing(lock);
+    if (settings_.bearing_number != settings.bearing_number) {
+        return;
+    }
     Slot expected = Slot::empty;
     if (!slot.compare_exchange_strong(expected, Slot::busy)) {
         unsent.fetch_add(1);
@@ -481,6 +494,8 @@ void compute(Buffers &buffers, const Settings &settings, uint8_t axes)
         outgoing_session = collected.session;
         slot.store(Slot::full, std::memory_order_release);
     }
+
+    publishing.unlock();
 
     ++next.cycles;
     next.has_result = true;
@@ -521,15 +536,10 @@ void close_window()
 
 void collect_and_compute(Buffers &buffers, uint8_t axes)
 {
-    int64_t next_start = 0;
+    int64_t window_start = 0;  // 0: measure at once
     while (!stop_task.load()) {
         if (capture::state() != capture::State::recording) {
             set_phase("waiting for a capture");
-            vTaskDelay(pdMS_TO_TICKS(50));
-            continue;
-        }
-        if (esp_timer_get_time() < next_start) {
-            set_phase("waiting for the interval");
             vTaskDelay(pdMS_TO_TICKS(50));
             continue;
         }
@@ -537,9 +547,16 @@ void collect_and_compute(Buffers &buffers, uint8_t axes)
         {
             const std::lock_guard guard(lock);
             settings = settings_;
-            status_.phase = "collecting";
         }
-        next_start = esp_timer_get_time() + int64_t{settings.interval_s} * 1'000'000;
+        // From the present setting, so that a shorter interval works at once.
+        if (window_start != 0 &&
+            esp_timer_get_time() - window_start < int64_t{settings.interval_s} * 1'000'000) {
+            set_phase("waiting for the interval");
+            vTaskDelay(pdMS_TO_TICKS(50));
+            continue;
+        }
+        set_phase("collecting");
+        window_start = esp_timer_get_time();
         tick_count.store(0);
         too_many_edges.store(false);
         connect_pin(true);
@@ -562,7 +579,7 @@ void collect_and_compute(Buffers &buffers, uint8_t axes)
         } else if (!stop_task.load()) {
             const std::lock_guard guard(lock);
             ++status_.aborted;
-            next_start = 0;
+            window_start = 0;
         }
     }
 }
@@ -705,6 +722,9 @@ const char *command(std::string_view arguments)
     std::unique_lock guard(lock);
     settings_ = next;
     status_.settings = next;
+    if (old.bearing_number != next.bearing_number) {
+        discard();  // a waiting result of the old bearing
+    }
     if (old.bearing_number != next.bearing_number || (next.enabled && !old.enabled)) {
         const Settings settings = status_.settings;
         const char *phase = status_.phase;

@@ -173,7 +173,7 @@ The board value holds for test pulses from the same crystal. A real sensor adds 
 
 **Test pulses without a speed sensor:** `bearing test 1500` drives GPIO1 itself and reads the pulses back through the same capture unit. The node refuses when something else drives the pin. Such results carry the flag *speed from the test generator* instead of *speed valid*, so no gateway takes them for a machine.
 
-**Noise on the speed pin:** more than 64 edges in 10 ms, or more than 16,384 in a window (about 1,500 per second), disconnect the pin until the next window. The window is rejected and `bearing` names the noise. Outside a window the pin is always disconnected, so a wrong signal cannot keep the capture from reading the sensor.
+**Noise on the speed pin:** more than 64 edges in 10 ms, or more than 17,408 in a window (about 1,600 per second), disconnect the pin until the next window. The window is rejected and `bearing` names the noise. Outside a window the pin is always disconnected, so a wrong signal cannot keep the capture from reading the sensor.
 
 **A result belongs to one capture.** Blocks of two captures never share a window. A result that is finished after its capture ended is dropped and counted as *not sent*.
 
@@ -193,6 +193,7 @@ The board value holds for test pulses from the same crystal. A real sensor adds 
 
 - **The capture does not notice it.** The buffer peak stays at 17 of 128 blocks, core 1 at 21 to 22 %.
 - **Without a capture beside it** the same work takes 2.32 s, plus 0.44 s per axis. This is the figure for the interval mode.
+- **Many pulses cost time.** With 60 pulses per revolution (1,500 per second) the bearing core takes 1.3 s per axis instead of 0.6 s, both beside a capture.
 - **Back to back, one window in about 16 s:** 10.65 s collecting, then up to 5 s computing.
 - **Same numbers as the PC**, five windows with three axes each: features against the [replay](zyklusergebnis.md) within 5e-6 (the SIMD filter rounds differently), scores against the Python reference within 0.13 dB. Repeat it with [`shadow_check.py`](../../tools/research/order_analysis/shadow_check.py).
 - **Failures tried on the board:** no pulses, too many pulses, a capture shorter than a window, switching off during the computation, six times on and off. Each is rejected, counted or ended cleanly, and all PSRAM comes back.
