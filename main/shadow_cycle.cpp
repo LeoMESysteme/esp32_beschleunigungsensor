@@ -53,7 +53,7 @@ constexpr size_t MAX_PULSES = 16'384;  // 1,538 per second over the window
 constexpr int64_t EDGE_SLOT_US = 10'000;
 constexpr uint32_t MAX_SLOT_EDGES = 64;
 constexpr size_t PSRAM_RESERVE = 256 * 1024;
-constexpr size_t PROCESSOR_BYTES = 780 * 1024;
+constexpr size_t PROCESSOR_BYTES = 840 * 1024;  // 820 KB measured
 
 template <typename T>
 struct CapsDelete {

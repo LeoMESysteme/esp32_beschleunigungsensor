@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Order analysis design note](order-analysis-design.md) · [Result format and rules](../../tools/research/order_analysis/contract.md) · [Cycle result](zyklusergebnis.md)
 
-> **Status, 2026-12-22: runs on the PC and compiles for the ESP32-S3. The running firmware does not call it.** Time and accuracy on the board are not measured.
+> **Status, 2026-12-23: runs on the PC and, switched on by hand, in the background of the firmware on the integration branch.** It changes no trigger. Time, memory and accuracy were measured on the board with test pulses, not with a damaged bearing.
 
 `main/bearing.cpp` turns one cycle window into a bearing diagnosis. It is the algorithmic part of the work packages 3, 5 and 6 of the [design note](order-analysis-design.md#11-work-packages-for-the-c-implementation).
 
@@ -86,7 +86,7 @@ The disturbances are artificial, except for two own recordings of taps: 9 of 84 
 
 ## Memory
 
-The caller provides the buffers. The core allocates nothing.
+The caller provides the buffers. The core allocates nothing. The whole diagnosis in the background needs more, see [below](#measured-on-the-board).
 
 | Buffer | Size |
 | --- | ---: |
@@ -98,9 +98,11 @@ The caller provides the buffers. The core allocates nothing.
 - **The samples can lie in the envelope buffer.** They are then overwritten, and no second 416 KiB buffer is needed.
 - **Pulse times** come on top with 8 bytes each: about 25 KiB for 1500 rpm and 12 pulses per revolution.
 - **Placement:** PSRAM. The design note reports 5,074 KiB free beside the running firmware.
-- **Stack and flash:** about 2.4 KiB of stack along the deepest call chain of the core, from the compiler's frame sizes and without library functions, and 21 KiB of code. The linker drops the code from today's image because nothing calls it.
+- **Stack and flash:** about 2.4 KiB of stack along the deepest call chain of the core, from the compiler's frame sizes and without library functions, and 21 KiB of code.
 
-## Estimated time on the ESP32-S3
+## Time on the ESP32-S3
+
+**Measured: 0.58 to 0.64 s per axis** at 1500 rpm, during a full-rate capture, see [below](#measured-on-the-board). The estimate before was:
 
 Counted from the loops, for one axis and 10.65 s at 1500 rpm (32,768 points):
 
@@ -133,11 +135,72 @@ python -I tools\research\order_analysis\signal_check_compare.py --recordings doc
 
 The golden signals are simulated. No signal of a public data set is in Git.
 
-## Missing before it runs on the node
+## On the node: the diagnosis in the background
 
-1. **Pulse times.** Package 1 (capture on GPIO1) and package 2 (pulse track in recordings) do not exist yet.
-2. **Samples at 10 kHz.** Someone has to resample the stored window of the chosen axis to 10 kHz in g. The core assumes exactly 10 kHz on the clock of the pulse times, so the measured sensor rate has to go in before.
-3. **Learned healthy level.** The check for a detached sensor needs the learned RMS of the axis from the health reference. Without it that rule is off.
-4. **Rolling element and cage as hints** (section 2.1, rule 3). The core still returns `suspect` for both, like Python. `cycle::add_axis()` turns it into a hint with at most 25 % confidence. The combined verdict is still open.
-5. **Settings:** geometry, pulses per revolution and band (package 8). The section in the cycle result exists as a [draft](can-edge-protocol.md#4-section-bearing) with encoder and reader (package 7), not yet agreed with the gateway owner.
-6. **Measurement on the board:** time, PSRAM placement and stack (package 9).
+`main/shadow_cycle.cpp` runs the diagnosis beside a normal capture. **It is off after every start and changes no trigger, no learned band and no event.** Switch it on in the [shell](../usb-schnittstellen.md#bearing-diagnosis-on-trial):
+
+```text
+bearing geometry 9 7.94 39.04 0     balls, ball diameter mm, pitch diameter mm, contact angle
+bearing pulses 1                    pulses per revolution at GPIO1 (pad D0), add "falling" for the other edge
+bearing axes z                      one or several: z, xy, xyz
+bearing on
+bearing                             last result, vote, rejected cycles, cost
+```
+
+**One cycle:**
+
+1. The capture task copies the raw blocks of one window (10.65 s) into PSRAM. That is all it does.
+2. The MCPWM capture unit stamps every speed pulse with an 80 MHz counter.
+3. A task below all others computes the [cycle result](zyklusergebnis.md) with the code of the PC replay, then the bearing core for each chosen axis.
+4. The result goes out as a `0xE7` frame with a [bearing section](can-edge-protocol.md#4-section-bearing), kind 1 (shadow cycle).
+
+**Pulses on the clock of the signal.** The sensor has its own oscillator. The one on the bench runs 0.6 % fast (26,826 Hz), and an order would be wrong by the same amount. The samples are not resampled again: the pulse times move to the clock of the samples instead (`main/pulse_track.cpp`). An order counts events per revolution, so it does not matter which clock counts both. A straight line through all 4,441 block times of the window gives the sensor rate. Two block times alone would be up to 0.05 % off, because a block is read up to one polling period late.
+
+| Speed error | Largest value | Goal |
+| --- | ---: | ---: |
+| Simulated sensor 2.5 % slow to 2.4 % fast, 120 to 3000 rpm, irregular read times | below 0.01 % (limit of the [test](../../tests/shadow_test.cpp)) | 0.1 % |
+| Board, rate of one window against the rate of the whole recording | 0.002 % | 0.1 % |
+
+The board value holds for test pulses from the same crystal. A real sensor adds the spacing error of its teeth or magnets.
+
+**Finding, vote and rejection:**
+
+- A finding counts when **3 of the last 5 usable cycles** agree, per axis and part ([rule](../research/factory-bearing-data.md)). A measurement with repaired pulses has no vote. A changed bearing, band, axis or pulse setting starts the vote again.
+- Rolling element and cage stay hints.
+- **No diagnosis without a measured speed.** Such a cycle is sent as rejected, with the reason.
+- `bearing` counts the rejected cycles, also those in a row: a node that rejects everything must not look healthy.
+- The verdict in the frame is at most *notice*. It is *unknown* after a rejected cycle and with test pulses. Only axes that the cycle itself could use count, so an old finding of a failed axis does not live on. How several axes and a healthy reference combine is still open.
+
+**Test pulses without a speed sensor:** `bearing test 1500` drives GPIO1 itself and reads the pulses back through the same capture unit. The node refuses when something else drives the pin. Such results carry the flag *speed from the test generator* instead of *speed valid*, so no gateway takes them for a machine.
+
+**Noise on the speed pin:** more than 64 edges in 10 ms, or more than 16,384 in a window (about 1,500 per second), disconnect the pin until the next window. The window is rejected and `bearing` names the noise. Outside a window the pin is always disconnected, so a wrong signal cannot keep the capture from reading the sensor.
+
+**A result belongs to one capture.** Blocks of two captures never share a window. A result that is finished after its capture ended is dropped and counted as *not sent*.
+
+### Measured on the board
+
+2026-12-23, test pulses at 1500 rpm, sensor at rest, full-rate capture over USB at the same time, windows back to back:
+
+| Quantity | One axis | Three axes |
+| --- | ---: | ---: |
+| Features and spectra of all axes, per window | 6.1 s | 6.1 s |
+| Bearing core | 0.59 to 0.64 s | 0.58 + 0.59 + 0.59 s |
+| PSRAM while on, of 4,915 KB free | 3,348 KB | 4,180 KB |
+| Stack of the task never used, of 7,168 B | 1,920 B | 1,904 B |
+| Copy of one block in the capture task, longest | 60 µs | 45 µs |
+| FIFO overruns, bus errors, dropped blocks | 0 | 0 |
+
+- **The capture does not notice it.** The buffer peak stays at 17 of 128 blocks, core 1 at 21 to 22 %.
+- **Back to back, one window in about 19 s:** 10.65 s collecting, then up to 8 s computing.
+- **Same numbers as the PC**, three windows with three axes each: features against the [replay](zyklusergebnis.md) within 1e-6, scores against the Python reference within 0.1 dB. Repeat it with [`shadow_check.py`](../../tools/research/order_analysis/shadow_check.py).
+- **Failures tried on the board:** no pulses, too many pulses, a capture shorter than a window, switching off during the computation, six times on and off. Each is rejected, counted or ended cleanly, and all PSRAM comes back.
+
+The 6.1 s are the largest part and matter for the battery: the [energy model](interval-energy-budget.md) assumes far less for the same work. A first real-input FFT in cache-sized parts brought it down from 10.9 s.
+
+## Still missing
+
+1. **A real speed sensor** at the input of the carrier, and pulse times in the recordings (package 2).
+2. **Saved settings.** Geometry, pulses and band are lost at a restart. They belong into the settings table and the setup protocol (package 8).
+3. **Learned healthy level.** The check for a detached sensor needs the learned RMS of the axis. Without it that rule is off.
+4. **A combined verdict** over several axes and the healthy reference. The bearing section is a [draft](can-edge-protocol.md#4-section-bearing), not yet agreed with the gateway owner.
+5. **A damaged bearing on this sensor.** All findings on the board so far are test pulses on a sensor at rest, so *no finding* is the only result tested there.

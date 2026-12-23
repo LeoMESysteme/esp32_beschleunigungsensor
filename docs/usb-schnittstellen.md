@@ -254,6 +254,22 @@ iis3dwb> store
 | `acquisition autostart on\|off` | Whether the detection starts by itself at the next boot. Default off | Yes |
 | `setup describe\|read\|status` | Abilities and limits, settings, or state of the node. Programs send `setup {...}` and get one line of JSON ([setup protocol](xyz-setup-protocol.md)) | Reading changes nothing. `setup` with `apply` saves all changes as one revision |
 
+#### Bearing diagnosis on trial
+
+The [diagnosis in the background](firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background) needs a running capture and speed pulses at pad D0. It changes no trigger. **Nothing here is saved:** after a restart it is off.
+
+| Command | Default | Range | Effect |
+| --- | --- | --- | --- |
+| `bearing` | | | Settings, last speed and scores, vote, rejected cycles, cost |
+| `bearing on\|off` | off | | Needs a geometry first. Takes about 4 to 5 MB of PSRAM while on |
+| `bearing geometry <balls> <ball mm> <pitch mm> <angle>` | none | 3 to 64 balls | The bearing. Starts the vote again |
+| `bearing pulses <n> [rising\|falling]` | 1, rising | 1 to 256 | Pulses per revolution and the counted edge. Starts the vote again |
+| `bearing axes <axes>` | `z` | `x`, `y`, `z` or several, as `xyz` | Axes to diagnose. Starts the vote again |
+| `bearing interval <s>` | 60 | 0 to 86400 | From one window to the next. 0 measures back to back |
+| `bearing speed <min> <max>` | 0 0 | rpm, 0 for no limit | Rejects cycles outside the range |
+| `bearing band <low> <high>` | 2000 4000 | 500 to 4500 Hz, 100 apart | Envelope band. Starts the vote again |
+| `bearing test <rpm>\|off` | off | 5 to 1500 whole pulses per second | Test pulses on pad D0. Only with nothing connected there. Starts the vote again |
+
 #### Data port, transport and Wi-Fi
 
 | Command | Default | Effect | Saved |
@@ -456,7 +472,7 @@ acceleration in mg   = count × 0.061 × (range in g / 2)
 
 At ±2 g a sensor lying flat reads about +1000 mg (count about 16,400) on the vertical axis and near 0 on the others.
 
-Type `0xE7` is the draft of the [cycle result](firmware/can-edge-protocol.md) for CAN Edge. The firmware does not send it yet.
+Type `0xE7` is the draft of the [cycle result](firmware/can-edge-protocol.md) for CAN Edge. The firmware sends it only while the [bearing diagnosis on trial](#bearing-diagnosis-on-trial) is on. `capture_xyz.py` records it and `scripts/cycle_reader.py` decodes it. **Older recorders stop at this type.**
 
 **Sample spacing.** A RAW frame carries the read time of its block, not of each sample. Use the sample index and the measured rate to compute the time of a sample. `capture_xyz.py verify` prints the measured rate.
 

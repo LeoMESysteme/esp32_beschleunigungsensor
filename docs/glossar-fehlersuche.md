@@ -219,6 +219,9 @@ A reply starts with `ok`, `busy` or `error`.
 | `error use spectrum 0..3600` | Other value | Whole seconds, 0 switches spectra off |
 | `error use resampler plain\|dsp` | Other value | One of the two |
 | `error use setup describe, read or status` | Other word after `setup` | One of the three. Programs send `setup {…}` ([protocol](xyz-setup-protocol.md)) |
+| `error name the bearing first: …`, `error use bearing …`, `error the test needs a whole number of 5 to 2000 pulses per second` | A `bearing` command without geometry, or a value outside its range. The reply shows the form | [Bearing commands](usb-schnittstellen.md#bearing-diagnosis-on-trial) |
+| `error the last window is still being computed, try again` | `bearing off` or a change waits for the running computation, up to 15 s | Repeat it |
+| `error not enough internal memory for the task` | `bearing on` found too little free internal memory | `status` shows it. Restart the node |
 | `error use spi clock 1..10 (MHz) or spi poll\|dma` | Other value | For example `spi clock 5` |
 | `error unknown preset, type preset for the list`, `error the preset was refused` | Misspelt name, or values outside the limits | `preset` |
 | `error outOfRange …`, `error notAllowed …`, `error wrongType …` | The value is not allowed, nothing was changed. The text names the setting and its limits | A value inside the limits |

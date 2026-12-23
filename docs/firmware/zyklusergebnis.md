@@ -50,10 +50,10 @@ The body has a fixed part of 236 bytes, then the bands, then optional sections. 
 | 0 | u8 | Layout | 1 |
 | 1 | u8 | Kind | 0 interval, 1 shadow cycle in continuous mode, 2 on command (`cycle now`), 3 replay on the PC |
 | 2 | u16 | Fixed length | Bytes before the bands, 236 in layout 1. New fields go to the end of the fixed part and keep layout 1; decoders skip what they do not know. The layout number changes only for incompatible changes |
-| 4 | u16 | Flags | Bit 0 UTC valid, 1 sensor rate measured, 2 speed valid, 3 load valid, 4 operating state steady, 5 health reference present, 6 learning, 7 envelope valid, 8 window shorter than configured |
+| 4 | u16 | Flags | Bit 0 UTC valid, 1 sensor rate measured, 2 speed valid, 3 load valid, 4 operating state steady, 5 health reference present, 6 learning, 7 envelope valid, 8 window shorter than configured, 9 speed from the test pulse generator of the node: no machine speed, bit 2 stays 0 and the verdict unknown |
 | 6 | u16 | Algorithm revision | Version of the computation in section 2, 1 today |
 | 8 | u32 | Node ID | Low 32 bits of the factory MAC, 0 unknown |
-| 12 | u32 | Firmware version | major · 65536 + minor · 256 + patch |
+| 12 | u32 | Firmware version | major · 65536 + minor · 256 + patch, 0 for a build without a version number |
 | 16 | u32 | Boot ID | Random after every start except waking from deep sleep |
 | 20 | u32 | Cycle number | +1 per cycle, kept across deep sleep. A new boot starts at 1. Node ID, boot ID and cycle number together are unique |
 | 24 | u32 | Configuration ID | Identifies the settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)): the settings revision `configRev` of `feature/xyz-setup` ([proposal](can-edge-protocol.md#113-profiles-trial-and-rollback)). 0 until the firmware has it |
@@ -162,7 +162,7 @@ The cycle computation is portable C++ in `main/` and builds for the PC unchanged
 
 The firmware's 1 s spectrum (`spectrum.cpp`) keeps ESP-DSP and spreads its FFTs over several blocks. Instead of shared source, the replay checks it against the portable Welch on every recording; spectra with a lost chunk are skipped and counted.
 
-**Resources on the node.** One cycle processor allocates about 890 KB, most of it for the 16384-point velocity sum, and runs its FFTs inside `feed()`. Interval mode computes after the measurement, so that fits, but the buffers must come from PSRAM (`malloc` stays internal unless the PSRAM allocator is configured for it), and a shadow cycle in the capture task would have to spread the FFTs like `spectrum.cpp`. Both are work for step 3; the firmware does not create a processor yet.
+**Resources on the node.** One cycle processor allocates about 820 KB in PSRAM (`large_vector.hpp`), most of it for the 16384-point velocity sum, and runs its FFTs inside `feed()`. The [bearing diagnosis in the background](bearing-core.md#on-the-node-the-diagnosis-in-the-background) therefore stores the raw window first and computes in a task of the lowest priority. Measured there: **6.1 s for one window** (10.9 s before the real-input FFT), still far more than the [energy model](interval-energy-budget.md) assumes. Where the rest goes is not yet measured in parts.
 
 [`tools/xyz_replay.cpp`](../../tools/xyz_replay.cpp) reads an `.xyz` recording of the full-rate profile (monitoring recordings have no raw stream) and
 

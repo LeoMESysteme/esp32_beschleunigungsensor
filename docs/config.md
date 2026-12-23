@@ -32,6 +32,7 @@ flowchart TD
 | Sample rate, buffers | [`main/xyz_capture.hpp`](../main/xyz_capture.hpp) | `nominal_rate_hz` (26,667), `samples_per_block` (64), `ring_blocks` (128) |
 | Flash layout | [`partitions.csv`](../partitions.csv) | See [flash layout](#flash-layout) |
 | Code formatting | [`.clang-format`](../.clang-format) | Checked by the push hook and CI |
+| Speed input pin | [`main/Kconfig`](../main/Kconfig) | `CONFIG_XYZ_SPEED_GPIO`, GPIO1 (pad D0). Used only while the [bearing diagnosis](firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background) is on |
 | ESP-IDF version | [`.forgejo/workflows/build.yml`](../.forgejo/workflows/build.yml) | Image tag `espressif/idf:v6.0.2` |
 
 ## Runtime settings

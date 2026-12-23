@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cinttypes>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
@@ -547,10 +548,16 @@ std::string_view Session::bearing_status()
         }
     };
     if (state.has_result) {
-        add(DIM "  Speed  " RESET "  %.2f rpm, varies %.2f %%, %" PRIu32
-                " pulses%s, sensor %.2f Hz\r\n",
-            state.speed_rpm, state.speed_variation_pct, state.pulses,
-            state.too_many_pulses ? " (too many, noise?)" : "", state.sensor_rate_hz);
+        if (std::isfinite(state.speed_rpm)) {
+            add(DIM "  Speed  " RESET "  %.2f rpm, ", state.speed_rpm);
+            if (std::isfinite(state.speed_variation_pct)) {
+                add("varies %.2f %%, ", state.speed_variation_pct);
+            }
+        } else {
+            add(DIM "  Speed  " RESET "  none, ");
+        }
+        add("%" PRIu32 " pulses%s, sensor %.2f Hz\r\n", state.pulses,
+            state.too_many_pulses ? " used, too many edges: noise?" : "", state.sensor_rate_hz);
         static constexpr const char *PARTS[] = {"outer", "inner", "ball", "cage"};
         static constexpr const char *STATUS[] = {"-", "clear", "hint", "suspect"};
         for (size_t i = 0; i < state.section.axis_count; ++i) {
