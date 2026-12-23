@@ -21,7 +21,7 @@ constexpr gpio_num_t PIN_MOSI = GPIO_NUM_9;
 constexpr gpio_num_t PIN_INT1 = GPIO_NUM_2;
 // Chip select of a second device on the shared SPI bus: the SD NAND on carrier Rev A, the radio on
 // a Wio-SX1262. No driver exists yet; init() only keeps the device deselected.
-constexpr gpio_num_t PIN_SECOND_CS = GPIO_NUM_41;
+constexpr gpio_num_t SECOND_CS_GPIO = GPIO_NUM_41;
 
 constexpr uint8_t REG_FIFO_CTRL1 = 0x07;
 constexpr uint8_t REG_FIFO_CTRL2 = 0x08;
@@ -144,7 +144,7 @@ esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id)
     // the weak pull-up, not a driven high level: on carrier Rev A the SD NAND is without power
     // at boot, and a driven pin would feed it backwards. Its driver later takes the pin over.
     gpio_config_t second_cs{};
-    second_cs.pin_bit_mask = 1ULL << PIN_SECOND_CS;
+    second_cs.pin_bit_mask = 1ULL << SECOND_CS_GPIO;
     second_cs.mode = GPIO_MODE_INPUT;
     second_cs.pull_up_en = GPIO_PULLUP_ENABLE;
     second_cs.intr_type = GPIO_INTR_DISABLE;
