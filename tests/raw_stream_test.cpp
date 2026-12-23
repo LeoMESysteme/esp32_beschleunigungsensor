@@ -19,6 +19,7 @@
 #include "processing.hpp"
 #include "setting_commands.hpp"
 #include "setup_changes.hpp"
+#include "shadow_cycle.hpp"
 
 // ---- Simulated node ---------------------------------------------------------------------
 
@@ -103,6 +104,24 @@ void tick()
 }
 
 }  // namespace sim
+
+namespace shadow {
+cycle::Result waiting;
+bool has_result = false;
+bool taken = false;
+
+cycle::Result *take()
+{
+    assert(!taken);
+    taken = has_result;
+    return has_result ? &waiting : nullptr;
+}
+void release()
+{
+    assert(taken);
+    taken = has_result = false;
+}
+}  // namespace shadow
 
 namespace capture {
 Snapshot snapshot()
@@ -778,8 +797,32 @@ void a_preview_that_cannot_start_says_so_once()
 
 }  // namespace
 
+// The bearing diagnosis in the background hands over one result at a time.
+void a_cycle_result_goes_out_once_with_the_numbers_of_the_session()
+{
+    auto bench = fresh();
+    shadow::waiting = {};
+    shadow::has_result = true;  // left from an earlier session: nobody gets it
+    bench->port.open = true;
+    bench->run(1'600'000);
+    assert(!shadow::has_result && count(bench->frames(), frames::Type::cycle) == 0);
+    shadow::waiting.kind = cycle::Kind::shadow;
+    shadow::waiting.first_index = 4711;
+    shadow::has_result = true;
+    bench->run(1'000'000);
+    const std::vector<Frame> frames = bench->frames();
+    assert(!shadow::has_result && !shadow::taken);
+    assert(count(frames, frames::Type::cycle) == 1);
+    check_order(frames);
+    const auto cycle = std::find_if(frames.begin(), frames.end(), [](const Frame &frame) {
+        return frame.type == frames::Type::cycle;
+    });
+    assert(cycle->index == 4711 && cycle->body.at(0) == 1 && cycle->body.at(1) == 1);
+}
+
 int main()
 {
+    a_cycle_result_goes_out_once_with_the_numbers_of_the_session();
     a_ready_change_mid_iteration_cannot_start_a_classic_capture();
     a_classic_program_gets_the_frames_of_older_firmware();
     closing_the_port_stops_and_releases_the_own_capture();

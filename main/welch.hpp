@@ -3,7 +3,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <vector>
+
+#include "large_vector.hpp"
 
 // Portable FFT and Welch accumulator for three axes. Used by the cycle processor and the PC
 // replay. The firmware's 1 s spectrum (spectrum.cpp) uses ESP-DSP with the same conventions;
@@ -23,8 +24,8 @@ public:
 
 private:
     size_t n_;
-    std::vector<float> twiddles_;  // cos, -sin of 2*pi*k/n for k < n/2
-    std::vector<uint32_t> reversed_;
+    LargeVector<float> twiddles_;  // cos, -sin of 2*pi*k/n for k < n/2
+    LargeVector<uint32_t> reversed_;
 };
 
 // Welch power sums with a periodic Hann window, segments of fft_size advanced by hop.
@@ -75,13 +76,13 @@ private:
 
     Fft fft_;
     size_t hop_;
-    std::vector<float> hann_;
+    LargeVector<float> hann_;
     double hann_sum_ = 0.0;
     double hann_square_sum_ = 0.0;
-    std::array<std::vector<float>, 3> ring_;
+    std::array<LargeVector<float>, 3> ring_;
     size_t pos_ = 0;
-    std::vector<float> work_;
-    std::array<std::vector<double>, 3> power_;
+    LargeVector<float> work_;
+    std::array<LargeVector<double>, 3> power_;
     uint16_t segments_ = 0;
 };
 

@@ -168,6 +168,17 @@ void Builder::shadow_band_values(const processing::bands::Values &values)
     finish();
 }
 
+void Builder::cycle_result(cycle::Result &result)
+{
+    static_assert(cycle::max_frame_bytes <= max_frame_bytes);
+    result.config_number = config_number_;
+    result.sequence = sequence_++;
+    type_ = Type::cycle;
+    final_ = false;
+    size_ = cycle::encode_frame(result, buffer_.data(), buffer_.size());
+    assert(size_ != 0);
+}
+
 void Builder::final_status(const capture::Result &result)
 {
     const std::string_view diagnostic(result.diagnostic.data());

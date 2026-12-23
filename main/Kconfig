@@ -6,4 +6,13 @@ menu "Vibration analysis"
             Compute and send twelve one-second Welch band RMS values in both
             XYZ profiles. The FFT runs even with the spectrum interval set to
             zero. Use this option for measurements of the CPU and memory cost.
+
+    config XYZ_SPEED_GPIO
+        int "GPIO of the speed pulses"
+        range 1 48
+        default 1
+        help
+            Input of the shaft speed sensor, used only while the bearing diagnosis
+            is on (shell command "bearing on"). GPIO1 is pad D0, track A of the
+            encoder input on carrier Rev A.
 endmenu

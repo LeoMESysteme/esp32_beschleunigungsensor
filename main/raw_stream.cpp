@@ -8,6 +8,7 @@
 #include "processing.hpp"
 #include "setting_commands.hpp"
 #include "setup_changes.hpp"
+#include "shadow_cycle.hpp"
 
 namespace data_stream {
 
@@ -173,8 +174,8 @@ void RawStream::start_on_connect(bool ready)
 
 // INFO first and after every configuration change, then the versioned start of a stream that
 // joined a capture or carries a preview, then statistics, events, the band group of the last
-// window, shadow values and spectra as they become ready, then raw blocks, then event raw
-// data, and the final STATUS once capture has finished. A started band group is finished
+// window, shadow values, cycle results and spectra as they become ready, then raw blocks, then
+// event raw data, and the final STATUS once capture has finished. A started band group is finished
 // before the next STATS frame, so the viewer can match it to its window. If the PC falls
 // behind, whole groups are skipped, never single frames of a group.
 void RawStream::next_frame()
@@ -212,6 +213,9 @@ void RawStream::next_frame()
     } else if (const auto *shadow = processing::bands::front()) {
         output_.next().shadow_band_values(*shadow);
         processing::bands::pop();
+    } else if (cycle::Result *result = shadow::take()) {
+        output_.next().cycle_result(*result);
+        shadow::release();
     } else if (const processing::Spectrum *spectrum =
                    profile_ == capture::Profile::full ? processing::spectrum_front() : nullptr) {
         const size_t left = processing::spectrum_bins - spectrum_bin_;
@@ -285,6 +289,9 @@ void RawStream::prepare()
     }
     processing::spectrum_pop();
     processing::bands::pop();
+    if (shadow::take() != nullptr) {
+        shadow::release();
+    }
     monitor::consumer_reset();
     band_window_ = monitor::window_count();
     band_part_ = 0;

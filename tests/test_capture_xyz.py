@@ -746,5 +746,16 @@ class ShellTest(unittest.TestCase):
         self.assertEqual(cx.shell_exchange(shell, "output usb"), "ok output usb")
 
 
+class CycleFrameTest(unittest.TestCase):
+    def test_a_cycle_result_is_kept_and_is_no_final_status(self):
+        # Its body begins with layout 1, which would read as the final flag of a STATUS frame.
+        body = (Path(__file__).parent / "fixtures/cycle_frames/bearing.bin").read_bytes()[28:-3]
+        stream, session = Stream(), cx.Session()
+        session.feed(stream.info() + stream.frame(cx.CYCLE, 64, body))
+        self.assertIsNone(session.trailer)
+        self.assertEqual(session.cycles, [(64, body)])
+        self.assertEqual(session.frame_types["CYCLE"][0], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -43,6 +43,9 @@ void Processor::push_output(const std::array<float, 3> &value)
             moments_[axis].begin(value[axis]);
         }
         moments_[axis].add(value[axis]);
+        if (kept_[axis] != nullptr) {
+            kept_[axis][in_window_] = value[axis] * kept_scale_;
+        }
     }
     ++in_window_;
     welch_.push(value, in_window_);

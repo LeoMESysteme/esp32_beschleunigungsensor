@@ -14,6 +14,7 @@
 #include "iis3dwb.hpp"
 #include "processing.hpp"
 #include "setup_changes.hpp"
+#include "shadow_cycle.hpp"
 
 namespace capture {
 namespace {
@@ -154,6 +155,7 @@ bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot, bool re
         ring_us[write % ring_blocks] = read_us;
     }
     processing::feed(block);
+    shadow::feed(block, read_us, run_result.samples - samples_per_block);
     publish(&block);
     // Advancing the write index tells the data task it can read this slot. Do it last
     // so the data task sees the complete block and its timestamp.
@@ -306,6 +308,7 @@ void run(void *)
             continue;
         }
         run_result = {};
+        shadow::capture_boundary();
         const bool full = session_profile == Profile::full;
         uint8_t range;
         bool dma;

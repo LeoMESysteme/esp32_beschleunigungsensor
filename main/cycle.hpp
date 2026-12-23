@@ -252,6 +252,14 @@ public:
     {
         return signal_[axis].finish(reference_rms_counts);
     }
+    // Copies the window of the chosen axes times `scale` while it is computed, for the bearing
+    // core: one buffer of window_samples values per axis, nullptr for an axis nobody needs.
+    // Call before begin(). The buffers stay the caller's.
+    void keep_samples(const std::array<float *, 3> &buffers, float scale)
+    {
+        kept_ = buffers;
+        kept_scale_ = scale;
+    }
     // Fills the computed fields of `out`. Before complete() the window is marked short.
     void finish(Result &out) const;
 
@@ -264,6 +272,8 @@ private:
     processing::WelchAccumulator velocity_welch_;
     std::array<processing::MomentAccumulator, 3> moments_{};
     std::array<signal_check::AxisCheck, 3> signal_{};
+    std::array<float *, 3> kept_{};
+    float kept_scale_ = 1.0f;
     float scale_ = 0.0f;
     uint64_t window_first_ = 0;
     uint32_t in_window_ = 0;

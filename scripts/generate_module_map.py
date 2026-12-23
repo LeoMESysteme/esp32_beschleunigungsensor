@@ -15,7 +15,7 @@ from generate_performance_charts import ASSETS, Chart
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = (  # from the top of the firmware down to what everything may use
     ("Start", "s7", ("main",)),
-    ("Shell", "s4", ("shell", "shell_commands", "setup_service")),
+    ("Shell", "s4", ("shell", "shell_commands", "setup_service", "shadow_settings")),
     ("Settings", "s5", ("node_store", "setup_changes", "setting_commands", "stored_settings", "setup_validation", "presets", "settings_slots")),
     ("Data port", "s6", ("data_stream", "raw_stream", "gsvmulti_stream", "frame_builder")),
     (
@@ -26,12 +26,12 @@ LAYERS = (  # from the top of the firmware down to what everything may use
     (
         "Cycle result",
         "s1",
-        ("cycle_record", "cycle_bearing", "cycle", "bearing", "bearing_rules", "health_trend", "envelope", "signal_check", "welch"),
+        ("shadow_cycle", "bearing_vote", "cycle_record", "cycle_bearing", "cycle", "bearing", "bearing_rules", "health_trend", "envelope", "signal_check", "welch"),
     ),
     ("Connections", "s3", ("usb_cdc", "tcp_port", "wifi_station")),
     ("Basics", "other", (
             "transport", "frames", "machine_frame", "command_queue", "device_identity", "gsvmulti_format", "echo",
-            "wifi_arguments", "impact_rhythm", "impact_rule", "moments", "resampler", "resampler_taps",
+            "wifi_arguments", "impact_rhythm", "impact_rule", "pulse_track", "moments", "resampler", "resampler_taps", "large_vector",
         )),
 )
 

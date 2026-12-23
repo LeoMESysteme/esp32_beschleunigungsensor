@@ -21,6 +21,7 @@
 #include "setting_commands.hpp"
 #include "setup_changes.hpp"
 #include "setup_service.hpp"
+#include "shadow_cycle.hpp"
 #include "soc/rtc_cntl_reg.h"
 #include "soc/rtc_cntl_struct.h"
 #include "tcp_port.hpp"
@@ -211,6 +212,8 @@ std::string_view Session::execute(std::string_view line)
                  "  acquisition      Who owns the capture, epoch and preview\r\n"
                  "  acquisition start|stop  Autonomous detection without a program\r\n"
                  "  acquisition autostart on|off  Save the startup preference\r\n"
+                 "  bearing          Bearing diagnosis on trial: settings, finding and cost\r\n"
+                 "  bearing on|off|geometry|pulses|axes|interval|speed|band|test ...\r\n"
                  "  store            Saved settings and band in flash\r\n"
                  "  store forget     Erase them; defaults after the next restart\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
@@ -350,6 +353,12 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "setup" || input.starts_with("setup ")) {
         return setup_command(trim(input.substr(5)));
+    }
+    if (input == "bearing") {
+        return bearing_status();
+    }
+    if (input.starts_with("bearing ")) {
+        return result(shadow::command(trim(input.substr(8))));
     }
     if (input == "store") {
         return store_status();
@@ -508,6 +517,67 @@ std::string_view Session::acquisition_status()
                  preview ? (state.preview_shared ? ", shared " : ", own ") : "",
                  preview ? acquisition::name(state.preview_profile) : "", state.preview_losses,
                  state.previews_stalled);
+}
+
+// The bearing diagnosis in the background: settings, last finding, vote and cost.
+std::string_view Session::bearing_status()
+{
+    // Too large for the task stack.
+    EXT_RAM_BSS_ATTR static shadow::Status state;
+    state = shadow::status();
+    const bearing::Config &config = state.settings.bearing;
+    int length = std::snprintf(
+        text_.data(), text_.size(),
+        DIM "  State  " RESET "  %s, every %" PRIu32 " s, changes no trigger\r\n"  //
+        DIM "  Bearing" RESET
+            "  %d balls %.3f mm, pitch %.3f mm, %.1f deg, band %.0f-%.0f Hz\r\n"                //
+        DIM "  Pulses " RESET "  %d per revolution, %s edge, GPIO%d, test %" PRIu32 " rpm\r\n"  //
+        DIM "  Cycles " RESET "  %" PRIu32 " computed, %" PRIu32 " cut off, %" PRIu32
+            " not sent, %" PRIu32 " rejected, %" PRIu32 " in a row\r\n",
+        state.phase, state.settings.interval_s, config.geometry.balls, config.geometry.ball_mm,
+        config.geometry.pitch_mm, config.geometry.angle_deg, config.band_low_hz,
+        config.band_high_hz, config.pulses_per_rev,
+        state.settings.falling_edge ? "falling" : "rising", CONFIG_XYZ_SPEED_GPIO,
+        state.settings.test_rpm, state.cycles, state.aborted, state.unsent, state.vote.rejected(),
+        state.vote.rejected_in_a_row());
+    const auto add = [&](const char *format, auto... values) {
+        if (length > 0 && static_cast<size_t>(length) < text_.size()) {
+            length +=
+                std::snprintf(text_.data() + length, text_.size() - length, format, values...);
+        }
+    };
+    if (state.has_result) {
+        add(DIM "  Speed  " RESET "  %.2f rpm, varies %.2f %%, %" PRIu32
+                " pulses%s, sensor %.2f Hz\r\n",
+            state.speed_rpm, state.speed_variation_pct, state.pulses,
+            state.too_many_pulses ? " (too many, noise?)" : "", state.sensor_rate_hz);
+        static constexpr const char *PARTS[] = {"outer", "inner", "ball", "cage"};
+        static constexpr const char *STATUS[] = {"-", "clear", "hint", "suspect"};
+        for (size_t i = 0; i < state.section.axis_count; ++i) {
+            const cycle::BearingAxis &axis = state.section.axes[i];
+            add(DIM "  Axis %c " RESET "  %s", "xyz"[axis.axis % 3],
+                axis.state > 1 ? "rejected: " : "");
+            if (axis.state > 1) {
+                add("%s, signal 0x%02X\r\n",
+                    bearing::reason_text(static_cast<bearing::Reason>(axis.reason)),
+                    axis.signal_problems);
+                continue;
+            }
+            for (size_t part = 0; part < axis.lines.size(); ++part) {
+                const cycle::BearingLine &line = axis.lines[part];
+                add("%s%s %.1f dB %s %u/%u", part == 0 ? "" : ", ", PARTS[part], line.score_db,
+                    STATUS[line.status % 4], state.vote.hits(axis.axis, part),
+                    state.vote.votes(axis.axis));
+            }
+            add("\r\n");
+        }
+        add(DIM "  Cost   " RESET "  cycle %" PRIu32 " ms, bearing %" PRIu32 "/%" PRIu32 "/%" PRIu32
+                " ms, block copy at most %" PRIu32 " us, stack %" PRIu32 " B free, PSRAM %" PRIu32
+                " KB\r\n",
+            state.cycle_ms, state.analysis_ms[0], state.analysis_ms[1], state.analysis_ms[2],
+            state.copy_us, state.stack_free, state.psram_kb);
+    }
+    return reply("%s", text_.data());
 }
 
 // The autonomous detection measures without a program on the data port. Only an explicit stop

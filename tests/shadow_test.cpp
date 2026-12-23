@@ -1,0 +1,322 @@
+// Host test of the portable parts of the bearing diagnosis in the background: pulses on the
+// clock of the signal, the vote and the shell settings. The end-to-end case runs a sensor that
+// is 1 % slow through the same steps as main/shadow_cycle.cpp.
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <memory>
+#include <numbers>
+#include <vector>
+
+#include "bearing_vote.hpp"
+#include "cycle_bearing.hpp"
+#include "pulse_track.hpp"
+#include "shadow_settings.hpp"
+
+namespace {
+
+// Deterministic values from 0 to 1, the same with every compiler.
+struct Random {
+    uint32_t state = 12345;
+    double next()
+    {
+        state = state * 1664525U + 1013904223U;
+        return state / 4294967296.0;
+    }
+};
+
+// Read times of the blocks as the capture task sees them: it wakes 4 ms after the end of its
+// last work, works for up to 4 ms and then reads every complete block, 0.4 ms apiece.
+std::vector<int64_t> read_times(double rate_hz, size_t blocks, double start_us)
+{
+    Random random;
+    std::vector<int64_t> times;
+    double now = start_us;
+    while (times.size() < blocks) {
+        now += 4000.0 + 4000.0 * random.next();
+        while (times.size() < blocks &&
+               start_us + 64.0 * static_cast<double>(times.size() + 1) / rate_hz * 1e6 <= now) {
+            now += 400.0;
+            times.push_back(static_cast<int64_t>(now));
+        }
+    }
+    return times;
+}
+
+constexpr size_t BLOCKS = 4441;
+constexpr uint32_t OUTPUTS = 106'496;
+constexpr double START_US = 5e8;
+
+pulse_track::RateFit fit_of(const std::vector<int64_t> &times)
+{
+    pulse_track::RateFit fit;
+    fit.begin(times.front());
+    for (const int64_t time : times) {
+        fit.add(time);
+    }
+    return fit;
+}
+
+void the_measured_rate_and_speed_are_far_better_than_a_tenth_of_a_percent()
+{
+    double worst_rate = 0.0;
+    double worst_speed = 0.0;
+    double worst_order = 0.0;
+    for (const double rate : {26'000.0, 26'400.0, 80'000.0 / 3.0, 26'950.0, 27'300.0}) {
+        for (const double rpm : {120.0, 1487.3, 3000.0}) {
+            const auto fit = fit_of(read_times(rate, BLOCKS, START_US));
+            worst_rate = std::max(worst_rate, std::fabs(fit.sensor_rate_hz() / rate - 1.0));
+            std::vector<double> pulses;
+            for (double t = START_US; t < START_US + 11e6; t += 60e6 / rpm) {
+                pulses.push_back(t);
+            }
+            const size_t kept = pulse_track::to_window(pulses, fit, 0, 64, OUTPUTS);
+            assert(kept > 10 && pulses[0] >= 0.0 && pulses[kept - 1] < OUTPUTS / 1e4);
+            const double period = (pulses[kept - 1] - pulses[0]) / static_cast<double>(kept - 1);
+            const double speed = pulse_track::true_rpm(60.0 / period, fit.sensor_rate_hz());
+            worst_speed = std::max(worst_speed, std::fabs(speed / rpm - 1.0));
+            // One turn in samples of the signal: this is what an order is counted against.
+            const double samples = 60.0 / rpm * rate * 3.0 / 8.0;
+            worst_order = std::max(worst_order, std::fabs(period * 1e4 / samples - 1.0));
+        }
+    }
+    std::printf("largest error: rate %.4f %%, speed %.4f %%, order %.4f %%\n", 100 * worst_rate,
+                100 * worst_speed, 100 * worst_order);
+    // The goal is 0.1 %. The fit has to stay well below it.
+    assert(worst_rate < 1e-4 && worst_speed < 1e-4 && worst_order < 1e-4);
+}
+
+void a_fit_without_two_blocks_gives_no_pulses()
+{
+    pulse_track::RateFit fit;
+    fit.begin(1000);
+    std::vector<double> pulses{1000.0, 2000.0};
+    assert(fit.sensor_rate_hz() == 0.0);
+    fit.add(1000);
+    assert(fit.sensor_rate_hz() == 0.0 && pulse_track::to_window(pulses, fit, 0, 64, 1000) == 0);
+}
+
+void speed_variation_ignores_uneven_teeth()
+{
+    std::vector<double> pulses;
+    for (int turn = 0; turn < 30; ++turn) {
+        pulses.insert(pulses.end(), {turn * 0.04, turn * 0.04 + 0.011, turn * 0.04 + 0.021});
+    }
+    assert(std::fabs(pulse_track::speed_variation_pct(pulses, 3)) < 1e-3);
+    assert(std::isnan(pulse_track::speed_variation_pct({pulses.data(), 5}, 3)));
+    // From 25 to 27.5 turns per second.
+    pulses.clear();
+    for (double phase = 0; phase < 100; phase += 1) {
+        // phase = 25 t + 0.25 t^2
+        pulses.push_back((-25.0 + std::sqrt(625.0 + phase)) / 0.5);
+    }
+    const double last = pulses.back();
+    const double expected = 100.0 * 0.5 * last / (25.0 + 0.25 * last);
+    assert(std::fabs(pulse_track::speed_variation_pct(pulses, 1) - expected) < 0.15);
+}
+
+// An outer race fault at the sensor of a machine with 1,500 rpm, through the steps of the node.
+bearing::Result diagnose(double rate, bool move_pulses, cycle::Result &features,
+                         std::vector<float> &samples)
+{
+    const bearing::Config config{.geometry = {9, 7.94, 39.04, 0.0}, .pulses_per_rev = 1};
+    std::array<double, bearing::kComponents> orders{};
+    assert(bearing::fault_orders(config.geometry, orders));
+    constexpr double TURNS = 25.0;
+    const double fault_hz = orders[bearing::kBpfo] * TURNS;
+
+    cycle::Processor processor;
+    samples.assign(OUTPUTS, 0.0f);
+    processor.keep_samples({nullptr, samples.data(), nullptr}, static_cast<float>(1 / 9.80665));
+    constexpr uint64_t FIRST = 6400;  // the capture has run for 100 blocks
+    constexpr float GAIN = 0.061e-3f * 9.80665f;
+    processor.begin(GAIN, FIRST);
+    Random random;
+    std::array<std::array<int16_t, 3>, 64> block{};
+    for (size_t b = 0; b < BLOCKS; ++b) {
+        for (size_t i = 0; i < block.size(); ++i) {
+            const double t = static_cast<double>(64 * b + i + 1) / rate;
+            const double since = std::fmod(t, 1.0 / fault_hz);
+            const double ring =
+                0.05 * std::exp(-900.0 * since) * std::sin(2 * std::numbers::pi * 3000.0 * since);
+            const double noise = 0.02 * (random.next() + random.next() + random.next() - 1.5);
+            const auto counts = static_cast<int16_t>(std::lround((ring + noise) / 0.061e-3));
+            block[i] = {0, counts, 0};
+        }
+        processor.feed(block.data(), block.size());
+    }
+    assert(processor.complete());
+    processor.finish(features);
+
+    const auto fit = fit_of(read_times(rate, BLOCKS, START_US));
+    std::vector<double> pulses;
+    for (double t = START_US + 5000; t < START_US + 11e6; t += 1e6 / TURNS) {
+        pulses.push_back(t);
+    }
+    size_t kept = 0;
+    if (move_pulses) {
+        kept = pulse_track::to_window(pulses, fit, FIRST, processor.window_first_index(), OUTPUTS);
+    } else {
+        for (const double t : pulses) {
+            const double seconds = (t - START_US) / 1e6;
+            if (seconds < OUTPUTS / 1e4) {
+                pulses[kept++] = seconds;
+            }
+        }
+    }
+    std::vector<float> fft(bearing::Work::kFftFloats);
+    std::vector<float> table(bearing::Work::kTableFloats);
+    bearing::fill_table(table);
+    return bearing::diagnose(processor.signal_report(1).problems, samples, {pulses.data(), kept},
+                             config, {samples, fft, table});
+}
+
+void a_slow_sensor_still_gives_the_right_order()
+{
+    cycle::Result features;
+    std::vector<float> samples;
+    const bearing::Result slow = diagnose(26'400.0, true, features, samples);
+    assert(slow.state == bearing::State::kOk);
+    const auto &outer = slow.components[bearing::kBpfo];
+    assert(outer.suspect && outer.score_db > 20.0f);
+    assert(!slow.components[bearing::kBpfi].suspect);
+    assert(std::fabs(pulse_track::true_rpm(slow.speed_rpm, 26'400.0) - 1500.0) < 0.5);
+
+    // The section, as the node sends it.
+    cycle::BearingSection section =
+        cycle::make_bearing({.geometry = {9, 7.94, 39.04, 0.0}, .pulses_per_rev = 1});
+    assert(cycle::add_axis(section, 1, slow));
+    assert(section.axes[0].lines[0].status == cycle::line_status::suspect);
+
+    // Without moving the pulses the speed and with it every order is 1 % off.
+    const bearing::Result wrong = diagnose(26'400.0, false, features, samples);
+    std::printf("outer race: %.1f dB with moved pulses, %.1f dB without\n", outer.score_db,
+                wrong.components[bearing::kBpfo].score_db);
+    assert(std::fabs(wrong.speed_rpm / slow.speed_rpm - 1.0) > 0.005);
+}
+
+void kept_samples_are_the_window_of_the_features()
+{
+    cycle::Processor processor(cycle::Config{.window_samples = 16'384});
+    std::vector<float> kept(16'384);
+    processor.keep_samples({kept.data(), nullptr, nullptr}, 2.0f);
+    processor.begin(1.0f);
+    std::array<std::array<int16_t, 3>, 64> block{};
+    for (uint32_t i = 0; !processor.complete(); ++i) {
+        for (size_t k = 0; k < 64; ++k) {
+            const double t = (64.0 * i + k) / 26'666.667;
+            block[k] = {static_cast<int16_t>(
+                            std::lround(1000 * std::sin(2 * std::numbers::pi * 100.0 * t))),
+                        0, 0};
+        }
+        processor.feed(block.data(), block.size());
+    }
+    cycle::Result result;
+    processor.finish(result);
+    double mean = 0.0;
+    double square = 0.0;
+    for (const float value : kept) {
+        mean += value / kept.size();
+        square += static_cast<double>(value) * value / kept.size();
+    }
+    const double rms = std::sqrt(square - mean * mean);
+    assert(std::fabs(rms / (2.0 * result.axis[0].rms) - 1.0) < 1e-4);
+}
+
+cycle::BearingSection section_with(uint8_t status, uint8_t state = 0)
+{
+    cycle::BearingSection section;
+    section.axis_count = 1;
+    section.axes[0].axis = 2;
+    section.axes[0].state = state;
+    section.axes[0].lines[0].status = status;
+    return section;
+}
+
+void the_vote_needs_three_of_the_last_five_usable_measurements()
+{
+    using namespace cycle::line_status;
+    bearing_vote::Vote vote;
+    // As vote() in evaluate_sca.py: hits, and the expected verdict after each.
+    const bool hits[] = {true, false, true, false, true, false, false, true, true, true};
+    const bool found[] = {false, false, false, false, true, false, false, false, true, true};
+    for (size_t i = 0; i < std::size(hits); ++i) {
+        vote.add(section_with(hits[i] ? suspect : clear));
+        assert(vote.found(2, 0) == found[i] && vote.any() == found[i]);
+    }
+    // A rejected measurement has no vote and pushes none out.
+    vote.add(section_with(not_scored, 2));
+    vote.add(section_with(not_scored, 2));
+    assert(vote.found(2, 0) && vote.rejected_in_a_row() == 2 && vote.rejected() == 2);
+    vote.add(section_with(clear));
+    assert(vote.rejected_in_a_row() == 0 && vote.rejected() == 2 && vote.cycles() == 13);
+    assert(vote.hits(2, 0) == 3 && vote.votes(2) == 5 && vote.votes(0) == 0);
+    vote.reset();
+    assert(!vote.any() && vote.cycles() == 0);
+}
+
+void settings_change_completely_or_not_at_all()
+{
+    shadow::Settings s;
+    assert(shadow::parse("on", s) != nullptr && !s.enabled);  // no bearing named yet
+    assert(shadow::parse("geometry 9 7.94 39.04 0", s) == nullptr);
+    assert(s.bearing.geometry.balls == 9 && s.bearing_number == 1);
+    assert(shadow::parse("on", s) == nullptr && s.enabled);
+    assert(shadow::parse("pulses 12 falling", s) == nullptr);
+    assert(s.bearing.pulses_per_rev == 12 && s.falling_edge && s.bearing_number == 2);
+    assert(shadow::parse("axes zx", s) == nullptr && s.axes == 0b101);
+    assert(shadow::parse("interval 600", s) == nullptr && s.interval_s == 600);
+    assert(shadow::parse("speed 100 3000", s) == nullptr && s.bearing.max_rpm == 3000.0);
+    assert(shadow::parse("band 1000 2000", s) == nullptr && s.bearing.band_high_hz == 2000.0);
+    assert(shadow::parse("test 1500", s) == nullptr && shadow::test_pulse_hz(s) == 300);
+    assert(shadow::parse("pulses 7", s) == nullptr && s.test_rpm == 1500);  // 175 per second
+    const shadow::Settings before = s;
+    for (const char *wrong : {"",
+                              "geometry 9 7.94 39.04",
+                              "geometry 9 50 39 0",
+                              "geometry 9.5 7.94 39.04 0",
+                              "geometry 9 7.94 39.04 0 1",
+                              "geometry 9 nan 39.04 0",
+                              "pulses 0",
+                              "pulses 257",
+                              "pulses 5 up",
+                              "axes",
+                              "axes xx",
+                              "axes a",
+                              "interval -1",
+                              "interval 86401",
+                              "interval",
+                              "speed 3000 100",
+                              "speed -1 5",
+                              "band 400 2000",
+                              "band 2000 2050",
+                              "test 1",
+                              "test 100000",
+                              "test",
+                              "of",
+                              "on now",
+                              "geometry 9 7.94 39.04 0 1 2 3 4"}) {
+        const char *error = shadow::parse(wrong, s);
+        assert(error != nullptr && std::strncmp(error, "error ", 6) == 0);
+        assert(s.bearing_number == before.bearing_number && s.axes == before.axes &&
+               s.interval_s == before.interval_s && s.test_rpm == before.test_rpm &&
+               s.enabled == before.enabled);
+    }
+    assert(shadow::parse("off", s) == nullptr && !s.enabled && s.test_rpm == 0);
+}
+
+}  // namespace
+
+int main()
+{
+    the_measured_rate_and_speed_are_far_better_than_a_tenth_of_a_percent();
+    a_fit_without_two_blocks_gives_no_pulses();
+    speed_variation_ignores_uneven_teeth();
+    kept_samples_are_the_window_of_the_features();
+    a_slow_sensor_still_gives_the_right_order();
+    the_vote_needs_three_of_the_last_five_usable_measurements();
+    settings_change_completely_or_not_at_all();
+    std::puts("shadow tests passed");
+    return 0;
+}

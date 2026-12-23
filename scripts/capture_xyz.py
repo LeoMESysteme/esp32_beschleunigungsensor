@@ -24,9 +24,9 @@ PROTOCOL_VERSION = 1
 MONITORING_VERSION = 2
 FULL_PROFILE, MONITORING_PROFILE = "full", "monitoring"
 PROFILE_COMMANDS = {FULL_PROFILE: b"FULL\nSTART\n", MONITORING_PROFILE: b"MONITOR\n"}
-INFO, RAW, STATS, SPECTRUM, STATUS, ERROR, EVENT = range(0xE0, 0xE7)
+INFO, RAW, STATS, SPECTRUM, STATUS, ERROR, EVENT, CYCLE = range(0xE0, 0xE8)
 TYPE_NAMES = {INFO: "INFO", RAW: "RAW", STATS: "STATS", SPECTRUM: "SPECTRUM", STATUS: "STATUS",
-              ERROR: "ERROR", EVENT: "EVENT"}
+              ERROR: "ERROR", EVENT: "EVENT", CYCLE: "CYCLE"}
 
 ENVELOPE = struct.Struct(">BBH")
 COMMON = struct.Struct(">IIQQ")
@@ -141,6 +141,7 @@ class Session:
         self.bands = []  # complete v2 band groups, see _band_header() and _band_channel()
         self.band_group = None  # group being received
         self.shadow_bands = []  # optional one-second frequency bands, see _shadow_values()
+        self.cycles = []  # (10 kHz index, body) of cycle results, decoded by cycle_reader.py
         self.incomplete_bands = 0
         self.event_raw = []  # (first 10 kHz index, big-endian int16 x, y, z) per RAW stream 1
         self.event_raw_end = 0
@@ -225,6 +226,8 @@ class Session:
             self._spectrum(frame)
         elif frame.kind == EVENT:
             self._event(frame)
+        elif frame.kind == CYCLE:
+            self.cycles.append((frame.index, frame.body))
         else:
             self._status(frame)
 

@@ -6,6 +6,7 @@
 #include <string_view>
 
 #include "band_values.hpp"
+#include "cycle_record.hpp"
 #include "frames.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
@@ -51,6 +52,8 @@ public:
     void spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint16_t first_bin,
                   uint16_t bins);
     void shadow_band_values(const processing::bands::Values &values);
+    // Fills in the configuration and sequence number of the session.
+    void cycle_result(cycle::Result &result);
     void final_status(const capture::Result &result);
     void stream_start(const StreamStart &start);
     // Band group of a window: one header, then one frame per channel, all non-final STATUS

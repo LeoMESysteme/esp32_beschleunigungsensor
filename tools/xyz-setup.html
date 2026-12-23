@@ -1041,7 +1041,7 @@ export class SimulatedTransport extends Transport {
   }
 }
 const PREFIX = 0xaa, SUFFIX = 0x85, COMMON = 24;
-const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5;
+const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5, T_CYCLE = 0xe7;
 const T_EVENT = 0xe6;
 const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
 const CRC_TABLE = (() => {
@@ -1087,6 +1087,7 @@ class Parser {
     if (type === T_SPECTRUM) return size >= COMMON + 26 && size <= COMMON + 22 + 4000 && size % 4 === 2;
     if (type === T_STATUS) return size >= COMMON + 41 && size <= COMMON + 41 + 63;
     if (type === T_ERROR) return size > COMMON && size <= COMMON + 64;
+    if (type === T_CYCLE) return size >= COMMON + 24;  // counted for the sequence, not shown
     return false;
   }
   feed(chunk) {
