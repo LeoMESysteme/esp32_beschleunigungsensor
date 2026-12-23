@@ -22,6 +22,7 @@ PICTURES = {
     "docs/assets/chain-response.svg": "interactive figure",
     "docs/assets/chain-leakage.svg": "interactive figure",
     "docs/assets/module-map.svg": "matrix, every value is printed",
+    "docs/assets/recording-store-ring.svg": "table of chunks, every number is printed",
     "docs/assets/spi-fault-runs.svg": "marks of two shapes, the values stand in the tables of the log",
     "docs/assets/interfaces/frame-info.svg": "table, every value is printed",
     "docs/assets/interfaces/preset-triggers.svg": "operated as an interactive figure",

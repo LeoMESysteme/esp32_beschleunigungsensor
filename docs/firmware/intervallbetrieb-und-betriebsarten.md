@@ -108,7 +108,7 @@ flowchart LR
 | Reduced clip | One axis, demodulated envelope at about 2 kHz, 8–12 bit, 2–4 s | 4–12 KB | on suspicion, control clips |
 | Full raw clip | XYZ at 26.667 kHz, 10 s | 1.6 MB | kept in flash, fetched over Wi-Fi or USB |
 
-- **Raw data on suspicion.** The node repeats the measurement at a shorter interval first, then keeps the clip in flash, because PSRAM is lost in deep sleep. The `storage` partition ([partitions.csv](../../partitions.csv)) holds one clip: 1.97 MB for a window of 1.7 MB. On carrier Rev A the SD NAND is meant to hold many, the oldest deleted first; the firmware does not support it yet. Regular control clips provide healthy references.
+- **Raw data on suspicion.** The node repeats the measurement at a shorter interval first, then keeps the clip in flash, because PSRAM is lost in deep sleep. The `storage` partition ([partitions.csv](../../partitions.csv)) holds one clip: 1.97 MB for a window of 1.7 MB. On carrier Rev A the SD NAND is meant to hold many, the oldest deleted first; the [ring store](recording-store.md) for it is written and tested on the PC, the driver is missing. Regular control clips provide healthy references.
 - **The envelope is the lever.** The bearing information lies in the fault frequencies, a few to some hundred Hz. After demodulation the 1–5 kHz carrier is not needed: about 2 KB/s instead of 160 KB/s. The demodulation band cannot be changed afterwards.
 - **Wi-Fi** carries a full raw clip in about 14 s including the connection, about 0.4 mAh (*model*). A reduced clip costs about 0.09 mAh, most of it for the connection.
 - **LoRa**, if it returns: SF7 at 125 kHz sends 222 bytes in about 0.35 s. In the model a status message costs 0.005 mAh (0.03 mAh if the ESP stays awake), an 8 KB clip about 0.5 mAh and a full raw clip about 7,500 packets, 43 min of airtime and 91–123 mAh. SF12 needs 23 times the airtime. Fragments need a clip ID, a fragment number and a CRC, and missing ones must be requested again. The project assumes operation without a duty-cycle limit; the basis is still to be documented.
@@ -169,7 +169,7 @@ The live view and the setup page could be served by the node over Wi-Fi. The bro
 2. Build the processing core for the PC, a replay tool and golden tests in `check.ps1`.
 3. Autonomous measurement ([plan, package D](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#d-autonomous-acquisition-wi-fi-and-replay)) and an operating mode layer. Continuous mode stays the default.
 4. Shadow cycles in continuous mode.
-5. Interval mode with `sleep none` and `cycle now`, then light and deep sleep.
+5. Interval mode with `sleep none` and `cycle now`, then light and deep sleep. The [order of the steps](interval-sequence.md) is written and tested on the PC, not connected yet.
 6. Setup protocol in `main`, settings table, configuration ID.
 7. Speed input (MCPWM capture), further sensors, LoRa only if it is needed. Pin facts from the [V1 carrier draft](../../hardware/v1/README.md#mcu-pin-map) (KiCad, 2026-12-18, not built):
    - **Speed:** track A on D0/GPIO1 through an inverting transistor stage (sensor high → GPIO low). Track B on D1/GPIO2 through solder bridge R33, closed by default. The [V1.1 rework](../todo/modular-sensor-pcb-v1.1.md) may use a non-inverting Schmitt-trigger buffer instead, so the input polarity is a setting.

@@ -7,6 +7,7 @@ idf_component_register(SRCS "main.cpp" "iis3dwb.cpp" "xyz_capture.cpp" "processi
                             "device_identity.cpp" "setup_service.cpp"
                             "setup_validation.cpp" "setup_changes.cpp" "setting_commands.cpp"
                             "settings_slots.cpp" "stored_settings.cpp" "acquisition.cpp" "raw_stream.cpp"
+                            "recording_store.cpp" "interval_mode.cpp"
                        PRIV_REQUIRES log esp_driver_spi esp_driver_gpio esp_driver_mcpwm esp_driver_ledc esp_timer esp_rom heap nvs_flash esp_partition
                                     esp_app_format esp_hw_support
                                     espressif__esp-dsp lwip wifi)

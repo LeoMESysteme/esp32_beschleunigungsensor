@@ -16,7 +16,7 @@ The node should stay easy to adapt: another vibration sensor, a slow sensor such
 
 ## 1. Today's structure
 
-![Dependency matrix of the 55 firmware modules with 141 dependencies. Twenty marks point back up: most of them around the settings, which the data port, the signal chain and the monitor use, the others inside the signal chain and the cycle result.](../assets/module-map.svg)
+![Dependency matrix of the 57 firmware modules with 142 dependencies. Twenty marks point back up: most of them around the settings, which the data port, the signal chain and the monitor use, the others inside the signal chain and the cycle result.](../assets/module-map.svg)
 
 How to read it: pick a module on the left. Every mark in its row is a module it uses, named by the number of the column. A blue mark points to a layer below or to a neighbour. An orange mark points back up, so the two modules depend on each other. The figure is generated from the `#include` lines.
 
@@ -33,6 +33,8 @@ How to read it: pick a module on the left. Every mark in its row is a module it 
 | [`wifi_station`](../../components/wifi/wifi_station.cpp) | Joins the saved network, reconnects | `init` with a link callback | no |
 | [`setup_service`](../../main/setup_service.cpp), [`setup_changes`](../../main/setup_changes.cpp), [`setup_validation`](../../main/setup_validation.cpp) | Setup protocol, one check and one save for every change of a setting | `change`, `check` | limits of range and SPI clock |
 | [`cycle`](../../main/cycle.cpp), [`bearing`](../../main/bearing.cpp), [`cycle_record`](../../main/cycle_record.cpp) | Result of one measuring cycle with bearing diagnosis. Portable, tested on the PC, not called by the running firmware yet | plain classes without ESP-IDF | no |
+| [`interval_mode`](../../main/interval_mode.cpp) | [Order of the steps](interval-sequence.md) in interval mode. Portable, tested on the PC, not connected | `start`, `next`, `cycle_now` | no |
+| [`recording_store`](../../main/recording_store.cpp) | [Ring of recordings](recording-store.md) for the SD NAND. Portable, tested on the PC, not connected | `begin`, `append`, `finish`, `newest`, `read` | no |
 | [`node_store`](../../main/node_store.cpp), [`presets`](../../main/presets.cpp) | Saved settings, mounting presets | `apply_saved`, `apply` | no |
 
 What makes it clean:

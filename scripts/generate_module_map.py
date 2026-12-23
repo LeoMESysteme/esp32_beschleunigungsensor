@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LAYERS = (  # from the top of the firmware down to what everything may use
     ("Start", "s7", ("main",)),
     ("Shell", "s4", ("shell", "shell_commands", "setup_service", "shadow_settings")),
-    ("Settings", "s5", ("node_store", "setup_changes", "setting_commands", "stored_settings", "setup_validation", "presets", "settings_slots")),
+    ("Storage", "s5", ("node_store", "setup_changes", "setting_commands", "stored_settings", "setup_validation", "presets", "settings_slots", "recording_store")),
     ("Data port", "s6", ("data_stream", "raw_stream", "gsvmulti_stream", "frame_builder")),
     (
         "Signal chain",
@@ -26,7 +26,7 @@ LAYERS = (  # from the top of the firmware down to what everything may use
     (
         "Cycle result",
         "s1",
-        ("shadow_cycle", "bearing_vote", "cycle_record", "cycle_bearing", "cycle", "bearing_reference", "bearing", "bearing_rules", "health_trend", "envelope", "signal_check", "welch"),
+        ("interval_mode", "shadow_cycle", "bearing_vote", "cycle_record", "cycle_bearing", "cycle", "bearing_reference", "bearing", "bearing_rules", "health_trend", "envelope", "signal_check", "welch"),
     ),
     ("Connections", "s3", ("usb_cdc", "tcp_port", "wifi_station")),
     ("Basics", "other", (
