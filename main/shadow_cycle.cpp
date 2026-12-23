@@ -53,7 +53,7 @@ constexpr size_t MAX_PULSES = 16'384;  // 1,538 per second over the window
 constexpr int64_t EDGE_SLOT_US = 10'000;
 constexpr uint32_t MAX_SLOT_EDGES = 64;
 constexpr size_t PSRAM_RESERVE = 256 * 1024;
-constexpr size_t PROCESSOR_BYTES = 840 * 1024;  // 820 KB measured
+constexpr size_t PROCESSOR_BYTES = 620 * 1024;  // 600 KB measured
 
 template <typename T>
 struct CapsDelete {
@@ -319,7 +319,7 @@ bool allocate(Buffers &buffers, uint8_t axes)
     }
     // Its large vectors go to PSRAM. The object itself holds the filter history and the FFT
     // block, which are read all the time, and the SIMD filter needs it aligned.
-    static_assert(sizeof(cycle::Processor) < 26 * 1024);
+    static_assert(sizeof(cycle::Processor) < 34 * 1024);
     void *memory = heap_caps_aligned_alloc(alignof(cycle::Processor), sizeof(cycle::Processor),
                                            MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
     if (memory == nullptr) {
@@ -580,7 +580,7 @@ void run(void *)
         const size_t before = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
         const uint32_t test_hz = settings.test_rpm != 0 ? test_pulse_hz(settings) : 0;
         if (!allocate(buffers, settings.axes)) {
-            problem = "error off: not enough PSRAM, choose fewer axes";
+            problem = "error off: not enough free memory, choose fewer axes";
         } else if (test_hz != 0 && !pin_is_free()) {
             problem = "error off: test refused, something drives the speed pin";
         } else {

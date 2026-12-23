@@ -11,11 +11,12 @@
 // the replay compares both on recordings. scripts/window_stats.py is the reference model.
 namespace processing {
 
-// Complex FFT of up to 1024 points in its own small buffer, 14 KB with the tables. On the node it
-// has to lie in internal RAM: that is what makes the long transforms fast.
+// Complex FFT of up to 1024 points with its tables and two buffers, 22 KB. On the node it has to
+// lie in internal RAM: that is what makes the long transforms fast.
 class FftBlock {
 public:
     static constexpr size_t max_points = 1024;
+    using Buffer = std::array<float, 2 * max_points>;
 
     FftBlock();
     // Where the transform of `points` values expects value i, as an index of a complex value.
@@ -23,46 +24,59 @@ public:
     {
         return reversed_[i] / (max_points / points);
     }
-    float *data()
-    {
-        return data_.data();
-    }
     // In place, from the order of place() to the natural order.
-    void run(size_t points);
+    void run(float *data, size_t points) const;
+
+    alignas(16) std::array<Buffer, 2> buffers;
 
 private:
-    alignas(16) std::array<float, 2 * max_points> data_;
     std::array<float, max_points> twiddles_;  // cos, -sin of 2*pi*k/1024 for k < 512
     std::array<uint16_t, max_points> reversed_;
 };
 
-// FFT of n real values, n a power of two up to 16384. The even and odd samples form n / 2 complex
-// values. Blocks of at most 1024 of them are transformed in the FftBlock and joined in one pass,
-// so the long buffers in PSRAM are read and written in order. Twiddles are computed in double and
-// stored as float, like ESP-DSP's tables.
-class RealFft {
+// Power spectrum of n real values, n a power of two from 4 to 16384.
+//
+// The even and odd samples form n / 2 complex values. A long transform is split into 2, 4 or 8
+// parts of at most 1024 values: the first pass joins values that lie far apart, then every part
+// is transformed in the FftBlock. Measured on the ESP32-S3, the arithmetic is a small share and
+// the PSRAM the large one, so every long buffer is read and written once and in order. For the
+// same reason the sums stay in the order in which the parts deliver them, see index().
+//
+// Twiddles are computed in double and stored as float, like ESP-DSP's tables.
+class PowerFft {
 public:
     static constexpr size_t max_size = 16 * FftBlock::max_points;
 
-    RealFft(size_t n, FftBlock &block);
+    PowerFft(size_t n, FftBlock &block);
     size_t size() const
     {
         return n_;
     }
-    // Transforms samples[(first + i) % n] * window[i]. Writes the bins 0 to n / 2 as re, im, so
-    // `out` holds n + 2 values. It must not overlap the samples.
-    void transform(const float *samples, size_t first, const float *window, float *out) const;
+    size_t bins() const
+    {
+        return n_ / 2 + 1;
+    }
+    // Position of a bin in the sums.
+    size_t index(size_t bin) const
+    {
+        return bin == n_ / 2 ? bin : bin % parts_ * points_ + bin / parts_;
+    }
+    // Transforms samples[(first + i) % n] * window[i] and adds |X|^2 of all bins to `sums`.
+    void add_power(const float *samples, size_t first, const float *window, float *sums);
 
 private:
     template <size_t Parts>
-    void join(float *out) const;
+    void first_pass(const float *samples, size_t first, const float *window);
+    void load(size_t part, float *to) const;
+    void add_pair(size_t part, float *sums) const;
 
     size_t n_;
-    size_t points_;  // per block
-    size_t parts_;   // blocks: 1, 2, 4 or 8
+    size_t points_;  // per part
+    size_t parts_;   // 1, 2, 4 or 8
     FftBlock *block_;
-    LargeVector<float> join_;   // per k: twiddles of the parts from 1 on
-    LargeVector<float> split_;  // cos, -sin of 2*pi*k/n for k <= n / 4
+    LargeVector<float> work_;   // the parts after the first pass
+    LargeVector<float> join_;   // cos, -sin of 2*pi*k/(n/2) for k < points_
+    LargeVector<float> split_;  // cos, -sin of 2*pi*k/(2*points_) for k < points_
 };
 
 // Welch power sums with a periodic Hann window, segments of fft_size advanced by hop.
@@ -84,7 +98,7 @@ public:
     }
     size_t bins() const
     {
-        return fft_.size() / 2 + 1;
+        return fft_.bins();
     }
     uint16_t segments() const
     {
@@ -113,16 +127,15 @@ public:
 private:
     void transform_segment();
 
-    RealFft fft_;
+    PowerFft fft_;
     size_t hop_;
     LargeVector<float> hann_;
     double hann_sum_ = 0.0;
     double hann_square_sum_ = 0.0;
     std::array<LargeVector<float>, 3> ring_;
     size_t pos_ = 0;
-    uint64_t next_segment_ = 0;  // count of the next segment, 0 not known yet
-    LargeVector<float> work_;
-    std::array<LargeVector<float>, 3> power_;  // double sums are emulated on the ESP32-S3
+    uint64_t next_segment_ = 0;                // count of the next segment, 0 not known yet
+    std::array<LargeVector<float>, 3> power_;  // in the order of fft_.index()
     uint16_t segments_ = 0;
 };
 

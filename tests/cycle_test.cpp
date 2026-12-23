@@ -374,7 +374,7 @@ void moments_against_direct()
 void fft_against_dft(size_t n)
 {
     Lcg lcg{static_cast<uint32_t>(n)};
-    std::vector<float> data(n + 2);
+    std::vector<float> data(n);
     for (size_t i = 0; i < n; ++i) {
         data[i] = static_cast<float>(lcg.uniform());
     }
@@ -401,7 +401,7 @@ void fft_against_dft(size_t n)
         largest = std::max(largest, std::hypot(sr, si));
     }
     const auto block = std::make_unique<processing::FftBlock>();
-    const processing::RealFft fft(n, *block);
+    processing::PowerFft fft(n, *block);
     CHECK_EQ(fft.size(), n);
     // From the middle of a ring with a window, as the accumulator uses it.
     const std::vector<float> window(n, 2.0f);
@@ -409,10 +409,12 @@ void fft_against_dft(size_t n)
     for (size_t i = 0; i < n; ++i) {
         ring[(i + n / 2 + 3) % n] = data[i] / 2.0f;
     }
-    fft.transform(ring.data(), (n / 2 + 3) % n, window.data(), data.data());
+    std::vector<float> power(fft.bins(), 0.0f);
+    fft.add_power(ring.data(), (n / 2 + 3) % n, window.data(), power.data());
     double worst = 0.0;
     for (size_t k = 0; k <= n / 2; ++k) {
-        worst = std::max(worst, std::hypot(data[2 * k] - re[k], data[2 * k + 1] - im[k]));
+        worst = std::max(worst, std::abs(std::sqrt(static_cast<double>(power[fft.index(k)])) -
+                                         std::hypot(re[k], im[k])));
     }
     std::printf("   n = %zu: max error %.3g of the largest magnitude\n", n, worst / largest);
     CHECK_ABS(worst / largest, 0.0, 2e-6);

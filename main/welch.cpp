@@ -71,9 +71,8 @@ FftBlock::FftBlock()
     }
 }
 
-void FftBlock::run(size_t points)
+void FftBlock::run(float *data, size_t points) const
 {
-    float *const data = data_.data();
     size_t length = 2;
     if (points >= 4) {
         // The first two stages need no multiplication.
@@ -110,116 +109,180 @@ void FftBlock::run(size_t points)
     }
 }
 
-RealFft::RealFft(size_t n, FftBlock &block)
+PowerFft::PowerFft(size_t n, FftBlock &block)
     : n_(n),
       points_(std::min(n / 2, FftBlock::max_points)),
       parts_(n / 2 / points_),
       block_(&block),
-      join_(2 * points_ * (parts_ - 1)),
-      split_(n / 2 + 2)
+      work_(parts_ > 1 ? n : 0),
+      join_(2 * points_),
+      split_(2 * points_)
 {
     assert(n >= 4 && n <= max_size && (n & (n - 1)) == 0);
-    float *to = join_.data();
     for (size_t k = 0; k < points_; ++k) {
-        for (size_t part = 1; part < parts_; ++part, to += 2) {
-            twiddle(to, static_cast<double>(k * part) / (n / 2));
-        }
-    }
-    for (size_t k = 0; k <= n / 4; ++k) {
-        twiddle(&split_[2 * k], static_cast<double>(k) / n);
+        twiddle(&join_[2 * k], static_cast<double>(k) / (n / 2));
+        twiddle(&split_[2 * k], static_cast<double>(k) / (2 * points_));
     }
 }
 
-// Block r holds the transform of the complex values r, r + Parts, r + 2 Parts and so on.
+// In-place transform of 2, 4 or 8 values.
 template <size_t Parts>
-void RealFft::join(float *out) const
+inline void small_dft(std::array<Complex, Parts> &v)
 {
-    const float *w = join_.data();
-    for (size_t k = 0; k < points_; ++k) {
-        std::array<Complex, Parts> v;
-        float *const base = out + 2 * k;
-        v[0] = {base[0], base[1]};
-        for (size_t part = 1; part < Parts; ++part, w += 2) {
-            v[part] = multiply(base + 2 * points_ * part, w);
+    if constexpr (Parts == 2) {
+        const Complex sum = v[0] + v[1];
+        v[1] = v[0] - v[1];
+        v[0] = sum;
+    } else if constexpr (Parts == 4) {
+        dft4(v[0], v[1], v[2], v[3]);
+    } else {
+        static_assert(Parts == 8);
+        constexpr float HALF_ROOT = std::numbers::sqrt2_v<float> / 2.0f;
+        dft4(v[0], v[2], v[4], v[6]);
+        dft4(v[1], v[3], v[5], v[7]);
+        const Complex o0 = v[1];
+        const Complex o1{HALF_ROOT * (v[3].re + v[3].im), HALF_ROOT * (v[3].im - v[3].re)};
+        const Complex o2 = times_minus_i(v[5]);
+        const Complex o3{HALF_ROOT * (v[7].im - v[7].re), -HALF_ROOT * (v[7].re + v[7].im)};
+        const Complex e0 = v[0], e1 = v[2], e2 = v[4], e3 = v[6];
+        v = {e0 + o0, e1 + o1, e2 + o2, e3 + o3, e0 - o0, e1 - o1, e2 - o2, e3 - o3};
+    }
+}
+
+// Combines the values k, k + points_, k + 2 points_ and so on into value k of every part. Part m
+// then transforms to the bins m, m + Parts, m + 2 Parts and so on.
+template <size_t Parts>
+void PowerFft::first_pass(const float *samples, size_t first, const float *window)
+{
+    // A few values of every part at a time through the internal buffer. The parts lie 8 KB apart
+    // and share the same lines of the data cache, so touching all of them for every single value
+    // would read each line again and again.
+    constexpr size_t STEP = 32;
+    static_assert(2 * STEP * Parts <= 2 * FftBlock::max_points);
+    const size_t mask = n_ - 1;
+    float *const buffer = block_->buffers[0].data();
+    for (size_t start = 0; start < points_; start += STEP) {
+        for (size_t part = 0; part < Parts; ++part) {
+            const size_t offset = 2 * (points_ * part + start);
+            float *const to = buffer + 2 * STEP * part;
+            for (size_t i = 0; i < 2 * STEP; ++i) {
+                to[i] = samples[(first + offset + i) & mask] * window[offset + i];
+            }
         }
-        if constexpr (Parts == 2) {
-            const Complex sum = v[0] + v[1];
-            v[1] = v[0] - v[1];
-            v[0] = sum;
-        } else if constexpr (Parts == 4) {
-            dft4(v[0], v[1], v[2], v[3]);
-        } else {
-            static_assert(Parts == 8);
-            constexpr float HALF_ROOT = std::numbers::sqrt2_v<float> / 2.0f;
-            dft4(v[0], v[2], v[4], v[6]);
-            dft4(v[1], v[3], v[5], v[7]);
-            const Complex o1{HALF_ROOT * (v[3].re + v[3].im), HALF_ROOT * (v[3].im - v[3].re)};
-            const Complex o2 = times_minus_i(v[5]);
-            const Complex o3{HALF_ROOT * (v[7].im - v[7].re), -HALF_ROOT * (v[7].re + v[7].im)};
-            const Complex o0 = v[1];
-            const Complex e0 = v[0], e1 = v[2], e2 = v[4], e3 = v[6];
-            v = {e0 + o0, e1 + o1, e2 + o2, e3 + o3, e0 - o0, e1 - o1, e2 - o2, e3 - o3};
+        for (size_t k = 0; k < STEP; ++k) {
+            float *const base = buffer + 2 * k;
+            std::array<Complex, Parts> v;
+            for (size_t part = 0; part < Parts; ++part) {
+                v[part] = {base[2 * STEP * part], base[2 * STEP * part + 1]};
+            }
+            small_dft<Parts>(v);
+            store(base, v[0]);
+            // The twiddles of the parts are powers of one value. The products cost less than
+            // reading them from PSRAM.
+            const float *const w = &join_[2 * (start + k)];
+            std::array<float, 2> turn{w[0], w[1]};
+            for (size_t part = 1; part < Parts; ++part) {
+                store(base + 2 * STEP * part, multiply(&v[part].re, turn.data()));
+                store(turn.data(), multiply(turn.data(), w));
+            }
         }
         for (size_t part = 0; part < Parts; ++part) {
-            store(base + 2 * points_ * part, v[part]);
+            std::copy_n(buffer + 2 * STEP * part, 2 * STEP, &work_[2 * (points_ * part + start)]);
         }
     }
 }
 
-void RealFft::transform(const float *samples, size_t first, const float *window, float *out) const
+// Transforms one part into an internal buffer.
+void PowerFft::load(size_t part, float *to) const
 {
-    const size_t mask = n_ - 1;
-    float *const data = block_->data();
-    for (size_t part = 0; part < parts_; ++part) {
+    const float *from = &work_[2 * points_ * part];
+    for (size_t i = 0; i < points_; ++i, from += 2) {
+        float *const place = to + 2 * block_->place(i, points_);
+        place[0] = from[0];
+        place[1] = from[1];
+    }
+    block_->run(to, points_);
+}
+
+// Bin b of the complex transform and its mirror n / 2 - b give the bins b and n / 2 - b of the
+// real one. The mirrors of part m lie in part parts_ - m, for 0 and parts_ / 2 in the same.
+void PowerFft::add_pair(size_t part, float *sums) const
+{
+    const size_t mirror = part == 0 ? 0 : parts_ - part;
+    const float *const low = block_->buffers[0].data();
+    const float *const high = part == mirror ? low : block_->buffers[1].data();
+    float *const low_sums = sums + points_ * part;
+    float *const high_sums = sums + points_ * mirror;
+    std::array<float, 2> turn;  // of bin `part`
+    twiddle(turn.data(), static_cast<double>(part) / n_);
+    size_t from = 0;
+    size_t end = part == mirror ? points_ / 2 : points_;
+    size_t last = points_ - 1;  // low + high position
+    if (part == 0) {
+        const float dc = low[0] + low[1];
+        const float nyquist = low[0] - low[1];
+        sums[0] += dc * dc;
+        sums[n_ / 2] += nyquist * nyquist;
+        from = 1;
+        last = points_;
+    }
+    const auto spectrum = [&](size_t i, size_t j, Complex &x, Complex &y) {
+        const float *const a = low + 2 * i;
+        const float *const b = high + 2 * j;
+        const Complex even{0.5f * (a[0] + b[0]), 0.5f * (a[1] - b[1])};
+        const Complex odd{0.5f * (a[1] + b[1]), 0.5f * (b[0] - a[0])};
+        const Complex w = multiply(&split_[2 * i], turn.data());
+        const Complex turned = multiply(&odd.re, &w.re);
+        x = even + turned;
+        y = {even.re - turned.re, turned.im - even.im};
+    };
+    Complex x;
+    Complex y;
+    for (size_t i = from; i < end; ++i) {
+        const size_t j = last - i;
+        spectrum(i, j, x, y);
+        low_sums[i] += x.re * x.re + x.im * x.im;
+        high_sums[j] += y.re * y.re + y.im * y.im;
+    }
+    if (part == 0) {
+        // The middle bin is its own mirror.
+        spectrum(end, end, x, y);
+        low_sums[end] += x.re * x.re + x.im * x.im;
+    }
+}
+
+void PowerFft::add_power(const float *samples, size_t first, const float *window, float *sums)
+{
+    float *const low = block_->buffers[0].data();
+    float *const high = block_->buffers[1].data();
+    if (parts_ == 1) {
         for (size_t i = 0; i < points_; ++i) {
-            const size_t even = 2 * (part + parts_ * i);
-            float *const to = data + 2 * block_->place(i, points_);
-            to[0] = samples[(first + even) & mask] * window[even];
-            to[1] = samples[(first + even + 1) & mask] * window[even + 1];
+            float *const to = low + 2 * block_->place(i, points_);
+            to[0] = samples[(first + 2 * i) & (n_ - 1)] * window[2 * i];
+            to[1] = samples[(first + 2 * i + 1) & (n_ - 1)] * window[2 * i + 1];
         }
-        block_->run(points_);
-        std::copy_n(data, 2 * points_, out + 2 * points_ * part);
+        block_->run(low, points_);
+        add_pair(0, sums);
+        return;
     }
-    switch (parts_) {
-        case 2:
-            join<2>(out);
-            break;
-        case 4:
-            join<4>(out);
-            break;
-        case 8:
-            join<8>(out);
-            break;
-        default:
-            break;
+    if (parts_ == 2) {
+        first_pass<2>(samples, first, window);
+    } else if (parts_ == 4) {
+        first_pass<4>(samples, first, window);
+    } else {
+        first_pass<8>(samples, first, window);
     }
-    // Separate the spectra of the even and odd samples and join them.
-    const float re0 = out[0];
-    const float im0 = out[1];
-    out[0] = re0 + im0;
-    out[1] = 0.0f;
-    out[n_] = re0 - im0;
-    out[n_ + 1] = 0.0f;
-    for (size_t k = 1; k <= n_ / 4; ++k) {
-        float *low = out + 2 * k;
-        float *high = out + n_ - 2 * k;
-        const float wr = split_[2 * k];
-        const float wi = split_[2 * k + 1];
-        const float even_re = 0.5f * (low[0] + high[0]);
-        const float even_im = 0.5f * (low[1] - high[1]);
-        const float odd_re = 0.5f * (low[1] + high[1]);
-        const float odd_im = 0.5f * (high[0] - low[0]);
-        const float re = odd_re * wr - odd_im * wi;
-        const float im = odd_re * wi + odd_im * wr;
-        low[0] = even_re + re;
-        low[1] = even_im + im;
-        high[0] = even_re - re;
-        high[1] = im - even_im;
+    for (size_t part = 0; part <= parts_ / 2; ++part) {
+        load(part, low);
+        if (part != 0 && part != parts_ / 2) {
+            load(parts_ - part, high);
+        }
+        add_pair(part, sums);
     }
 }
 
 WelchAccumulator::WelchAccumulator(size_t fft_size, size_t hop, FftBlock &block)
-    : fft_(fft_size, block), hop_(hop), hann_(fft_size), work_(fft_size + 2)
+    : fft_(fft_size, block), hop_(hop), hann_(fft_size)
 {
     for (size_t i = 0; i < fft_size; ++i) {
         // Periodic Hann, as scipy.signal.get_window("hann", N).
@@ -274,20 +337,14 @@ void WelchAccumulator::transform_segment()
 {
     for (size_t axis = 0; axis < ring_.size(); ++axis) {
         // pos_ is the oldest sample of the ring.
-        fft_.transform(ring_[axis].data(), pos_, hann_.data(), work_.data());
-        auto &sum = power_[axis];
-        for (size_t bin = 0; bin < sum.size(); ++bin) {
-            const float re = work_[2 * bin];
-            const float im = work_[2 * bin + 1];
-            sum[bin] += re * re + im * im;
-        }
+        fft_.add_power(ring_[axis].data(), pos_, hann_.data(), power_[axis].data());
     }
     ++segments_;
 }
 
 double WelchAccumulator::mean_power(size_t axis, size_t bin) const
 {
-    return segments_ == 0 ? 0.0 : static_cast<double>(power_[axis][bin]) / segments_;
+    return segments_ == 0 ? 0.0 : static_cast<double>(power_[axis][fft_.index(bin)]) / segments_;
 }
 
 float WelchAccumulator::amplitude(size_t axis, size_t bin) const
@@ -322,10 +379,10 @@ double WelchAccumulator::velocity_mean_square(size_t axis, size_t first, size_t 
 
 size_t WelchAccumulator::strongest_bin(size_t axis) const
 {
-    const auto &power = power_[axis];
+    const auto power = [&](size_t bin) { return power_[axis][fft_.index(bin)]; };
     size_t best = 2;
-    for (size_t bin = 3; bin < power.size(); ++bin) {
-        if (power[bin] > power[best]) {
+    for (size_t bin = 3; bin < bins(); ++bin) {
+        if (power(bin) > power(best)) {
             best = bin;
         }
     }
