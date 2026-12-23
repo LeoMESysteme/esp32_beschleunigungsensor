@@ -1195,12 +1195,17 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "config-fifo",
     "title": "Power down and set up the FIFO",
-    "body": "The sensor is configured while it is powered down. The writes keep the two bytes of a value together, turn on address auto-increment and enable all three axes. They set a watermark of 64 entries and let the FIFO store every sample at 26.667 kHz. Each write is one SPI transaction: a register address, then the value.",
+    "body": "First CTRL4_C = 0x04 turns the sensor's I²C interface off and is read back. Otherwise the deselected sensor would watch SCK and MOSI as an I²C bus and could answer traffic for another device on the shared SPI bus. The rest is configured while the sensor is powered down. The writes keep the two bytes of a value together, turn on address auto-increment and enable all three axes. They set a watermark of 64 entries and let the FIFO store every sample at 26.667 kHz. Each write is one SPI transaction: a register address, then the value.",
     "doc": [
      "../docs/firmware/datenpfad-und-verarbeitung.md#21-the-sensor-keeps-sampling-on-its-own",
      "Register table"
     ],
     "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "// Turn the sensor's I2C interface off.",
+      "until": "\"CTRL4_C read back as"
+     },
      {
       "file": "iis3dwb.cpp",
       "anchor": "\"power down before configuration\"",
@@ -1218,6 +1223,11 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "fifo"
     ],
     "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0x13 0x04",
+      "to": "sensor"
+     },
      {
       "wire": "MOSI",
       "label": "0x10 0x00",
@@ -1256,6 +1266,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     ],
     "state": {
      "regs": {
+      "CTRL4_C": "0x04",
       "CTRL1_XL": "0x00",
       "FIFO_CTRL4": "0x00",
       "CTRL3_C": "0x44",
@@ -2904,6 +2915,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "WHO_AM_I": "0x7B",
       "CTRL1_XL": "0xA0",
       "CTRL3_C": "0x44",
+      "CTRL4_C": "0x04",
       "CTRL6_C": "0x00",
       "FIFO_CTRL1": "0x40",
       "FIFO_CTRL2": "0x00",
@@ -2975,6 +2987,7 @@ const REGS = [
   ["WHO_AM_I", "0x0F", "device ID"],
   ["CTRL1_XL", "0x10", "on, rate, range"],
   ["CTRL3_C", "0x12", "BDU, auto-increment"],
+  ["CTRL4_C", "0x13", "I²C interface off"],
   ["CTRL6_C", "0x15", "axes"],
   ["FIFO_CTRL1", "0x07", "watermark"],
   ["FIFO_CTRL2", "0x08", "watermark bit 8"],

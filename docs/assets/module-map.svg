@@ -323,8 +323,8 @@
     <text class="ink2" x="542.0" y="118.0" font-size="11" font-weight="400" text-anchor="middle">18</text>
     <rect class="s1" x="554.0" y="404.0" width="8.0" height="8.0"/>
     <text class="ink2" x="542.0" y="412.0" font-size="13" font-weight="400" text-anchor="middle">·</text>
-    <rect class="other" x="1128.0" y="404.0" width="20.4" height="8.0"/>
-    <text class="ink2" x="1154.4" y="412.0" font-size="11" font-weight="400" text-anchor="start">358</text>
+    <rect class="other" x="1128.0" y="404.0" width="22.1" height="8.0"/>
+    <text class="ink2" x="1156.1" y="412.0" font-size="11" font-weight="400" text-anchor="start">389</text>
     <line class="grid" x1="262.0" y1="416.0" x2="1110.0" y2="416.0" stroke-width="1"/>
     <line class="grid" x1="550.0" y1="128.0" x2="550.0" y2="976.0" stroke-width="1"/>
     <text class="ink" x="36.0" y="428.0" font-size="13" font-weight="600" text-anchor="start">xyz_capture</text>

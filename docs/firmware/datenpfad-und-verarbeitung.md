@@ -110,6 +110,7 @@ The IIS3DWB samples all three axes at a fixed **26.667 kHz** and does not wait f
 | Register | Value | Meaning |
 | --- | --- | --- |
 | `WHO_AM_I` (`0x0F`) | read `0x7B` | Checked at 1 MHz and again at the capture clock before anything else |
+| `CTRL4_C` (`0x13`) | `0x04` | I²C interface off, read back. Otherwise the deselected sensor watches SCK and MOSI as an I²C bus and could answer traffic for another device on the shared SPI bus. This also turns off the sensor's internal CS pull-up, so CS needs an external pull-up while the ESP is in reset ([findings, no. 5](../../hardware/v1/verification/README.md#findings-to-fix); [datasheet, page 34](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=34)) |
 | `CTRL3_C` (`0x12`) | `0x44` | Block data update and address auto-increment |
 | `CTRL6_C` (`0x15`) | `0x00` | All three axes on |
 | `FIFO_CTRL1/2` (`0x07`, `0x08`) | 64 | FIFO watermark at 64 entries. Only a flag inside the sensor uses it |
@@ -119,6 +120,8 @@ The IIS3DWB samples all three axes at a fixed **26.667 kHz** and does not wait f
 | `FIFO_CTRL4` (`0x0A`) | `0x06` / `0x00` | Continuous FIFO mode while recording, bypass otherwise |
 
 Registers and values: [IIS3DWB register map](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=26).
+
+Before it starts the SPI bus, `init()` switches on the internal pull-up of GPIO41. This pin selects a second device on the shared bus: the SD NAND on [carrier Rev A](../../hardware/v1/README.md), or the radio of a Wio-SX1262. It has no pull at reset, so a floating level could select that device while the sensor drives MISO. The firmware does not drive the pin high: on Rev A the SD NAND is without power at boot (`EN_SD` is pulled down), and a driven pin would feed it backwards through R26 and its input. The bench setup does not use the pin.
 
 ### 2.2 One block, step by step
 
