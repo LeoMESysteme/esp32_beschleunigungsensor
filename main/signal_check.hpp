@@ -58,7 +58,12 @@ class AxisCheck {
 public:
     void begin();
     // Samples after max_samples are ignored by all rules.
-    void add(int16_t count);
+    void add(int16_t count)
+    {
+        add(&count, 1, 1);
+    }
+    // Every `stride`-th value, `length` of them.
+    void add(const int16_t *counts, size_t length, size_t stride);
     // reference_rms_counts: learned healthy RMS of this axis in the same range, 0 for none.
     Report finish(double reference_rms_counts = 0.0) const;
 

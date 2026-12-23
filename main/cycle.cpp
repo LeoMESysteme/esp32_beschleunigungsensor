@@ -65,21 +65,15 @@ void Processor::push_output(const std::array<float, 3> &value)
 
 void Processor::feed(const std::array<int16_t, 3> *samples, size_t count)
 {
-    for (size_t i = 0; i < count && !complete(); ++i) {
-        std::array<float, 3> xyz;
-        bool clipped = false;
-        for (size_t axis = 0; axis < xyz.size(); ++axis) {
-            const int16_t raw = samples[i][axis];
-            clipped = clipped || raw == INT16_MIN || raw == INT16_MAX;
-            xyz[axis] = raw;
+    size_t first = count;  // sensor sample that completes the window's first output
+    size_t i = 0;
+    for (; i < count && !complete(); ++i) {
+        if (first == count && resampler_.outputs() >= window_first_) {
+            first = i;
         }
-        // Sensor samples from the one that completes the window's first output on.
-        if (resampler_.outputs() >= window_first_) {
-            clipped_ += clipped;
-            for (size_t axis = 0; axis < signal_.size(); ++axis) {
-                signal_[axis].add(samples[i][axis]);
-            }
-        }
+        const std::array<float, 3> xyz{static_cast<float>(samples[i][0]),
+                                       static_cast<float>(samples[i][1]),
+                                       static_cast<float>(samples[i][2])};
         std::array<float, 3> output;
         if (!resampler_.push(xyz, output, Dot{})) {
             continue;
@@ -88,6 +82,16 @@ void Processor::feed(const std::array<int16_t, 3> *samples, size_t count)
             value *= scale_;
         }
         push_output(output);
+    }
+    if (first < i) {
+        for (size_t axis = 0; axis < signal_.size(); ++axis) {
+            signal_[axis].add(samples[first].data() + axis, i - first, 3);
+        }
+        for (size_t k = first; k < i; ++k) {
+            clipped_ += std::any_of(samples[k].begin(), samples[k].end(), [](int16_t raw) {
+                return raw == INT16_MIN || raw == INT16_MAX;
+            });
+        }
     }
     for (auto &moments : moments_) {
         moments.flush();

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 
 namespace signal_check {
@@ -19,31 +20,49 @@ void AxisCheck::begin()
     samples_ = clipped_ = run_ = longest_run_ = in_block_ = block_ = 0;
 }
 
-void AxisCheck::add(int16_t count)
+void AxisCheck::add(const int16_t *counts, size_t length, size_t stride)
 {
-    if (samples_ == max_samples) {
-        return;
-    }
-    const int32_t value = count;
-    sum_ += value;
-    squares_ += value * value;
-    clipped_ += value >= clip_counts || value <= -clip_counts;
-
-    run_ = samples_ > 0 && count == previous_ ? run_ + 1 : 1;
-    longest_run_ = std::max(longest_run_, run_);
-    previous_ = count;
-    ++samples_;
-
-    Block &block = blocks_[block_];
-    if (in_block_ == 0) {
-        block = {count, count};
-    } else {
-        block.min = std::min(block.min, count);
-        block.max = std::max(block.max, count);
-    }
-    if (++in_block_ == block_samples) {
-        in_block_ = 0;
-        ++block_;
+    length = std::min<size_t>(length, max_samples - samples_);
+    while (length > 0) {
+        // Up to the end of the running block, with everything in local variables: this runs for
+        // every sensor sample and axis.
+        const auto part =
+            static_cast<uint32_t>(std::min<size_t>(length, block_samples - in_block_));
+        Block block = in_block_ == 0 ? Block{*counts, *counts} : blocks_[block_];
+        int32_t low = block.min;
+        int32_t high = block.max;
+        int32_t sum = 0;  // at most 1,333 values of 16 bits
+        int64_t squares = 0;
+        uint32_t clipped = 0;
+        uint32_t run = run_;
+        uint32_t longest = longest_run_;
+        // No count has this value, so the very first sample starts a run.
+        int32_t previous = samples_ > 0 ? previous_ : INT32_MAX;
+        for (uint32_t i = 0; i < part; ++i, counts += stride) {
+            const int32_t value = *counts;
+            sum += value;
+            squares += value * value;
+            clipped += value >= clip_counts || value <= -clip_counts;
+            run = value == previous ? run + 1 : 1;
+            longest = std::max(longest, run);
+            previous = value;
+            low = std::min(low, value);
+            high = std::max(high, value);
+        }
+        blocks_[block_] = {static_cast<int16_t>(low), static_cast<int16_t>(high)};
+        sum_ += sum;
+        squares_ += squares;
+        clipped_ += clipped;
+        run_ = run;
+        longest_run_ = longest;
+        previous_ = static_cast<int16_t>(previous);
+        samples_ += part;
+        in_block_ += part;
+        length -= part;
+        if (in_block_ == block_samples) {
+            in_block_ = 0;
+            ++block_;
+        }
     }
 }
 
