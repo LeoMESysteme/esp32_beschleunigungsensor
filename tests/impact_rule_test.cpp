@@ -357,7 +357,9 @@ void check_run_borders()
     }
     assert(history.longest_run(1.0f) == 10);
     // A scan of another level is not used.
-    const auto other = learned_set::History::begin_scan(history.seen, 0.0f);
+    auto other = learned_set::History::begin_scan(history.seen, 0.0f);
+    history.extend(other, history.seen);
+    assert(other.longest == 180);
     assert(history.longest_run(1.0f, other) == 10);
     // Everything above the line: the runs of all three pieces join, and the counter saturates.
     for (const uint32_t count : {100U, 200U, 5000U}) {
