@@ -102,7 +102,7 @@ The caller provides the buffers. The core allocates nothing. The whole diagnosis
 
 ## Time on the ESP32-S3
 
-**Measured: 0.58 to 0.64 s per axis** at 1500 rpm, during a full-rate capture, see [below](#measured-on-the-board). The estimate before was:
+**Measured: 0.44 s per axis** at 1500 rpm, 0.58 to 0.64 s beside a full-rate capture, see [below](#measured-on-the-board). The estimate before was:
 
 Counted from the loops, for one axis and 10.65 s at 1500 rpm (32,768 points):
 
@@ -183,19 +183,32 @@ The board value holds for test pulses from the same crystal. A real sensor adds 
 
 | Quantity | One axis | Three axes |
 | --- | ---: | ---: |
-| Features and spectra of all axes, per window | 6.1 s | 6.1 s |
+| Features and spectra of all axes, per window | 2.9 s | 2.9 s |
 | Bearing core | 0.59 to 0.64 s | 0.58 + 0.59 + 0.59 s |
-| PSRAM while on, of 4,915 KB free | 3,348 KB | 4,180 KB |
-| Stack of the task never used, of 7,168 B | 1,920 B | 1,904 B |
-| Copy of one block in the capture task, longest | 60 µs | 45 µs |
+| PSRAM while on, of 4,915 KB free | 3,125 KB | 3,957 KB |
+| Internal RAM while on | about 30 KB | about 30 KB |
+| Stack of the task never used, of 7,168 B | 2,080 B | 1,920 B |
+| Copy of one block in the capture task, longest | 68 µs | 41 µs |
 | FIFO overruns, bus errors, dropped blocks | 0 | 0 |
 
 - **The capture does not notice it.** The buffer peak stays at 17 of 128 blocks, core 1 at 21 to 22 %.
-- **Back to back, one window in about 19 s:** 10.65 s collecting, then up to 8 s computing.
-- **Same numbers as the PC**, three windows with three axes each: features against the [replay](zyklusergebnis.md) within 1e-6, scores against the Python reference within 0.1 dB. Repeat it with [`shadow_check.py`](../../tools/research/order_analysis/shadow_check.py).
+- **Without a capture beside it** the same work takes 2.32 s, plus 0.44 s per axis. This is the figure for the interval mode.
+- **Back to back, one window in about 16 s:** 10.65 s collecting, then up to 5 s computing.
+- **Same numbers as the PC**, five windows with three axes each: features against the [replay](zyklusergebnis.md) within 5e-6 (the SIMD filter rounds differently), scores against the Python reference within 0.13 dB. Repeat it with [`shadow_check.py`](../../tools/research/order_analysis/shadow_check.py).
 - **Failures tried on the board:** no pulses, too many pulses, a capture shorter than a window, switching off during the computation, six times on and off. Each is rejected, counted or ended cleanly, and all PSRAM comes back.
 
-The 6.1 s are the largest part and matter for the battery: the [energy model](interval-energy-budget.md) assumes far less for the same work. A first real-input FFT in cache-sized parts brought it down from 10.9 s.
+The computing time matters for the [battery](interval-energy-budget.md). It was 10.9 s at first. Each step was profiled on the board, one axis, beside a capture:
+
+| Step | Per window |
+| --- | ---: |
+| First version: complex FFT in PSRAM | 10.9 s |
+| Real-input FFT, short stages in cache-sized parts | 6.0 s |
+| No 64-bit divisions per sample | 5.8 s |
+| SIMD filter with its history in internal RAM, float power sums | 4.7 s |
+| FFT blocks in internal RAM, signal check block by block | 4.0 s |
+| Long buffers read and written once and in order | 2.9 s |
+
+**The memory was slow, not the arithmetic.** In the 4.0 s version the 36 long FFTs spent 0.16 s on arithmetic and 1.57 s on reading and writing PSRAM, because their eight parts share the same lines of the data cache. The results stay the same within 2e-6 of an exact transform.
 
 ## Still missing
 

@@ -31,7 +31,7 @@ LAYERS = (  # from the top of the firmware down to what everything may use
     ("Connections", "s3", ("usb_cdc", "tcp_port", "wifi_station")),
     ("Basics", "other", (
             "transport", "frames", "machine_frame", "command_queue", "device_identity", "gsvmulti_format", "echo",
-            "wifi_arguments", "impact_rhythm", "impact_rule", "pulse_track", "moments", "resampler", "resampler_taps", "large_vector",
+            "wifi_arguments", "impact_rhythm", "impact_rule", "pulse_track", "moments", "resampler", "resampler_taps", "dsp_dot", "large_vector",
         )),
 )
 

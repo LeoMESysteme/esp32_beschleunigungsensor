@@ -261,7 +261,7 @@ The [diagnosis in the background](firmware/bearing-core.md#on-the-node-the-diagn
 | Command | Default | Range | Effect |
 | --- | --- | --- | --- |
 | `bearing` | | | Settings, last speed and scores, vote, rejected cycles, cost |
-| `bearing on\|off` | off | | Needs a geometry first. Takes about 4 to 5 MB of PSRAM while on |
+| `bearing on\|off` | off | | Needs a geometry first. Takes 3 to 4 MB of PSRAM while on |
 | `bearing geometry <balls> <ball mm> <pitch mm> <angle>` | none | 3 to 64 balls | The bearing. Starts the vote again |
 | `bearing pulses <n> [rising\|falling]` | 1, rising | 1 to 256 | Pulses per revolution and the counted edge. Starts the vote again |
 | `bearing axes <axes>` | `z` | `x`, `y`, `z` or several, as `xyz` | Axes to diagnose. Starts the vote again |

@@ -162,7 +162,7 @@ The cycle computation is portable C++ in `main/` and builds for the PC unchanged
 
 The firmware's 1 s spectrum (`spectrum.cpp`) keeps ESP-DSP and spreads its FFTs over several blocks. Instead of shared source, the replay checks it against the portable Welch on every recording; spectra with a lost chunk are skipped and counted.
 
-**Resources on the node.** One cycle processor allocates about 820 KB in PSRAM (`large_vector.hpp`), most of it for the 16384-point velocity sum, and runs its FFTs inside `feed()`. The [bearing diagnosis in the background](bearing-core.md#on-the-node-the-diagnosis-in-the-background) therefore stores the raw window first and computes in a task of the lowest priority. Measured there: **6.1 s for one window** (10.9 s before the real-input FFT), still far more than the [energy model](interval-energy-budget.md) assumes. Where the rest goes is not yet measured in parts.
+**Resources on the node.** One cycle processor allocates about 600 KB in PSRAM and 30 KB of internal RAM (`large_vector.hpp`), most of it for the 16384-point velocity sum, and runs its FFTs inside `feed()`. The [bearing diagnosis in the background](bearing-core.md#on-the-node-the-diagnosis-in-the-background) therefore stores the raw window first and computes in a task of the lowest priority. Measured there: **2.3 s for one window**, 2.9 s beside a full-rate capture ([steps](bearing-core.md#measured-on-the-board)).
 
 [`tools/xyz_replay.cpp`](../../tools/xyz_replay.cpp) reads an `.xyz` recording of the full-rate profile (monitoring recordings have no raw stream) and
 
