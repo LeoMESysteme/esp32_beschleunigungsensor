@@ -223,6 +223,8 @@ void mark_not_measured(Result &result, bool sensor_failed);
 class Processor {
 public:
     explicit Processor(const Config &config = Config{});
+    Processor(const Processor &) = delete;  // the accumulators refer to fft_block_
+    Processor &operator=(const Processor &) = delete;
 
     const Config &config() const
     {
@@ -269,6 +271,7 @@ private:
 
     Config config_;
     processing::Resampler resampler_;
+    processing::FftBlock fft_block_;
     processing::WelchAccumulator welch_;
     processing::WelchAccumulator velocity_welch_;
     std::array<processing::MomentAccumulator, 3> moments_{};

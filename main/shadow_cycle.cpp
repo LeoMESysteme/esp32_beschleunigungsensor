@@ -317,7 +317,11 @@ bool allocate(Buffers &buffers, uint8_t axes)
     if (!ok || heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < PROCESSOR_BYTES + PSRAM_RESERVE) {
         return false;
     }
-    void *memory = heap_caps_malloc(sizeof(cycle::Processor), MALLOC_CAP_SPIRAM);
+    // Its large vectors go to PSRAM. The object itself holds the filter history and the FFT
+    // block, which are read all the time, and the SIMD filter needs it aligned.
+    static_assert(sizeof(cycle::Processor) < 26 * 1024);
+    void *memory = heap_caps_aligned_alloc(alignof(cycle::Processor), sizeof(cycle::Processor),
+                                           MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
     if (memory == nullptr) {
         return false;
     }

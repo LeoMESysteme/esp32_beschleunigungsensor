@@ -369,7 +369,8 @@ private:
     uint32_t interval_windows_ = 0;
     processing::Resampler resampler_;
     processing::WindowAccumulator windows_{stats_window};
-    processing::WelchAccumulator welch_{fft_size, fft_hop};
+    processing::FftBlock fft_block_;
+    processing::WelchAccumulator welch_{fft_size, fft_hop, fft_block_};
     // Session number in the top 16 bits, 10 kHz index below.
     uint64_t key(uint64_t index) const
     {

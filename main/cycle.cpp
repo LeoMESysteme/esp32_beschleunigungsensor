@@ -4,17 +4,28 @@
 #include <bit>
 #include <cmath>
 
+#ifdef ESP_PLATFORM
+#include "dsp_dot.hpp"
+#endif
+
 namespace cycle {
 namespace {
 
 constexpr double output_rate_hz = 10000.0;
 
+// The SIMD sum of the node differs from the plain one in the last bits, as in processing.cpp.
+#ifdef ESP_PLATFORM
+using Dot = processing::DspDot;
+#else
+using Dot = processing::PlainDot;
+#endif
+
 }  // namespace
 
 Processor::Processor(const Config &config)
     : config_(config),
-      welch_(config.fft_size, config.fft_size / 2),
-      velocity_welch_(config.velocity_fft_size, config.velocity_fft_size / 2)
+      welch_(config.fft_size, config.fft_size / 2, fft_block_),
+      velocity_welch_(config.velocity_fft_size, config.velocity_fft_size / 2, fft_block_)
 {}
 
 void Processor::begin(float m_s2_per_count, uint64_t first_input)
@@ -70,7 +81,7 @@ void Processor::feed(const std::array<int16_t, 3> *samples, size_t count)
             }
         }
         std::array<float, 3> output;
-        if (!resampler_.push(xyz, output, processing::PlainDot{})) {
+        if (!resampler_.push(xyz, output, Dot{})) {
             continue;
         }
         for (auto &value : output) {

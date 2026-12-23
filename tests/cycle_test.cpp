@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <memory>
 #include <numbers>
 #include <vector>
 
@@ -399,9 +400,16 @@ void fft_against_dft(size_t n)
         im[k] = si;
         largest = std::max(largest, std::hypot(sr, si));
     }
-    processing::RealFft fft(n);
+    const auto block = std::make_unique<processing::FftBlock>();
+    const processing::RealFft fft(n, *block);
     CHECK_EQ(fft.size(), n);
-    fft.transform(data.data());
+    // From the middle of a ring with a window, as the accumulator uses it.
+    const std::vector<float> window(n, 2.0f);
+    std::vector<float> ring(n);
+    for (size_t i = 0; i < n; ++i) {
+        ring[(i + n / 2 + 3) % n] = data[i] / 2.0f;
+    }
+    fft.transform(ring.data(), (n / 2 + 3) % n, window.data(), data.data());
     double worst = 0.0;
     for (size_t k = 0; k <= n / 2; ++k) {
         worst = std::max(worst, std::hypot(data[2 * k] - re[k], data[2 * k + 1] - im[k]));
@@ -420,7 +428,8 @@ void welch_sine_and_noise()
     constexpr size_t samples = 106496;
     constexpr size_t k = 100;
     constexpr double a = 3.0;
-    processing::WelchAccumulator w(n, n / 2);
+    const auto block = std::make_unique<processing::FftBlock>();
+    processing::WelchAccumulator w(n, n / 2, *block);
     CHECK_EQ(w.bins(), n / 2 + 1);
     Lcg lcg{99};
     double noise_square = 0.0;
@@ -456,7 +465,8 @@ void welch_velocity()
     constexpr size_t samples = 106496;
     const std::array<double, 3> freq{50.0, 12.0, 500.0};
     const std::array<double, 3> amp{2.0, 0.5, 7.0};
-    processing::WelchAccumulator w(n, n / 2);
+    const auto block = std::make_unique<processing::FftBlock>();
+    processing::WelchAccumulator w(n, n / 2, *block);
     for (size_t i = 0; i < samples; ++i) {
         const double t = static_cast<double>(i) / output_rate_hz;
         std::array<float, 3> value{};
@@ -967,8 +977,11 @@ int main()
     resampler_passband_and_stopband();
     moments_against_direct();
     std::puts("4. FFT against a naive DFT");
+    fft_against_dft(4);
     fft_against_dft(64);
+    fft_against_dft(2048);
     fft_against_dft(4096);
+    fft_against_dft(8192);
     fft_against_dft(16384);  // the velocity spectrum
     welch_sine_and_noise();
     welch_velocity();

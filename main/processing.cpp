@@ -6,7 +6,7 @@
 #include <cmath>
 #include <limits>
 
-#include "dsps_dotprod.h"
+#include "dsp_dot.hpp"
 #include "esp_cpu.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -17,17 +17,6 @@
 
 namespace processing {
 namespace {
-
-// ESP-DSP dot product for the resampler. It uses the S3 SIMD path, because the resampler
-// passes 16-byte aligned taps and history and a length divisible by 4.
-struct DspDot {
-    float operator()(const float *taps, const float *samples, size_t count) const
-    {
-        float sum = 0.0f;
-        dsps_dotprod_f32(taps, samples, &sum, static_cast<int>(count));
-        return sum;
-    }
-};
 
 constexpr size_t QUEUE_SIZE = 8;
 

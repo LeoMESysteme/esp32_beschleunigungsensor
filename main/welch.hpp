@@ -11,24 +11,58 @@
 // the replay compares both on recordings. scripts/window_stats.py is the reference model.
 namespace processing {
 
-// In-place radix-2 FFT of n real values, n a power of two. Leaves the bins 0 to n / 2 as re, im,
-// so the buffer holds n + 2 values. Twiddles are computed in double and stored as float, like
-// ESP-DSP's tables.
+// Complex FFT of up to 1024 points in its own small buffer, 14 KB with the tables. On the node it
+// has to lie in internal RAM: that is what makes the long transforms fast.
+class FftBlock {
+public:
+    static constexpr size_t max_points = 1024;
+
+    FftBlock();
+    // Where the transform of `points` values expects value i, as an index of a complex value.
+    size_t place(size_t i, size_t points) const
+    {
+        return reversed_[i] / (max_points / points);
+    }
+    float *data()
+    {
+        return data_.data();
+    }
+    // In place, from the order of place() to the natural order.
+    void run(size_t points);
+
+private:
+    alignas(16) std::array<float, 2 * max_points> data_;
+    std::array<float, max_points> twiddles_;  // cos, -sin of 2*pi*k/1024 for k < 512
+    std::array<uint16_t, max_points> reversed_;
+};
+
+// FFT of n real values, n a power of two up to 16384. The even and odd samples form n / 2 complex
+// values. Blocks of at most 1024 of them are transformed in the FftBlock and joined in one pass,
+// so the long buffers in PSRAM are read and written in order. Twiddles are computed in double and
+// stored as float, like ESP-DSP's tables.
 class RealFft {
 public:
-    explicit RealFft(size_t n);
+    static constexpr size_t max_size = 16 * FftBlock::max_points;
+
+    RealFft(size_t n, FftBlock &block);
     size_t size() const
     {
         return n_;
     }
-    void transform(float *data) const;
+    // Transforms samples[(first + i) % n] * window[i]. Writes the bins 0 to n / 2 as re, im, so
+    // `out` holds n + 2 values. It must not overlap the samples.
+    void transform(const float *samples, size_t first, const float *window, float *out) const;
 
 private:
-    void stages(float *data, size_t count, size_t first, size_t last) const;
+    template <size_t Parts>
+    void join(float *out) const;
 
     size_t n_;
-    LargeVector<float> twiddles_;  // cos, -sin of 2*pi*k/n for k < n/2
-    LargeVector<uint32_t> reversed_;
+    size_t points_;  // per block
+    size_t parts_;   // blocks: 1, 2, 4 or 8
+    FftBlock *block_;
+    LargeVector<float> join_;   // per k: twiddles of the parts from 1 on
+    LargeVector<float> split_;  // cos, -sin of 2*pi*k/n for k <= n / 4
 };
 
 // Welch power sums with a periodic Hann window, segments of fft_size advanced by hop.
@@ -37,7 +71,8 @@ private:
 // included. The firmware aligns to the session start; the cycle to its window start.
 class WelchAccumulator {
 public:
-    WelchAccumulator(size_t fft_size, size_t hop);
+    // The block is only used inside push(), so accumulators of one task can share it.
+    WelchAccumulator(size_t fft_size, size_t hop, FftBlock &block);
 
     size_t fft_size() const
     {
@@ -87,7 +122,7 @@ private:
     size_t pos_ = 0;
     uint64_t next_segment_ = 0;  // count of the next segment, 0 not known yet
     LargeVector<float> work_;
-    std::array<LargeVector<double>, 3> power_;
+    std::array<LargeVector<float>, 3> power_;  // double sums are emulated on the ESP32-S3
     uint16_t segments_ = 0;
 };
 
