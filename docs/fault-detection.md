@@ -243,7 +243,7 @@ There are no results from a real machine yet. Each table says how its numbers we
 | How fast does it report a doubling within 24 h? | 2.9 to 4.8 h | Replay, prototype on its branch |
 | Does it stay quiet? | 0 notices in 51 h | Replay of quiet recordings |
 
-**In plain words:** the node learns its machine and reports sudden changes with evidence. The parts that matter most for an early warning, layers 4 and 5, are prototypes. Who is notified of an event is still open. [How sure can we be](bearing-diagnosis.md#37-how-sure-can-we-be) rates each statement about the bearing diagnosis.
+**In plain words:** the node learns its machine and reports sudden changes with evidence. The parts that matter most for an early warning, layers 4 and 5, are prototypes. Who is notified of an event is still open. [How sure can we be](bearing-diagnosis.md#38-how-sure-can-we-be) rates each statement about the bearing diagnosis.
 
 **What would confirm it:** about ten years of historical acceleration data, once format and usage rights are settled, a test rig with seeded bearing faults, and a prototype on a machine ([backlog](../TODO.md)).
 
