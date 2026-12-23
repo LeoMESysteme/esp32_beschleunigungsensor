@@ -28,6 +28,7 @@ $root = Split-Path $PSScriptRoot -Parent
 # Test file and the firmware sources it links. tests\stubs replaces ESP-IDF headers.
 $tests = [ordered]@{
     'band_values_test.cpp'       = @('band_values.cpp')
+    'bearing_reference_test.cpp' = @('bearing_reference.cpp', 'bearing.cpp', 'bearing_rules.cpp')
     'bearing_test.cpp'           = @('bearing.cpp', 'bearing_rules.cpp')
     'cycle_frames_test.cpp'      = @('welch.cpp', 'cycle.cpp', 'cycle_record.cpp', 'cycle_bearing.cpp', 'bearing.cpp', 'bearing_rules.cpp', 'signal_check.cpp')
     'shadow_test.cpp'            = @('pulse_track.cpp', 'shadow_settings.cpp', 'welch.cpp', 'cycle.cpp', 'cycle_record.cpp', 'cycle_bearing.cpp', 'bearing.cpp', 'bearing_rules.cpp', 'signal_check.cpp')
@@ -50,6 +51,7 @@ $tests = [ordered]@{
 }
 $arguments = @{
     'band_values_test.cpp'   = @(Join-Path $root 'tests\fixtures\band_values.txt')
+    'bearing_reference_test.cpp' = @(Join-Path $root 'tests\fixtures\bearing_reference.txt')
     'bearing_test.cpp'       = @(Join-Path $root 'tests\fixtures\bearing')
     'cycle_frames_test.cpp'  = @(Join-Path $root 'tests\fixtures\cycle_frames')
     'envelope_test.cpp'      = @(Join-Path $root 'tests\fixtures\envelope.txt')

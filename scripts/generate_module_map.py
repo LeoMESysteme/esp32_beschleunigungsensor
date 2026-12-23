@@ -26,7 +26,7 @@ LAYERS = (  # from the top of the firmware down to what everything may use
     (
         "Cycle result",
         "s1",
-        ("shadow_cycle", "bearing_vote", "cycle_record", "cycle_bearing", "cycle", "bearing", "bearing_rules", "health_trend", "envelope", "signal_check", "welch"),
+        ("shadow_cycle", "bearing_vote", "cycle_record", "cycle_bearing", "cycle", "bearing_reference", "bearing", "bearing_rules", "health_trend", "envelope", "signal_check", "welch"),
     ),
     ("Connections", "s3", ("usb_cdc", "tcp_port", "wifi_station")),
     ("Basics", "other", (

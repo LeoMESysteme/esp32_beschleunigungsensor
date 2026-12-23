@@ -79,6 +79,9 @@ struct ComponentResult {
     float confidence = 0.0f;
     bool suspect = false;
     int8_t owner = kNoOwner;
+    // Amplitude in g of the component's own line, before any transfer by the pattern rules. No
+    // rule uses it. It is the input of the healthy reference (bearing_reference.hpp).
+    float line_g = 0.0f;
 };
 
 struct Result {

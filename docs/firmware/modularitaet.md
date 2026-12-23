@@ -16,7 +16,7 @@ The node should stay easy to adapt: another vibration sensor, a slow sensor such
 
 ## 1. Today's structure
 
-![Dependency matrix of the 54 firmware modules with 140 dependencies. Twenty marks point back up: most of them around the settings, which the data port, the signal chain and the monitor use, the others inside the signal chain and the cycle result.](../assets/module-map.svg)
+![Dependency matrix of the 55 firmware modules with 141 dependencies. Twenty marks point back up: most of them around the settings, which the data port, the signal chain and the monitor use, the others inside the signal chain and the cycle result.](../assets/module-map.svg)
 
 How to read it: pick a module on the left. Every mark in its row is a module it uses, named by the number of the column. A blue mark points to a layer below or to a neighbour. An orange mark points back up, so the two modules depend on each other. The figure is generated from the `#include` lines.
 

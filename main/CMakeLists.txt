@@ -2,7 +2,7 @@ idf_component_register(SRCS "main.cpp" "iis3dwb.cpp" "xyz_capture.cpp" "processi
                             "monitor.cpp" "monitor_learned_set.cpp" "impact_rule.cpp" "health_trend.cpp" "impact_rhythm.cpp" "usb_cdc.cpp" "frame_builder.cpp" "data_stream.cpp"
                             "gsvmulti_stream.cpp" "shell_commands.cpp" "shell.cpp" "node_store.cpp"
                             "presets.cpp" "tcp_port.cpp" "welch.cpp" "cycle.cpp" "cycle_record.cpp" "cycle_bearing.cpp"
-                            "bearing.cpp" "bearing_rules.cpp" "signal_check.cpp"
+                            "bearing.cpp" "bearing_rules.cpp" "bearing_reference.cpp" "signal_check.cpp"
                             "pulse_track.cpp" "shadow_settings.cpp" "shadow_cycle.cpp"
                             "device_identity.cpp" "setup_service.cpp"
                             "setup_validation.cpp" "setup_changes.cpp" "setting_commands.cpp"

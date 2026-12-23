@@ -370,6 +370,7 @@ void indicators(std::span<const float> envelope, uint32_t revolutions,
         c.confidence = own ? static_cast<float>(strength * (repaired ? 0.75 : 1.0)) : 0.0f;
         c.suspect = own && final_score[key] >= kSuspectDb;
         c.owner = owners[key];
+        c.line_g = static_cast<float>(found[key].peak);
     }
 }
 

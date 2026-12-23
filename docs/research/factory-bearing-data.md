@@ -71,6 +71,7 @@ In case 4 the inner race line climbs steadily from 12 to 25 dB in 16 days.
 
 - **A part of it.** Cutting laboratory records to 22 to 53 revolutions lowers their false alarms from about 70 % to between 6 and 37 %.
 - **Not all of it.** At the same length the factory machines are still quieter.
+- **In seconds:** healthy laboratory records of 10 s raise a race alarm in 10 of 15 (HUST) and 14 of 19 cases (UORED), pieces of about 2 s in 22 of 60 and 18 of 75 ([table](../../tools/research/factory_data/results/length_summary.csv), 53 revolutions). So these false alarms do depend on the record length.
 - **The node measures 10.65 s.** Its false alarm rate on such machines remains unknown.
 - **Short records lose little here:** the damaged races of HUST and Madrid are strong.
 
@@ -114,7 +115,27 @@ Six more machines were sampled at 0.5 to 6.4 kHz. For them the envelope used the
 
 - **The same bearing size from another maker is not enough.** The search window is ±2.5 %.
 - **The speed must be measured.** The fifth shaft order falls into the inner race window of a 6310. At 0.2 % error it is no longer removed. Our requirement of ±0.5 % is too loose for such bearings.
-- **A strong line that fits no part is a warning.** Both cases would show one. A notice "strong line at order 6.14, check the bearing data" is an idea from this study and is not tested.
+
+### Tested: a notice for a strong line that fits no part
+
+**Result: not worth building in this form.** The idea was a notice "strong line at order 6.14, check the bearing data or the speed". Rule, limit (20 dB) and criterion were [written down](../../tools/research/factory_data/unexplained_line/PROTOCOL.md) before the only run on 2026-12-23. The failing cases themselves were known.
+
+| Records | Input | With notice |
+| --- | --- | ---: |
+| Madrid race faults | wrong bearing orders | **3 of 6** |
+| HUST 6206 ball fault | wrong ball order | 3 of 3 |
+| Motor 2/9, new bearing | speed 0.2 % low | **0 of 124** |
+| HUST race faults | all orders 6 or 8 % off on purpose | 113 of 120 |
+| The same HUST race faults | right | **23 of 30** |
+| Healthy factory bearings, 2 to 4 kHz | right | 0 of 421 |
+| Healthy HUST bearings | right, except the ball order of the 6206 | **6 of 15** |
+| Healthy Madrid bearing | right | 0 of 3 |
+
+- **It cannot tell wrong data from damage.** A damaged bearing also has strong lines outside the ranges of its parts, so the notice also appears with right orders: 77 % of the records against 94 % with wrong ones.
+- **It misses the wrong speed.** The leftover fifth shaft order lies inside the range of the inner race, so the rule takes it for explained.
+- **Two of the six healthy HUST notices are right:** they lie at the measured ball order of the 6206, where the data paper is wrong. The other four have no known wrong input.
+- **The factory silence proves little,** because those records are short.
+- **What remains:** ask for the maker's orders of the exact bearing and measure the speed. The setup cannot leave this check to the signal.
 
 ## 5. More bearing types
 
@@ -197,7 +218,7 @@ None could reach the goal of three more bearings, because the hint already finds
 | Level twice the learned level | keep as a second notice beside the race rule |
 | Rolling element and cage | stay hints |
 | Several nodes on one shaft | show the strongest bearing first |
-| Next studies | notice for a strong unexplained line; ball line in three bands; false alarms with 10.65 s records on our own machines |
+| Next studies | ball line in three bands; false alarms with 10.65 s records on our own machines |
 
 ## 9. Limits
 

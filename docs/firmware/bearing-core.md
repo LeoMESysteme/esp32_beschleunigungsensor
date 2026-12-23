@@ -84,6 +84,37 @@ The disturbances are artificial, except for two own recordings of taps: 9 of 84 
 
 `cycle::Processor` feeds all three axes and offers `signal_report(axis)`. `cycle::add_axis()` puts the problems and the diagnosis into the [bearing section](can-edge-protocol.md#4-section-bearing) of the cycle result.
 
+## Healthy reference: extra information, not connected
+
+> **Status, 2026-12-23: tested on the PC only.** The firmware compiles `main/bearing_reference.cpp`, but no task calls it, nothing is saved and the shell does not know it.
+
+It remembers how strong the line of each part was while the bearing was healthy, and says how far a new cycle stands above that. It is the [two-step rule](../research/bearing-detection-improvements.md#24-two-step-verdict-rise-over-the-learned-healthy-level-and-the-pattern-try-on-machine-data) with its limits unchanged.
+
+**What it must not do.** On factory machines the learned level removed no false alarm and [delayed a real one by 8 days](../research/factory-bearing-data.md). Therefore:
+
+- **It never suppresses, delays or weakens a finding** of the present rules. The module takes no finding to decide on and returns none.
+- **It is worth a notice at most,** and only after a person has confirmed the reference.
+
+| Step | Behaviour |
+| --- | --- |
+| Learn | the first 10 usable cycles of each speed band. A cycle with repaired pulses, a rejected one or one with a missing value is ignored. A complete band never changes again |
+| Speed band | ±5 % around the speed of its first cycle, at most 6 bands. The factory data needed 1 to 3 on motors and pumps and up to 6 on slow machines |
+| Confirm | a person confirms a version. Until then the values are computed, but marked *unconfirmed* and without a notice. The number of learning cycles with a finding is kept, so that the person sees a bearing that was already damaged. A band completed after the person looked needs its own confirmation |
+| Compare | rise of each line in units of its spread (*changed* from 2.5, spread at least 2 dB), level against the learned level (*high* from 2 times, *low* below 0.3 times, then without a rise) |
+| Speed outside all bands | *no band*, no values. With all 6 bands in use, a new speed is not learned |
+| Bearing change | everything is forgotten and the version goes up. A late confirmation of the old version has no effect. Another setup (geometry, envelope band, axis, range) does the same |
+| Saved form | 280 bytes with layout number and CRC-32. Damaged or newer data are refused and change nothing |
+
+**Same results as Python:** 421 cycles from three pulp mill sequences and one synthetic sequence, 1,248 rises, largest difference 0.000006 (tolerance 0.0005). State, band and flags are equal in every cycle. The line levels of 12 spectra agree within 0.0005 dB. This compares C++ with Python, it does not show that the rule is useful. One difference is wanted: only a usable cycle opens a speed band here. In Python a rejected one can do so too, which shifts a band now and then. The comparison leaves rejected cycles out, so it does not cover this.
+
+**Cost:** 276 bytes of RAM per bearing and axis. The compiler gives 2.3 KB of code and at most about 0.45 KB of stack when loading. Everything per cycle is float32. The time was not measured.
+
+**Open before it is connected:**
+
+- **The low level.** `signal_check` can also reject a cycle far below a learned level. With a reference learned on a loud machine that could hide a finding, so this module does not feed it.
+- **Changing speeds.** A drive that passes many speeds can fill all bands with a few cycles each. Then no further speed is learned until the next version.
+- **Version after lost data.** When the saved form is unreadable, counting starts again at 1.
+
 ## Memory
 
 The caller provides the buffers. The core allocates nothing. The whole diagnosis in the background needs more, see [below](#measured-on-the-board).
@@ -124,6 +155,7 @@ Counted from the loops, for one axis and 10.65 s at 1500 rpm (32,768 points):
 powershell -ExecutionPolicy Bypass -File scripts\check_setup.ps1 -Keep
 # Are the fixtures current?
 python tools\research\order_analysis\bearing_core_cases.py --check
+python tools\research\detection_improvements\bearing_reference_cases.py --check
 # Random windows, and the public recordings outside Git
 python -I tools\research\order_analysis\bearing_core_compare.py --simulated 2000
 python -I tools\research\order_analysis\bearing_core_compare.py --datasets docs\lokal\datasets
@@ -215,6 +247,6 @@ The computing time matters for the [battery](interval-energy-budget.md). It was 
 
 1. **A real speed sensor** at the input of the carrier, and pulse times in the recordings (package 2).
 2. **Saved settings.** Geometry, pulses and band are lost at a restart. They belong into the settings table and the setup protocol (package 8).
-3. **Learned healthy level.** The check for a detached sensor needs the learned RMS of the axis. Without it that rule is off.
+3. **Learned healthy level.** The [module](#healthy-reference-extra-information-not-connected) exists but is not connected. The check for a detached sensor needs the learned RMS of the axis. Without it that rule is off.
 4. **A combined verdict** over several axes and the healthy reference. The bearing section is a [draft](can-edge-protocol.md#4-section-bearing), not yet agreed with the gateway owner.
 5. **A damaged bearing on this sensor.** All findings on the board so far are test pulses on a sensor at rest, so *no finding* is the only result tested there.
