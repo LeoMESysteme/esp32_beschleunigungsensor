@@ -8,8 +8,8 @@ Can a much smaller structure replace the 3.3 MiB learned set (scratch included) 
 
 | | Research layout | Firmware |
 | --- | --- | --- |
-| Per channel, 24 h | 44.1 KiB | 49.0 KiB with 600 spare values and two spare blocks |
-| Nine channels | 397 KiB | 441 KiB, plus 44 KiB shared scratch: **485 KiB** |
+| Per channel, 24 h | 44.1 KiB | 49.3 KiB with 600 spare values and two spare blocks |
+| Nine channels | 397 KiB | 444 KiB, plus 44 KiB shared scratch: **488 KiB** |
 
 ## In short
 

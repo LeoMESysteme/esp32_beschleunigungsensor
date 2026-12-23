@@ -83,7 +83,8 @@ def comparison():
             for name in ("hour_windows", "max_blocks", "snapshot_margin", "bin_cap")}
     block = size["bin_cap"] * 4 + 4  # bins, then size and shift padded to 4 bytes
     raw = size["hour_windows"] + size["snapshot_margin"]
-    history = 4 + raw * 4 + raw // 60 * 4 + (size["max_blocks"] + 2) * block
+    part = int(re.search(r" part = (\d+)", header)[1])  # values per entry of part_max
+    history = 4 + raw * 4 + raw // part * 4 + (size["max_blocks"] + 2) * block
 
     def error(name):
         row = next(line.split("|") for line in page.splitlines()

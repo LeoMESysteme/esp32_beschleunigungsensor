@@ -89,7 +89,7 @@ All three implementations (firmware, `events.py`, viewer text) must use these de
 
 Quantiles use the numpy `linear` definition. The firmware may compute them from a histogram instead of sorting. The histogram uses documented bins with a target of 0.5 % relative quantisation error at full precision. `events.py` uses the same bins. The [hybrid learned set](../research/compact-learned-set.md#recommendation) keeps up to 3,600 recent values exactly and uses hourly log-bin summaries for longer horizons. An hour with more than 320 occupied bins is coarsened to fit, which can increase its quantisation error beyond 0.5 %. Bins below the smallest normal float32 (bit pattern below `0x00800000`) expand to exactly 0 in the firmware and in `learned_set.py`, so the result does not depend on the subnormal handling of the FPU. The exact ring has 600 extra slots per channel (`snapshot_margin`, 10 min): the low-priority band task copies channel by channel, and a copy delayed beyond that margin is discarded and retried. Recomputing every 10 windows is enough. Measure the load of the `band` task (target below 1 % of core 0, where it runs).
 
-*History:* the first version of stage A kept float32 values (3.3 MiB including scratch) and selected the quantiles exactly. The hybrid needs about 485 KiB including scratch. Its computing time on the board has not been measured ([optimisation catalogue](optimierungen.md#learned-set-as-fp16)).
+*History:* the first version of stage A kept float32 values (3.3 MiB including scratch) and selected the quantiles exactly. The hybrid needs about 488 KiB including scratch. Its computing time on the board has not been measured ([optimisation catalogue](optimierungen.md#learned-set-as-fp16)).
 
 **Thresholds:**
 
@@ -336,7 +336,7 @@ These settings were chosen after the fact on one recording with hand knocks, so 
 ## 10. Bandwidth and memory
 
 - Ten STATUS frames per window, about 7 + 24 + 60 bytes each: about 0.9 KB/s. Uncritical over USB. Check against the CAN Edge budget before the gateway forwards them. A gateway that only needs Grafana values may forward the header and the health fields only.
-- Learned set for 24 h and nine channels: about 485 KiB of PSRAM including scratch. The proposal planned an fp16 ring (1.6 MB), and the first version of stage A used float32 (3.3 MiB including scratch). Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
+- Learned set for 24 h and nine channels: about 488 KiB of PSRAM including scratch. The proposal planned an fp16 ring (1.6 MB), and the first version of stage A used float32 (3.3 MiB including scratch). Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
 
 ## 11. Open points
 

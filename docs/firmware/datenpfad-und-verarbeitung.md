@@ -235,7 +235,7 @@ Large buffers are static arrays, so their place and size are fixed at build time
 | Power sums | 24 KiB | PSRAM | Sum of \|X\|² per bin and axis | `capture` |
 | Spectrum slot | 24 KiB, 1 spectrum | PSRAM | 3 × 2049 amplitudes | `capture` → `data_stream` |
 | Hann window | 16 KiB | PSRAM | 4096 weights | constant after start |
-| Learned set | 441 KiB, up to 24 h | PSRAM | Per channel one exact hour and hourly histograms | `capture` → `band` |
+| Learned set | 444 KiB, up to 24 h | PSRAM | Per channel one exact hour and hourly histograms | `capture` → `band` |
 | Band scratch | 44 KiB | PSRAM | One channel's copy for the quantiles | `band` |
 | Event raw ring | 1.5 MiB, 26 s | PSRAM | 2^18 samples per axis at 10 kHz, in counts | `capture` → `data_stream` |
 | Event queue | 16 events | internal | Starts and ends of events | `capture` → `data_stream` |

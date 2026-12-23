@@ -84,6 +84,7 @@ bool band_job_open;     // requested, result not yet taken
 bool band_result_done;  // the band task finished band_job
 bool band_job_pending;  // the band task has not taken the request
 uint32_t generation;
+BandResult taken_band;  // capture task: its copy of the result, too large for the stack
 EXT_RAM_BSS_ATTR learned_set::Snapshot band_scratch;
 
 Phase phase = Phase::learning;
@@ -358,8 +359,8 @@ void request_band(uint32_t window_number)
 }
 
 // Takes a finished band for window `window_number` on. A late result applies when it arrives.
-// Returns true when the band changed, with the runs counted by the band task in `runs`.
-bool take_band(uint32_t window_number, std::array<learned_set::RunScan, channels> &runs)
+// Returns true when the band changed.
+bool take_band(uint32_t window_number)
 {
     if (!band_job_open || window_number < band_job.apply_at) {
         return false;
@@ -375,8 +376,9 @@ bool take_band(uint32_t window_number, std::array<learned_set::RunScan, channels
     }
     band_job_open = false;
     portENTER_CRITICAL(&band_lock);
-    const BandResult result = band_result;
+    taken_band = band_result;
     portEXIT_CRITICAL(&band_lock);
+    const BandResult &result = taken_band;
     if (!result.complete) {
         since_request = std::max(since_request, recompute_every);
         return false;
@@ -395,7 +397,6 @@ bool take_band(uint32_t window_number, std::array<learned_set::RunScan, channels
         entry.hi = stats.hi;
         entry.cluster = stats.cluster;
     }
-    runs = result.runs;
     baseline_valid = true;
     band_basis = result.job.basis;
     band_size = result.size;
@@ -574,15 +575,19 @@ bool strongest(const std::array<float, channels> &values, size_t &best, bool &dr
 // new body trigger is found in it, as the replay does over all windows. The exact hour covers
 // them all up to 3,600 learned windows. Beyond that, or when `keep` is set because lines moved
 // while armed, a learned run is never shortened: the longer of the old and the new value stays.
-// `prepared` holds the runs of a band taken in this window, else null. Without them, or when a
-// setting moved the lines since the request, the whole hour is read here.
-void rescan_runs(bool keep, const std::array<learned_set::RunScan, channels> *prepared)
+// With a new band the band task has counted the runs. Without one, only the channels whose line a
+// setting moved from `before` are measured. They read the whole hour here, as does a band that
+// was requested under other settings or came more than scan_margin windows late.
+void rescan_runs(bool keep, bool new_band, const std::array<float, channels> &before)
 {
     for (size_t channel = 0; channel < channels; ++channel) {
         auto &entry = baseline[channel];
+        if (!new_band && entry.body_on == before[channel]) {
+            continue;
+        }
         const auto &history = learned_history[channel];
-        const uint8_t longest = prepared != nullptr
-                                    ? history.longest_run(entry.body_on, (*prepared)[channel])
+        const uint8_t longest = new_band
+                                    ? history.longest_run(entry.body_on, taken_band.runs[channel])
                                     : history.longest_run(entry.body_on);
         const bool partial = keep || history.seen > learned_set::hour_windows;
         entry.run.longest = partial ? std::max(entry.run.longest, longest) : longest;
@@ -957,10 +962,13 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     const bool armed_before = ready();
     // The band and thresholds that judged the first window of an event stay until it ends. A
     // band computed meanwhile applies at the first window after the event.
-    std::array<learned_set::RunScan, channels> runs{};
-    const bool new_band = phase != Phase::event && take_band(window_number, runs);
+    const bool new_band = phase != Phase::event && take_band(window_number);
     if (new_band || changed) {
         band_dirty = true;
+    }
+    std::array<float, channels> body_before{};
+    for (size_t channel = 0; channel < channels; ++channel) {
+        body_before[channel] = baseline[channel].body_on;
     }
     if (band_dirty && phase != Phase::event) {
         update_thresholds();
@@ -969,7 +977,7 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     // after a change of k, a floor or the quantile, without shortening a learned run.
     if (baseline_valid && active.impact_z > 0 && phase != Phase::event &&
         ((new_band && !armed_before) || changed)) {
-        rescan_runs(armed_before, new_band && active.impact_z > 0 ? &runs : nullptr);
+        rescan_runs(armed_before, new_band, body_before);
     }
     if (recompute && !(active.fixed && ready())) {
         request_band(window_number);
