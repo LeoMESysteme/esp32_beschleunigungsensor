@@ -82,7 +82,10 @@ def exercise_shell(port, finished):
                     if not re.search(r"^\s*Phase\s+(off|learning|armed|event)$", events, re.M):
                         raise CaptureError(f"Unexpected events response: {events}")
                     baseline = exchange(connection, "baseline")
-                    if len(re.findall(r"^\s*[xyz] (rms|peak|kurt)\s", baseline, re.M)) != 9:
+                    # With impact rule B on, a second table with the same channels follows.
+                    tables = re.split(r"^\s*Rule B\s.*$", baseline, flags=re.M)
+                    if any(len(re.findall(r"^\s*[xyz] (rms|peak|kurt)\s", table, re.M)) != 9
+                           for table in tables):
                         raise CaptureError(f"Unexpected baseline response: {baseline}")
             finished.wait(0.25)
     finally:
