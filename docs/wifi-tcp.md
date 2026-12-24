@@ -4,7 +4,7 @@
 
 The node can send its measurements over Wi-Fi instead of USB. It joins your network as a station and offers one TCP connection on port **5001** with the same binary frames as the USB data port. This page shows how to connect it, how it behaves when the link fails, what is protected and what was measured.
 
-**Status 2026-12-24:** the monitoring profile passed a one-hour run over TCP on 2026-12-12. At full rate the one-hour run of 2026-12-16 [broke off 87 times](#stability-at-full-rate). Since 2026-12-24 the node bridges stalls of up to about 4 s; the one-hour run with it is still open. For complete full-rate recordings use USB.
+**Status 2026-12-24:** the monitoring profile passed a one-hour run over TCP on 2026-12-12. At full rate the one-hour run of 2026-12-16 [broke off 87 times](#stability-at-full-rate). Since 2026-12-24 the node bridges stalls of up to about 4 s, and a one-hour run at full rate passed without a loss on a good link. For complete full-rate recordings use USB.
 
 | Question | Answer |
 | --- | --- |
@@ -190,7 +190,9 @@ Measured on 2026-12-16 with `status` during full-rate captures over TCP, Wi-Fi c
 
 ## Stability at full rate
 
-**Since 2026-12-24 the node bridges a stall of up to about 4 s.** The capture ring holds 2048 blocks (4.9 s) instead of 128 (0.3 s), and a frame may wait 4 s instead of 0.5 s before the node closes the connection. The one-hour run with this firmware is still open.
+**Since 2026-12-24 the node bridges a stall of up to about 4 s.** The capture ring holds 2048 blocks (4.9 s) instead of 128 (0.3 s), and a frame may wait 4 s instead of 0.5 s before the node closes the connection.
+
+**The one-hour run passed on 2026-12-24** (firmware `97cbdb4`, RSSI -62 dBm): one capture, 96,568,000 samples, no loss, no FIFO, SPI or tag error, no lost link and no send timeout. The longest gap between two pieces of data at the PC was 382 ms, the longest wait of a frame on the node 81 ms. The ring filled to 36 of 2048 blocks, so the link was good for the whole hour and the small ring would have been enough. The run shows that the node streams for an hour. That the larger ring helps on a bad link is shown only by the pauses below.
 
 Measured on 2026-12-24 at RSSI -62 dBm. The receiver stopped reading on purpose ([`check_tcp.py`](../scripts/check_tcp.py)), every frame was checked:
 
@@ -233,7 +235,7 @@ The runs in test order:
 - **Two causes overlapped.** The test PC lost its Ethernet link repeatedly (29 times between 10:49 and 11:04). In the last 12 minutes of the one-hour run and in the six 5 min runs the PC side was almost free of ping losses, while pings to the node failed often. Those stalls arise between the router and the node. Whether the radio link, the access point or the node causes them is open.
 - **Limit of the comparison:** the link changed more between runs than the two firmware versions differ. A small effect of the buffers is not excluded.
 
-**Next step** in the [backlog](../TODO.md): the one-hour run with the larger ring. The [counters of `wifi status`](#find-the-cause-of-an-interruption) then separate radio, access point and receiver.
+**Still open** in the [backlog](../TODO.md): a run on a link that really loses packets. The [counters of `wifi status`](#find-the-cause-of-an-interruption) then separate radio, access point and receiver.
 
 ## Find the cause of an interruption
 

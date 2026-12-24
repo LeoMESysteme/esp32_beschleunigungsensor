@@ -4,7 +4,7 @@
 
 This page answers how much of the ESP32-S3 the firmware uses, how much room is left for new functions, and how the numbers were obtained.
 
-**Status 2026-12-22:** the firmware has not changed since the build of 2026-12-16. Core 1 is about 23 % busy, 166 KiB of internal heap and 5 MB of PSRAM are free with Wi-Fi streaming at full rate. The one-hour full-rate run over TCP has not passed yet, and the supply current has not been measured. All numbers are for continuous measuring. The planned [interval mode](intervallbetrieb-und-betriebsarten.md) has its own [energy budget](interval-energy-budget.md).
+**Status 2026-12-22:** the firmware has not changed since the build of 2026-12-16. Core 1 is about 23 % busy, 166 KiB of internal heap and 5 MB of PSRAM are free with Wi-Fi streaming at full rate. A one-hour full-rate run over TCP passed on 2026-12-24 on a good link, and the supply current has not been measured. All numbers are for continuous measuring. The planned [interval mode](intervallbetrieb-und-betriebsarten.md) has its own [energy budget](interval-energy-budget.md).
 
 <a id="firmware-size"></a>
 <a id="full-rate-tcp-resources"></a>
@@ -212,7 +212,7 @@ This section shows what the open steps would bring. The [optimisation catalogue]
 | Half-size real FFT (4096 real points through a 2048-point complex FFT) | about 24 KiB: 16 KiB work buffer and 8 KiB twiddle table. About 1 point of core 1, because the FFT share of the 58 ms spectrum roughly halves | medium | `window_stats.py check`, `stats` split |
 | USB data task woken by notification | up to 1 ms less latency, fewer idle wakeups on core 0 | small | – |
 | SPECTRUM as fp16 or dB in `uint16` | half the spectrum size on the wire and in PSRAM | medium, frame format | agree with the gateway first |
-| Larger capture ring in PSRAM, built on 2026-12-24 | bridges Wi-Fi pauses of up to about 4 s with 768 KiB of PSRAM | small | one-hour full-rate run over TCP |
+| Larger capture ring in PSRAM, built on 2026-12-24 | bridges Wi-Fi pauses of up to about 4 s with 768 KiB of PSRAM | small | a run on a link that loses packets |
 
 ### Idea: web dashboard on the ESP
 

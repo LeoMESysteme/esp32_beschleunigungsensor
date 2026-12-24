@@ -194,7 +194,16 @@ The capture loop never skips data silently. It ends the recording and reports th
 | Before (`60b893c`) | 356 of 512 | 7.05 ms |
 | One axis per block (`4346dfa`) | 285 of 512 | 3.98 ms |
 
-Both recordings hold 140 windows and 140 spectra, and `window_stats.py check` accepts them. The spectrum is ready up to about 10 ms later than before (computed, four blocks). The optional build with shadow bands still computes its bands in one block. **Over Wi-Fi the level is higher:** 348 entries and 4.37 ms in 25 s of full rate over TCP with a pause of 3 s (`97cbdb4`), and there is no figure from before to compare. A long run with a full learned set has not been repeated yet; `status` now shows both figures for the present or last capture.
+Both recordings hold 140 windows and 140 spectra, and `window_stats.py check` accepts them. The spectrum is ready up to about 10 ms later than before (computed, four blocks). The optional build with shadow bands still computes its bands in one block. `status` shows both figures for the present or last capture.
+
+**Long runs with one hour of learned values** (2026-12-24, `97cbdb4`, no error in either):
+
+| Full rate, still sensor | Highest FIFO level | Longest block |
+| --- | ---: | ---: |
+| 1 h over Wi-Fi, the learned set fills up | 364 of 512 | 4.60 ms |
+| 10 min over USB, learned set full from the start | 357 of 512 | 4.49 ms |
+
+So the peak is lower than the 454 of the 2 h run before the change, but it does not stay at the 285 of the short run. USB with a full set comes as close to the limit as Wi-Fi, so Wi-Fi alone does not explain the higher level. What adds the last 70 entries is not known; the size of the learned set is the obvious difference. About 150 entries stay free, 5.6 ms.
 
 - The FIFO level here is computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
 
