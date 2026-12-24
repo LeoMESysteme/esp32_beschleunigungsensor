@@ -113,6 +113,25 @@ void fill_table(std::span<float> table);
 // Orders BPFO, BPFI, BSF, FTF rounded to six decimals. False for an impossible geometry.
 bool fault_orders(const Geometry &geometry, std::array<double, kComponents> &orders);
 
+// A line of this geometry that the pattern rules can hardly tell apart from another one. Port of
+// geometry_warnings() in analysis.py: information for the user, no rule uses it.
+struct GeometryWarning {
+    enum Kind : uint8_t {
+        kWhole,  // the order lies at a whole shaft order, where looseness has its lines too
+        kRaces,  // the race orders differ by a whole number: each is a shaft sideband of the other
+    };
+    Kind kind;
+    int8_t component;
+    bool doubled;  // twice the order of the rolling element
+    double order;
+    double near;  // the order it can be mistaken for
+};
+inline constexpr size_t kMaxGeometryWarnings = 5;
+
+// Returns the number of warnings, 0 also for an impossible geometry.
+size_t geometry_warnings(const Geometry &geometry,
+                         std::array<GeometryWarning, kMaxGeometryWarnings> &warnings);
+
 // samples: one axis in g at 10 kHz. It may be the start of work.envelope, then it is
 // overwritten and needs no second buffer. pulses: rising times in seconds, 0 at sample 0.
 Result analyse(std::span<const float> samples, std::span<const double> pulses, const Config &config,

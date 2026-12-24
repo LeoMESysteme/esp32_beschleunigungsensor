@@ -209,6 +209,19 @@ The board value holds for test pulses from the same crystal. A real sensor adds 
 
 **A result belongs to one capture.** Blocks of two captures never share a window. A result that is finished after its capture ended is dropped and counted as *not sent*.
 
+### Caution lines of a bearing
+
+Some bearings have an order close to a whole number of events per turn, where looseness has its lines too. With others the two races differ by a whole number. The rules then confuse parts more often, or miss a fault ([numbers per geometry](../bearing-diagnosis.md)). `bearing` shows this as soon as the geometry is set, before anybody trusts a finding. For a 6203-like bearing (`bearing geometry 8 6.747 28.5 0`):
+
+```text
+  Caution  outer order 3.053 is close to 3: a fault can be missed or look like looseness
+  Caution  inner order 4.947 is close to 5: a fault can be missed or look like looseness
+  Caution  ball order 1.994 is close to 2: a fault can be missed or look like looseness
+  Caution  twice the ball order 3.987 is close to 4: a fault can be missed or look like looseness
+```
+
+The limit is 2.5 % of the order, for the distance of the two races 2.5 % of the outer race order. That is the size of slip and geometry error. The check is information only and changes no score. It gives the same warnings as `geometry_warnings()` in Python for 409 bearings ([test](../../tests/bearing_test.cpp)).
+
 ### Measured on the board
 
 2026-12-23, test pulses at 1500 rpm, sensor at rest, full-rate capture over USB at the same time, windows back to back:

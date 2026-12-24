@@ -476,6 +476,35 @@ bool fault_orders(const Geometry &geometry, std::array<double, kComponents> &ord
     return true;
 }
 
+size_t geometry_warnings(const Geometry &geometry,
+                         std::array<GeometryWarning, kMaxGeometryWarnings> &warnings)
+{
+    constexpr double kTolerance = 0.025;  // slip and geometry error, part of the order
+    std::array<double, kComponents> orders{};
+    if (!fault_orders(geometry, orders)) {
+        return 0;
+    }
+    size_t count = 0;
+    const auto check = [&](int8_t component, bool doubled) {
+        const double order = orders[component] * (doubled ? 2.0 : 1.0);
+        const double near = std::floor(order + 0.5);
+        if (near >= 1.0 && std::fabs(order - near) <= kTolerance * order) {
+            warnings[count++] = {GeometryWarning::kWhole, component, doubled, order, near};
+        }
+    };
+    check(kBpfo, false);
+    check(kBpfi, false);
+    check(kBsf, false);
+    check(kBsf, true);
+    const double gap = orders[kBpfi] - orders[kBpfo];
+    const double turns = std::floor(gap + 0.5);
+    if (turns >= 1.0 && std::fabs(gap - turns) <= kTolerance * orders[kBpfo]) {
+        warnings[count++] = {GeometryWarning::kRaces, kBpfi, false, orders[kBpfi],
+                             std::round((orders[kBpfo] + turns) * 1e6) / 1e6};
+    }
+    return count;
+}
+
 void fill_table(std::span<float> table)
 {
     constexpr size_t kQuarter = kMaxFft / 4;

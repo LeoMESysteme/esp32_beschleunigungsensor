@@ -563,6 +563,23 @@ std::string_view Session::bearing_status()
                 std::snprintf(text_.data() + length, text_.size() - length, format, values...);
         }
     };
+    static constexpr const char *PARTS[] = {"outer", "inner", "ball", "cage"};
+    std::array<bearing::GeometryWarning, bearing::kMaxGeometryWarnings> warnings{};
+    const size_t warned = bearing::geometry_warnings(config.geometry, warnings);
+    for (size_t i = 0; i < warned; ++i) {
+        const bearing::GeometryWarning &warning = warnings[i];
+        if (warning.kind == bearing::GeometryWarning::kWhole) {
+            add(DIM "  Caution" RESET
+                    "  %s%s order %.3f is close to %.0f: a fault can be missed or look like "
+                    "looseness\r\n",
+                warning.doubled ? "twice the " : "", PARTS[warning.component], warning.order,
+                warning.near);
+        } else {
+            add(DIM "  Caution" RESET
+                    "  inner order %.3f is close to outer + %.0f: the races can be mixed up\r\n",
+                warning.order, warning.near - (config.geometry.balls - warning.order));
+        }
+    }
     if (state.has_result) {
         if (std::isfinite(state.speed_rpm)) {
             add(DIM "  Speed  " RESET "  %.2f rpm, ", state.speed_rpm);
@@ -574,7 +591,6 @@ std::string_view Session::bearing_status()
         }
         add("%" PRIu32 " pulses%s, sensor %.2f Hz\r\n", state.pulses,
             state.too_many_pulses ? " used, too many edges: noise?" : "", state.sensor_rate_hz);
-        static constexpr const char *PARTS[] = {"outer", "inner", "ball", "cage"};
         static constexpr const char *STATUS[] = {"-", "clear", "hint", "suspect"};
         for (size_t i = 0; i < state.section.axis_count; ++i) {
             const cycle::BearingAxis &axis = state.section.axes[i];

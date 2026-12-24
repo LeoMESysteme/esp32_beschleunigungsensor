@@ -264,7 +264,7 @@ The [diagnosis in the background](firmware/bearing-core.md#on-the-node-the-diagn
 
 | Command | Default | Range | Effect |
 | --- | --- | --- | --- |
-| `bearing` | | | Settings, last speed and scores, vote, rejected cycles, cost |
+| `bearing` | | | Settings, last speed and scores, vote, rejected cycles, cost. `Caution` names an order of this bearing that the rules can [hardly tell apart](firmware/bearing-core.md#caution-lines-of-a-bearing) |
 | `bearing on\|off` | off | | Needs a geometry first. Takes 3 to 4 MB of PSRAM while on |
 | `bearing geometry <balls> <ball mm> <pitch mm> <angle>` | none | 3 to 64 balls | The bearing. Starts the vote again |
 | `bearing pulses <n> [rising\|falling]` | 1, rising | 1 to 256 | Pulses per revolution and the counted edge. Starts the vote again |

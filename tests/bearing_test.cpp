@@ -322,6 +322,43 @@ void test_unusable_signal_gets_no_diagnosis()
           "usable signal is diagnosed");
 }
 
+// The warnings of geometry_warnings() in analysis.py for many bearings, written by
+// geometry_warning_cases.py.
+void test_geometry_warnings(const std::string &folder)
+{
+    std::ifstream file(folder + "/geometry_warnings.csv");
+    std::string line;
+    std::getline(file, line);  // heading
+    size_t cases = 0, warned = 0;
+    while (std::getline(file, line)) {
+        std::istringstream in(line);
+        bearing::Geometry g{};
+        char comma = 0;
+        size_t expected = 0;
+        in >> g.balls >> comma >> g.ball_mm >> comma >> g.pitch_mm >> comma >> g.angle_deg >>
+            comma >> expected;
+        check(!in.fail(), "geometry case is readable");
+        std::array<bearing::GeometryWarning, bearing::kMaxGeometryWarnings> got{};
+        const size_t count = bearing::geometry_warnings(g, got);
+        bool same = count == expected;
+        for (size_t i = 0; i < expected; ++i) {
+            int kind = 0, component = 0, doubled = 0;
+            double order = 0.0, near = 0.0;
+            in >> comma >> kind >> comma >> component >> comma >> doubled >> comma >> order >>
+                comma >> near;
+            same = same && !in.fail() && got[i].kind == kind && got[i].component == component &&
+                   got[i].doubled == (doubled != 0) && std::fabs(got[i].order - order) < 1e-6 &&
+                   std::fabs(got[i].near - near) < 1e-6;
+        }
+        check(same, "geometry warnings as in Python");
+        ++cases;
+        warned += expected > 0;
+    }
+    check(cases >= 300 && warned >= 50 && cases - warned >= 50, "enough geometry cases");
+    std::array<bearing::GeometryWarning, bearing::kMaxGeometryWarnings> none{};
+    check(bearing::geometry_warnings({0, 0.0, 0.0, 0.0}, none) == 0, "no bearing, no warning");
+}
+
 }  // namespace
 
 int main(int argc, char **argv)
@@ -335,6 +372,7 @@ int main(int argc, char **argv)
     test_in_place_and_invalid_inputs();
     test_configured_speed();
     test_unusable_signal_gets_no_diagnosis();
+    test_geometry_warnings(argv[1]);
     test_golden_spectra(argv[1]);
     test_golden_cases(argv[1]);
     std::printf("%d checks, %d failures\n", checks, failures);

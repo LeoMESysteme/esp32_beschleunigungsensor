@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- `bearing` on the shell warns about a bearing whose orders the diagnosis can [hardly tell apart](docs/firmware/bearing-core.md#caution-lines-of-a-bearing), as the Python check does.
 - `status` on the shell shows the firmware version (Git commit) and the ESP-IDF version.
 - More room before a FIFO overrun: closing a spectrum is spread over several blocks. In 140 s at full rate the longest block fell from 7.05 to 3.98 ms and the highest FIFO level from 356 to 285 of 512 entries, with spectra within the same tolerance ([measurement](docs/firmware/datenpfad-und-verarbeitung.md#23-when-a-recording-stops-by-itself)). `status` shows both figures.
 - A full-rate stream over Wi-Fi survives stalls of up to about 4 s: the capture ring holds 2048 instead of 128 blocks (4.9 s, 768 KiB of PSRAM), and a TCP frame may wait 4 s instead of 0.5 s. `wifi status` counts lost links, failed tries, beacon timeouts and send timeouts, so that radio, access point and receiver can be [told apart](docs/wifi-tcp.md#find-the-cause-of-an-interruption). `scripts/check_tcp.py` measures it. Pauses up to 3.7 s passed on the board, the one-hour run is open.

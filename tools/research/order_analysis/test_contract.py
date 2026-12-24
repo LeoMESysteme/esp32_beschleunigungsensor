@@ -166,6 +166,10 @@ class Golden(unittest.TestCase):
         self.assertEqual([(w["component"], w["near"], w["kind"]) for w in got],
                          [("BPFO", 4., "whole"), ("BPFI", 6., "whole"), ("BPFI", 6., "races")])
 
+    def test_geometry_warning_cases_are_current(self):
+        import geometry_warning_cases as cases
+        self.assertEqual(cases.TARGET.read_text(encoding="utf-8"), cases.text())
+
     def test_reference_agrees_with_analysis_where_the_rules_decide(self):
         o = analysis.orders(analysis.GEOMETRY)
         thirteen = dict(balls=13, ball_mm=7.5, pitch_mm=38.5, angle_deg=25)
