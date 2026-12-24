@@ -8,8 +8,13 @@ namespace capture {
 
 inline constexpr size_t samples_per_block = 64;
 inline constexpr size_t bytes_per_sample = 6;
-inline constexpr size_t ring_blocks = 128;
+// Bridges a pause of the receiver of about 4.9 s at full rate. A power of two, so that the slots
+// stay in order when the 32-bit block counters wrap.
+inline constexpr size_t ring_blocks = 2048;
+static_assert((ring_blocks & (ring_blocks - 1)) == 0);
 inline constexpr uint32_t nominal_rate_hz = 26667;
+inline constexpr int64_t ring_duration_us =
+    int64_t{ring_blocks} * samples_per_block * 1'000'000 / nominal_rate_hz;
 
 using Block = std::array<uint8_t, samples_per_block * bytes_per_sample>;
 

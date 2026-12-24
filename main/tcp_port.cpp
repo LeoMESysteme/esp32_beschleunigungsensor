@@ -9,18 +9,27 @@
 #include "esp_timer.h"
 #include "lwip/sockets.h"
 #include "transport.hpp"
+#include "xyz_capture.hpp"
 
 namespace transport::tcp {
 namespace {
 
 constexpr char TAG[] = "tcp_data";
 constexpr int64_t LISTEN_RETRY_US = 1'000'000;
-constexpr int64_t SEND_DEADLINE_US = 500'000;
+// A frame may wait almost as long as the capture ring can hold the blocks behind it. The rest is
+// left for the frames that go out before the oldest block of the ring.
+constexpr int64_t SEND_DEADLINE_US = 4'000'000;
+static_assert(SEND_DEADLINE_US + 500'000 < capture::ring_duration_us);
 constexpr int64_t HALF_CLOSED_IDLE_US = 5'000'000;
 
 // Bit 0 holds IPv4 readiness. The other bits let the data task see a brief outage
 // even if the station already has an address again by the next poll.
 std::atomic<uint32_t> link_state{0};
+
+// Written by the data task, read by the shell.
+std::atomic<uint32_t> clients{0};
+std::atomic<uint32_t> send_timeouts{0};
+std::atomic<uint32_t> longest_wait_ms{0};
 
 bool try_again(int error)
 {
@@ -63,6 +72,8 @@ public:
             send_started_us_ = now;
         } else if (now - send_started_us_ >= SEND_DEADLINE_US) {
             ESP_LOGW(TAG, "frame send deadline exceeded");
+            note_wait(now);
+            ++send_timeouts;
             close_client();
             return 0;
         }
@@ -70,6 +81,7 @@ public:
         if (sent > 0) {
             last_write_us_ = now;
             if (static_cast<size_t>(sent) == size) {
+                note_wait(now);
                 send_started_us_ = -1;
             }
             return static_cast<size_t>(sent);
@@ -150,6 +162,14 @@ public:
     }
 
 private:
+    void note_wait(int64_t now)
+    {
+        const auto wait_ms = static_cast<uint32_t>((now - send_started_us_) / 1000);
+        if (wait_ms > longest_wait_ms.load(std::memory_order_relaxed)) {
+            longest_wait_ms.store(wait_ms, std::memory_order_relaxed);
+        }
+    }
+
     void open_listener()
     {
         listener_ = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -196,6 +216,8 @@ private:
             return;
         }
         client_ = incoming;
+        ++clients;
+        longest_wait_ms.store(0, std::memory_order_relaxed);
         input_closed_ = false;
         send_started_us_ = -1;
         last_write_us_ = esp_timer_get_time();
@@ -250,6 +272,11 @@ Port &port()
 void poll(bool selected)
 {
     server.poll(selected);
+}
+
+Statistics statistics()
+{
+    return {clients.load(), send_timeouts.load(), longest_wait_ms.load()};
 }
 
 void link_changed(bool ready)

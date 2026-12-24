@@ -757,7 +757,7 @@ void a_preview_of_the_autonomous_capture_begins_on_its_claim()
 }
 
 // F4 defect D3: a full-rate preview from idle. Its capture starts on the claim, and the ring
-// holds only 128 blocks, about 0.3 s, so its frames must flow from the start of the capture on.
+// is limited, so its frames must flow from the start of the capture on.
 void a_full_preview_from_idle_loses_no_block()
 {
     auto bench = fresh();
@@ -786,6 +786,41 @@ void a_full_preview_from_idle_loses_no_block()
     check_order(frames);
     assert(sim::node.state == capture::State::recording);
     assert(bench->arbiter.snapshot().preview == acquisition::Phase::streaming);
+}
+
+// A receiver that takes nothing for a while, for example a Wi-Fi link without a connection.
+// Returns the frames of the stall and of the time after it.
+std::vector<Frame> full_capture_with_a_stall(int64_t stall_us)
+{
+    auto bench = fresh();
+    sim::node.mode = Profile::full;
+    bench->port.open = true;
+    bench->run(2'000'000);
+    bench->port.room = 100;  // the stall cuts a frame
+    bench->run(stall_us);
+    bench->port.room = std::numeric_limits<size_t>::max();
+    bench->run(2'000'000);
+    return bench->frames();
+}
+
+void a_stall_as_long_as_the_send_deadline_loses_no_block()
+{
+    // Longer than SEND_DEADLINE_US in tcp_port.cpp, shorter than capture::ring_duration_us.
+    const std::vector<Frame> frames = full_capture_with_a_stall(4'500'000);
+    assert(sim::node.dropped == 0 && sim::node.state == capture::State::recording);
+    uint64_t index = 0;
+    for (const Frame &frame : frames) {
+        if (frame.type == frames::Type::raw) {
+            assert(frame.index == index);
+            index += capture::samples_per_block;
+        }
+    }
+    assert(index + uint64_t{sim::node.ring} * capture::samples_per_block == sim::node.samples);
+    check_order(frames);
+
+    // The simulated ring is the one of the firmware: a longer stall does overflow it.
+    full_capture_with_a_stall(capture::ring_duration_us + 300'000);
+    assert(sim::node.dropped > 0);
 }
 
 void a_preview_that_cannot_start_says_so_once()
@@ -842,6 +877,7 @@ int main()
     during_a_reservation_another_program_is_a_classic_program();
     a_preview_of_the_autonomous_capture_begins_on_its_claim();
     a_full_preview_from_idle_loses_no_block();
+    a_stall_as_long_as_the_send_deadline_loses_no_block();
     a_preview_that_cannot_start_says_so_once();
     std::puts("raw stream tests passed");
     return 0;

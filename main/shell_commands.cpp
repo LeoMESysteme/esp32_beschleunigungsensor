@@ -404,15 +404,24 @@ std::string_view Session::wifi(std::string_view arguments)
 {
     if (arguments.empty() || arguments == "status") {
         const auto info = wifi_station::status();
+        const auto tcp = transport::tcp::statistics();
+        char counters[200];
+        std::snprintf(counters, sizeof(counters),
+                      "  Since boot: %" PRIu32 " links lost, %" PRIu32 " failed tries, %" PRIu32
+                      " beacon timeouts, last reason %u\r\n"
+                      "  TCP: %" PRIu32 " clients, %" PRIu32 " send timeouts, longest wait %" PRIu32
+                      " ms\r\n",
+                      info.links_lost, info.failed_tries, info.beacon_timeouts, info.last_reason,
+                      tcp.clients, tcp.send_timeouts, tcp.longest_wait_ms);
         switch (info.state) {
             case wifi_station::State::disabled:
                 return reply("wifi disabled\r\n");
             case wifi_station::State::connecting:
-                return reply("wifi connecting\r\n");
+                return reply("wifi connecting\r\n%s", counters);
             case wifi_station::State::connected:
-                return reply("wifi connected %s.local (%s), RSSI %d dBm, TCP port %u\r\n",
+                return reply("wifi connected %s.local (%s), RSSI %d dBm, TCP port %u\r\n%s",
                              info.hostname.data(), info.ipv4.data(), info.rssi_dbm,
-                             static_cast<unsigned>(transport::tcp::port_number));
+                             static_cast<unsigned>(transport::tcp::port_number), counters);
             case wifi_station::State::error:
                 return result("error Wi-Fi station setup failed");
         }

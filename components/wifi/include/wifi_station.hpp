@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <string_view>
 
 #include "esp_err.h"
@@ -14,6 +15,11 @@ struct Status {
     std::array<char, 19> hostname{};
     std::array<char, 16> ipv4{};
     int rssi_dbm = 0;
+    // Since boot. A lost link had an address before; a failed try had none.
+    uint32_t links_lost = 0;
+    uint32_t failed_tries = 0;
+    uint32_t beacon_timeouts = 0;
+    unsigned last_reason = 0;  // wifi_err_reason_t of the last disconnect, 0 = none
 };
 
 // Called with true once the station has an IPv4 address, false when it loses it.
