@@ -16,7 +16,8 @@ test("preset comparer: values of main/presets.cpp and of the page", () => {
     }
 });
 test("preset comparer: formulas of update_thresholds()", () => {
-    assert.match(source("main/monitor.cpp"), /impact::fit\(entry\.center, entry\.spread, std::max\(entry\.hi \+ margin, floor\),\s*std::max\(entry\.hi \+ 0\.5f \* margin, off_floor_ratio \* floor\), active\.k,/);
+    assert.match(source("main/monitor.cpp"), /float margin = k \* stats\.spread;\s*return impact::fit\(stats\.center, stats\.spread, std::max\(stats\.hi \+ margin, floor\),\s*std::max\(stats\.hi \+ 0\.5f \* margin, off_floor_ratio \* floor\), k,/);
+    assert.match(source("main/monitor.cpp"), /void update_thresholds\(\)[^]*?lines_of\(entry, channel, active\.k, floor, active\.impact_z\);[^]*?entry\.on = lines\.on;\s*entry\.off = lines\.off;/);
     // Rule B keeps these stage A lines while the learned set holds no impact cluster.
     assert.match(source("main/impact_rule.cpp"), /Lines out\{stage_on, stage_off, [^}]*\};\s*if \(!\(z > 0\.0f\) \|\| cluster\.members == 0\) \{\s*return out;/);
     assert.match(source("main/monitor.hpp"), / off_floor_ratio = impact::end_floor_ratio;/);

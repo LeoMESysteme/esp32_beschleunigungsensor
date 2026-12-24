@@ -184,7 +184,7 @@ The capture loop never skips data silently. It ends the recording and reports th
 
 - Switching off the I2C interface was not the cause: the firmware before it failed as well.
 - Passing over quiet parts does not help on a machine with regular impacts, because no part is quiet then. So the band task on core 0 now counts the runs in advance, and the capture task only adds the newest values, at most 120 per channel. The last run used `k` 0.5, quantile 90 % and floors of 0, so that many learned values lie above the line.
-- `events.py check` agreed with the node in all 7,243 windows of the 2 h run, with 30 events.
+- `events.py check` agreed with the node in all 7,243 windows of the 2 h run with 30 events, and in all 4,225 windows of the last run with 79 events and learned runs of up to 37 windows. In the last run 4 decisions lay so close to a line that the check follows the node there.
 - Single peaks remain, up to 454 of 512 entries in the 2 h run, about 2 ms before an overrun. Nearly all levels above 340 lie in the first 9 ms after the end of a 1 s window, and they return at fixed distances such as 16.9 s and 127.2 s. That fits a spectrum segment that ends together with the window, so that the FFTs and the window work add up; it is inferred from the timing, not measured in the code.
 - The FIFO level here is computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
 
