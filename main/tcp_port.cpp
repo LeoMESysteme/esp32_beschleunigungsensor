@@ -72,7 +72,6 @@ public:
             send_started_us_ = now;
         } else if (now - send_started_us_ >= SEND_DEADLINE_US) {
             ESP_LOGW(TAG, "frame send deadline exceeded");
-            note_wait(now);
             ++send_timeouts;
             close_client();
             return 0;
@@ -238,6 +237,9 @@ private:
     void close_client()
     {
         if (connected()) {
+            if (send_started_us_ >= 0) {
+                note_wait(esp_timer_get_time());
+            }
             close_socket(client_);
             closed_client_ = true;
             ESP_LOGI(TAG, "client disconnected");

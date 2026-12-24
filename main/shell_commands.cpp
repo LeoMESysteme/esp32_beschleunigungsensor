@@ -405,14 +405,15 @@ std::string_view Session::wifi(std::string_view arguments)
     if (arguments.empty() || arguments == "status") {
         const auto info = wifi_station::status();
         const auto tcp = transport::tcp::statistics();
-        char counters[200];
+        char counters[240];
         std::snprintf(counters, sizeof(counters),
-                      "  Since boot: %" PRIu32 " links lost, %" PRIu32 " failed tries, %" PRIu32
-                      " beacon timeouts, last reason %u\r\n"
+                      "  Since boot: %" PRIu32 " links lost (reason %u), %" PRIu32
+                      " failed tries (reason %u), %" PRIu32
+                      " beacon timeouts\r\n"
                       "  TCP: %" PRIu32 " clients, %" PRIu32 " send timeouts, longest wait %" PRIu32
                       " ms\r\n",
-                      info.links_lost, info.failed_tries, info.beacon_timeouts, info.last_reason,
-                      tcp.clients, tcp.send_timeouts, tcp.longest_wait_ms);
+                      info.links_lost, info.loss_reason, info.failed_tries, info.try_reason,
+                      info.beacon_timeouts, tcp.clients, tcp.send_timeouts, tcp.longest_wait_ms);
         switch (info.state) {
             case wifi_station::State::disabled:
                 return reply("wifi disabled\r\n");

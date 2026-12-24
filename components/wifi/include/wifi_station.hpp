@@ -19,7 +19,10 @@ struct Status {
     uint32_t links_lost = 0;
     uint32_t failed_tries = 0;
     uint32_t beacon_timeouts = 0;
-    unsigned last_reason = 0;  // wifi_err_reason_t of the last disconnect, 0 = none
+    // wifi_err_reason_t, 0 = none. Apart, because the tries after a loss often fail for another
+    // reason, for example "no access point found" after "beacon timeout".
+    unsigned loss_reason = 0;
+    unsigned try_reason = 0;
 };
 
 // Called with true once the station has an IPv4 address, false when it loses it.

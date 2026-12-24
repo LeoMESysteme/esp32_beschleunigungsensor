@@ -52,7 +52,8 @@ constexpr size_t MAX_PULSES = 17'408;  // 1,500 per second, also with a sensor 5
 // More edges than this in 10 ms are noise, not a speed sensor.
 constexpr int64_t EDGE_SLOT_US = 10'000;
 constexpr uint32_t MAX_SLOT_EDGES = 64;
-constexpr size_t PSRAM_RESERVE = 256 * 1024;
+// Left for Wi-Fi and lwIP. Three axes and the capture ring of 768 KiB fit together with it.
+constexpr size_t PSRAM_RESERVE = 128 * 1024;
 constexpr size_t PROCESSOR_BYTES = 620 * 1024;  // 600 KB measured
 
 template <typename T>

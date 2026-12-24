@@ -43,7 +43,8 @@ std::atomic<uint32_t> address{0};
 std::atomic<uint32_t> links_lost{0};
 std::atomic<uint32_t> failed_tries{0};
 std::atomic<uint32_t> beacon_timeouts{0};
-std::atomic<uint32_t> last_reason{0};
+std::atomic<uint32_t> loss_reason{0};
+std::atomic<uint32_t> try_reason{0};
 
 // After setup, the system event task owns the station and reconnect state.
 bool started = false;
@@ -204,8 +205,9 @@ void on_event(void *, esp_event_base_t base, int32_t id, void *data)
         } else if (id == WIFI_EVENT_STA_DISCONNECTED) {
             const auto &event = *static_cast<const wifi_event_sta_disconnected_t *>(data);
             ESP_LOGW(TAG, "disconnected, reason %u", static_cast<unsigned>(event.reason));
-            ++(address.load() != 0 ? links_lost : failed_tries);
-            last_reason.store(event.reason);
+            const bool lost = address.load() != 0;
+            ++(lost ? links_lost : failed_tries);
+            (lost ? loss_reason : try_reason).store(event.reason);
             down(State::connecting);
             schedule_retry();
         } else if (id == WIFI_EVENT_STA_BEACON_TIMEOUT) {
@@ -363,7 +365,8 @@ Status status()
     result.links_lost = links_lost.load();
     result.failed_tries = failed_tries.load();
     result.beacon_timeouts = beacon_timeouts.load();
-    result.last_reason = last_reason.load();
+    result.loss_reason = loss_reason.load();
+    result.try_reason = try_reason.load();
     const esp_ip4_addr_t ip{address.load()};
     if (ip.addr != 0) {
         result.state = State::connected;

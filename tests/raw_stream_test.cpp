@@ -803,9 +803,10 @@ std::vector<Frame> full_capture_with_a_stall(int64_t stall_us)
     return bench->frames();
 }
 
-void a_stall_as_long_as_the_send_deadline_loses_no_block()
+void a_long_stall_loses_no_block()
 {
-    // Longer than SEND_DEADLINE_US in tcp_port.cpp, shorter than capture::ring_duration_us.
+    // Below capture::ring_duration_us. The TCP port closes a connection earlier, see
+    // SEND_DEADLINE_US in tcp_port.cpp.
     const std::vector<Frame> frames = full_capture_with_a_stall(4'500'000);
     assert(sim::node.dropped == 0 && sim::node.state == capture::State::recording);
     uint64_t index = 0;
@@ -877,7 +878,7 @@ int main()
     during_a_reservation_another_program_is_a_classic_program();
     a_preview_of_the_autonomous_capture_begins_on_its_claim();
     a_full_preview_from_idle_loses_no_block();
-    a_stall_as_long_as_the_send_deadline_loses_no_block();
+    a_long_stall_loses_no_block();
     a_preview_that_cannot_start_says_so_once();
     std::puts("raw stream tests passed");
     return 0;
