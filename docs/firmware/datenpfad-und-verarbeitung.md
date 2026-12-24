@@ -194,7 +194,7 @@ The capture loop never skips data silently. It ends the recording and reports th
 | Before (`60b893c`) | 356 of 512 | 7.05 ms |
 | One axis per block (`4346dfa`) | 285 of 512 | 3.98 ms |
 
-Both recordings hold 140 windows and 140 spectra, and `window_stats.py check` accepts them. The spectrum is ready about 7 ms later than before. A long run with a full learned set has not been repeated yet; `status` now shows both figures for the present or last capture.
+Both recordings hold 140 windows and 140 spectra, and `window_stats.py check` accepts them. The spectrum is ready up to about 10 ms later than before (computed, four blocks). The optional build with shadow bands still computes its bands in one block. A long run with a full learned set has not been repeated yet; `status` now shows both figures for the present or last capture.
 
 - The FIFO level here is computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
 
