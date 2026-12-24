@@ -24,8 +24,11 @@ const char *const TAG = "spectrum";
 // Extra room lets new samples arrive while a finished segment is still transformed.
 constexpr size_t RING = fft_size + 256;
 constexpr size_t AXES = 3;
-// One axis is transformed per input block, so a segment takes AXES blocks of 24 outputs.
-static_assert(RING - fft_size >= AXES * 24 * 2);
+// The FIFO of the sensor fills while a block is processed, so the long steps never share one: a
+// block transforms one axis, or closes one axis of a finished period, or completes a window. A
+// segment that ends with a window waits for that block and the closing. Each block has at most
+// 25 outputs.
+static_assert(RING - fft_size >= (1 + AXES + AXES + 1) * 25);
 // Interval and configuration number share one word, so readers get a consistent pair.
 constexpr uint32_t INTERVAL_BITS = 12;
 static_assert(max_spectrum_interval_s < (1U << INTERVAL_BITS));
@@ -65,6 +68,11 @@ uint64_t period_end;
 uint64_t closing_first;
 uint32_t closing_samples;
 uint64_t closing_done_us;
+uint16_t closing_segments;
+size_t closing_axis = AXES;  // AXES = no period to close
+bool closing_deliver;
+SpectrumSummary closing_peaks;
+bool window_in_block;
 bool session_enabled;
 bool spectrum_enabled;
 uint32_t active_interval;
@@ -93,6 +101,7 @@ void clear_period()
     segments = 0;
     segment_for_spectrum = false;
     finish_pending = false;
+    closing_axis = AXES;
 }
 
 void start_period(uint64_t first)
@@ -159,53 +168,58 @@ void transform(size_t axis)
     }
 }
 
-void finish()
+// Begins to close a period. close_axis() does the work, one axis per block.
+void begin_closing()
 {
     finish_pending = false;
     if (segments == 0) {
         return;
     }
-    const float scale = 1.0f / hann_sum;
-    const float inverse_segments = 1.0f / segments;
-    auto amplitude = [&](size_t axis, uint16_t bin) {
-        return peak_amplitude(power[axis][bin], bin, inverse_segments, scale);
-    };
-
-    const bool deliver = !slot_full.load(std::memory_order_acquire);
-    if (!deliver) {
+    closing_segments = segments;
+    segments = 0;
+    closing_deliver = !slot_full.load(std::memory_order_acquire);
+    if (!closing_deliver) {
         ++dropped;
     }
-    SpectrumSummary peaks{};
-    peaks.first_index = closing_first;
-    peaks.period_samples = closing_samples;
-    peaks.segments = segments;
-    peaks.dropped = dropped;
-    for (size_t axis = 0; axis < AXES; ++axis) {
-        const uint16_t best = bands::strongest_bin(power[axis]);
-        peaks.peak_hz[axis] = static_cast<float>(best) * output_rate_hz / fft_size;
-        peaks.peak_amplitude[axis] = amplitude(axis, best);
-        if (deliver) {
-            for (uint16_t bin = 0; bin < spectrum_bins; ++bin) {
-                slot.amplitude[axis][bin] = amplitude(axis, bin);
-            }
+    closing_peaks = {};
+    closing_peaks.first_index = closing_first;
+    closing_peaks.period_samples = closing_samples;
+    closing_peaks.segments = closing_segments;
+    closing_peaks.dropped = dropped;
+    closing_axis = 0;
+}
+
+void close_axis(size_t axis)
+{
+    const float scale = 1.0f / hann_sum;
+    const float inverse_segments = 1.0f / closing_segments;
+    auto &sum = power[axis];
+    const uint16_t best = bands::strongest_bin(sum);
+    closing_peaks.peak_hz[axis] = static_cast<float>(best) * output_rate_hz / fft_size;
+    closing_peaks.peak_amplitude[axis] = peak_amplitude(sum[best], best, inverse_segments, scale);
+    if (closing_deliver) {
+        for (uint16_t bin = 0; bin < spectrum_bins; ++bin) {
+            slot.amplitude[axis][bin] = peak_amplitude(sum[bin], bin, inverse_segments, scale);
         }
     }
-    if (deliver) {
+    // Clear before the first segment of the next period is added.
+    sum.fill(0.0f);
+}
+
+void publish_spectrum()
+{
+    if (closing_deliver) {
         slot.first_index = closing_first;
         slot.done_us = closing_done_us;
         slot.period_samples = closing_samples;
-        slot.segments = segments;
-        slot.dropped = dropped;
+        slot.segments = closing_segments;
+        slot.dropped = closing_peaks.dropped;
         slot_full.store(true, std::memory_order_release);
     }
     portENTER_CRITICAL(&summary_lock);
-    summary = peaks;
+    summary = closing_peaks;
     has_summary = true;
     portEXIT_CRITICAL(&summary_lock);
-    for (auto &axis : power) {
-        axis.fill(0.0f);
-    }
-    segments = 0;
 }
 
 }  // namespace
@@ -234,6 +248,7 @@ void reset(bool enable_spectrum)
     }
     ring_pos = 0;
     dropped = 0;
+    window_in_block = false;
     next_axis = AXES;
     clear_period();
     if constexpr (shadow_enabled) {
@@ -281,6 +296,17 @@ void push(const std::array<float, 3> &value, uint64_t outputs)
 
 void step()
 {
+    if (window_in_block) {
+        window_in_block = false;
+        return;
+    }
+    if (closing_axis < AXES) {
+        close_axis(closing_axis);
+        if (++closing_axis == AXES) {
+            publish_spectrum();
+        }
+        return;
+    }
     if (next_axis >= AXES) {
         return;
     }
@@ -289,7 +315,7 @@ void step()
         if (!shadow_enabled || segment_for_spectrum) {
             ++segments;
             if (finish_pending) {
-                finish();
+                begin_closing();
             }
         }
         if constexpr (shadow_enabled) {
@@ -306,6 +332,7 @@ void window_end(uint64_t outputs, uint64_t done_us)
     if (!session_enabled) {
         return;
     }
+    window_in_block = true;
     if constexpr (shadow_enabled) {
         band_first = outputs - window_samples;
         band_done_us = done_us;
@@ -337,20 +364,16 @@ void window_end(uint64_t outputs, uint64_t done_us)
     if (next_axis < AXES) {
         finish_pending = true;
     } else {
-        finish();
+        begin_closing();
     }
 }
 
 void finish_session()
 {
-    if constexpr (shadow_enabled) {
-        // A STOP can land in the few blocks between a window end and its last FFT.
-        if (band_finish_pending) {
-            segment_for_spectrum = false;
-            while (next_axis < AXES) {
-                step();
-            }
-        }
+    // A STOP can land in the few blocks between a window end and the end of its spectrum.
+    window_in_block = false;
+    while (closing_axis < AXES || ((finish_pending || band_finish_pending) && next_axis < AXES)) {
+        step();
     }
 }
 

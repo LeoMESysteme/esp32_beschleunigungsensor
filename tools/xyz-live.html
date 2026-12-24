@@ -2262,6 +2262,7 @@ class SimShell {
       `  Rate     26667 Hz nominal, ${(sim ? sim.rate : 26627).toFixed(2)} Hz estimated`,
       `  Samples  ${samples}`,
       "  Buffer   0/2048 blocks, peak 3",
+      "  FIFO     peak 132/512 entries, longest block 3.20 ms",
       "  Errors   fifo 0, spi 0, tag 0, dropped 0",
       `  Output   mode ${sim?.profile === "full" ? "raw" : "monitor"}, stream ${running ? "on" : "off"}, missed ticks 0`,
       "  Memory   103 KB free, largest block 62 KB, PSRAM 2250 KB free",
@@ -2313,7 +2314,7 @@ function parseShellReply(cmd, lines, v) {
       else if (label === "Core 1") v.core = (r = /([\d.]+) % busy, SPI ([\d.]+) %/.exec(rest)) ? [num(r[1]), num(r[2])] : rest;
       else if (label === "Output" && (r = /mode (\w+)/.exec(rest))) v.mode = r[1];
       else if (label === "Buffer" && (r = /(\d+)\/(\d+) blocks, peak (\d+)/.exec(rest))) v.ring = r.slice(1).map(Number);
-      else if (!["Rate", "Samples", "Buffer"].includes(label)) unknown.push(line);
+      else if (!["Rate", "Samples", "Buffer", "FIFO"].includes(label)) unknown.push(line);
     } else if (cmd === "trigger") {
       if (label === "Phase") v.phase = rest.split(/\s/)[0];
       else if (label === "Baseline" && (r = /^(continuous|fixed), (\d+) windows learned of ([^,]+), set (\d+) of (\d+) windows, q ([\d.]+)(, holding)?(?:, late (\d+))?/.exec(rest))) {

@@ -125,6 +125,8 @@ void publish(const Block *block)
     current_status.samples = run_result.samples;
     current_status.first_block_us = run_result.first_block_us;
     current_status.fifo_wakeups = run_result.fifo_wakeups;
+    current_status.fifo_high_water = run_result.fifo_high_water;
+    current_status.longest_block_us = run_result.longest_block_us;
     current_status.fifo_overruns = run_result.fifo_overruns;
     current_status.spi_errors = run_result.spi_errors;
     current_status.tag_errors = run_result.tag_errors;
@@ -154,8 +156,11 @@ bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot, bool re
         run_result.ring_high_water_blocks = std::max(run_result.ring_high_water_blocks, used + 1);
         ring_us[write % ring_blocks] = read_us;
     }
+    const int64_t start_us = esp_timer_get_time();
     processing::feed(block);
     shadow::feed(block, read_us, run_result.samples - samples_per_block);
+    run_result.longest_block_us = std::max(run_result.longest_block_us,
+                                           static_cast<uint32_t>(esp_timer_get_time() - start_us));
     publish(&block);
     // Advancing the write index tells the data task it can read this slot. Do it last
     // so the data task sees the complete block and its timestamp.
@@ -199,6 +204,7 @@ void acquire(bool dma, bool retain_raw)
             ++run_result.spi_errors;
             break;
         }
+        run_result.fifo_high_water = std::max<uint32_t>(run_result.fifo_high_water, status.entries);
         if (status.overrun) {
             ++run_result.fifo_overruns;
             break;

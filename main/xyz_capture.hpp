@@ -35,7 +35,9 @@ struct Result {
     uint32_t tag_errors;
     uint32_t dropped_blocks;
     uint32_t ring_high_water_blocks;
-    uint32_t fifo_wakeups;  // timed wake-ups that read at least one block
+    uint32_t fifo_wakeups;      // timed wake-ups that read at least one block
+    uint32_t fifo_high_water;   // highest level of the sensor FIFO, in entries
+    uint32_t longest_block_us;  // longest processing of one block, the FIFO fills meanwhile
     std::array<char, 64> diagnostic;
 };
 
@@ -56,6 +58,8 @@ struct Snapshot {
     uint32_t dropped_blocks;
     uint32_t ring_high_water_blocks;
     uint32_t fifo_wakeups;  // as in Result, so far
+    uint32_t fifo_high_water;
+    uint32_t longest_block_us;
     // Core 1 use over the last second of a recording, in percent. Busy is the time the capture
     // task did not wait for the sensor. SPI is the CPU time spent in SPI driver calls.
     bool has_load;

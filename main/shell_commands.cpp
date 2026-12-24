@@ -493,11 +493,12 @@ std::string_view Session::status()
                       stats.core1_busy_percent, stats.spi_percent, stats.spi_us_per_block);
     }
     return reply(
-        DIM "  Sensor " RESET "  %sid 0x%02X" RESET ", +/-%u g\r\n"              //
-        DIM "  State  " RESET "  %s%s" RESET "\r\n"                              //
-        DIM "  Rate   " RESET "  %" PRIu32 " Hz nominal, %.2f Hz estimated\r\n"  //
-        DIM "  Samples" RESET "  %" PRIu64 "\r\n"                                //
-        DIM "  Buffer " RESET "  %" PRIu32 "/%u blocks, peak %" PRIu32 "\r\n"    //
+        DIM "  Sensor " RESET "  %sid 0x%02X" RESET ", +/-%u g\r\n"                        //
+        DIM "  State  " RESET "  %s%s" RESET "\r\n"                                        //
+        DIM "  Rate   " RESET "  %" PRIu32 " Hz nominal, %.2f Hz estimated\r\n"            //
+        DIM "  Samples" RESET "  %" PRIu64 "\r\n"                                          //
+        DIM "  Buffer " RESET "  %" PRIu32 "/%u blocks, peak %" PRIu32 "\r\n"              //
+        DIM "  FIFO   " RESET "  peak %" PRIu32 "/512 entries, longest block %.2f ms\r\n"  //
         DIM "  Errors " RESET "  %sfifo %" PRIu32 ", spi %" PRIu32 ", tag %" PRIu32
             ", dropped %" PRIu32 RESET "\r\n"                                            //
         DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n"       //
@@ -506,9 +507,10 @@ std::string_view Session::status()
         sensor_ok ? GREEN : RED, stats.sensor_id, static_cast<unsigned>(stats.range_g),
         state_colour(state), state_name(state), capture::nominal_rate_hz, estimate, stats.samples,
         capture::queued_blocks(), static_cast<unsigned>(capture::ring_blocks),
-        stats.ring_high_water_blocks, errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors,
-        stats.tag_errors, stats.dropped_blocks, data_stream::mode_name(),
-        gsvmulti::active() ? "on" : "off", gsvmulti::missed_ticks(),
+        stats.ring_high_water_blocks, stats.fifo_high_water, stats.longest_block_us / 1000.0,
+        errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors, stats.tag_errors,
+        stats.dropped_blocks, data_stream::mode_name(), gsvmulti::active() ? "on" : "off",
+        gsvmulti::missed_ticks(),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), load);
