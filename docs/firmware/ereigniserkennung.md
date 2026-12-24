@@ -212,8 +212,8 @@ Settings and the learned band are saved in flash ([details](einsatzprofile.md#3-
 - In continuous mode learning goes on in the background. A new band replaces the restored one after a full new learning time. In fixed mode the restored band stays until learning is started anew.
 - `store forget` erases settings and band; the defaults apply after the next restart. **Restart right after it:** a running node can save its band again.
 
-> [!WARNING] A learning reset does not erase the saved band
-> `baseline reset` discards the band in use. The copy in flash is replaced only when the node has armed again and saves the new band. If the node restarts before that with unchanged settings, the **old band is back and armed**. After a reset, keep the node running until `events` shows the phase `armed` and `store` a new write of the band. This was read in the code ([node_store.cpp](../../main/node_store.cpp)), not tested on the board.
+> [!NOTE] A learning reset also erases the saved band
+> `baseline reset` discards the band in use and erases the copy in flash. If the node restarts before the new band is learned, it learns again from the start. Keep the node running until `events` shows the phase `armed` and `store` a write of the band. Firmware before 2026-12-24 brought the old band back, armed.
 
 ## 7. Check a recording against the reference model
 

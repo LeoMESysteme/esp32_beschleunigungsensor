@@ -60,7 +60,7 @@ The firmware never skips samples silently. Any of the four counters **ends the r
 | Flash port is missing | The running firmware occupies USB | Type `download` on the shell. Without a shell: hold **BOOT**, tap **RESET**, release **BOOT**. See [reflashing](quickstart.md#3b-reflashing-after-the-first-flash) |
 | The board stays in the ROM after flashing, no COM ports of the firmware appear | The ROM port cannot start the application with a plain hard reset | Press **RESET**, or use the watchdog reset from [reflashing](quickstart.md#3b-reflashing-after-the-first-flash) |
 | Old behaviour after an update | An old local `sdkconfig` overrides the new defaults | [Delete `sdkconfig`](config.md#the-local-sdkconfig-trap) and build again |
-| You do not know which firmware runs on the board | Neither the shell nor the INFO frame names a version | Flash the state you want to use. `help` shows which commands the running firmware knows. With a log adapter, the line `App version` at start-up names the commit |
+| You do not know which firmware runs on the board | The recording does not name it | `status` on the shell shows the commit in the line `Version`. Firmware before 2026-12-24 has no such line: flash the state you want to use |
 | `git push` is rejected with `check: Build failed` | The pushed commit does not build | Read the log that the message names, or run `scripts\check.ps1` |
 | `Waiting for another check that uses …` | Another push of this clone is being checked | Wait. After 15 min the script gives up with a message |
 | `ModuleNotFoundError: No module named 'tests.test_capture_xyz'` | The Python of ESP-IDF contains another package named `tests` | Use the project environment. See [checking the setup](setup.md#check-that-it-works) |
@@ -171,7 +171,7 @@ Learning and detection run **only while a recording runs**. Type `events` on the
 | Phase is `off` | Triggers are switched off | `trigger on` |
 | Learning starts again after a restart | Learning time, mode, horizon, quantile or range changed, so the saved band does not fit | Normal. Let it learn again |
 | Armed, but a knock gives no event | The knock stays below the trigger or the floor | Compare `last` with `trigger` in the reply of `baseline`. A smaller `trigger k` makes it more sensitive |
-| Events all the time | The band was learned in another state of the machine | `baseline reset` while the machine runs normally. Keep the node running until `events` shows `armed`, otherwise a restart [brings the old band back](firmware/einsatzprofile.md#3-saved-settings-and-band) |
+| Events all the time | The band was learned in another state of the machine | `baseline reset` while the machine runs normally. Keep the node running until `events` shows `armed`, otherwise it [learns again from the start](firmware/einsatzprofile.md#3-saved-settings-and-band) after a restart |
 | Events on a machine that knocks regularly | Known limit of the present rule | [Known limit](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength). A new rule is on a branch |
 | An event at every stop of the machine | Drop triggers are on | `trigger drop off` |
 | `training rejected` in the line `Rhythm` | The impacts were not regular enough | [Impact rhythm mode](firmware/ereigniserkennung.md#8-optional-impact-rhythm-mode) |
@@ -252,6 +252,7 @@ The log goes to the UART0 pads, not to USB. For normal work you do not need it. 
 | `band queued for restore (basis … windows)`, `saved band not restored: …` | The saved band is used, or the text says why not, for example other settings |
 | `range changed during learning, the band is not saved any more` | Learn anew after a change of the range, so that the band is saved again |
 | `saving the band failed: …`, `writing … failed: …` | A write to flash failed. `store` counts it |
+| `erasing the band failed: …` | After `baseline reset` the saved band could not be erased. The node tries again every second. A new band replaces the old one as well |
 | `FFT setup failed: 0x…` | No spectra. Report it |
 | `Wi-Fi setup failed: …`, `reconnect timer: …`, `connect: …` | Wi-Fi did not start or connect. The node tries again after 1 to 30 s |
 | `disconnected, reason …` | The connection ended. The number is the reason of ESP-IDF, see [Wi-Fi and TCP](#wi-fi-and-tcp) |

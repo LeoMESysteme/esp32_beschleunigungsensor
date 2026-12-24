@@ -129,6 +129,7 @@ Commands are lower case. The column **Saved** says whether the setting is saved 
 
 ```text
 iis3dwb> status
+  Version  8f2d1a5, ESP-IDF v6.0.2
   Sensor   id 0x7B, +/-2 g
   State    recording
   Rate     26667 Hz nominal, 26787.00 Hz estimated
@@ -143,6 +144,7 @@ iis3dwb> status
 
 | Line of `status` | Healthy | Otherwise |
 | --- | --- | --- |
+| `Version` | The commit you flashed | `-dirty` at the end: built from changed files that are in no commit. Without this line the firmware is older than 2026-12-24 |
 | `Sensor` | `id 0x7B` | Check the [wiring](hardware/verdrahtung.md) |
 | `State` | `idle` without a capture, `recording` during one. `initialising`, `starting` and `finished` pass within moments | `finished` stays: a program holds the port but no longer reads. `unavailable` with an ID other than `0x7B`: check the [wiring](hardware/verdrahtung.md). `unavailable` with `0x7B`: a later setup step failed, or the FIFO could not be stopped after a recording. Restart the node, and shorten the wires if it returns |
 | `Buffer` | A peak far below 2048 | At 2048 the capture ends: the receiver is too slow |
@@ -226,7 +228,7 @@ Two commands act once and save nothing:
 
 | Command | Effect |
 | --- | --- |
-| `baseline reset` | Forgets the band at the next window and starts learning again |
+| `baseline reset` | Forgets the band at the next window and starts learning again. Erases the saved band in flash within about a second, also while no capture runs |
 | `trigger accept` | Confirms the impact rhythm that was measured during known-good operation. Needs `trigger rhythm` and at least 10 training impacts. Check with `events` that the rhythm is armed |
 
 #### Presets and stored settings

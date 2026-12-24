@@ -113,7 +113,7 @@ You see a greeting and the prompt `iis3dwb>`. Type:
 status
 ```
 
-**Expected result:** a block of nine lines. Three of them matter now:
+**Expected result:** a block of eleven lines. Three of them matter now:
 
 ```text
   Sensor   id 0x7B, +/-2 g

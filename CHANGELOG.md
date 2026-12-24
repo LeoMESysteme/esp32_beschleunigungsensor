@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- `status` on the shell shows the firmware version (Git commit) and the ESP-IDF version.
 - More room before a FIFO overrun: closing a spectrum is spread over several blocks. In 140 s at full rate the longest block fell from 7.05 to 3.98 ms and the highest FIFO level from 356 to 285 of 512 entries, with spectra within the same tolerance ([measurement](docs/firmware/datenpfad-und-verarbeitung.md#23-when-a-recording-stops-by-itself)). `status` shows both figures.
 - A full-rate stream over Wi-Fi survives stalls of up to about 4 s: the capture ring holds 2048 instead of 128 blocks (4.9 s, 768 KiB of PSRAM), and a TCP frame may wait 4 s instead of 0.5 s. `wifi status` counts lost links, failed tries, beacon timeouts and send timeouts, so that radio, access point and receiver can be [told apart](docs/wifi-tcp.md#find-the-cause-of-an-interruption). `scripts/check_tcp.py` measures it. Pauses up to 3.7 s passed on the board, the one-hour run is open.
 - [Order of the steps in interval mode](docs/firmware/interval-sequence.md) as portable C++: regular starts, waiting for the machine, collected sending with growing pauses, repeats on suspicion, low battery and crashes. Tested with 400 simulated nodes for 60 days each. Compiled but not connected; no board has slept with it.
@@ -178,6 +179,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- After `baseline reset` the saved band stayed in flash. A restart before the node was armed again brought the old band back, armed, and a reset sent before the first capture had no effect. The reset now erases the saved band within about a second, also while no capture runs ([details](docs/firmware/einsatzprofile.md#3-saved-settings-and-band)).
 - Full-rate captures ended with a FIFO overrun after 35 to 56 min while a band was being learned. For impact rule B the capture task read up to 32,400 learned values from PSRAM every tenth second, longer with every learned window. The band task on the other core now counts the runs in advance, and the capture task reads at most 120 values per channel, whatever the machine does, with the same result. Only a setting that moves the body lines (`k`, a floor), switching monitoring on or off and a band more than 60 windows late still read the whole hour in the capture task.
 - Setup page: every reading emptied the profile of the USB preview, so a preview was requested without one.
 - `validate` names `baseline` under `invalidates` for a change of `monitor.impact_z`, which starts the learning anew.

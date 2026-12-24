@@ -62,7 +62,7 @@ From the desk to an armed node. It takes about two hours, most of it learning ti
    baseline reset
    ```
 
-   **Expected reply:** `ok baseline reset at the next window`. A reset sent after a restart but before the first recording has no lasting effect, because the node then loads its saved band (read in `main/monitor.cpp`, not tried).
+   **Expected reply:** `ok baseline reset at the next window`.
 
    A few seconds later `events` shows:
 
@@ -160,15 +160,15 @@ sequenceDiagram
 - **Autonomous start:** `acquisition autostart on` opts in to a monitoring capture after restoration at the next boot. It uses a compatible saved band or starts learning. `acquisition autostart off` disables the next boot's start. While the sensor is still initialising, the start waits. If the sensor fails, is missing or the data mode is GSVmulti, the node skips the start for this boot and logs the reason on UART0 (`saved autonomous start skipped for this boot: <reason>`). A format 3 slot defaults to off and the next settings save writes format 4.
 - **Rule B, format 5:** settings format 5 adds `monitor.impact_z` ([impact rule B](impact-rule-firmware.md)). A format 1 to 4 record restores it as 0, so an updated node keeps stage A until `preset machine` or `trigger impact 4` turns the rule on. Band layout 2 also saves the rule B setting, the impact cluster statistics and the longest learned runs, and applies only with the same rule B setting. A layout 1 band of older firmware applies only with rule B off. Firmware with settings format 4 reads a format 5 slot as newer, as below.
 - **Way back after format 4:** firmware with settings format 3 (`feature/xyz-setup` before the saved autonomous start) reads a format 4 slot as newer. It runs on its defaults, reports `stored.problem` and refuses to save until `store forget`. Firmware up to `0203e07` is not affected, because it reads only `node/settings`.
-- **When a saved band is used:** only if those settings are the same at boot. Otherwise the node learns anew and erases the saved band. `setup read` names the reason in `stored.bandProblem` (`otherRange`, `otherSettings`, `unreadable`). The band is saved with the range it was learned with. If the range changes while the band goes on, the band is not saved any more (`rangeChanged`), so a restart never loads it as a band of either range.
+- **When a saved band is used:** only if those settings are the same at boot. Otherwise the node learns anew. The unused band stays in flash until a new one replaces it or the baseline is reset. `setup read` names the reason in `stored.bandProblem` (`otherRange`, `otherSettings`, `unreadable`). The band is saved with the range it was learned with. If the range changes while the band goes on, the band is not saved any more (`rangeChanged`), so a restart never loads it as a band of either range.
 - **Restored band:** it arms at once. Learning continues in the background; requests for a new band wait until a full new learning time is collected, so a band from a few minutes of data cannot replace a band from hours. The band header sets state bit 32 while a restored band is in use, and `events.py check` replays the same rule.
 - **Flash and the capture:** the firmware executes from PSRAM, so saving does not stall the sensor FIFO. Tested with 64 sector erases during a full-rate capture, see the [optimisation catalogue](optimierungen.md#done).
 - **Wear:** a settings record is about 80 bytes, a band record about 170 bytes. At one band save every 10 minutes the 64 KB NVS partition lasts far longer than the flash's 100,000 erase cycles per sector would suggest, because NVS spreads entries over its pages.
 - **Commands:** `store` shows the revision, what is saved and the last problem, `store forget` erases the namespace `node`, `node/settings` included (defaults after the next restart).
 
 
-> [!WARNING] An old band can come back
-> `baseline reset` forgets the band in use, not the saved one, except when an event is active at that moment. If the node restarts before the new band is learned and saved, it restores the old band and is armed with it. After a change at the machine keep the node running until `events` shows the phase `armed` and `store` a new write of the band. (Read from `main/node_store.cpp`, not tried on the board.)
+> [!NOTE] A reset also forgets the saved band
+> `baseline reset` erases the saved band within about a second, also while no capture runs. So does a new learning time, a new mode or a change of rule B while a capture runs. A restart before the new band is learned starts learning again. Checked on the board on 2026-12-24. Firmware before that date brought the old band back, armed.
 
 ## 4. Planned: operating states and context
 
