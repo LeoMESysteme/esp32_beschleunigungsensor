@@ -16,6 +16,7 @@
 
 #include "device_identity.hpp"
 #include "esp_timer.h"
+#include "node_store.hpp"
 #include "processing.hpp"
 #include "setting_commands.hpp"
 #include "setup_changes.hpp"
@@ -260,8 +261,20 @@ uint32_t dropped_frames()
 {
     return 0;
 }
-void request_baseline_reset() {}
+int resets;
+void request_baseline_reset()
+{
+    ++resets;
+}
 }  // namespace monitor
+
+namespace node_store {
+int resets_at_wake = -1;  // what the store task finds when it is woken
+void request_save()
+{
+    resets_at_wake = monitor::resets;
+}
+}  // namespace node_store
 
 namespace setup {
 Problem change(const Proposal &proposal)
@@ -837,6 +850,18 @@ void a_preview_that_cannot_start_says_so_once()
     assert(bench->arbiter.snapshot().preview == acquisition::Phase::none);
 }
 
+void a_reset_wakes_the_store_task_to_erase_the_saved_band()
+{
+    auto bench = fresh();
+    bench->port.open = true;
+    bench->run(1'000'000);
+    monitor::resets = 0;
+    node_store::resets_at_wake = -1;
+    bench->send("RESET");
+    bench->run(100'000);
+    assert(monitor::resets == 1 && node_store::resets_at_wake == 1);
+}
+
 }  // namespace
 
 // The bearing diagnosis in the background hands over one result at a time.
@@ -864,6 +889,7 @@ void a_cycle_result_goes_out_once_with_the_numbers_of_the_session()
 
 int main()
 {
+    a_reset_wakes_the_store_task_to_erase_the_saved_band();
     a_cycle_result_goes_out_once_with_the_numbers_of_the_session();
     a_ready_change_mid_iteration_cannot_start_a_classic_capture();
     a_classic_program_gets_the_frames_of_older_firmware();

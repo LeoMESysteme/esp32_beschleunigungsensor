@@ -7,6 +7,7 @@
 #include <cstdlib>
 
 #include "data_stream.hpp"
+#include "device_identity.hpp"
 #include "esp_attr.h"
 #include "esp_heap_caps.h"
 #include "esp_system.h"
@@ -299,6 +300,7 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "baseline reset") {
         monitor::request_baseline_reset();
+        node_store::request_save();  // erase the saved band at once
         return result("ok baseline reset at the next window");
     }
     if (input.starts_with("trigger ")) {
@@ -493,6 +495,7 @@ std::string_view Session::status()
                       stats.core1_busy_percent, stats.spi_percent, stats.spi_us_per_block);
     }
     return reply(
+        DIM "  Version" RESET "  %s, ESP-IDF %s\r\n"                                       //
         DIM "  Sensor " RESET "  %sid 0x%02X" RESET ", +/-%u g\r\n"                        //
         DIM "  State  " RESET "  %s%s" RESET "\r\n"                                        //
         DIM "  Rate   " RESET "  %" PRIu32 " Hz nominal, %.2f Hz estimated\r\n"            //
@@ -504,8 +507,9 @@ std::string_view Session::status()
         DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n"       //
         DIM "  Memory " RESET "  %u KB free, largest block %u KB, PSRAM %u KB free\r\n"  //
         DIM "  Core 1 " RESET "  %s\r\n",
-        sensor_ok ? GREEN : RED, stats.sensor_id, static_cast<unsigned>(stats.range_g),
-        state_colour(state), state_name(state), capture::nominal_rate_hz, estimate, stats.samples,
+        device::identity().firmware, device::identity().idf, sensor_ok ? GREEN : RED,
+        stats.sensor_id, static_cast<unsigned>(stats.range_g), state_colour(state),
+        state_name(state), capture::nominal_rate_hz, estimate, stats.samples,
         capture::queued_blocks(), static_cast<unsigned>(capture::ring_blocks),
         stats.ring_high_water_blocks, stats.fifo_high_water, stats.longest_block_us / 1000.0,
         errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors, stats.tag_errors,

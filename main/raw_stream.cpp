@@ -5,6 +5,7 @@
 
 #include "device_identity.hpp"
 #include "esp_timer.h"
+#include "node_store.hpp"
 #include "processing.hpp"
 #include "setting_commands.hpp"
 #include "setup_changes.hpp"
@@ -334,6 +335,7 @@ bool RawStream::settings_command(std::string_view text)
 {
     if (text == "RESET") {
         monitor::request_baseline_reset();
+        node_store::request_save();  // erase the saved band at once
         return true;
     }
     setup::Change wanted;

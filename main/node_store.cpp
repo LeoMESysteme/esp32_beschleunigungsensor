@@ -100,6 +100,9 @@ size_t saved_band_size;
 uint8_t band_range;  // range the band in use was learned with, 0 when not known
 bool band_mixed;     // the range changed while this band went on: it is not saved any more
 uint32_t last_learned;
+uint32_t resets_seen;    // resets track_band_range() knows
+uint32_t resets_erased;  // resets after which the saved band was erased
+bool erase_failed;       // reported once, tried again every second
 
 void set_problem(const char *problem)
 {
@@ -218,9 +221,8 @@ void restore_band()
                                           monitor::settings(), band)
             : stored_settings::BandFit::unreadable;
     if (fit != stored_settings::BandFit::ok) {
-        // Not loaded. It is erased when the monitor starts learning anew.
+        // Not loaded. It stays until a new band replaces it or the baseline is reset.
         set_band_problem(stored_settings::name(fit));
-        saved_band_size = 1;  // something is saved that differs from every band
         ESP_LOGI(TAG, "saved band not restored: %s", stored_settings::name(fit));
         return;
     }
@@ -282,23 +284,35 @@ void save_band(const monitor::Status &status, int64_t now, bool &saved_this_boot
     refresh_nvs_stats();
 }
 
-void forget_band()
+bool forget_band()
 {
-    const esp_err_t error = nvs_erase_key(handle, BAND_KEY);
-    if (error == ESP_OK || error == ESP_ERR_NVS_NOT_FOUND) {
-        nvs_commit(handle);
-        saved_band_size = 0;
-        portENTER_CRITICAL(&info_lock);
-        shared.band_saved = false;
-        portEXIT_CRITICAL(&info_lock);
+    esp_err_t error = nvs_erase_key(handle, BAND_KEY);
+    if (error == ESP_OK) {
+        error = nvs_commit(handle);
     }
+    const bool ok = error == ESP_OK || error == ESP_ERR_NVS_NOT_FOUND;
+    if (ok) {
+        saved_band_size = 0;
+    } else if (!erase_failed) {
+        ESP_LOGW(TAG, "erasing the band failed: %s", esp_err_to_name(error));
+    }
+    portENTER_CRITICAL(&info_lock);
+    if (ok) {
+        shared.band_saved = false;
+        shared.band_problem = nullptr;
+    } else if (!erase_failed) {
+        ++shared.errors;
+    }
+    portEXIT_CRITICAL(&info_lock);
+    erase_failed = !ok;
+    return ok;
 }
 
 // Follows which range the band in use was learned with. A band that went on over a change of the
 // range mixes both ranges: it is not saved, so a restart does not load it as a band of either.
 void track_band_range(const monitor::Status &status)
 {
-    if (status.learned_windows < last_learned ||
+    if (status.resets != resets_seen || status.learned_windows < last_learned ||
         (status.learned_windows == 0 && status.set_size == 0)) {
         band_range = 0;  // learning starts anew, or nothing is learned
         if (band_mixed) {
@@ -306,6 +320,7 @@ void track_band_range(const monitor::Status &status)
         }
         band_mixed = false;
     }
+    resets_seen = status.resets;
     last_learned = status.learned_windows;
     const capture::Snapshot capture = capture::snapshot();
     if (!capture.has_session || status.learned_windows == 0) {
@@ -423,6 +438,14 @@ void run(void *)
         }
         save_settings();
 
+        // A reset forgets the saved band as well, also while no capture runs. Otherwise a restart
+        // before the new band is learned would arm the node with the old one.
+        const uint32_t resets = monitor::reset_requests();
+        if (resets != resets_erased && forget_band()) {
+            resets_erased = resets;
+            band_saved_this_boot = false;  // save the next band as soon as it is learned
+        }
+
         // Band: after the first window of this boot, when a restore had its chance.
         static monitor::Status status;  // static: too large for the task stack
         status = monitor::status();
@@ -432,11 +455,10 @@ void run(void *)
         track_band_range(status);
         const bool armed =
             status.phase == monitor::Phase::armed || status.phase == monitor::Phase::event;
-        if (armed && status.set_size > 0 && band_range != 0 && !band_mixed) {
+        // A band from before a reset is never saved: the reset may not have reached a window yet.
+        if (armed && status.set_size > 0 && band_range != 0 && !band_mixed &&
+            status.resets == monitor::reset_requests()) {
             save_band(status, esp_timer_get_time(), band_saved_this_boot, last_band_save);
-        } else if (status.learned_windows == 0 && status.set_size == 0 && saved_band_size != 0) {
-            // The baseline was reset, or the saved band did not fit: forget it.
-            forget_band();
         }
     }
 }

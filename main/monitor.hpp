@@ -116,6 +116,7 @@ struct Status {
     bool holding;              // thresholds held because an event is active
     bool restored;             // the band in use was restored after a restart
     uint32_t band_basis;       // learned windows the band in use was computed from
+    uint32_t resets;           // reset_requests() that this status covers
     uint32_t learned_windows;  // windows with at least one learned value since reset
     uint32_t set_size;         // values in the smallest learned set of the band in use
     uint32_t late_bands;       // band recomputations that missed their window
@@ -187,7 +188,10 @@ Settings settings();
 void restore_band(const SavedBand &band);
 bool set_settings(const Settings &value);  // applied at the next window boundary
 void request_baseline_reset();             // applied at the next window boundary
-void request_rhythm_accept();              // freeze the approved training data at the next window
+// Baseline resets since boot, asked for or caused by a changed learning setting. Counts at the
+// request, so it is ahead of Status::resets until the next window.
+uint32_t reset_requests();
+void request_rhythm_accept();  // freeze the approved training data at the next window
 Status status();
 // Windows processed since boot. Changes once per window, after status() covers that window.
 uint32_t window_count();

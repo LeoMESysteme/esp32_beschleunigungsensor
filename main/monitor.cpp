@@ -34,7 +34,8 @@ struct Range {
 portMUX_TYPE settings_lock = portMUX_INITIALIZER_UNLOCKED;
 Settings requested = default_settings();
 bool settings_pending = true;
-std::atomic<bool> reset_requested{false};
+// Counts every wish to forget the band. node_store erases the saved band when it moves.
+std::atomic<uint32_t> reset_count{0};
 std::atomic<bool> rhythm_accept_requested{false};
 SavedBand pending_restore;
 std::atomic<bool> restore_requested{false};
@@ -51,8 +52,9 @@ bool baseline_valid;  // a band has been applied since the last reset
 uint32_t band_basis;  // learned windows the applied band was computed from
 uint32_t band_size;   // smallest learned set of the applied band
 uint32_t late_bands;
-bool band_dirty;  // a band or the settings changed while the thresholds were held
-bool restored;    // the band in use came from node_store and no new band has replaced it
+uint32_t resets_applied;  // value of reset_count at the last window
+bool band_dirty;          // a band or the settings changed while the thresholds were held
+bool restored;            // the band in use came from node_store and no new band has replaced it
 
 // ---- Band recomputation, shared with the band task ----------------------------------------
 struct BandJob {
@@ -267,6 +269,7 @@ void publish_status()
     copy.holding = phase == Phase::event;
     copy.restored = restored;
     copy.band_basis = band_basis;
+    copy.resets = resets_applied;
     copy.learned_windows = learned;
     copy.set_size = band_size;
     copy.late_bands = late_bands;
@@ -727,7 +730,12 @@ void restore_band(const SavedBand &band)
 
 void request_baseline_reset()
 {
-    reset_requested.store(true, std::memory_order_release);
+    reset_count.fetch_add(1, std::memory_order_acq_rel);
+}
+
+uint32_t reset_requests()
+{
+    return reset_count.load(std::memory_order_acquire);
 }
 
 void request_rhythm_accept()
@@ -943,7 +951,18 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         changed = true;
     }
     portEXIT_CRITICAL(&settings_lock);
-    if (reset_requested.exchange(false, std::memory_order_acq_rel) || relearn) {
+    // At the first window the saved settings replace the defaults: that is no reset, and the
+    // saved band is still to be restored.
+    if (relearn && windows_seen > 0) {
+        request_baseline_reset();
+    }
+    const uint32_t resets = reset_requests();
+    if (resets != resets_applied) {
+        resets_applied = resets;
+        relearn = true;
+        restore_requested.store(false, std::memory_order_release);  // the reset came first
+    }
+    if (relearn) {
         clear_baseline();
         restart_rhythm |= active.rhythm_threshold > 0;
         changed = true;

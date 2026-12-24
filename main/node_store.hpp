@@ -55,7 +55,8 @@ Info info();
 bool unsaved_changes();
 // Records the preset name for info().
 void set_preset(const char *name);
-// Wakes the store task to save the current revision. Never waits.
+// Wakes the store task to save the current revision, or to erase the saved band after a baseline
+// reset. Never waits.
 void request_save();
 // Waits until the store task has tried to save `revision`. nullptr when it is saved, otherwise
 // the problem, such as "writeFailed", "blocked", "unavailable" or "timeout".
