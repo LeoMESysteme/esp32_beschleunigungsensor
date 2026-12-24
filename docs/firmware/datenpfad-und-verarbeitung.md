@@ -90,7 +90,7 @@ Open the function in the last column to read the code of a step.
 | 3 | Wait, read the FIFO level, start and collect bursts | `capture` | `acquire()` in [xyz_capture.cpp](../../main/xyz_capture.cpp), `start_burst()`, `finish_burst()` in [iis3dwb.cpp](../../main/iis3dwb.cpp) |
 | 4 | Check the tags, copy the samples into the ring | `capture` | `validate_and_unpack_fifo_block()`, `store()` in [xyz_capture.cpp](../../main/xyz_capture.cpp) |
 | 5 | Resample to 10 kHz, add up the statistics | `capture` | `feed()`, `push_input()`, `finish_window()` in [processing.cpp](../../main/processing.cpp) |
-| 6 | Collect segments, run one FFT per block | `capture` | `welch::push()`, `welch::step()`, `finish()` in [spectrum.cpp](../../main/spectrum.cpp) |
+| 6 | Collect segments, run one FFT or close one axis per block | `capture` | `welch::push()`, `welch::step()`, `close_axis()` in [spectrum.cpp](../../main/spectrum.cpp) |
 | 7 | Learn, judge, record event data | `capture` | `monitor::push()`, `monitor::window()` in [monitor.cpp](../../main/monitor.cpp) |
 | 8 | Publish the block | `capture` | end of `store()`: `write_block` + 1 |
 | 9 | Choose the next frame | `data_stream` | `RawStream::next_frame()` in [data_stream.cpp](../../main/data_stream.cpp) |
@@ -185,7 +185,17 @@ The capture loop never skips data silently. It ends the recording and reports th
 - Switching off the I2C interface was not the cause: the firmware before it failed as well.
 - Passing over quiet parts does not help on a machine with regular impacts, because no part is quiet then. So the band task on core 0 now counts the runs in advance, and the capture task only adds the newest values, at most 120 per channel. The last run used `k` 0.5, quantile 90 % and floors of 0, so that many learned values lie above the line.
 - `events.py check` agreed with the node in all 7,243 windows of the 2 h run with 30 events, and in all 4,225 windows of the last run with 79 events and learned runs of up to 37 windows. In the last run 4 decisions lay so close to a line that the check follows the node there.
-- Single peaks remain, up to 454 of 512 entries in the 2 h run, about 2 ms before an overrun. Nearly all levels above 340 lie in the first 9 ms after the end of a 1 s window, and they return at fixed distances such as 16.9 s and 127.2 s. That fits a spectrum segment that ends together with the window, so that the FFTs and the window work add up; it is inferred from the timing, not measured in the code.
+- Single peaks remained, up to 454 of 512 entries in the 2 h run, about 2 ms before an overrun. Nearly all levels above 340 lay in the first 9 ms after the end of a 1 s window, at fixed distances such as 16.9 s and 127.2 s.
+
+**The single peaks came from closing a spectrum.** When a segment ended together with a window, one block carried an FFT, the window work and the 6,147 square roots of the finished spectrum. Since 2026-12-24 a block does only one of them: it transforms one axis, or closes one axis, or completes a window. Segments and windows meet in every constellation within 128 s, so a recording of 140 s covers all of them:
+
+| Full rate over USB, still sensor, 140 s, learning | Highest FIFO level | Longest block |
+| --- | ---: | ---: |
+| Before (`60b893c`) | 356 of 512 | 7.05 ms |
+| One axis per block (`4346dfa`) | 285 of 512 | 3.98 ms |
+
+Both recordings hold 140 windows and 140 spectra, and `window_stats.py check` accepts them. The spectrum is ready about 7 ms later than before. A long run with a full learned set has not been repeated yet; `status` now shows both figures for the present or last capture.
+
 - The FIFO level here is computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
 
 The STATUS frame also carries a text of up to 63 characters, for example `tag=0x00 slot=0 expected=1 entry=5`. If the FIFO cannot be switched off at the end, the sensor counts as unavailable until the next restart.

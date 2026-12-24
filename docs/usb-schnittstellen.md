@@ -134,6 +134,7 @@ iis3dwb> status
   Rate     26667 Hz nominal, 26787.00 Hz estimated
   Samples  1609216
   Buffer   1/2048 blocks, peak 4
+  FIFO     peak 285/512 entries, longest block 3.98 ms
   Errors   fifo 0, spi 0, tag 0, dropped 0
   Output   mode raw, stream off, missed ticks 0
   Memory   166 KB free, largest block 124 KB, PSRAM 5074 KB free
@@ -145,6 +146,7 @@ iis3dwb> status
 | `Sensor` | `id 0x7B` | Check the [wiring](hardware/verdrahtung.md) |
 | `State` | `idle` without a capture, `recording` during one. `initialising`, `starting` and `finished` pass within moments | `finished` stays: a program holds the port but no longer reads. `unavailable` with an ID other than `0x7B`: check the [wiring](hardware/verdrahtung.md). `unavailable` with `0x7B`: a later setup step failed, or the FIFO could not be stopped after a recording. Restart the node, and shorten the wires if it returns |
 | `Buffer` | A peak far below 2048 | At 2048 the capture ends: the receiver is too slow |
+| `FIFO` | A peak below about 350 of 512 | Highest level of the sensor FIFO in this capture. At 512 the capture ends with a FIFO overrun. `longest block` is the longest time that core 1 needed for 64 samples |
 | `Errors` | All 0 | The capture ended with this error, see [SPI and FIFO debugging](diagnostics/spi-fifo-debugging.md) |
 | `Core 1` | Well below 100 % | `no figures, start a capture` before the first capture |
 

@@ -65,7 +65,8 @@ def ring_figures(terminal):
     overruns = re.search(r"fifo (\d+), spi (\d+), tag (\d+)", text)
     fifo = re.search(r"peak (\d+)/512 entries, longest block ([\d.]+) ms", text)
     return {"fifo_peak": int(fifo[1]) if fifo else None,
-            "longest_block_ms": float(fifo[2]) if fifo else None, "ring_blocks": int(match[2]), "ring_peak": int(match[3]),
+            "longest_block_ms": float(fifo[2]) if fifo else None,
+            "ring_blocks": int(match[2]), "ring_peak": int(match[3]),
             "dropped_blocks": int(dropped[1]), "fifo_spi_tag": [int(v) for v in overruns.groups()]}
 
 
