@@ -217,7 +217,7 @@ The board value holds for test pulses from the same crystal. A real sensor adds 
 | --- | ---: | ---: |
 | Features and spectra of all axes, per window | 2.9 s | 2.9 s |
 | Bearing core | 0.59 to 0.64 s | 0.58 + 0.59 + 0.59 s |
-| PSRAM while on, of 4,915 KB free | 3,125 KB | 3,957 KB |
+| PSRAM while on, of 4,915 KB free (4,176 KB since the larger capture ring of 2026-12-24) | 3,125 KB | 3,957 KB |
 | Internal RAM while on | about 30 KB | about 30 KB |
 | Stack of the task never used, of 7,168 B | 2,080 B | 1,920 B |
 | Copy of one block in the capture task, longest | 68 µs | 41 µs |

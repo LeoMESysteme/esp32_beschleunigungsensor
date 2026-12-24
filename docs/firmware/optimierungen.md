@@ -6,7 +6,7 @@ This page lists every optimisation of the firmware that is still open, what it w
 
 **Status 2026-12-22:** seven steps are open. Two of them matter most for a node in the field:
 
-- **[Larger capture ring](#larger-capture-ring)** (small change). It bridges longer pauses of the Wi-Fi link, which ended 87 captures in the one-hour run over TCP.
+- **[Larger capture ring](#larger-capture-ring)** (in the firmware since 2026-12-24, one-hour run open). It bridges longer pauses of the Wi-Fi link, which ended 87 captures in the one-hour run over TCP.
 - **[Recover from a FIFO overrun](#recover-from-a-fifo-overrun)** (large change). Today a single delay ends the measurement until a receiver reconnects.
 
 CPU and memory are not the bottleneck: full-rate TCP uses 22.8 % of core 1 and leaves 166 KiB of internal heap and 5,074 KiB of PSRAM (measured 2026-12-16).
@@ -19,7 +19,7 @@ Benefit means benefit for a field node on Wi-Fi, by judgement, not by measuremen
 
 | Step | Frees or improves | Effort | Benefit | Status |
 | --- | --- | --- | --- | --- |
-| [Larger capture ring](#larger-capture-ring) | bridges longer Wi-Fi pauses | small | high | open |
+| [Larger capture ring](#larger-capture-ring) | bridges longer Wi-Fi pauses | small | high | built, one-hour run open |
 | [Recover from a FIFO overrun](#recover-from-a-fifo-overrun) | robustness | large | high | open |
 | [Half-size real FFT](#half-size-real-fft) | about 24 KiB of internal RAM, about 1 point of core 1 | medium | medium | open |
 | [Measure the band task](#measure-the-band-task) | knowledge of core 0 load | small | medium | open |
@@ -30,16 +30,16 @@ Benefit means benefit for a field node on Wi-Fi, by judgement, not by measuremen
 ### Larger capture ring
 
 <details>
-<summary>48 KiB of PSRAM for every 307 ms that the receiver may pause</summary>
+<summary>Done on 2026-12-24: 2048 blocks bridge 4.9 s</summary>
 
-The capture ring holds 128 blocks and bridges 307 ms at full rate. Over USB that is plenty: the highest level in one hour was 17 blocks. Over Wi-Fi it is not: in the one-hour run of 2026-12-16 the network paused longer 87 times, and each time the recording stopped.
+The capture ring held 128 blocks and bridged 307 ms at full rate. Over USB that was plenty: the highest level in one hour was 17 blocks. Over Wi-Fi it was not: in the one-hour run of 2026-12-16 the network paused longer 87 times, and each time the recording stopped.
 
-- **Change:** raise `ring_blocks` in [xyz_capture.hpp](../../main/xyz_capture.hpp). Use a power of two, so the slots stay correct when the counters wrap. `ring_us` grows by 8 bytes per block in internal RAM.
-- **Room:** 5,074 KiB of PSRAM are free. 1024 blocks would take 384 KiB and bridge 2.5 s.
-- **Also change:** the node closes a TCP connection when a frame waits longer than 0.5 s (`SEND_DEADLINE_US` in [tcp_port.cpp](../../main/tcp_port.cpp)). A larger ring only helps when this limit grows with it.
-- **Check:** repeat the one-hour full-rate run over TCP ([test log](../wifi-tcp.md#stability-at-full-rate)).
+- **Change:** `ring_blocks` in [xyz_capture.hpp](../../main/xyz_capture.hpp) is 2048, 768 KiB of PSRAM. The times of the blocks (`ring_us`, 16 KiB) moved to PSRAM as well.
+- **The TCP limit grew with it:** a frame may wait 4 s (`SEND_DEADLINE_US` in [tcp_port.cpp](../../main/tcp_port.cpp)). The build fails if this limit does not fit into the ring.
+- **Room:** 4,176 KiB of PSRAM stay free. With the three-axis bearing diagnosis on, 210 KiB are left, so its reserve for Wi-Fi went from 256 to 128 KiB.
+- **Checked:** pauses of 1 to 3.7 s over TCP without a lost sample ([measurements](../wifi-tcp.md#stability-at-full-rate)). The one-hour run is open.
 
-Try the effect of 256 or 512 blocks in the [interactive figure of the ring](datenpfad-und-verarbeitung.md#31-the-capture-ring) on the website. Outages of many seconds need the send buffer of stage 4 instead: 30 s of the full stream take about 5.8 MiB, more than the 5,074 KiB that are free today.
+Try other sizes in the [interactive figure of the ring](datenpfad-und-verarbeitung.md#31-the-capture-ring) on the website. Outages of many seconds need the send buffer of stage 4 instead: 30 s of the full stream take about 5.8 MiB, more than is free.
 
 </details>
 

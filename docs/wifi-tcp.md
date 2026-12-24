@@ -4,7 +4,7 @@
 
 The node can send its measurements over Wi-Fi instead of USB. It joins your network as a station and offers one TCP connection on port **5001** with the same binary frames as the USB data port. This page shows how to connect it, how it behaves when the link fails, what is protected and what was measured.
 
-**Status 2026-12-22:** the monitoring profile passed a one-hour run over TCP on 2026-12-12. The full rate does **not** yet: the one-hour run of 2026-12-16 [broke off 87 times](#stability-at-full-rate). For complete full-rate recordings use USB.
+**Status 2026-12-24:** the monitoring profile passed a one-hour run over TCP on 2026-12-12. At full rate the one-hour run of 2026-12-16 [broke off 87 times](#stability-at-full-rate). Since 2026-12-24 the node bridges stalls of up to about 4 s; the one-hour run with it is still open. For complete full-rate recordings use USB.
 
 | Question | Answer |
 | --- | --- |
@@ -159,7 +159,7 @@ Plan the link for 1.0 kB/s without events, plus 60 to 75 kB/s while an event run
 
 ## Hardware acceptance
 
-**Status 2026-12-22:** the monitoring hour passed on 2026-12-12, the full rate did not on 2026-12-16, the comparison with CAN Edge is open. The steps:
+**Status 2026-12-24:** the monitoring hour passed on 2026-12-12, the full rate did not on 2026-12-16, the comparison with CAN Edge is open. The steps:
 
 - Record for one hour over TCP with the node in its target network ([result at full rate](#stability-at-full-rate)). Check association stability and RSSI and correlate any firmware disconnects with the TCP capture.
 - With matching capture settings, compare the CAN Edge reader's results for a USB capture and a TCP capture, including INFO, STATS, EVENT and RAW interpretation.
@@ -190,6 +190,23 @@ Measured on 2026-12-16 with `status` during full-rate captures over TCP, Wi-Fi c
 
 ## Stability at full rate
 
+**Since 2026-12-24 the node bridges a stall of up to about 4 s.** The capture ring holds 2048 blocks (4.9 s) instead of 128 (0.3 s), and a frame may wait 4 s instead of 0.5 s before the node closes the connection. The one-hour run with this firmware is still open.
+
+Measured on 2026-12-24 at RSSI -62 dBm. The receiver stopped reading on purpose ([`check_tcp.py`](../scripts/check_tcp.py)), every frame was checked:
+
+| Pause of the receiver | 128 blocks (`57f96ec`) | 2048 blocks (`61005f5`) |
+| --- | --- | --- |
+| 0.2 s | no loss | not tried |
+| 1 s | capture ended, `dropped 1` | no loss |
+| 2 s, 3 s, 3.7 s | not tried | no loss, ring peak 1,389 blocks |
+| 3 s, three-axis [bearing diagnosis](firmware/bearing-core.md) beside it | not tried | no loss, ring peak 1,095 blocks |
+| 4.8 s | not tried | connection closed after 4.0 s, 1 send timeout counted |
+| None, 5 min | one capture ended after 115 s, `dropped 1` | no loss, but the link never stalled for longer than 52 ms in this run |
+
+A pause of the receiver is not the same as lost radio packets: TCP repeats a lost packet after growing waits, so after a loss of 2 to 4 s the next try can come too late for the 4 s limit. This case was not tested.
+
+### Runs before the larger ring
+
 **The one-hour full-rate TCP run on 2026-12-16 did not pass.** The smaller buffers are not the visible cause, because the previous firmware failed the same way.
 
 ![Throughput and aborted captures of the eleven full-rate TCP runs](assets/interfaces/tcp-stability.svg)
@@ -212,11 +229,11 @@ The runs in test order:
 | 5 min | before | 19 | 80.2 KiB/s |
 | 5 min | new | 21 | 66.3 KiB/s |
 
-- **Why a capture ends:** the capture ring holds 128 blocks, about 0.3 s at full rate. A longer stall on the network drops a block, and the firmware ends the capture.
+- **Why a capture ended:** the capture ring held 128 blocks, about 0.3 s at full rate. A longer stall on the network drops a block, and the firmware ends the capture.
 - **Two causes overlapped.** The test PC lost its Ethernet link repeatedly (29 times between 10:49 and 11:04). In the last 12 minutes of the one-hour run and in the six 5 min runs the PC side was almost free of ping losses, while pings to the node failed often. Those stalls arise between the router and the node. Whether the radio link, the access point or the node causes them is open.
 - **Limit of the comparison:** the link changed more between runs than the two firmware versions differ. A small effect of the buffers is not excluded.
 
-**Next steps** are in the [backlog](../TODO.md): repeat the run with a sound Ethernet link and the node close to the access point, log Wi-Fi disconnects from UART0, and consider a larger ring in PSRAM.
+**Next step** in the [backlog](../TODO.md): the one-hour run with the larger ring. The [counters of `wifi status`](#find-the-cause-of-an-interruption) then separate radio, access point and receiver.
 
 ## Find the cause of an interruption
 
@@ -233,8 +250,8 @@ wifi connected iis3dwb-1a2b3c.local (192.0.2.17), RSSI -65 dBm, TCP port 5001
 | `beacon timeouts`, `links lost` with reason 200 | Radio link or access point: the node no longer heard it |
 | `links lost` with another reason | The access point ended the connection, see the [reason](glossar-fehlersuche.md#wi-fi-and-tcp) |
 | `failed tries` with reason 201 | The access point was not found, for example during its restart |
-| Only `send timeouts` | The radio link stayed up, but data did not get through for 4 s: access point, network or PC |
-| None, and `dropped 1` in `status` | The receiver was too slow for longer than the ring bridges |
+| Only `send timeouts` | The Wi-Fi connection stayed up, but data did not get through for 4 s: a weak or disturbed radio link, the access point, the network or the PC |
+| None, and `dropped 1` in `status` | Link or receiver were too slow on average, so the ring filled up although every single frame still left within 4 s |
 
 `longest wait` is the longest time a single frame waited, for the present or last client. `clients` counts accepted connections.
 

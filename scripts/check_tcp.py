@@ -5,7 +5,7 @@
 
 The tool switches the node to `mode raw` and `output tcp`, connects, and checks every frame as
 capture_xyz.py does, without storing the samples. When a capture ends early it connects again and
-counts it. With --pauses it stops reading for the given times, 10 s apart: the receive window of
+counts it. The exit code is 0 only if nothing was lost. With --pauses it stops reading for the given times, 10 s apart: the receive window of
 the PC is kept small, so the pause reaches the node almost at once. At the end the former mode
 and output are restored. Addresses and names of the network are never printed or stored.
 """
@@ -26,6 +26,13 @@ from capture_xyz import (FULL_PROFILE, SHELL_PROMPT, CaptureError, Session, conn
 PORT = 5001
 RECEIVE_BUFFER = 32768
 PAUSE_EVERY_S = 10
+MAX_BEHIND_S = 1.5  # start of a capture 0.4 s, frames on the way
+
+
+def masked(text):
+    """Without the address and the name of the node."""
+    text = re.sub(r"\d+\.\d+\.\d+\.\d+", "<address>", str(text))
+    return re.sub(r"iis3dwb-[0-9a-f]{6}", "iis3dwb-xxxxxx", text)
 
 
 def node_address(terminal):
@@ -103,27 +110,48 @@ def one_capture(address, until, pauses, begin):
     return result
 
 
+def problems(captures, before, after, pauses_left):
+    """Everything that speaks against a complete stream, empty if there is nothing."""
+    found = []
+    if not captures:
+        found.append("no capture")
+    for number, capture in enumerate(captures, 1):
+        if capture["ended_by"] != "client":
+            found.append(f"capture {number} ended early: {capture['ended_by']}")
+        elif capture["received_s"] - capture["signal_s"] > MAX_BEHIND_S:
+            found.append(f"capture {number}: signal of {capture['signal_s']} s in "
+                         f"{capture['received_s']} s, the rest did not arrive")
+        ring = capture["ring"]
+        if ring["dropped_blocks"] or any(ring["fifo_spi_tag"]):
+            found.append(f"capture {number}: the node counted errors: {ring}")
+    if after["send_timeouts"] != before["send_timeouts"]:
+        found.append("send timeouts on the node")
+    if pauses_left:
+        found.append(f"pauses not made, --seconds is too short: {pauses_left}")
+    return found
+
+
 def run(shell, seconds, pauses, log):
     begin = time.monotonic()
     captures = []
     with serial.Serial(shell, baudrate=115200, timeout=1, write_timeout=1) as terminal:
         terminal.read_until(SHELL_PROMPT)
-        mode = re.sub(r"^mode ", "", shell_exchange(terminal, "mode"))
+        mode = shell_exchange(terminal, "mode")
+        output = shell_exchange(terminal, "output")
         address = node_address(terminal)
         before = link_figures(terminal)
-        for command in ("mode raw", "output tcp"):
-            reply = shell_exchange(terminal, command)
-            if reply != f"ok {command}":
-                raise CaptureError(f"Shell refused {command}: {reply}")
         try:
+            for command in ("mode raw", "output tcp"):
+                reply = shell_exchange(terminal, command)
+                if reply != f"ok {command}":
+                    raise CaptureError(f"Shell refused {command}: {reply}")
             until = time.monotonic() + seconds
             while time.monotonic() < until:
                 try:
                     capture = one_capture(address, until, pauses, begin)
                 except CaptureError as error:
-                    # The address may stand in the message.
-                    text = str(error).replace(address[0], "<node>")
-                    capture = {"start_s": round(time.monotonic() - begin, 1), "ended_by": text}
+                    capture = {"start_s": round(time.monotonic() - begin, 1),
+                               "ended_by": masked(error)}
                     time.sleep(1)
                 capture.update(link=link_figures(terminal), ring=ring_figures(terminal))
                 captures.append(capture)
@@ -131,14 +159,21 @@ def run(shell, seconds, pauses, log):
                     with log.open("a", encoding="utf-8") as file:
                         file.write(json.dumps(capture) + "\n")
         finally:
-            restore_usb_output(terminal)
-            shell_exchange(terminal, f"mode {mode}")
+            # First USB: the node refuses a change while the TCP capture still stops.
+            try:
+                restore_usb_output(terminal)
+            finally:
+                for command in (mode, output):
+                    reply = shell_exchange(terminal, command)
+                    if reply != f"ok {command}":
+                        print(f"Warning: {command} not restored: {masked(reply)}", file=sys.stderr)
         after = link_figures(terminal)
-    samples = sum(capture.get("samples", 0) for capture in captures)
-    return {"seconds": seconds, "captures": len(captures),
+    found = problems(captures, before, after, pauses)
+    return {"passed": not found, "problems": found[:10], "seconds": seconds,
+            "captures": len(captures),
             "aborted": sum(capture["ended_by"] != "client" for capture in captures),
-            "samples": samples, "link_before": before, "link_after": after,
-            "last_captures": captures[-5:]}
+            "samples": sum(capture.get("samples", 0) for capture in captures),
+            "link_before": before, "link_after": after, "last_captures": captures[-5:]}
 
 
 def main():
@@ -149,11 +184,13 @@ def main():
     parser.add_argument("--log", type=Path, help="append one JSON line per capture")
     args = parser.parse_args()
     pauses = [float(value) for value in args.pauses.split(",") if value]
-    print(json.dumps(run(args.shell, args.seconds, pauses, args.log), indent=2))
+    result = run(args.shell, args.seconds, pauses, args.log)
+    print(json.dumps(result, indent=2))
+    return 0 if result["passed"] else 1
 
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except (CaptureError, OSError) as problem:
-        sys.exit(f"check_tcp: {re.sub(r'[0-9]+(?:[.][0-9]+){3}', '<node>', str(problem))}")
+        sys.exit(f"check_tcp: {masked(problem)}")

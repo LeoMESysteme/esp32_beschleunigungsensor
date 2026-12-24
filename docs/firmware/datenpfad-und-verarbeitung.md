@@ -230,8 +230,9 @@ No lock is needed, because each counter has one writer. The capture task writes 
 | USB, full rate, 1 h, 2026-12-02, before the DMA burst | 44 of 128 | 106 ms |
 | TCP, full rate, 2026-12-11 | 51 of 128 | 122 ms |
 | TCP, full rate, 1 h, 2026-12-16 | full, 87 aborted captures | over 307 ms |
+| TCP, full rate, receiver paused for 3.7 s, 2026-12-24 | 1,389 of 2048 | 3.3 s |
 
-A larger ring in PSRAM is an open step in the [catalogue](optimierungen.md#larger-capture-ring).
+The reasons for the size are in the [catalogue](optimierungen.md#larger-capture-ring).
 
 ### 3.2 All buffers at a glance
 
