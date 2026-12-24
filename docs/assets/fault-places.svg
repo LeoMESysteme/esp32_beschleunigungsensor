@@ -55,8 +55,8 @@
     <text x="464" y="352" font-size="13" font-weight="400" fill="#475569" text-anchor="start">must stay off.</text>
     <rect x="608" y="84" width="136" height="78" rx="6" fill="#ffffff" stroke="#64748b"/>
     <text x="618" y="106" font-size="14" font-weight="700" fill="#0f172a" text-anchor="start">Capture ring</text>
-    <text x="618" y="126" font-size="13" font-weight="400" fill="#475569" text-anchor="start">128 blocks</text>
-    <text x="618" y="143" font-size="13" font-weight="400" fill="#475569" text-anchor="start">full in 307 ms</text>
+    <text x="618" y="126" font-size="13" font-weight="400" fill="#475569" text-anchor="start">2048 blocks</text>
+    <text x="618" y="143" font-size="13" font-weight="400" fill="#475569" text-anchor="start">full in 4.9 s</text>
     <polyline points="598,123 608,123" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <text x="610" y="200" font-size="14" font-weight="700" fill="#b91c1c" text-anchor="start">dropped 1</text>
     <text x="610" y="262" font-size="13" font-weight="400" fill="#0f172a" text-anchor="start">The receiver took</text>

@@ -712,7 +712,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
           <div class="ticks"><span>0</span><span class="wmlabel" style="left:12.5%">64 · one block</span><span>512</span></div>
         </div>
         <div class="ring" id="ring" role="img" aria-label="Ring buffer" data-link="xiao"></div>
-        <div class="ring-note" id="ringNote">Ring: 128 blocks of 64 samples, 48 KB</div>
+        <div class="ring-note" id="ringNote">Ring: 2048 blocks of 64 samples, 768 KB. 128 slots shown</div>
       </details>
       <details class="field" data-field="ports">
         <summary class="fhead"><h3 id="h-ports">Ports</h3><span class="unit">USB, Wi-Fi and UART0</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
@@ -1018,7 +1018,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "// PSRAM: 48 KiB that Wi-Fi needs",
+      "anchor": "// PSRAM: 768 KiB of blocks and 16 KiB",
       "until": "std::array<Block, ring_blocks> ring;"
      },
      {
@@ -1736,7 +1736,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "unpack",
     "title": "Check every tag, then copy into the ring",
-    "body": "Each tag must say accelerometer, have the right parity and continue a 2-bit counter. A broken tag means a corrupted read and ends the session. Good entries lose their tag, and the 6 data bytes go into the next of 128 blocks in the capture ring: 48 KB in PSRAM, about 307 ms. The ring absorbs pauses of the PC.",
+    "body": "Each tag must say accelerometer, have the right parity and continue a 2-bit counter. A broken tag means a corrupted read and ends the session. Good entries lose their tag, and the 6 data bytes go into the next of 2048 blocks in the capture ring: 768 KB in PSRAM, about 4.9 s. The ring absorbs pauses of the PC.",
     "doc": [
      "../docs/firmware/datenpfad-und-verarbeitung.md#31-the-capture-ring",
      "The capture ring"
@@ -2058,8 +2058,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "monitor_learned_set.cpp",
-      "anchor": "void History::append(float value)",
-      "until": "++seen;"
+      "anchor": "const uint32_t at = seen % raw.size();",
+      "until": "current.append(value);"
      },
      {
       "file": "monitor_learned_set.hpp",
@@ -2091,7 +2091,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "monitor.cpp",
-      "anchor": "BandResult result{job, {}, ring_windows, true};",
+      "anchor": "result.stats[channel] = band_scratch.stats(job.quantile, job.cluster);",
       "until": "result.size = std::min(result.size, job.count[channel]);"
      },
      {
@@ -3049,7 +3049,7 @@ const PARTS = {
   pc: { title: "PC", rows: [["Data port", "xyz-live.html, capture_xyz.py"], ["Shell port", "Any serial terminal"]], text: "Opening the data port starts a session while the output is USB. The shell answers typed commands.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
   antenna: { title: "2.4 GHz antenna", rows: [["Connector", "U.FL on the XIAO"], ["Used by", "Wi-Fi station"], ["Name", "iis3dwb-xxxxxx.local"]], text: "The radio stays off until a network is saved with the shell command wifi set.", link: ["../docs/wifi-tcp.md", "Wi-Fi and TCP"] },
   client: { title: "TCP client", rows: [["Port", "5001, one client at a time"], ["Direction", "Node to client only"], ["Examples", "CAN Edge gateway, a PC"]], text: "Gets the same frames as the USB data port after output tcp.", link: ["../docs/wifi-tcp.md#select-tcp", "Select TCP"] },
-  psram: { title: "PSRAM", rows: [["Size", "8 MB"], ["Event raw data", "1.5 MB, 26 s at 10 kHz"], ["Learned values", "441 KB, up to 24 h"], ["Capture ring", "48 KB, 307 ms"]], text: "Holds the large buffers that only the CPU touches. The firmware code also runs from here.", link: ["../docs/firmware/datenpfad-und-verarbeitung.md#32-all-buffers-at-a-glance", "All buffers"] },
+  psram: { title: "PSRAM", rows: [["Size", "8 MB"], ["Event raw data", "1.5 MB, 26 s at 10 kHz"], ["Learned values", "441 KB, up to 24 h"], ["Capture ring", "768 KB, 4.9 s"]], text: "Holds the large buffers that only the CPU touches. The firmware code also runs from here.", link: ["../docs/firmware/datenpfad-und-verarbeitung.md#32-all-buffers-at-a-glance", "All buffers"] },
   flash: { title: "Flash and NVS", rows: [["Size", "8 MB"], ["Firmware", "2 slots of 3 MB"], ["NVS", "64 KB: settings, band, Wi-Fi"]], text: "Measurements are never stored here, only settings and the learned band.", link: ["../docs/firmware/einsatzprofile.md#3-saved-settings-and-band", "Saved settings"] },
   uart: { title: "USB-UART adapter", rows: [["Pad", "D6, GPIO43, TX"], ["Baud", "115200"]], text: "Optional. ESP_LOGx output goes here, not to the USB-C port.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
 };
@@ -3223,10 +3223,10 @@ function setState(st, changed) {
     cells.push(`<i class="${isW ? "w" : isFull ? "full" : ""}"></i>`);
   }
   $("ring").innerHTML = cells.join("");
-  $("ring").setAttribute("aria-label", `Ring buffer: ${used} of 128 blocks waiting for USB`);
+  $("ring").setAttribute("aria-label", `Ring buffer: ${used} of 2048 blocks waiting for USB`);
   $("ringNote").textContent = st.ringW
-    ? `Blocks read ${st.ringW}, sent ${st.ringR}, waiting ${used} of 128 (simulated count)`
-    : "Ring: 128 blocks of 64 samples, 48 KB";
+    ? `Blocks read ${st.ringW}, sent ${st.ringR}, waiting ${used} of 2048 (simulated count)`
+    : "Ring: 2048 blocks of 64 samples, 768 KB. 128 slots shown";
   flag("ringNote", ch.has("ring"));
 
   $("log").textContent = st.log.join("\n");

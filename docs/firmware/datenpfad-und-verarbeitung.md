@@ -9,7 +9,7 @@ This page follows one sample from the vibration sensor to the PC. You learn whic
 **In short:**
 
 - The IIS3DWB samples three axes at **26.667 kHz** into its own FIFO of 512 entries. The `capture` task on core 1 waits 4 ms, reads every complete block of 64 samples by DMA and processes one block while the next one arrives.
-- Each block takes two ways. The **raw samples** go into a ring of 128 blocks in PSRAM (307 ms). The **processing** turns them into 10 kHz data, statistics per second, a spectrum and events.
+- Each block takes two ways. The **raw samples** go into a ring of 2048 blocks in PSRAM (4.9 s). The **processing** turns them into 10 kHz data, statistics per second, a spectrum and events.
 - The `data_stream` task on core 0 packs both into frames and sends them over USB or TCP. A slow receiver fills the ring; it never delays a sensor read.
 - The firmware **never skips a sample silently**. When it cannot keep up, the recording stops and the last frame names the reason.
 - The node stores no measurements. A recording exists only once a PC program writes it to disk.
@@ -37,7 +37,7 @@ flowchart LR
         PROC --> MON["monitor<br/>band, triggers"]
         USB["TinyUSB task<br/>USB device stack"]
     end
-    CAP --> RING[("capture ring<br/>128 blocks")]
+    CAP --> RING[("capture ring<br/>2048 blocks")]
     PROC --> QS[("statistics queue<br/>8 windows")]
     PROC --> SLOT[("spectrum slot<br/>1 spectrum")]
     MON --> EQ[("event queue<br/>16 events")]
@@ -169,7 +169,7 @@ The capture loop never skips data silently. It ends the recording and reports th
 | Counter | Cause | What to check |
 | --- | --- | --- |
 | `fifo_overruns` | The sensor FIFO overflowed because the ESP read too late. From an average wake, about 13 ms of delay are enough, during a spectrum about 6 ms (model) | New work on core 1, an SPI clock below about 1.6 MHz (model) |
-| `dropped_blocks` | The ring was full because the receiver did not read for about 0.3 s | PC program, Wi-Fi link ([TCP stability](../wifi-tcp.md#stability-at-full-rate)) |
+| `dropped_blocks` | The ring was full because the receiver did not read for about 4.9 s | PC program, Wi-Fi link ([TCP stability](../wifi-tcp.md#stability-at-full-rate)) |
 | `tag_errors` | A tag byte was wrong: sensor ID, parity or slot sequence | [SPI and FIFO diagnosis](../diagnostics/spi-fifo-debugging.md) |
 | `spi_errors` | A transaction failed or timed out (10 ms), the register check found a mismatch, or the FIFO did not reach 64 entries for 100 ms | Wiring, supply, SPI clock |
 
@@ -211,18 +211,18 @@ Acceptance on 2026-12-09: a 1-hour full-rate capture recorded 96,335,808 samples
 
 The capture ring sits between the capture task and `data_stream`. The sensor delivers at a fixed rate, while a receiver reads in bursts and sometimes pauses.
 
-![A FIFO entry of 7 bytes, the tag is checked and dropped, 6 bytes go into the ring block. Below, the 128-block ring with the queued blocks between read_block and write_block.](../assets/chain-capture-ring.svg)
+![A FIFO entry of 7 bytes, the tag is checked and dropped, 6 bytes go into the ring block. Below, a part of the 2048-block ring with the queued blocks between read_block and write_block.](../assets/chain-capture-ring.svg)
 
 It is a **single-producer, single-consumer ring** without a lock:
 
-- `ring` holds 128 blocks. `ring_us` holds the time at which each block was read.
+- `ring` holds 2048 blocks. `ring_us` holds the time at which each block was read.
 - `write_block` counts the blocks written. Only `capture` changes it. `read_block` counts the blocks taken out. Only `data_stream` changes it.
-- The slot of a block is `counter % 128`. The counters only grow. Because 128 divides 2³², the slots stay correct when a counter wraps after about 119 days.
-- `write_block − read_block` is the number of queued blocks. 0 means empty, 128 means full.
+- The slot of a block is `counter % 2048`. The counters only grow. Because 2048 divides 2³², the slots stay correct when a counter wraps after about 119 days.
+- `write_block − read_block` is the number of queued blocks. 0 means empty, 2048 means full.
 
 No lock is needed, because each counter has one writer. The capture task writes the block first and then stores `write_block` with *release* order. `data_stream` loads it with *acquire* order before it reads the block. This pairing guarantees that core 0 never sees the new counter before the data. In the other direction, `pop()` frees the slot only after the frame holds its own copy.
 
-128 blocks last about 307 ms. The highest levels measured so far:
+2048 blocks last about 4.9 s. Until 2026-12-24 the ring held 128 blocks, 307 ms. The highest levels measured so far:
 
 | Run | Highest level | Time bridged |
 | --- | ---: | ---: |
@@ -241,7 +241,7 @@ Large buffers are static arrays, so their place and size are fixed at build time
 | --- | ---: | --- | --- | --- |
 | Sensor FIFO | 512 entries, 19 ms | sensor | Samples with tags | sensor → SPI DMA |
 | SPI burst buffers `bursts` | 2 × 448 bytes | internal | Two FIFO bursts | SPI DMA → `capture` |
-| Capture ring `ring` | 48 KiB, 307 ms | PSRAM | 128 raw blocks at 26.667 kHz | `capture` → `data_stream` |
+| Capture ring `ring` | 768 KiB, 4.9 s | PSRAM | 2048 raw blocks at 26.667 kHz | `capture` → `data_stream` |
 | Resampler history | 4.8 KiB | internal | The last 135 input samples per axis, stored twice | `capture` |
 | Resampler taps, aligned | 6.6 KiB | internal | Every filter phase four times, shifted | constant |
 | Statistics queue | 8 windows, 8 s | internal | `WindowStats` per second | `capture` → `data_stream` |
@@ -490,13 +490,13 @@ Only a full capture ring ends the recording. Everything else is counted, and the
 
 | Buffer full or late | Effect | Where it shows |
 | --- | --- | --- |
-| Capture ring, 307 ms | The recording stops | `dropped_blocks` in the final STATUS |
+| Capture ring, 4.9 s | The recording stops | `dropped_blocks` in the final STATUS |
 | Statistics queue, 8 windows | The new window is not sent | `dropped` in the next STATS frame |
 | Spectrum slot, 1 spectrum | The new spectrum is not sent | `dropped` in the next SPECTRUM frame |
 | Event queue, 16 events | The EVENT frame is lost | `frames dropped` in the shell command `events` |
 | Event raw ring, 26 s | Overwritten samples are skipped | gap in the sample index |
 | Band group not sent within 1 s | The whole group is skipped, never single frames of it | next group has a later sample index |
-| TCP frame not sent within 0.5 s | The node closes the connection and the session ends | UART0 log: `frame send deadline exceeded` |
+| TCP frame not sent within 4 s | The node closes the connection and the session ends | UART0 log: `frame send deadline exceeded` |
 
 ## 10. Understanding PSRAM
 
@@ -528,7 +528,7 @@ After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and th
 
 | Buffer | Size | PSRAM? | Why |
 | --- | --- | --- | --- |
-| Capture ring | 48 KiB | yes | Written and read in order, once per block |
+| Capture ring | 768 KiB | yes | Written and read in order, once per block |
 | Spectrum ring | 51 KiB | yes | Written in order, read once per segment |
 | Power sums | 24 KiB | yes | Touched once per segment and axis |
 | Spectrum slot | 24 KiB | yes | Written once per period, then sent |

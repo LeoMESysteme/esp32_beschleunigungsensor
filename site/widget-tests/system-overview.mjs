@@ -26,10 +26,10 @@ test("system overview: data rates against the frame sizes of the recorder and th
 });
 test("system overview: numbers in the texts are those of the firmware", () => {
     const capture = main("xyz_capture.hpp"), code = main("xyz_capture.cpp"), processing = main("processing.hpp");
-    for (const [text, pattern] of [[capture, /nominal_rate_hz = 26667/], [capture, /samples_per_block = 64/], [capture, /ring_blocks = 128/], [code, /pdMS_TO_TICKS\(4\)/], [code, /FIFO_CAPACITY = 512/],
+    for (const [text, pattern] of [[capture, /nominal_rate_hz = 26667/], [capture, /samples_per_block = 64/], [capture, /ring_blocks = 2048/], [code, /pdMS_TO_TICKS\(4\)/], [code, /FIFO_CAPACITY = 512/],
         [processing, /output_rate_hz = 10000/], [processing, /window_samples = 10000/], [processing, /fft_size = 4096/], [main("tcp_port.hpp"), /5001/], [main("monitor.cpp"), /RAW_RING = 1U << 18/], [main("iis3dwb.hpp"), /default_clock_hz = 5'000'000/]]) assert.match(text, pattern);
     assert.equal(Math.floor(2 ** 18 / 1e4), 26);
-    assert.equal(Math.round(128 * 64 / 26667 * 1000), 307);
+    assert.equal((2048 * 64 / 26667).toFixed(1), "4.9");
 });
 test("system overview: every link leads to a page and a heading", () => {
     for (const { page } of Object.values(BLOCKS)) {

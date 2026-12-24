@@ -2261,7 +2261,7 @@ class SimShell {
       `  State    ${running ? "recording" : "idle"}`,
       `  Rate     26667 Hz nominal, ${(sim ? sim.rate : 26627).toFixed(2)} Hz estimated`,
       `  Samples  ${samples}`,
-      "  Buffer   0/128 blocks, peak 3",
+      "  Buffer   0/2048 blocks, peak 3",
       "  Errors   fifo 0, spi 0, tag 0, dropped 0",
       `  Output   mode ${sim?.profile === "full" ? "raw" : "monitor"}, stream ${running ? "on" : "off"}, missed ticks 0`,
       "  Memory   103 KB free, largest block 62 KB, PSRAM 2250 KB free",
@@ -2330,7 +2330,8 @@ function parseShellReply(cmd, lines, v) {
       else if (label === "In") v.storeInUse = rest.replace(/^use\s+/, "");
       else if (label !== "NVS") unknown.push(line);
     } else if (cmd === "wifi status") {
-      v.wifi = line.trim().replace(/^wifi\s+/, "");
+      // Counters follow on indented lines: only the first line is the state.
+      if (/^wifi\s/.test(line)) v.wifi = line.trim().replace(/^wifi\s+/, "");
     } else if (cmd === "preset") {
       if ((r = /^\s*(\S+)\s.*\(active\)$/.exec(line))) v.preset = r[1]; // name, summary, marker
       else if ((r = /last applied: (\S+)/.exec(line))) v.presetLast = r[1];
@@ -4439,7 +4440,7 @@ const HELP = {
   "DSP load": ["Share of core 1 spent on the statistics, spectra and detection.", `Orange from ${LIMITS.core.warn} %, red from ${LIMITS.core.bad} %.`],
   "Internal RAM": ["Free fast memory on the chip and its largest free piece. The bar shows how much is used.", `Orange from ${LIMITS.ram.warn} KB free, red from ${LIMITS.ram.bad} KB. For the largest piece: ${LIMITS.block.warn} and ${LIMITS.block.bad} KB.`],
   PSRAM: ["Free external memory. It holds the learned values and the raw data kept for events.", `Orange from ${fmtInt(LIMITS.psram.warn)} KB free, red from ${LIMITS.psram.bad} KB.`],
-  "Ring buffer": ["Waiting room between sensor and sender. 128 blocks bridge about 0.3 s. Peak is the highest fill since the capture started.", `Orange from ${LIMITS.ring.warn} %, red from ${LIMITS.ring.bad} %. When it is full, data is lost.`],
+  "Ring buffer": ["Waiting room between sensor and sender. It bridges a pause of about 4.9 s (0.3 s with 128 blocks). Peak is the highest fill since the capture started.", `Orange from ${LIMITS.ring.warn} %, red from ${LIMITS.ring.bad} %. When it is full, data is lost.`],
   Errors: ["<b>fifo</b>: the sensor's buffer ran over.<br><b>spi</b>: a transfer from the sensor failed.<br><b>tag</b>: unexpected data in the sensor's buffer.<br><b>dropped</b>: the ring buffer was full.", "Expected: all 0."],
   "Raw clip": ["Raw data sent per event: <b>pre</b> seconds before the trigger, <b>post</b> quiet seconds before it ends, <b>max</b> the longest duration."],
   Store: ["Settings and learned band saved in flash. They survive a restart."],
@@ -5765,7 +5766,7 @@ function updateStats(now) {
     el.className = faults.length || r.mismatch || !r.ints ? "bad" : "ok";
     el.textContent = faults.length
       ? `${faults.map(([n, v]) => `${fmtInt(v)} ${n}`).join(", ")}${r.diag ? ` (${r.diag})` : ""}`
-      : `Clean. ${fmtInt(r.samples)} samples at ${fmtInt(r.measured)} Hz device time, ring peak ${r.high}/128, ${fmtInt(r.ints)} FIFO wake-ups${r.mismatch ? ". Sample count differs from received data" : ""}.`;
+      : `Clean. ${fmtInt(r.samples)} samples at ${fmtInt(r.measured)} Hz device time, ring peak ${r.high} blocks, ${fmtInt(r.ints)} FIFO wake-ups${r.mismatch ? ". Sample count differs from received data" : ""}.`;
   }
   renderDetector();
   renderNode();

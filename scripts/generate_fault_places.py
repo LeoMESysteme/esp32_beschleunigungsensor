@@ -26,7 +26,7 @@ PLACES = (
      ["Transfer failed or", f"no data for {STALL} ms."], ["Shorten the wires,", "check supply, use", "spi clock 3."]),
     ("Check on core 1", ["tag, parity,", "order"], ["tag 1"],
      ["A sample arrived", "damaged."], ["Check firmware", "and wires. INT1", "must stay off."]),
-    ("Capture ring", [f"{RING} blocks", f"full in {RING * BLOCK / RATE * 1000:.0f} ms"], ["dropped 1"],
+    ("Capture ring", [f"{RING} blocks", f"full in {RING * BLOCK / RATE:.1f} s"], ["dropped 1"],
      ["The receiver took", "no data for too long."], ["Free the PC, no hub.", "Wi-Fi: move closer", "or mode monitor."]),
     ("USB or Wi-Fi", ["frames with", "CRC and counter"], ["CRC error", "Sequence …"],
      ["Bytes lost or", "damaged on the way."], ["Other cable or port,", "one program only."]),

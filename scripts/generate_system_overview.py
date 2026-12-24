@@ -110,7 +110,7 @@ def draw():
     block(218, 124, 120, 214, "Capture", [
         "Core 1", "FIFO read", "every 4 ms", f"in blocks of {BLOCK}", "samples (2.4 ms)", "by SPI and DMA", "", "Stops rather than", "skip a sample"], INK)
     block(364, 124, 144, 88, "Capture ring", [
-        f"{RING} blocks, 48 KiB", f"bridges {RING * BLOCK / RATE * 1000:.0f} ms", "if the PC is late"], INK)
+        f"{RING} blocks, {RING * BLOCK * 6 // 1024} KiB", f"bridges {RING * BLOCK / RATE:.1f} s", "if the PC is late"], INK)
     block(364, 226, 144, 112, "Processing", [
         f"to {OUTPUT // 1000} kHz, then per", f"{WINDOW // OUTPUT} s window RMS,", "peak, kurtosis", "and a spectrum"], INK)
     block(534, 254, 92, 84, "Monitor", ["learns a", "band, finds", "events"], INK)

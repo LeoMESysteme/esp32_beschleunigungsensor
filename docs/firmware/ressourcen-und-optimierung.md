@@ -46,7 +46,7 @@ Nobody has measured the supply current yet. Measure voltage and current at the s
 The [data path overview](datenpfad-und-verarbeitung.md#1-overview) shows all tasks and buffers. Two of them decide whether the node keeps up:
 
 - **The capture task on core 1.** It reads the sensor and runs all processing. If it is late, the sensor FIFO overflows ([section 3](#3-latency)).
-- **The capture ring.** It holds raw blocks until USB or TCP takes them. If the receiver pauses for longer than 307 ms, the ring is full.
+- **The capture ring.** It holds raw blocks until USB or TCP takes them. If the receiver pauses for longer than 4.9 s, the ring is full.
 
 ## 2. CPU time on core 1
 
@@ -129,7 +129,7 @@ Statistics come once per second and carry the filter delay of 2.5 ms on top.
 | Capture ring in PSRAM, full rate over TCP, 2026-12-11 | 48 to 51 of 128 blocks | about 120 ms | 193.4 KiB/s at RSSI −65 dBm, no dropped block, CRC and sequence correct |
 | Full rate over TCP, 1 h, 2026-12-16 | full, 87 times | over 307 ms | recording stopped each time |
 
-Over USB, 128 blocks are plenty. Over Wi-Fi they are not: a larger ring in PSRAM is an [open step](optimierungen.md#larger-capture-ring).
+Over USB, 128 blocks were plenty. Over Wi-Fi they were not, so the ring has held [2048 blocks](optimierungen.md#larger-capture-ring) since 2026-12-24.
 
 ## 4. Memory
 

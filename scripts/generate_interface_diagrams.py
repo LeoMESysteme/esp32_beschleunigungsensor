@@ -105,7 +105,7 @@ STATUS_FINAL = [
     ("SPI errors", "u32", "", "0 in a sound recording"),
     ("Tag errors", "u32", "", "0 in a sound recording"),
     ("Dropped blocks", "u32", "", "0 in a sound recording"),
-    ("Ring high-water mark", "u32", "blocks", "of 128, 0 in monitoring"),
+    ("Ring high-water mark", "u32", "blocks", "of 2048, 0 in monitoring"),
     ("FIFO wake-ups", "u32", "", "timed wake-ups that read at least one block"),
     ("Diagnostic", "text", "", "up to 63 ASCII characters, usually empty"),
 ]
@@ -430,7 +430,7 @@ def presets():
     pattern = re.compile(
         r'\{"([a-z-]+)",\s*"[^"]*",\s*(?:nullptr|"[^"]*"),\s*(\d+),\s*\{true, ' + number
         + r", \{" + ", ".join([number] * 3) + r"\}, (\d+), (\d+), (\d+), (\d+), " + number
-        + r", (true|false), (true|false), (\d+), " + number + r"\},\s*(\d+)\}")
+        + r", (true|false), (true|false), (\d+), " + number + r", [\d.]+f\},\s*(\d+)\}")
     result = [{"name": m[1], "range": int(m[2]), "k": float(m[3]),
                "floor": [float(m[4]), float(m[5]), float(m[6])], "learn": int(m[7]),
                "pre": int(m[8]), "post": int(m[9]), "max": int(m[10]), "drop": m[12] == "true",

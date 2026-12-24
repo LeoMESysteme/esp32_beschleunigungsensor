@@ -133,7 +133,7 @@ iis3dwb> status
   State    recording
   Rate     26667 Hz nominal, 26787.00 Hz estimated
   Samples  1609216
-  Buffer   1/128 blocks, peak 4
+  Buffer   1/2048 blocks, peak 4
   Errors   fifo 0, spi 0, tag 0, dropped 0
   Output   mode raw, stream off, missed ticks 0
   Memory   166 KB free, largest block 124 KB, PSRAM 5074 KB free
@@ -144,7 +144,7 @@ iis3dwb> status
 | --- | --- | --- |
 | `Sensor` | `id 0x7B` | Check the [wiring](hardware/verdrahtung.md) |
 | `State` | `idle` without a capture, `recording` during one. `initialising`, `starting` and `finished` pass within moments | `finished` stays: a program holds the port but no longer reads. `unavailable` with an ID other than `0x7B`: check the [wiring](hardware/verdrahtung.md). `unavailable` with `0x7B`: a later setup step failed, or the FIFO could not be stopped after a recording. Restart the node, and shorten the wires if it returns |
-| `Buffer` | A peak far below 128 | At 128 the capture ends: the receiver is too slow |
+| `Buffer` | A peak far below 2048 | At 2048 the capture ends: the receiver is too slow |
 | `Errors` | All 0 | The capture ended with this error, see [SPI and FIFO debugging](diagnostics/spi-fifo-debugging.md) |
 | `Core 1` | Well below 100 % | `no figures, start a capture` before the first capture |
 
@@ -288,7 +288,11 @@ The [diagnosis in the background](firmware/bearing-core.md#on-the-node-the-diagn
 ```text
 iis3dwb> wifi status
 wifi connected iis3dwb-1a2b3c.local (192.0.2.17), RSSI -65 dBm, TCP port 5001
+  Since boot: 1 links lost (reason 200), 2 failed tries (reason 201), 1 beacon timeouts
+  TCP: 3 clients, 0 send timeouts, longest wait 412 ms
 ```
+
+The counters tell where a stream broke off ([how to read them](wifi-tcp.md#find-the-cause-of-an-interruption)). They start at 0 after a restart.
 
 #### Terminal and flashing
 
@@ -546,7 +550,7 @@ STATUS has five layouts. **The flags byte at offset 28 selects the layout**, not
 | 49 | 4 | SPI errors | `u32` |  | 0 in a sound recording | 0 |
 | 53 | 4 | Tag errors | `u32` |  | 0 in a sound recording | 0 |
 | 57 | 4 | Dropped blocks | `u32` |  | 0 in a sound recording | 0 |
-| 61 | 4 | Ring high-water mark | `u32` | blocks | of 128, 0 in monitoring | 3 |
+| 61 | 4 | Ring high-water mark | `u32` | blocks | of 2048, 0 in monitoring | 3 |
 | 65 | 4 | FIFO wake-ups | `u32` |  | timed wake-ups that read at least one block | 18355 |
 | 69 | 0 to 63 | Diagnostic | `text` |  | up to 63 ASCII characters, usually empty | empty |
 

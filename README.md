@@ -22,7 +22,7 @@ A vibration sensor node for machine and rail monitoring. A **Seeed XIAO ESP32S3*
 
 ## System overview
 
-![Block diagram of the node. The IIS3DWB sends 26,667 samples per second and axis over SPI to the XIAO ESP32S3. Core 1 captures blocks of 64 samples into a ring of 128 blocks, resamples to 10 kHz, computes 1 s statistics and spectra, and a monitor compares every window with a learned band. The data task on core 0 sends frames over USB or Wi-Fi TCP to a program on the PC. Flash keeps settings and the band. Dashed boxes name what is on a branch or planned.](docs/assets/system-overview.svg)
+![Block diagram of the node. The IIS3DWB sends 26,667 samples per second and axis over SPI to the XIAO ESP32S3. Core 1 captures blocks of 64 samples into a ring of 2048 blocks, resamples to 10 kHz, computes 1 s statistics and spectra, and a monitor compares every window with a learned band. The data task on core 0 sends frames over USB or Wi-Fi TCP to a program on the PC. Flash keeps settings and the band. Dashed boxes name what is on a branch or planned.](docs/assets/system-overview.svg)
 
 *Data rates computed from the frame sizes. Solid boxes are in the firmware on `main`, dashed boxes are not.*
 

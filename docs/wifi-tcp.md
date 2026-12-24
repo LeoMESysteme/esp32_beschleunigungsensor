@@ -67,7 +67,7 @@ stateDiagram-v2
     ended: Connected, no data
     [*] --> waiting: output tcp and Wi-Fi connected
     waiting --> running: client connects, INFO first
-    running --> waiting: client closes, link lost or frame stuck for 0.5 s
+    running --> waiting: client closes, link lost or frame stuck for 4 s
     running --> ended: sensor error or full ring, final STATUS
     ended --> waiting: client closes
     waiting --> [*]: output usb
@@ -78,7 +78,7 @@ stateDiagram-v2
 - **Running autonomous detection:** after `acquisition start` a client joins the running capture instead of starting one and gets a [stream start](usb-schnittstellen.md#stream-start) after INFO. Disconnecting leaves the capture running.
 - **The setup page's [preview](xyz-setup-protocol.md#previewstart-and-previewstop)** is refused with `tcpOutput` while the output is TCP.
 - **After a final STATUS reconnect.** When a capture ends by itself, for example because the ring is full, the socket stays open but nothing follows. The client cannot send `START` over TCP.
-- **A dead client is found** after about 19 s without an answer (TCP keepalive: 10 s idle, then three probes 3 s apart), or earlier when a frame is stuck for 0.5 s. Then the port is free again.
+- **A dead client is found** after about 19 s without an answer (TCP keepalive: 10 s idle, then three probes 3 s apart), or earlier when a frame is stuck for 4 s. Then the port is free again.
 - A client may close its sending side and keep reading. The node closes such a socket after 5 s without data to send.
 
 ### Run without a PC at the node
@@ -217,6 +217,34 @@ The runs in test order:
 - **Limit of the comparison:** the link changed more between runs than the two firmware versions differ. A small effect of the buffers is not excluded.
 
 **Next steps** are in the [backlog](../TODO.md): repeat the run with a sound Ethernet link and the node close to the access point, log Wi-Fi disconnects from UART0, and consider a larger ring in PSRAM.
+
+## Find the cause of an interruption
+
+`wifi status` counts since the last restart what happened on the way. Read it before and after a recording and compare.
+
+```text
+wifi connected iis3dwb-1a2b3c.local (192.0.2.17), RSSI -65 dBm, TCP port 5001
+  Since boot: 1 links lost (reason 200), 2 failed tries (reason 201), 1 beacon timeouts
+  TCP: 3 clients, 0 send timeouts, longest wait 412 ms
+```
+
+| What went up | Where the fault lies |
+| --- | --- |
+| `beacon timeouts`, `links lost` with reason 200 | Radio link or access point: the node no longer heard it |
+| `links lost` with another reason | The access point ended the connection, see the [reason](glossar-fehlersuche.md#wi-fi-and-tcp) |
+| `failed tries` with reason 201 | The access point was not found, for example during its restart |
+| Only `send timeouts` | The radio link stayed up, but data did not get through for 4 s: access point, network or PC |
+| None, and `dropped 1` in `status` | The receiver was too slow for longer than the ring bridges |
+
+`longest wait` is the longest time a single frame waited, for the present or last client. `clients` counts accepted connections.
+
+A lost Wi-Fi link always ends the TCP connection. The ring only bridges a link that stalls but stays up.
+
+`scripts/check_tcp.py` runs a full-rate stream, checks every frame, connects again after an interruption and prints these counters. With `--pauses` it stops reading on purpose:
+
+```powershell
+.venv\Scripts\python scripts\check_tcp.py --shell COM15 --seconds 60 --pauses 1,3
+```
 
 ## Related pages
 

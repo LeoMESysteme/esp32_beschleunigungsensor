@@ -19,7 +19,8 @@ from generate_performance_charts import ASSETS, Chart, inside_label
 # --- Firmware constants ----------------------------------------------------------------------
 
 SAMPLES_PER_BLOCK = 64
-RING_BLOCKS = 128
+RING_BLOCKS = 2048
+SHOWN_BLOCKS = 128  # the figure shows the first slots
 INTERP = 3
 DECIM = 8
 TAPS_PER_PHASE = 135
@@ -38,7 +39,7 @@ def capture_ring():
         430,
         "From FIFO entry to ring block",
         "A FIFO burst of 64 entries of 7 bytes is checked and unpacked into a ring block of 64 "
-        "samples of 6 bytes. The ring holds 128 blocks. The capture task writes at write_block, "
+        "samples of 6 bytes. The ring holds 2048 blocks, the first 128 are drawn. The capture task writes at write_block, "
         "the USB data task reads at read_block, and the blocks in between are queued.",
     )
     chart.heading(
@@ -84,17 +85,17 @@ def capture_ring():
         inside_label(chart, x + 6, y0 + 19, label, cls)
     chart.text(bx, y0 + 52, "64 samples = 384 bytes = one block", size=12, cls="ink2")
 
-    # The ring as two rows of 64 slots.
+    # The first slots of the ring as two rows of 64.
     ry, slot_w, slot_h, gap = 196, 12.5, 34, 1.5
-    read, write = 118, 18  # example: 28 blocks queued, wrapped around the end
+    read, write = 50, 78  # example: 28 blocks queued
     chart.text(
-        24, ry - 14, "Capture ring, 128 blocks = 48 KiB, about 307 ms of data", size=13, weight=600
+        24, ry - 14, "Capture ring, 2048 blocks = 768 KiB, about 4.9 s of data. Slots 0 to 127:", size=13, weight=600
     )
-    for slot in range(RING_BLOCKS):
+    for slot in range(SHOWN_BLOCKS):
         row, column = divmod(slot, 64)
         x = 24 + column * slot_w
         y = ry + row * (slot_h + 30)
-        queued = (slot - read) % RING_BLOCKS < (write - read) % RING_BLOCKS
+        queued = read <= slot < write
         chart.rect(x, y, slot_w - gap, slot_h, "s1" if queued else "track")
         if slot % 16 == 0:
             chart.text(x, y + slot_h + 15, str(slot), size=11, cls="ink2")
@@ -111,9 +112,9 @@ def capture_ring():
 
     rx = marker(read, "rule", True)
     wx = marker(write, "rule", True)
-    chart.text(rx, ry + 2 * slot_h + 30 + 42, "read_block % 128", size=12, anchor="middle",
+    chart.text(rx, ry + 2 * slot_h + 30 + 42, "read_block % 2048", size=12, anchor="middle",
                weight=600)
-    chart.text(wx, ry + slot_h + 40, "write_block % 128", size=12, anchor="middle", weight=600)
+    chart.text(wx, ry + slot_h + 40, "write_block % 2048", size=12, anchor="middle", weight=600)
 
     ly = 380
     chart.swatch(24, ly, "s1", "queued: written by the capture task, not yet sent")
@@ -121,8 +122,8 @@ def capture_ring():
     chart.text(
         24,
         ly + 26,
-        "queued = write_block − read_block. Both counters only grow, the slot is counter % 128. "
-        "Full ring (queued = 128): recording stops with dropped_blocks.",
+        "queued = write_block − read_block. Both counters only grow, the slot is counter % 2048. "
+        "Full ring (queued = 2048): recording stops with dropped_blocks.",
         size=12,
         cls="ink2",
     )

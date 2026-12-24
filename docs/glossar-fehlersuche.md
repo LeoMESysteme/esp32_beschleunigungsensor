@@ -105,7 +105,7 @@ The recorder prints one line and leaves the file as `<name>.partial`. A message 
 | <a id="fifo-overrun"></a>`FIFO overrun: 1` | The XIAO read the sensor more than about 19 ms too late | Record again. If it returns, report it with the reply of `status` and what ran at the time |
 | <a id="spi-errors"></a>`SPI errors: 1 (…)` | Reading the sensor failed. The text in brackets names the case, see the next table | Check supply and wires, shorten the jumpers, test with `spi clock 3` |
 | <a id="fifo-tag-errors"></a>`FIFO tag errors: 1 (tag=… slot=… expected=… entry=…)` | A sample arrived with a wrong tag | Flash the current firmware: before 2026-12-09 the INT1 output caused this ([why INT1 is off](firmware/datenpfad-und-verarbeitung.md#24-why-int1-is-off)). Then check the SPI wires |
-| <a id="dropped-blocks"></a>`dropped blocks: 1` | The PC or the Wi-Fi took no data for more than about 307 ms | USB: no hub, close heavy programs. Wi-Fi: closer to the access point, or `mode monitor` |
+| <a id="dropped-blocks"></a>`dropped blocks: 1` | The PC or the Wi-Fi took no data for more than about 4.9 s (0.3 s in firmware before 2026-12-24) | USB: no hub, close heavy programs. Wi-Fi: closer to the access point, or `mode monitor` |
 | `No FIFO reads: the device reported no FIFO wake-ups` | The recording ended before the first block | Check `status`, record again |
 | `Device: sensor unavailable` | The sensor did not answer at start | [Sensor ID](#sensor-and-wiring) |
 | `Device: sensor not ready` | A recording was requested while the last one was still ending | Wait a second and start again |
@@ -191,7 +191,7 @@ Learning and detection run **only while a recording runs**. Type `events` on the
 | `Shell prompt timed out after …` | The port behind `--shell` is not the shell port | Use the port with `MI_02` |
 | `Shell did not return to output usb: …` | The recording did not stop within 5 s | Type `output usb` yourself |
 | The second client is disconnected at once | The node serves one client | Close the first one |
-| The recording ends after a while, `"closed_by": "device"` | The Wi-Fi paused for more than 0.5 s, or the ring ran full | [Stability at full rate](wifi-tcp.md#stability-at-full-rate). Monitoring needs far less |
+| The recording ends after a while, `"closed_by": "device"` | The Wi-Fi paused for more than 4 s, or the ring ran full | [Stability at full rate](wifi-tcp.md#stability-at-full-rate). Monitoring needs far less |
 
 ### Replies of the shell
 
@@ -255,9 +255,10 @@ The log goes to the UART0 pads, not to USB. For normal work you do not need it. 
 | `FFT setup failed: 0x…` | No spectra. Report it |
 | `Wi-Fi setup failed: …`, `reconnect timer: …`, `connect: …` | Wi-Fi did not start or connect. The node tries again after 1 to 30 s |
 | `disconnected, reason …` | The connection ended. The number is the reason of ESP-IDF, see [Wi-Fi and TCP](#wi-fi-and-tcp) |
+| `beacon timeout` | The node no longer hears the access point. A disconnect with reason 200 often follows. Move it closer, or check whether the access point restarted |
 | `….local at …, RSSI … dBm` | Connected, with name, address and signal strength |
 | `listening on port 5001`, `client connected`, `client disconnected` | Normal course of a TCP recording |
-| `frame send deadline exceeded` | A frame waited more than 0.5 s, so the node closed the connection. The Wi-Fi is too slow |
+| `frame send deadline exceeded` | A frame waited more than 4 s, so the node closed the connection. The Wi-Fi is too slow |
 | `send failed, errno …`, `select failed, errno …`, `accept failed, errno …`, `configure client failed, errno …`, `open listener failed, errno …` | Network errors. The node closes the connection or tries again after 1 s |
 
 ## Glossary
@@ -328,7 +329,7 @@ Each entry says what the word means in this project. "More" leads to the page th
 | **PSRAM** | 8 MB of additional, slower RAM for large buffers and the firmware code | [Two kinds of RAM](firmware/datenpfad-und-verarbeitung.md#101-two-kinds-of-ram) |
 | **XIP** | Execute in place: code runs directly from PSRAM, so writing to flash does not stop the capture | [Optimisations](firmware/optimierungen.md#done) |
 | **Heap, largest block** | Memory that is given out while the program runs, and the largest piece still free in one part | [Free heap](firmware/ressourcen-und-optimierung.md#42-free-heap-and-wi-fi) |
-| **Capture ring, dropped** | Buffer of 128 blocks (307 ms) between measuring and sending. When it is full, the recording ends with `dropped 1` | [Capture ring](firmware/datenpfad-und-verarbeitung.md#31-the-capture-ring) |
+| **Capture ring, dropped** | Buffer of 2048 blocks (4.9 s) between measuring and sending. When it is full, the recording ends with `dropped 1` | [Capture ring](firmware/datenpfad-und-verarbeitung.md#31-the-capture-ring) |
 | **Peak (in `status`)** | Highest fill level of the capture ring in this recording | [Latency](firmware/ressourcen-und-optimierung.md#3-latency) |
 | **Preset** | Named set of range, trigger and spectrum settings, for example `machine` | [Deployment profiles](firmware/einsatzprofile.md#1-presets) |
 | **ESP-DSP** | Espressif's library for fast signal processing | [CPU time](firmware/ressourcen-und-optimierung.md#2-cpu-time-on-core-1) |

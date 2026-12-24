@@ -19,7 +19,7 @@
   if (typeof document === "undefined") { globalThis.WidgetModel = model; return; }
 
   Widget("capture-ring", (host, kit) => {
-    const state = { pause: 200, speed: 2, blocks: 128 }, END = 1000, ms = (v) => `${kit.number(v)} ms`;
+    const state = { pause: 2000, speed: 2, blocks: 2048 }, END = 10000, ms = (v) => `${kit.number(v)} ms`;
     const set = (key) => (v) => { state[key] = v; draw(); };
     const plot = kit.plot({ label: "Queued blocks in the capture ring over time", height: 250, options: () => {
       const { blocks, pause, speed } = state, points = [];
@@ -46,11 +46,11 @@
     }
     kit.layout(host, {
       title: "How long may the receiver pause?",
-      controls: [kit.slider({ label: "Pause", min: 0, max: 600, step: 10, value: state.pause, format: ms, input: set("pause") }),
+      controls: [kit.slider({ label: "Pause", min: 0, max: 6000, step: 50, value: state.pause, format: ms, input: set("pause") }),
         kit.slider({ label: "Sending speed after it", min: 1.1, max: 4, step: .1, value: state.speed, format: (v) => `${v.toFixed(1)} × sensor`, input: set("speed") }),
-        kit.choice({ label: "Ring", options: [[128, "128"], [256, "256"], [512, "512"]], value: state.blocks, input: set("blocks") })],
+        kit.choice({ label: "Ring", options: [[128, "128 (before)"], [1024, "1024"], [2048, "2048"]], value: state.blocks, input: set("blocks") })],
       picture: [plot.element], results: [facts.element],
-      note: "Computed from 64 samples per block at 26,667 Hz. Dotted: the highest levels measured at full rate over USB (2026-12-09) and TCP (2026-12-11). The firmware has 128 blocks; a larger ring in PSRAM is an open point of the backlog.",
+      note: "Computed from 64 samples per block at 26,667 Hz. Dotted: the highest levels measured at full rate over USB (2026-12-09) and TCP (2026-12-11). The firmware holds 2048 blocks, before 2026-12-24 it held 128. Over TCP a frame may wait 4 s at most, then the node closes the connection.",
     });
     draw();
   });
