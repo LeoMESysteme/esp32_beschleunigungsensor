@@ -576,13 +576,14 @@ bool strongest(const std::array<float, channels> &values, size_t &best, bool &dr
 // them all up to 3,600 learned windows. Beyond that, or when `keep` is set because lines moved
 // while armed, a learned run is never shortened: the longer of the old and the new value stays.
 // With a new band the band task has counted the runs. Without one, only the channels whose line a
-// setting moved from `before` are measured. They read the whole hour here, as does a band that
-// was requested under other settings or came more than scan_margin windows late.
-void rescan_runs(bool keep, bool new_band, const std::array<float, channels> &before)
+// setting moved from `before` are measured, and all when monitoring was switched: a rise that
+// is under way at that moment counts as learned. They read the whole hour here, as does a band
+// that was requested under other settings or came more than scan_margin windows late.
+void rescan_runs(bool keep, bool new_band, bool switched, const std::array<float, channels> &before)
 {
     for (size_t channel = 0; channel < channels; ++channel) {
         auto &entry = baseline[channel];
-        if (!new_band && entry.body_on == before[channel]) {
+        if (!new_band && !switched && entry.body_on == before[channel]) {
             continue;
         }
         const auto &history = learned_history[channel];
@@ -925,6 +926,7 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     }
     bool relearn = false;
     bool recompute = false;
+    bool switched = false;
     portENTER_CRITICAL(&settings_lock);
     if (settings_pending) {
         restart_rhythm = active.rhythm_threshold != requested.rhythm_threshold ||
@@ -933,6 +935,7 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         // So does rule B: the learned set was admitted under other end lines.
         relearn = active.learn_s != requested.learn_s || active.fixed != requested.fixed ||
                   active.impact_z != requested.impact_z;
+        switched = active.enabled != requested.enabled;
         recompute =
             active.horizon_s != requested.horizon_s || active.quantile != requested.quantile;
         active = requested;
@@ -977,7 +980,7 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     // after a change of k, a floor or the quantile, without shortening a learned run.
     if (baseline_valid && active.impact_z > 0 && phase != Phase::event &&
         ((new_band && !armed_before) || changed)) {
-        rescan_runs(armed_before, new_band, body_before);
+        rescan_runs(armed_before, new_band, switched, body_before);
     }
     if (recompute && !(active.fixed && ready())) {
         request_band(window_number);
