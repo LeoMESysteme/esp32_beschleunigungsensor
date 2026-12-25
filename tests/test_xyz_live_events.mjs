@@ -3,6 +3,14 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
+// A damaged length field must not make the parser wait for 64 KB.
+test("a stray cycle header with an impossible size does not stop the frames behind it", () => {
+  const { view, event } = openSession("monitoring");
+  view.ingest(Uint8Array.of(0xaa, 0xe7, 0xff, 0xff));
+  event(1, 7, 500, 400, 1);
+  assert.equal(view.S.dev.events, 1);
+});
+
 const page = readFileSync(new URL("../tools/xyz-live.html", import.meta.url), "utf8");
 const parserSource = page.slice(page.indexOf("const NOMINAL_HZ"), page.indexOf("class Recorder"));
 const frameSource = page.match(/^function frameBytes\([\s\S]*?^}/m)[0];

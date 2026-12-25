@@ -2665,7 +2665,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "data_stream.cpp",
-      "anchor": "if (capture_busy(raw) || port.connected()) {",
+      "anchor": "if (ready && (capture_busy(raw) || port.connected())) {",
       "until": "transport::tcp::poll(next_tcp);"
      },
      {

@@ -1087,7 +1087,7 @@ class Parser {
     if (type === T_SPECTRUM) return size >= COMMON + 26 && size <= COMMON + 22 + 4000 && size % 4 === 2;
     if (type === T_STATUS) return size >= COMMON + 41 && size <= COMMON + 41 + 63;
     if (type === T_ERROR) return size > COMMON && size <= COMMON + 64;
-    if (type === T_CYCLE) return size >= COMMON + 24;  // counted for the sequence, not shown
+    if (type === T_CYCLE) return size >= COMMON + 24 && size <= 4096;  // counted for the sequence, not shown
     return false;
   }
   feed(chunk) {
@@ -2521,7 +2521,7 @@ addEventListener("pagehide", () => session.disconnect());
 
 function notice() {
   if (session.error) {
-    const last = session.state === "lost" ? ` The values below are from ${clock(session.node.at)}.` : "";
+    const last = session.node ? ` The values below are from ${clock(session.node.at)}.` : "";
     return [session.node ? "warn" : "bad", `${session.error.message}${last}`];
   }
   if (simulated && session.node) return ["info", "Example values from the protocol. No node is connected."];
@@ -2556,7 +2556,7 @@ function render() {
   $("scenarios").hidden = !simulated || !node;
   for (const button of $("scenarios").children) button.setAttribute("aria-pressed", String(button.textContent === simulated));
 
-  $("sheet").classList.toggle("stale", state === "lost");
+  $("sheet").classList.toggle("stale", state === "lost" || (!!node && !!session.error));
   $("welcome").hidden = !!node;
   $("node").hidden = $("summary").hidden = $("findings").hidden = $("changes").hidden = !node;
   $("btnGuide").hidden = !node;
@@ -2617,7 +2617,9 @@ function renderNode(node) {
   morph($("summary"), [NODE, MACHINE].map((group) => `<div data-key="${group}"><h2>${group}</h2><dl>${state.filter((c) => c.group === group).map(cell).join("")}</dl></div>`).join(""));
 
   const list = findings(node);
-  if (!list.some(({ level }) => level)) list.unshift({ level: "ok", title: "No problem found", text: "", topic: "" });
+  // Green only while the node really watches the machine: not idle, not still learning.
+  const watching = node.status.acquisition.state === "recording" && node.status.learning.phase === "armed" && node.read.fields["monitor.enabled"]?.set !== false;
+  if (watching && !list.some(({ level }) => level)) list.unshift({ level: "ok", title: "No problem found", text: "", topic: "" });
   morph($("findings"), `<ul>${list.map(({ level, title, text, topic }) => `<li data-key="${esc(title)}" data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}`
     + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
 

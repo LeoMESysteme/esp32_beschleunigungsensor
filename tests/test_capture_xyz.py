@@ -271,8 +271,9 @@ class CaptureTest(unittest.TestCase):
         body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
         body += struct.pack(">IIQQ", 0x0A1B2C3D, 3, 0, 0) + bytes(14)
         self.assertEqual(len(body), 48)
-        recording = stream.monitor_info() + stream.frame(cx.STATUS, 0, body) + stream.stats()
-        recording += stream.stats(10000) + stream.monitor_status()
+        recording = stream.monitor_info() + stream.frame(cx.STATUS, 0, body)
+        recording += stream.stats(0, 1_000_000) + stream.stats(10000, 2_000_000)
+        recording += stream.monitor_status()
         session = cx.Session(keep_samples=True)
         session.feed(recording)
         report = session.report(min_seconds=1.99)
@@ -286,11 +287,11 @@ class CaptureTest(unittest.TestCase):
         body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
         body += struct.pack(">IIQQ", 0x0A1B2C3D, 8, window, before) + bytes(14)
         recording = stream.monitor_info() + stream.frame(cx.STATUS, window, body)
-        recording += stream.stats(window)
+        recording += stream.stats(window, 13_000_000)
         if end_before_join:
             # The end of an event that began before the join; its raw data is not sent.
             recording += stream.event(cx.EVENT_END, 3, window + 1000, 300_000, window + 1000)
-        recording += stream.stats(window + 10000)
+        recording += stream.stats(window + 10000, 14_003_000)
         # The final STATUS carries the totals of the capture since its start.
         acquired = before + 53_376
         last_us = 100 + round((acquired - 64) / 26587.0 * 1e6)
@@ -298,8 +299,12 @@ class CaptureTest(unittest.TestCase):
         return recording + stream.frame(cx.STATUS, acquired, final)
 
     def test_a_joined_recording_checks_the_totals_of_the_capture(self):
-        report = cx.verify(io.BytesIO(self.joined_recording()), min_seconds=20)
+        report = cx.verify(io.BytesIO(self.joined_recording()), min_seconds=1.99)
         self.assertTrue(report["joined"])
+        # The file holds two windows, although the capture has been running for 35 s.
+        self.assertGreater(report["duration_s"], 35)
+        with self.assertRaisesRegex(cx.CaptureError, "Joined recording holds 2.0"):
+            cx.verify(io.BytesIO(self.joined_recording()), min_seconds=20)
         self.assertEqual(report["acquired_before_samples"], 888_576)
         self.assertEqual(report["acquired_samples"], 888_576 + 53_376)
         self.assertEqual((report["stats_windows"], report["events"]), (2, 0))
@@ -312,6 +317,39 @@ class CaptureTest(unittest.TestCase):
         # The board defect D1: a final STATUS without FIFO wake-ups is still refused.
         with self.assertRaisesRegex(cx.CaptureError, "No FIFO reads"):
             cx.verify(io.BytesIO(self.joined_recording(wakeups=0)))
+
+    def test_stop_of_a_joined_stream_may_cut_an_event(self):
+        window = 330_000
+        start = window + 9_000
+        for name, end, raw_samples, expected in (
+                ("open", None, 0, (1, 1, 0)),
+                ("without raw data", start + 900, 0, (1, 0, 1)),
+                ("with part of its raw data", start + 900, 600, (1, 0, 1)),
+                ("complete", start + 900, 900, (1, 0, 0))):
+            for joined in (1, 0):
+                with self.subTest(name, joined=joined):
+                    stream = Stream()
+                    body = bytes([32, 1, 2, joined]) + bytes.fromhex("0123456789ab")
+                    body += struct.pack(">IIQQ", 0x0A1B2C3D, 8, window, 888_576) + bytes(14)
+                    recording = stream.monitor_info() + stream.frame(cx.STATUS, window, body)
+                    recording += stream.stats(window)
+                    recording += stream.event(cx.EVENT_START, 3, start + 200, start)
+                    if end is not None:
+                        recording += stream.event(cx.EVENT_END, 3, end, start, end)
+                    for first in range(start, start + raw_samples, 300):
+                        recording += stream.event_raw(first, 300)
+                    acquired = 941_952
+                    last_us = 100 + round((acquired - 64) / 26587.0 * 1e6)
+                    final = cx.STATUS_BODY.pack(1, 100, last_us, 0, 0, 0, 0, 0, 900)
+                    recording += stream.frame(cx.STATUS, acquired, final)
+                    if not joined and name != "complete":
+                        # A capture of its own ends its events before the final STATUS.
+                        with self.assertRaisesRegex(cx.CaptureError, "EVENT end|raw missing"):
+                            cx.verify(io.BytesIO(recording))
+                        continue
+                    report = cx.verify(io.BytesIO(recording))
+                    self.assertEqual((report["events"], report["open_events"],
+                                      report["events_with_cut_raw"]), expected)
 
     def test_only_a_joined_stream_may_begin_with_an_event_end(self):
         stream = Stream()

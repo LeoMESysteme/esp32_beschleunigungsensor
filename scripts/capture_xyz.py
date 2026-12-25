@@ -459,10 +459,13 @@ class Session:
 
         A truncated (TCP) capture has no final sample count, may end inside an event and may
         miss the event raw data at its end, because the device sends event raw data last.
+        So may a joined stream: STOP ends it with the final STATUS at once while the capture
+        goes on, but its STATUS has the sample count.
         """
         # The device produces exactly 3 outputs per 8 native inputs. STATUS counts full
         # 64-sample blocks, so the final 10 kHz bound is exact.
         output_samples = math.inf if truncated else self.acquired_samples * 3 // 8
+        truncated = truncated or self.joined()
         chunks = iter(self.event_raw)
         chunk = next(chunks, None)
         start = None
@@ -560,10 +563,20 @@ class Session:
         if self.profile == MONITORING_PROFILE:
             if self.acquired_samples % SAMPLES_PER_BLOCK:
                 raise CaptureError(f"Invalid monitoring STATUS sample count {self.acquired_samples}")
-            self._check_monitoring_events()
+            cut = self._check_monitoring_events()
+        else:
+            cut = {}
         duration = (last - first) / 1e6
         measured = (self.acquired_samples - SAMPLES_PER_BLOCK) / duration
+        if self.joined():
+            # The final STATUS covers the whole capture, the file only the part after the join.
+            # Every STATS frame stands for the window that ended at its time.
+            window = info["window_samples"] * NATIVE_PER_OUTPUT / measured if self.stats else 0
+            recorded = self.span_s() + window
+            if recorded < min_seconds:
+                raise CaptureError(f"Joined recording holds {recorded:.3f}s, under {min_seconds:g}s")
         result = self._summary(info, duration, measured, min_seconds)
+        result.update(cut)
         result.update(trailer="final STATUS", acquired_samples=self.acquired_samples,
                       ring_high_water_blocks=high_water, fifo_wakeups=wakeups)
         return result
