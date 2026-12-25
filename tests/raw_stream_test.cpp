@@ -748,6 +748,22 @@ void a_stalled_program_does_not_hold_up_the_new_start()
     bench->run(4'000'000);
     assert(sim::node.starts == 2 && sim::node.state == capture::State::recording);
     assert(bench->arbiter.snapshot().owner == Owner::autonomous);
+
+    // The same with a capture that the program started itself during the wait.
+    bench = autonomous();
+    sim::node.result = {};
+    sim::node.result.fifo_overruns = 1;
+    sim::node.state = capture::State::finished;
+    bench->port.open = true;
+    bench->run(10'000);
+    bench->send("FULL");
+    bench->run(500'000);
+    assert(bench->arbiter.snapshot().owner == Owner::classic && bench->arbiter.restarting());
+    bench->port.room = 0;
+    bench->run(500'000);
+    sim::node.state = capture::State::finished;
+    bench->run(8'000'000);
+    assert(sim::node.starts == 3 && bench->arbiter.snapshot().owner == Owner::autonomous);
 }
 
 // The ERROR that waits belongs to this connection. The next program begins with its INFO.

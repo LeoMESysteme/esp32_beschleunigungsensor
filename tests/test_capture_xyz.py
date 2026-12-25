@@ -374,6 +374,23 @@ class CaptureTest(unittest.TestCase):
                     with self.assertRaisesRegex(cx.CaptureError, "Event raw missing"):
                         cx.verify(io.BytesIO(recording))
 
+    def test_a_joined_stream_may_not_lose_most_of_a_long_event(self):
+        window, end = 330_000, 330_000 + 600_000
+        stream = Stream()
+        body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
+        body += struct.pack(">IIQQ", 0x0A1B2C3D, 8, window, 888_576) + bytes(14)
+        recording = stream.monitor_info() + stream.frame(cx.STATUS, window, body)
+        recording += stream.event(cx.EVENT_START, 3, window + 200, window)
+        for index in range(window, end, 10_000):
+            recording += stream.stats(index)
+        recording += stream.event(cx.EVENT_END, 3, end, window, end)
+        acquired = 888_576 + 60 * 26_688
+        last_us = 100 + round((acquired - 64) / 26587.0 * 1e6)
+        final = cx.STATUS_BODY.pack(1, 100, last_us, 0, 0, 0, 0, 0, 900)
+        recording += stream.frame(cx.STATUS, acquired, final)
+        with self.assertRaisesRegex(cx.CaptureError, "Event raw missing"):
+            cx.verify(io.BytesIO(recording))
+
     def test_only_a_joined_stream_may_begin_with_an_event_end(self):
         stream = Stream()
         recording = (stream.monitor_info() + stream.stats()

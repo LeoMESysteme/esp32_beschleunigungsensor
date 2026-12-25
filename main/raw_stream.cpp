@@ -112,13 +112,14 @@ void RawStream::watch(bool waiting, bool progress, transport::Port &port)
     carry_out(arbiter_.preview_output(waiting, progress, esp_timer_get_time()), port);
 }
 
-// A program that joined the autonomous capture and takes nothing any more must not hold it after
-// an error: the capture is released, and the detection starts again, only without a stream.
+// A program that takes nothing any more must not hold up the detection after an error, neither
+// one that joined it nor one whose own capture has ended since: the capture is released, and the
+// detection starts again, only without a stream.
 void RawStream::drop_stalled(bool progress, transport::Port &port)
 {
     const int64_t now = esp_timer_get_time();
     if (progress || !active() || capture::state() != capture::State::finished ||
-        arbiter_.snapshot().owner != acquisition::Owner::autonomous) {
+        (arbiter_.snapshot().owner != acquisition::Owner::autonomous && !arbiter_.restarting())) {
         stalled_since_us_ = -1;
     } else if (stalled_since_us_ < 0) {
         stalled_since_us_ = now;

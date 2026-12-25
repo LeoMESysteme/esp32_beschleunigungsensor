@@ -288,8 +288,8 @@
     <rect class="s1" x="922.0" y="356.0" width="8.0" height="8.0"/>
     <rect class="s1" x="986.0" y="356.0" width="8.0" height="8.0"/>
     <text class="ink2" x="494.0" y="364.0" font-size="13" font-weight="400" text-anchor="middle">·</text>
-    <rect class="other" x="1192.0" y="356.0" width="38.2" height="8.0"/>
-    <text class="ink2" x="1236.2" y="364.0" font-size="11" font-weight="400" text-anchor="start">673</text>
+    <rect class="other" x="1192.0" y="356.0" width="38.3" height="8.0"/>
+    <text class="ink2" x="1236.3" y="364.0" font-size="11" font-weight="400" text-anchor="start">674</text>
     <line class="grid" x1="262.0" y1="368.0" x2="1174.0" y2="368.0" stroke-width="1"/>
     <line class="grid" x1="502.0" y1="128.0" x2="502.0" y2="1040.0" stroke-width="1"/>
     <text class="ink" x="36.0" y="380.0" font-size="13" font-weight="600" text-anchor="start">gsvmulti_stream</text>

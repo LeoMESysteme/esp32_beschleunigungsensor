@@ -434,6 +434,22 @@ void only_an_error_of_the_detection_starts_it_again()
     }
 }
 
+void gsvmulti_mode_delays_the_start_without_a_longer_wait()
+{
+    constexpr int64_t second = 1'000'000;
+    acquisition::Arbiter arbiter;
+    Decision decision;
+    bool tried = false;
+    arbiter.autonomous_start({}, decision);
+    arbiter.started(true);
+    arbiter.finished("FIFO overrun");
+    for (int i = 0; i < 100; ++i) {
+        arbiter.restart({.gsvmulti = true}, i * second, tried);
+        assert(!tried && arbiter.restarting());
+    }
+    assert(arbiter.restart({}, 101 * second, tried).capture == Decision::Capture::start && tried);
+}
+
 // ---- The claim ----------------------------------------------------------------------------
 
 void a_connection_without_the_token_stays_a_classic_program()
@@ -893,6 +909,7 @@ int main()
     closing_the_old_port_keeps_a_new_reservation();
     the_detection_starts_again_after_an_error();
     only_an_error_of_the_detection_starts_it_again();
+    gsvmulti_mode_delays_the_start_without_a_longer_wait();
     a_classic_program_starts_and_ends_its_capture();
     a_classic_program_holds_the_port_against_a_preview();
     without_a_preview_no_data_flows();

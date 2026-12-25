@@ -471,6 +471,8 @@ class Session:
         # Event raw data follows its event within seconds. Only at the end can STOP cut it off.
         cut_from = (self.stats[-1][0] + self.info["window_samples"] - JOINED_CUT_SAMPLES
                     if joined and self.stats else 0)
+        # The samples before the trigger, at most 10 s, are sent late as well.
+        cut_most = 2 * JOINED_CUT_SAMPLES if joined else math.inf
         chunks = iter(self.event_raw)
         chunk = next(chunks, None)
         start = None
@@ -496,7 +498,7 @@ class Session:
 
             position = first
             while position < end:
-                if chunk is None and truncated and end >= cut_from:
+                if chunk is None and truncated and end >= cut_from and end - position <= cut_most:
                     raw_cut += 1  # no raw data follows at all: the capture ended here
                     break
                 if chunk is None or chunk[0] > position:

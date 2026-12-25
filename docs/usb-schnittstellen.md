@@ -254,7 +254,7 @@ iis3dwb> store
 | Command | Effect | Saved |
 | --- | --- | --- |
 | `acquisition` | Shows the owner and epoch of the capture, how many captures of the detection ended by an error with the last reason, and the preview | |
-| `acquisition start\|stop` | Starts or stops the detection in the monitoring profile without a program on the data port. A program or [preview](xyz-setup-protocol.md#previewstart-and-previewstop) may join it; `stop` then hands the capture to it, otherwise it answers once the capture has ended. After a capture error the detection [starts again by itself](firmware/einsatzprofile.md#3-saved-settings-and-band) | No |
+| `acquisition start\|stop` | Starts or stops the detection in the monitoring profile without a program on the data port. A program or [preview](xyz-setup-protocol.md#previewstart-and-previewstop) may join it. `start` also takes over a monitoring capture that a program is running; STOP of that program then ends only its stream, and an event open at that moment is cut off in its recording; `stop` then hands the capture to it, otherwise it answers once the capture has ended. After a capture error the detection [starts again by itself](firmware/einsatzprofile.md#3-saved-settings-and-band) | No |
 | `acquisition autostart on\|off` | Whether the detection starts by itself at the next boot. Default off | Yes |
 | `setup describe\|read\|status` | Abilities and limits, settings, or state of the node. Programs send `setup {...}` and get one line of JSON ([setup protocol](xyz-setup-protocol.md)) | Reading changes nothing. `setup` with `apply` saves all changes as one revision |
 

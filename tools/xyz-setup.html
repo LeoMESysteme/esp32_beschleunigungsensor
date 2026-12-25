@@ -1746,7 +1746,7 @@ export function findings(node) {
   // Older firmware does not count them and stays off after an error.
   if (acquisition.errorStops) {
     add("warn", `${n(acquisition.errorStops)} measurement${acquisition.errorStops === 1 ? "" : "s"} broken off`,
-      `Since the node started, last reason: ${acquisition.lastError ?? "unknown"}. ${acquisition.restarting ? "The node waits to measure again." : "The node measured again by itself."} Data is missing in between.`);
+      `Since the node started, last reason: ${acquisition.lastError ?? "unknown"}. ${acquisition.restarting ? "The node waits to measure again. " : ""}Nothing was monitored for a while each time.`);
   }
   if (read.stored.errors) add("bad", "Saving failed", `${n(read.stored.errors)} write error${read.stored.errors === 1 ? "" : "s"}. Settings may be lost after a restart.`);
   const groups = settingGroups(node);
