@@ -314,6 +314,8 @@ main { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) minm
 .cell dd { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cell.wide { grid-column: 1 / -1; border-left: 0 !important; }
 .cell.wide dd { white-space: normal; font-weight: 500; }
+.cell[hidden] { display: none; }
+#cCaution p { margin: 0 0 2px; }
 .cell dd.warn { color: var(--warn-ink); }
 .cell dd.bad { color: var(--bad-ink); }
 .cell:has(> dd.warn) { background: #fff6e6; }
@@ -673,6 +675,7 @@ body.embed .sheet[data-mode="expert"] .titleblock { overflow: visible; }
           <div class="cell"><dt data-term="f.repaired"><span data-t="f.repaired">Repaired gaps</span></dt><dd id="cRepaired">–</dd></div>
           <div class="cell"><dt data-term="f.zone"><span data-t="f.zone">Load zone</span></dt><dd id="cZone">–</dd></div>
           <div class="cell wide"><dt data-term="f.geometry"><span data-t="f.geometry">Geometry</span></dt><dd id="cGeometry">–</dd></div>
+          <div class="cell wide" id="cautionCell" hidden><dt data-term="f.caution"><span data-t="f.caution">Caution</span></dt><dd class="warn" id="cCaution"></dd></div>
         </dl>
       </section>
       <section>
@@ -774,6 +777,7 @@ TEXT.en = {
     "f.repaired": ["Repaired gaps", "How many missing speed pulses the sender filled in. More than 0 makes the cycle degraded and scales its confidence by 0.75."],
     "f.zone": ["Load zone", "An input from the installation, not a measurement: the range of fixed housing degrees in which the outer ring carries the load. An outer-race defect usually lies there. Display convention: 0° at the top, clockwise as seen from the front of the model. A zone through 0° is written start > end."],
     "f.geometry": ["Geometry", "Ball count n, ball diameter d, pitch diameter D and contact angle α. The four fault orders follow from them; the 3D view is built from them."],
+    "f.caution": ["Caution", "Lines of this bearing that are hard to tell apart, from the geometry alone: an order close to a whole number of shaft turns, or race orders that differ by about a whole number. The limit is 2.5 %. It says nothing about damage and changes no score."],
     "c.BPFO": ["Outer race (BPFO)", "Ball pass frequency, outer race: n/2 · (1 − d/D · cos α) × shaft speed. How often a ball rolls over one point of the outer ring. The outer ring stands still, so a defect on it stays at one place; the result does not say where."],
     "c.BPFI": ["Inner race (BPFI)", "Ball pass frequency, inner race: n/2 · (1 + d/D · cos α) × shaft speed. The inner ring turns with the shaft, so a defect on it moves through the load zone once per revolution and often shows shaft-rate sidebands."],
     "c.BSF": ["Rolling elements (BSF)", "Ball spin frequency: D/(2d) · (1 − (d/D · cos α)²) × shaft speed. A ball defect hits both races in one spin, so the sender scores the larger of 1× and 2× BSF. It cannot tell which ball is affected."],
@@ -835,7 +839,7 @@ TEXT.en = {
     btnAllExamples: "All examples", btnStartDemo: "Start demo",
     // Title block
     cycleResult: "Cycle result", "h.cycle": "Cycle", "f.cycle": "Cycle", "f.config": "Config ID", "f.speed": "Speed", "f.quality": "Quality",
-    "f.repaired": "Repaired gaps", "f.zone": "Load zone", "f.geometry": "Geometry",
+    "f.repaired": "Repaired gaps", "f.zone": "Load zone", "f.geometry": "Geometry", "f.caution": "Caution",
     "h.components": "Components", compHint: "click a row or a part of the model", "th.comp": "Component", "th.score": "Score", "th.conf": "Confidence",
     "d.freq": "Fault frequency", "d.order": "Fault order", "d.score": "Score", "d.conf": "Confidence", "d.suspect": "Suspect",
     "h.setup": "Setup", "s.type": "Bearing", "s.dims": "Bore × OD × width", "s.shaft": "Shaft", "s.housing": "Housing", "s.node": "Sensor node", "s.designation": "Designation",
@@ -853,6 +857,8 @@ TEXT.en = {
     cfgDemo: " (demo)", unknown: "unknown", rpm: "rpm", zoneNone: "not given", throughZero: " (through 0°)",
     q: { ok: "ok", degraded: "degraded", invalid: "invalid" },
     geometry: (g, fm) => `${g.balls} balls, ball ${fm(g.ball_mm)} mm, pitch ${fm(g.pitch_mm)} mm, contact angle ${fm(g.angle_deg)}°`,
+    cautionWhole: (list) => `Close to whole shaft orders: ${list}. A fault there can be missed or look like looseness.`,
+    cautionRaces: (k) => `BPFI is close to BPFO + ${k}: the races can be mixed up.`,
     orderLbl: (k, o) => `${k} · order ${o}`,
     freqInvalid: "unknown: invalid cycle", orderGeo: "× shaft speed (from geometry)", orderSub: "× shaft speed", hzAt: (r) => `at ${r} rpm`,
     scoreSub: "largest envelope line at the order over the local median (after the sender's pattern rules)", confSub: "heuristic, not a probability",
@@ -948,6 +954,7 @@ TEXT.de = {
     "f.repaired": ["Reparierte Lücken", "Wie viele fehlende Drehzahlimpulse der Sender ergänzt hat. Mehr als 0 macht den Zyklus eingeschränkt und skaliert seine Konfidenz mit 0,75."],
     "f.zone": ["Lastzone", "Eine Angabe aus der Installation, keine Messung: der Bereich fester Gehäusegrade, in dem der Außenring die Last trägt. Ein Außenringschaden liegt meist dort. Darstellung: 0° oben, im Uhrzeigersinn von der Vorderseite des Modells gesehen. Eine Zone durch 0° wird als Anfang > Ende geschrieben."],
     "f.geometry": ["Geometrie", "Kugelanzahl n, Kugeldurchmesser d, Teilkreisdurchmesser D und Druckwinkel α. Aus ihnen folgen die vier Schadensordnungen; die 3D-Ansicht wird aus ihnen aufgebaut."],
+    "f.caution": ["Vorsicht", "Linien dieses Lagers, die schwer zu unterscheiden sind, allein aus der Geometrie: eine Ordnung nahe an ganzen Wellenumdrehungen oder Laufbahnordnungen, die um etwa eine ganze Zahl auseinanderliegen. Die Grenze ist 2,5 %. Das sagt nichts über einen Schaden und ändert keinen Kennwert."],
     "c.BPFO": ["Außenring (BPFO)", "Überrollfrequenz Außenring: n/2 · (1 − d/D · cos α) × Wellendrehzahl. Wie oft eine Kugel über einen Punkt des Außenrings rollt. Der Außenring steht still, ein Schaden an ihm bleibt also an einer Stelle; das Ergebnis sagt nicht, wo."],
     "c.BPFI": ["Innenring (BPFI)", "Überrollfrequenz Innenring: n/2 · (1 + d/D · cos α) × Wellendrehzahl. Der Innenring dreht sich mit der Welle; ein Schaden an ihm läuft einmal pro Umdrehung durch die Lastzone und zeigt oft Seitenbänder im Abstand der Wellendrehzahl."],
     "c.BSF": ["Wälzkörper (BSF)", "Wälzkörper-Spinfrequenz: D/(2d) · (1 − (d/D · cos α)²) × Wellendrehzahl. Ein Kugelschaden trifft bei einer Umdrehung der Kugel beide Laufbahnen, daher bewertet der Sender die größere der Linien bei 1× und 2× BSF. Welche Kugel betroffen ist, kann er nicht unterscheiden."],
@@ -1006,7 +1013,7 @@ TEXT.de = {
     noHistory: "Noch kein Verlauf", noHistoryText: "Der Verlauf braucht mehr als einen Zyklus: eine Wiedergabedatei, alle Beispiele oder die Demo.",
     btnAllExamples: "Alle Beispiele", btnStartDemo: "Demo starten",
     cycleResult: "Zyklusergebnis", "h.cycle": "Zyklus", "f.cycle": "Zyklus", "f.config": "Konfig.-ID", "f.speed": "Drehzahl", "f.quality": "Qualität",
-    "f.repaired": "Rep. Lücken", "f.zone": "Lastzone", "f.geometry": "Geometrie",
+    "f.repaired": "Rep. Lücken", "f.zone": "Lastzone", "f.geometry": "Geometrie", "f.caution": "Vorsicht",
     "h.components": "Bauteile", compHint: "eine Zeile oder ein Teil des Modells anklicken", "th.comp": "Bauteil", "th.score": "Kennwert", "th.conf": "Konfidenz",
     "d.freq": "Schadensfrequenz", "d.order": "Schadensordnung", "d.score": "Kennwert", "d.conf": "Konfidenz", "d.suspect": "Verdacht",
     "h.setup": "Aufbau", "s.type": "Lager", "s.dims": "Bohrung × Außen-⌀ × Breite", "s.shaft": "Welle", "s.housing": "Gehäuse", "s.node": "Sensorknoten", "s.designation": "Bezeichnung",
@@ -1023,6 +1030,8 @@ TEXT.de = {
     cfgDemo: " (Demo)", unknown: "unbekannt", rpm: "U/min", zoneNone: "nicht angegeben", throughZero: " (durch 0°)",
     q: { ok: "ok", degraded: "eingeschränkt", invalid: "ungültig" },
     geometry: (g, fm) => `${g.balls} Kugeln, Kugel ${fm(g.ball_mm)} mm, Teilkreis ${fm(g.pitch_mm)} mm, Druckwinkel ${fm(g.angle_deg)}°`,
+    cautionWhole: (list) => `Nahe an ganzen Wellenordnungen: ${list}. Ein Schaden dort kann übersehen werden oder wie Lockerheit aussehen.`,
+    cautionRaces: (k) => `BPFI liegt nahe an BPFO + ${k}: Die Laufbahnen können verwechselt werden.`,
     orderLbl: (k, o) => `${k} · Ordnung ${o}`,
     freqInvalid: "unbekannt: ungültiger Zyklus", orderGeo: "× Wellendrehzahl (aus der Geometrie)", orderSub: "× Wellendrehzahl", hzAt: (r) => `bei ${r} U/min`,
     scoreSub: "größte Hüllkurvenlinie an der Ordnung über dem lokalen Median (nach den Musterregeln des Senders)", confSub: "heuristisch, keine Wahrscheinlichkeit",
@@ -1781,6 +1790,13 @@ function render() {
   $("cZone").textContent = f ? zoneText(f) : "–";
   const g = f ? f.geometry : null;
   $("cGeometry").textContent = g ? tr("geometry", g, fmtShort) : "–";
+  // Lines of this bearing that the sender's pattern rules can mix up; as Caution in the shell command `bearing`.
+  const cautions = g ? D.geometryWarnings(D.orders(g)) : [];
+  $("cautionCell").hidden = !cautions.length;
+  const whole = cautions.filter((w) => w.kind === "whole").map((w) => `${w.component === "2xBSF" ? "2 × BSF" : w.component} ${fmt(w.order, 3)} ≈ ${w.near}`);
+  const races = cautions.find((w) => w.kind === "races");
+  $("cCaution").innerHTML = (whole.length ? `<p>${esc(tr("cautionWhole", whole.join(", ")))}</p>` : "")
+    + (races ? `<p>${esc(tr("cautionRaces", Math.round(races.near - D.orders(g).BPFO)))}</p>` : "");
 
   // Component table, updated in place so that keyboard focus survives a cycle change.
   const body = $("compRows");

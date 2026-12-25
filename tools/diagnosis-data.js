@@ -9,6 +9,7 @@
  *   new DiagnosisData.LineReader() -> incremental NDJSON reader for a serial stream
  *   DiagnosisData.demoSeries(n)    -> n generated cycles of a growing outer-race defect
  *   DiagnosisData.storySeries(n)   -> the guided tour: a clean demo series and its three steps
+ *   DiagnosisData.geometryWarnings(o) -> orders o that the pattern rules can mix up
  *   DiagnosisData.bearingSetup(g)  -> drawable bearing, shaft and housing derived from geometry
  *
  * Validation is strict: a cycle that breaks the contract never reaches the display. The
@@ -52,6 +53,22 @@
       BSF: r6((pitch * (1 - a * a)) / (2 * d)),
       FTF: r6((1 - a) / 2),
     };
+  }
+
+  /**
+   * Configuration check, port of geometry_warnings() in tools/research/order_analysis/analysis.py.
+   * whole: an order, or twice the ball spin order, lies close to a whole shaft order.
+   * races: the race orders differ by about a whole number, so each lies on a shaft sideband of the other.
+   */
+  function geometryWarnings(o, tolerance = 0.025) {
+    const found = [];
+    for (const [component, order] of [["BPFO", o.BPFO], ["BPFI", o.BPFI], ["BSF", o.BSF], ["2xBSF", 2 * o.BSF]]) {
+      const k = Math.floor(order + 0.5);
+      if (k >= 1 && Math.abs(order - k) <= tolerance * order) found.push({ component, order, near: k, kind: "whole" });
+    }
+    const gap = o.BPFI - o.BPFO, k = Math.floor(gap + 0.5);
+    if (k >= 1 && Math.abs(gap - k) <= tolerance * o.BPFO) found.push({ component: "BPFI", order: o.BPFI, near: o.BPFO + k, kind: "races" });
+    return found;
   }
 
   function checkGeometry(g) {
@@ -580,5 +597,5 @@
     };
   }
 
-  return { SCHEMA, COMPONENTS, orders, validate, parse, LineReader, scoreComponents, resolveScores, demoCycle, demoSeries, storySeries, bearingSetup, loadZoneSpan, angleInZone, outerRaceAnchorDeg, nextStep };
+  return { SCHEMA, COMPONENTS, orders, geometryWarnings, validate, parse, LineReader, scoreComponents, resolveScores, demoCycle, demoSeries, storySeries, bearingSetup, loadZoneSpan, angleInZone, outerRaceAnchorDeg, nextStep };
 });

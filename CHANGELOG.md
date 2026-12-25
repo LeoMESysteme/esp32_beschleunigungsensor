@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- The [diagnosis demo](docs/diagnosis-demo.md) shows the same caution as the shell for a bearing whose orders are hard to tell apart, in German and English. Demo and website share one function, tested with 409 bearings.
 - `bearing` on the shell warns about a bearing whose orders the diagnosis can [hardly tell apart](docs/firmware/bearing-core.md#caution-lines-of-a-bearing), as the Python check does.
 - `status` on the shell shows the firmware version (Git commit) and the ESP-IDF version.
 - More room before a FIFO overrun: closing a spectrum is spread over several blocks. In 140 s at full rate the longest block fell from 7.05 to 3.98 ms and the highest FIFO level from 356 to 285 of 512 entries, with spectra within the same tolerance ([measurement](docs/firmware/datenpfad-und-verarbeitung.md#23-when-a-recording-stops-by-itself)). `status` shows both figures.

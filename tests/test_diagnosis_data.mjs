@@ -278,6 +278,25 @@ test("hz accepts the rounding a node may send at odd speeds, but not a wrong fre
     assert.throws(() => api.parse(JSON.stringify(f)), /FTF\.hz/);
 });
 
+test("geometry warnings equal the Python study, as in tests/bearing_test.cpp", () => {
+    const text = readFileSync(new URL("fixtures/bearing/geometry_warnings.csv", import.meta.url), "utf8");
+    const rows = text.trim().split(/\r?\n/).slice(1).map(line => line.split(",").map(Number));
+    let warned = 0;
+    for (const [balls, ball_mm, pitch_mm, angle_deg, count, ...rest] of rows) {
+        const got = api.geometryWarnings(api.orders({ balls, ball_mm, pitch_mm, angle_deg }));
+        const name = [balls, ball_mm, pitch_mm, angle_deg].join(" x ");
+        assert.equal(got.length, count, name);
+        got.forEach((w, i) => {
+            const [kind, component, doubled, order, near] = rest.slice(5 * i, 5 * i + 5);
+            assert.equal(w.kind, ["whole", "races"][kind], name);
+            assert.equal(w.component, doubled ? "2xBSF" : api.COMPONENTS[component], name);
+            assert.ok(Math.abs(w.order - order) < 3e-6 && Math.abs(w.near - near) < 3e-6, name);
+        });
+        warned += count > 0;
+    }
+    assert.ok(rows.length >= 300 && warned >= 50 && rows.length - warned >= 50);
+});
+
 test("demo generator accepts another geometry and names a reason the reference emits", () => {
     const geometry = { balls: 13, ball_mm: 12.7, pitch_mm: 65, angle_deg: 25 };
     const series = api.demoSeries(12, { geometry });
