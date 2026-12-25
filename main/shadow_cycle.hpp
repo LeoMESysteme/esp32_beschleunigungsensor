@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -16,6 +17,13 @@
 // interval mode and hands it to the data port. Off after every start. Description and measured
 // cost: docs/firmware/bearing-core.md.
 namespace shadow {
+
+// Largest single vector that cycle::Processor allocates: ring, window and work buffer of the longer
+// Welch sum hold one float per point, everything else is shorter. shadow_test.cpp measures it.
+constexpr size_t largest_processor_vector(const cycle::Config &config)
+{
+    return std::max(config.fft_size, config.velocity_fft_size) * sizeof(float);
+}
 
 struct Status {
     Settings settings{};

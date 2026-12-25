@@ -40,6 +40,7 @@ $tests = [ordered]@{
     'impact_rule_test.cpp'       = @('impact_rule.cpp', 'monitor_learned_set.cpp')
     'interval_mode_test.cpp'     = @('interval_mode.cpp', 'settings_slots.cpp')
     'machine_frame_test.cpp'     = @('settings_slots.cpp')
+    'monitor_test.cpp'           = @('monitor.cpp', 'monitor_learned_set.cpp', 'impact_rule.cpp', 'impact_rhythm.cpp', 'setup_validation.cpp', 'presets.cpp')
     'preview_session_test.cpp'   = @('acquisition.cpp')
     'raw_stream_test.cpp'        = @('raw_stream.cpp', 'acquisition.cpp', 'frame_builder.cpp', 'cycle_record.cpp')
     'recording_store_test.cpp'   = @('recording_store.cpp')

@@ -345,7 +345,11 @@ public:
     {
         input.clear();
     }
-    void clear_output() override {}
+    void clear_output() override
+    {
+        ++clears;
+    }
+    int clears = 0;
 };
 
 uint64_t big_endian(const uint8_t *bytes, size_t count)
@@ -417,6 +421,8 @@ struct Bench {
             }
             for (int i = 0; i < 64 && stream.step(port, sim::node.ready); ++i) {
             }
+            bool tried = false;
+            stream.carry_out(arbiter.restart({}, host_time_us, tried), port);
         }
     }
 
@@ -685,11 +691,45 @@ void closing_a_joined_port_leaves_the_capture_running()
     bench->run(1'000'000);
     assert(sim::node.state == capture::State::recording && sim::node.stops == 0);
     assert(!bench->stream.active() && sim::node.windows.empty());
+    assert(bench->port.clears == 1);  // no rest of a frame for the next program
     // Stopping the detection then ends the capture.
     assert(bench->autonomous(false).result == acquisition::Result::ok);
     bench->run(300'000);
     assert(sim::node.stops == 1 && sim::node.state == capture::State::idle);
     assert(bench->arbiter.snapshot().owner == Owner::none);
+}
+
+// The ERROR waits for the frame that is being sent.
+void a_refused_setting_on_a_busy_port_answers_later()
+{
+    auto bench = fresh();
+    bench->port.open = true;
+    bench->run(1'500'000);
+    bench->port.room = 10;  // the host stops in the middle of a frame
+    bench->run(1'000'000);
+    bench->send("K 0");
+    bench->run(100'000);
+    bench->port.room = std::numeric_limits<size_t>::max();
+    bench->run(100'000);
+    const std::vector<Frame> frames = bench->frames();
+    assert(count(frames, frames::Type::error) == 1);
+    check_order(frames);
+}
+
+// A sensor FIFO overrun ends the capture. The node reports why and measures again by itself.
+void the_detection_measures_again_after_an_overrun()
+{
+    auto bench = autonomous();
+    bench->run(2'000'000);
+    sim::node.result = {};
+    sim::node.result.fifo_overruns = 1;
+    sim::node.state = capture::State::finished;
+    bench->run(500'000);
+    assert(sim::node.state == capture::State::idle && bench->arbiter.restarting());
+    assert(std::string(bench->arbiter.snapshot().last_error) == "FIFO overrun");
+    bench->run(1'000'000);
+    assert(sim::node.state == capture::State::recording && sim::node.starts == 2);
+    assert(bench->arbiter.snapshot().owner == Owner::autonomous);
 }
 
 // ---- Preview ------------------------------------------------------------------------------
@@ -900,6 +940,8 @@ int main()
     a_refused_start_is_not_repeated_by_the_automatic_start();
     a_classic_program_joins_the_autonomous_capture_and_stops_only_its_stream();
     closing_a_joined_port_leaves_the_capture_running();
+    a_refused_setting_on_a_busy_port_answers_later();
+    the_detection_measures_again_after_an_overrun();
     a_claimed_preview_begins_on_its_claim();
     during_a_reservation_another_program_is_a_classic_program();
     a_preview_of_the_autonomous_capture_begins_on_its_claim();

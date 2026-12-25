@@ -99,6 +99,7 @@ private:
     bool settings_command(std::string_view text);
     void claim(std::string_view token);
     void refused();
+    void error(const char *text);
     void command(std::string_view text, bool ready);
     void read_commands(transport::Port &port, bool ready);
 
@@ -108,6 +109,7 @@ private:
     transport::Port *port_ = nullptr;
     std::array<char, 32> line_{};  // the longest command is a setting with its value
     size_t line_length_ = 0;
+    std::array<char, 65> waiting_error_{};  // an ERROR for after the frame being sent
     uint64_t next_index_ = 0;
     capture::Profile profile_ = capture::Profile::full;
     bool session_ = false;
@@ -134,6 +136,9 @@ private:
 // capture since its start, from one snapshot, so samples, block times and FIFO wake-ups fit
 // together and the sample rate can be checked. The capture goes on.
 capture::Result joined_result(const capture::Snapshot &snapshot);
+
+// Why a capture ended without a stop.
+const char *end_reason(const capture::Result &result);
 
 // Empties the queues of a capture that no stream receives.
 void drain();

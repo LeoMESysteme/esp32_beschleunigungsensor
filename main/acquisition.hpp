@@ -15,8 +15,9 @@
 // One capture runs at a time and has exactly one owner:
 // - classic: a program on the data port (USB or TCP) outside the setup. It starts the capture
 //   when it connects and ends it when it leaves, as before.
-// - autonomous: the node itself, after a manual start or opt-in at boot. An explicit stop ends
-//   it. It always uses the monitoring profile, which keeps no raw ring that could fill up.
+// - autonomous: the node itself, after a manual start or opt-in at boot. Only an explicit stop
+//   ends it: after a capture error it starts again, see restart(). It always uses the
+//   monitoring profile, which keeps no raw ring that could fill up.
 // - preview: a preview.start of the setup protocol when no capture ran.
 // - gsvmulti: the GSVmulti text stream (shell stream on). Its mode refuses every other owner,
 //   so nothing joins or takes it.
@@ -47,6 +48,10 @@ const char *name(capture::Profile profile);  // "full" or "monitoring"
 
 inline constexpr int64_t reservation_us = 10'000'000;  // from preview.start to the open port
 inline constexpr int64_t stall_us = 5'000'000;  // a preview that takes no byte this long ends
+// Wait before the autonomous detection starts again after a capture error. Doubles with every
+// error up to the maximum, and begins anew once a capture has run for restart_max_us.
+inline constexpr int64_t restart_min_us = 1'000'000;
+inline constexpr int64_t restart_max_us = 60'000'000;
 inline constexpr size_t id_bytes = 32;
 inline constexpr size_t token_bytes = 8;  // hex digits of the claim token
 using Token = std::array<char, token_bytes + 1>;
@@ -95,9 +100,12 @@ struct Snapshot {
     Stream stream = Stream::none;
     Phase preview = Phase::none;
     capture::Profile preview_profile = capture::Profile::full;
-    bool preview_shared = false;    // the preview joined a capture of another owner
-    uint32_t preview_losses = 0;    // frames previews did not get because they fell behind
-    uint32_t previews_stalled = 0;  // previews ended because they took nothing for stall_us
+    bool preview_shared = false;       // the preview joined a capture of another owner
+    uint32_t preview_losses = 0;       // frames previews did not get because they fell behind
+    uint32_t previews_stalled = 0;     // previews ended because they took nothing for stall_us
+    uint32_t errors = 0;               // autonomous captures ended by an error since boot
+    const char *last_error = nullptr;  // the reason of the last one, nullptr for none
+    bool restarting = false;           // the autonomous detection waits to start again
 };
 
 class Arbiter {
@@ -128,6 +136,15 @@ public:
     // Stops the autonomous capture, or hands it to the stream that joined it.
     Reply autonomous_stop(Decision &decision);
 
+    // Starts the autonomous detection again after its capture ended by an error. Call it in
+    // every pass while restarting(). `tried` tells that a wait has passed and a start was
+    // attempted. A capture of a program is taken over or waited for, as in autonomous_start().
+    Decision restart(const Conditions &now, int64_t now_us, bool &tried);
+    bool restarting() const
+    {
+        return restarting_;
+    }
+
     // ---- The data port ------------------------------------------------------------------
     // Every new connection starts as a classic program.
     Decision port_opened(int64_t now_us);
@@ -154,7 +171,9 @@ public:
     void started(bool ok);  // after Decision::Capture::start
     // The GSVmulti text stream started its own capture. It ends with finished().
     void gsvmulti_started();
-    void finished();  // the capture ended, every stream on it closed, it is released
+    // The capture ended, every stream on it closed, it is released. `error` tells why it ended
+    // without a stop, a text that stays valid.
+    void finished(const char *error = nullptr);
 
     // ---- Queries ------------------------------------------------------------------------
     Stream stream() const
@@ -191,6 +210,7 @@ private:
     Stream stream_ = Stream::none;
     bool live_ = false;
     Phase phase_ = Phase::none;
+    bool claimed_ = false;  // a connection claimed the reserved preview
     Id id_{};
     Token token_{};
     capture::Profile preview_profile_ = capture::Profile::full;
@@ -198,6 +218,12 @@ private:
     int64_t progress_us_ = 0;
     uint32_t losses_ = 0;
     uint32_t stalled_ = 0;
+    bool restarting_ = false;
+    int64_t restart_at_us_ = -1;  // -1: the wait has not begun
+    int64_t restart_wait_us_ = restart_min_us;
+    int64_t autonomous_since_us_ = -1;  // first tick() of the running autonomous capture
+    uint32_t errors_ = 0;
+    const char *last_error_ = nullptr;
 };
 
 }  // namespace acquisition

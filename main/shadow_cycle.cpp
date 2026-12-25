@@ -305,10 +305,22 @@ size_t bytes_needed(uint8_t axes)
            PROCESSOR_BYTES;
 }
 
+// Free memory in pieces does not help a buffer that needs one block.
+bool psram_has(size_t total, size_t largest)
+{
+    constexpr uint32_t CAPS = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
+    return heap_caps_get_free_size(CAPS) >= total + PSRAM_RESERVE &&
+           heap_caps_get_largest_free_block(CAPS) >= largest;
+}
+
 bool allocate(Buffers &buffers, uint8_t axes)
 {
-    // The vectors of the processor abort without memory, so look first.
-    if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < bytes_needed(axes) + PSRAM_RESERVE) {
+    constexpr size_t PROCESSOR_VECTOR = largest_processor_vector(CYCLE);
+    constexpr size_t LARGEST = std::max<size_t>(
+        {WINDOW_BLOCKS * sizeof(capture::Block), MAX_PULSES * sizeof(int64_t),
+         CYCLE.window_samples * sizeof(float), bearing::Work::kFftFloats * sizeof(float),
+         bearing::Work::kTableFloats * sizeof(float), PROCESSOR_VECTOR});
+    if (!psram_has(bytes_needed(axes), LARGEST)) {
         return false;
     }
     buffers.blocks = psram_array<capture::Block>(WINDOW_BLOCKS);
@@ -322,7 +334,8 @@ bool allocate(Buffers &buffers, uint8_t axes)
             ok = ok && buffers.samples[axis];
         }
     }
-    if (!ok || heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < PROCESSOR_BYTES + PSRAM_RESERVE) {
+    // The vectors of the processor abort without memory, so look first.
+    if (!ok || !psram_has(PROCESSOR_BYTES, PROCESSOR_VECTOR)) {
         return false;
     }
     // Its large vectors go to PSRAM. The object itself holds the filter history and the FFT
@@ -467,11 +480,7 @@ void compute(Buffers &buffers, const Settings &settings, uint8_t axes)
                 pulse_track::speed_variation_pct(pulses, settings.bearing.pulses_per_rev);
         }
     }
-    // A finding is a notice at most: the diagnosis is on trial and has no healthy reference.
-    constexpr uint8_t UNKNOWN = 0, NORMAL = 2, NOTICE = 3;
-    result.verdict = next.vote.rejected_in_a_row() > 0 || settings.test_rpm != 0 ? UNKNOWN
-                     : next.vote.any(section)                                    ? NOTICE
-                                                                                 : NORMAL;
+    result.verdict = bearing_vote::verdict(next.vote, section, settings.test_rpm != 0);
     result.bearing_count = 1;
     result.bearings[0] = section;
 
@@ -673,7 +682,7 @@ void feed(const capture::Block &block, int64_t read_us, uint64_t first_sample)
     if (now == Window::armed) {
         collected.blocks = 0;
         collected.session = session.load();
-        collected.config_id = setup::revision();
+        collected.config_id = setup::active_revision();
         collected.first_sample = first_sample;
         collected.m_s2_per_count = processing::m_s2_per_count();
         collected.longest_copy_us = 0;

@@ -106,11 +106,23 @@ Step Machine::begin(uint32_t now)
         state_.paused = 1;
         state_.extra = 0;
         state_.due = now + config_.pause_s;
-        return first ? go(Action::send, now) : go(Action::sleep, now, config_.pause_s);
+        if (first) {
+            state_.critical_sends = critical_send_retries;
+            return go(Action::send, now);
+        }
+        if (state_.urgent != 0 && state_.critical_sends > 0) {
+            // Counted before the attempt, so that a crash while sending uses it up too.
+            --state_.critical_sends;
+            return go(Action::send, now);
+        }
+        return go(Action::sleep, now, config_.pause_s);
     }
     if (state_.paused != 0) {
         state_.paused = 0;
         state_.due = now;
+        if (state_.urgent != 0) {
+            state_.send_pause = 0;  // the failures at an empty battery do not delay the alarm
+        }
     }
     // A start long before its time, whatever caused it, does not use up the regular one.
     const bool early = state_.due > now && state_.due - now > step() / 10;

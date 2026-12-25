@@ -47,6 +47,11 @@ struct SetPoint {
 SetPoint set_point();
 // configRev: 0 until the first change of a node without saved settings.
 uint32_t revision();
+// The newest revision that a capture took over completely, for results that name their settings.
+// While a newer one waits for its boundary this stays the older one, also when the startup or
+// connection setting of the newer one already applies: those change no measurement. 0 before the
+// first capture. The monitor takes its settings at the end of the first window of a capture.
+uint32_t active_revision();
 // True once the saved settings are restored. Before, changes and capture starts wait.
 bool ready();
 // After ready(): the startup preference as restored on this boot.

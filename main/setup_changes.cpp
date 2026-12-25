@@ -13,6 +13,7 @@ namespace {
 std::mutex change_lock;
 // Written under change_lock.
 std::atomic<uint32_t> config_revision{0};
+std::atomic<uint32_t> revision_in_use{0};
 std::atomic<bool> restored{false};
 std::atomic<bool> autonomous_on_boot{false};
 std::atomic<bool> restored_autostart{false};
@@ -111,13 +112,23 @@ bool hand_over(const Values &candidate, bool capturing)
     return true;
 }
 
-// Under change_lock.
+// Under change_lock. Nothing waits: the capture uses every value of configRev.
+void latch_revision()
+{
+    if (!staged) {
+        revision_in_use.store(config_revision.load(std::memory_order_relaxed),
+                              std::memory_order_release);
+    }
+}
+
+// Under change_lock, by the capture task.
 void activate_stage()
 {
     if (staged && write(requested(), stage)) {
         staged = false;
         stage_effect.store(Effect::fixed, std::memory_order_release);
     }
+    latch_revision();
 }
 
 // Under change_lock. `request` made the revision, "" for another path.
@@ -128,6 +139,9 @@ void next_revision(std::string_view request = {}, uint32_t crc = 0)
     revision_request_crc = crc;
     config_revision.store(config_revision.load(std::memory_order_relaxed) + 1,
                           std::memory_order_release);
+    if (capture::session_active(capture::state())) {
+        latch_revision();  // a change that waits for nothing, for example back to the values in use
+    }
     node_store::request_save();
 }
 
@@ -194,6 +208,11 @@ SetPoint set_point()
 uint32_t revision()
 {
     return config_revision.load(std::memory_order_acquire);
+}
+
+uint32_t active_revision()
+{
+    return revision_in_use.load(std::memory_order_acquire);
 }
 
 bool ready()
@@ -355,6 +374,7 @@ void finish_restore(uint32_t revision, std::string_view preset, const Values &sa
     staged = false;
     stage_effect.store(Effect::fixed, std::memory_order_release);
     config_revision.store(revision, std::memory_order_release);
+    revision_in_use.store(0, std::memory_order_release);
     revision_request = id_of(request);
     revision_request_crc = request.empty() ? 0 : request_crc;
     last_applied = {};

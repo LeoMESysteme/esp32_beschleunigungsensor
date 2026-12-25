@@ -525,15 +525,17 @@ std::string_view Session::acquisition_status()
     const acquisition::Snapshot state = data_stream::acquisition_state();
     const char *owner = acquisition::name(state.owner);
     const char *preview = acquisition::name(state.preview);
-    return reply(DIM "  Owner  " RESET "  %s%s%s\r\n"                                 //
-                 DIM "  Epoch  " RESET "  %" PRIu32 " capture starts since boot\r\n"  //
-                 DIM "  Preview" RESET "  %s%s%s, %" PRIu32 " frames lost, %" PRIu32 " stalled\r\n",
-                 owner ? owner : "none", owner ? ", " : "",
-                 owner ? acquisition::name(state.profile) : "", state.epoch,
-                 preview ? preview : "none",
-                 preview ? (state.preview_shared ? ", shared " : ", own ") : "",
-                 preview ? acquisition::name(state.preview_profile) : "", state.preview_losses,
-                 state.previews_stalled);
+    return reply(
+        DIM "  Owner  " RESET "  %s%s%s\r\n"                                                   //
+        DIM "  Epoch  " RESET "  %" PRIu32 " capture starts since boot\r\n"                    //
+        DIM "  Errors " RESET "  %" PRIu32 " autonomous captures ended by an error%s%s%s\r\n"  //
+        DIM "  Preview" RESET "  %s%s%s, %" PRIu32 " frames lost, %" PRIu32 " stalled\r\n",
+        owner ? owner : "none", owner ? ", " : "", owner ? acquisition::name(state.profile) : "",
+        state.epoch, state.errors, state.last_error ? ", last: " : "",
+        state.last_error ? state.last_error : "", state.restarting ? ", starts again" : "",
+        preview ? preview : "none", preview ? (state.preview_shared ? ", shared " : ", own ") : "",
+        preview ? acquisition::name(state.preview_profile) : "", state.preview_losses,
+        state.previews_stalled);
 }
 
 // The bearing diagnosis in the background: settings, last finding, vote and cost.
@@ -644,7 +646,13 @@ std::string_view Session::autonomous(bool on)
     if (on) {
         return result("ok acquisition autonomous, monitoring profile");
     }
-    const acquisition::Owner owner = data_stream::acquisition_state().owner;
+    // The capture ends a moment after the request. Wait for it, so that a pasted "mode",
+    // "output" or "acquisition start" on the next line does not find it busy.
+    acquisition::Owner owner = data_stream::acquisition_state().owner;
+    for (int i = 0; i < 100 && owner == acquisition::Owner::autonomous; ++i) {
+        vTaskDelay(pdMS_TO_TICKS(10));
+        owner = data_stream::acquisition_state().owner;
+    }
     return owner == acquisition::Owner::none || owner == acquisition::Owner::autonomous
                ? result("ok acquisition stopped")
                : result("ok acquisition handed to the program that joined it");

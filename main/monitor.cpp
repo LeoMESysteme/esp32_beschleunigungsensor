@@ -578,6 +578,8 @@ bool strongest(const std::array<float, channels> &values, size_t &best, bool &dr
 // new body trigger is found in it, as the replay does over all windows. The exact hour covers
 // them all up to 3,600 learned windows. Beyond that, or when `keep` is set because lines moved
 // while armed, a learned run is never shortened: the longer of the old and the new value stays.
+// The same holds while the history is shorter than the band, as after a restart: it cannot
+// contain the runs that were learned before.
 // With a new band the band task has counted the runs. Without one, only the channels whose line a
 // setting moved from `before` are measured, and all when monitoring was switched: a rise that
 // is under way at that moment counts as learned. They read the whole hour here, as does a band
@@ -593,7 +595,8 @@ void rescan_runs(bool keep, bool new_band, bool switched, const std::array<float
         const uint8_t longest = new_band
                                     ? history.longest_run(entry.body_on, taken_band.runs[channel])
                                     : history.longest_run(entry.body_on);
-        const bool partial = keep || history.seen > learned_set::hour_windows;
+        const bool partial =
+            keep || history.seen > learned_set::hour_windows || history.seen < band_basis;
         entry.run.longest = partial ? std::max(entry.run.longest, longest) : longest;
     }
 }

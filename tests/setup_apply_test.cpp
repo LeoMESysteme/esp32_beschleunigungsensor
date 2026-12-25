@@ -376,10 +376,71 @@ void autonomous_boot_is_opt_in_and_takes_effect_only_after_restore()
     assert(!setup::boot_autonomous() && setup::revision() == 2);
 }
 
+// A result names the newest revision that its capture uses completely, never one that waits.
+void results_name_the_revision_in_use()
+{
+    using setup::Change;
+    using setup::Effect;
+    const auto change = [](std::initializer_list<Change> changes) {
+        assert(!setup::change({nullptr, {changes.begin(), changes.size()}}));
+    };
+    const auto in_use = [](uint32_t newest, uint32_t active) {
+        return setup::revision() == newest && setup::active_revision() == active;
+    };
+    new_node();
+    change({{"range_g", 8.0}});
+    assert(in_use(1, 0));  // no capture has used it yet
+    node.state = capture::State::starting;
+    setup::start_capture();
+    node.state = capture::State::recording;
+    assert(in_use(1, 1));
+
+    // Window settings wait for the next window.
+    change({{"monitor.k", 4.0}});
+    assert(setup::waiting() == Effect::next_window && in_use(2, 1));
+    setup::window_boundary();
+    assert(node.settings.k == 4.0f && in_use(2, 2));
+
+    // One part for the next window, one for the next capture: all of it waits, over any number
+    // of windows and a further change.
+    change({{"monitor.k", 5.0}, {"range_g", 4.0}});
+    setup::window_boundary();
+    assert(setup::waiting() == Effect::next_capture && in_use(3, 2));
+    change({{"monitor.pre_s", 4.0}});
+    setup::window_boundary();
+    assert(node.settings.k == 4.0f && in_use(4, 2));
+    // The startup setting applies at once, but the revision it belongs to is not complete.
+    change({{"acquisition.autostart", true}});
+    assert(in_use(5, 2));
+    node.state = capture::State::idle;
+    assert(in_use(5, 2));
+    node.state = capture::State::starting;
+    setup::start_capture();
+    node.state = capture::State::recording;
+    assert(node.range_g == 4 && node.settings.k == 5.0f && in_use(5, 5));
+
+    // Changes that wait for nothing: the startup setting alone, and back to the values in use.
+    change({{"acquisition.autostart", false}});
+    assert(in_use(6, 6));
+    change({{"range_g", 16.0}});
+    assert(in_use(7, 6));
+    change({{"range_g", 4.0}});
+    assert(setup::waiting() == Effect::fixed && in_use(8, 8));
+
+    // Without a capture a change is taken by the next one, and a restart starts at 0.
+    node.state = capture::State::idle;
+    change({{"range_g", 2.0}});
+    assert(in_use(9, 8));
+    assert(node_store::wait_saved(9, 0) == nullptr);
+    restart();
+    assert(in_use(9, 0));
+}
+
 }  // namespace
 
 int main()
 {
+    results_name_the_revision_in_use();
     an_apply_is_one_saved_revision();
     a_lost_reply_gets_the_same_answer();
     a_restart_between_saving_and_replying();

@@ -1,18 +1,44 @@
 // Host test of the portable parts of the bearing diagnosis in the background: pulses on the
 // clock of the signal, the vote and the shell settings. The end-to-end case runs a sensor that
 // is 1 % slow through the same steps as main/shadow_cycle.cpp.
+#include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <new>
 #include <numbers>
 #include <vector>
 
 #include "bearing_vote.hpp"
 #include "cycle_bearing.hpp"
 #include "pulse_track.hpp"
+#include "shadow_cycle.hpp"
 #include "shadow_settings.hpp"
+
+namespace {
+size_t largest_allocation = 0;  // since it was set to 0
+}  // namespace
+
+void *operator new(size_t bytes)
+{
+    largest_allocation = std::max(largest_allocation, bytes);
+    if (void *memory = std::malloc(bytes)) {
+        return memory;
+    }
+    std::abort();
+}
+void operator delete(void *memory) noexcept
+{
+    std::free(memory);
+}
+void operator delete(void *memory, size_t) noexcept
+{
+    std::free(memory);
+}
 
 namespace {
 
@@ -300,6 +326,80 @@ void the_vote_needs_three_of_the_last_five_usable_measurements()
     assert(!vote.found(2, 0) && vote.cycles() == 0);
 }
 
+// "Normal" needs enough votes on every axis the cycle could use. A finding goes first.
+void the_verdict_waits_for_enough_votes()
+{
+    using namespace cycle::line_status;
+    using namespace bearing_vote;
+    const auto both = [](uint8_t x_status, uint8_t x_state) {
+        cycle::BearingSection section = section_with(clear);
+        section.axis_count = 2;
+        section.axes[1].axis = 0;
+        section.axes[1].state = x_state;
+        section.axes[1].lines[0].status = x_status;
+        return section;
+    };
+    const auto after = [](Vote &vote, const cycle::BearingSection &section, bool test = false) {
+        vote.add(section);
+        return verdict(vote, section, test);
+    };
+    Vote vote;
+    assert(after(vote, section_with(clear)) == verdict_unknown);
+    assert(after(vote, section_with(clear)) == verdict_unknown);
+    // Rejected cycles are unknown and bring the decision no closer.
+    assert(after(vote, section_with(not_scored, 2)) == verdict_unknown);
+    assert(after(vote, section_with(suspect, 1)) == verdict_unknown);
+    assert(vote.votes(2) == 2);
+    assert(after(vote, section_with(clear)) == verdict_normal);
+    assert(after(vote, section_with(not_scored, 2)) == verdict_unknown);
+    assert(after(vote, section_with(clear), true) == verdict_unknown);  // test pulses
+
+    // A second axis without enough votes holds "normal" back, a rejected one does not.
+    assert(after(vote, both(clear, 0)) == verdict_unknown);
+    assert(after(vote, both(not_scored, 2)) == verdict_normal);
+    assert(after(vote, both(clear, 0)) == verdict_unknown);
+    assert(after(vote, both(clear, 0)) == verdict_normal);
+
+    // Three findings are a notice at once, also while another axis has too few votes.
+    vote.reset();
+    assert(after(vote, section_with(suspect)) == verdict_unknown);
+    assert(after(vote, section_with(suspect)) == verdict_unknown);
+    assert(after(vote, both(clear, 0)) == verdict_unknown);
+    assert(after(vote, both(clear, 0)) == verdict_unknown);
+    assert(after(vote, section_with(suspect)) == verdict_notice);
+    assert(after(vote, both(clear, 0)) == verdict_normal);  // 2 of the last 5
+    vote.reset();
+    for (int i = 0; i < 3; ++i) {
+        vote.add(section_with(suspect));
+    }
+    assert(after(vote, both(clear, 0)) == verdict_notice);
+
+    // Votes have no age: a finding from before many rejected cycles still counts.
+    for (int i = 0; i < 1000; ++i) {
+        assert(after(vote, section_with(not_scored, 2)) == verdict_unknown);
+    }
+    assert(after(vote, section_with(clear)) == verdict_notice);
+}
+
+// The memory check of the node relies on this size.
+void the_largest_vector_of_the_processor_is_known()
+{
+    for (const cycle::Config &config :
+         {cycle::Config{}, cycle::Config{.fft_size = 8192, .velocity_fft_size = 4096}}) {
+        const auto memory = std::make_unique<std::byte[]>(sizeof(cycle::Processor) + 64);
+        void *place = memory.get();
+        size_t space = sizeof(cycle::Processor) + 64;
+        std::align(alignof(cycle::Processor), sizeof(cycle::Processor), place, space);
+        largest_allocation = 0;
+        auto *const processor = new (place) cycle::Processor(config);
+        const size_t largest = largest_allocation;
+        std::destroy_at(processor);
+        // The library of the PC adds a few bytes to align large vectors.
+        const size_t expected = shadow::largest_processor_vector(config);
+        assert(largest >= expected && largest < expected + 64);
+    }
+}
+
 void different_parts_or_axes_do_not_add_up_to_a_finding()
 {
     using namespace cycle::line_status;
@@ -394,6 +494,8 @@ int main()
     a_bump_and_a_pulse_at_the_same_moment_stay_together();
     a_slow_sensor_still_gives_the_right_order();
     the_vote_needs_three_of_the_last_five_usable_measurements();
+    the_verdict_waits_for_enough_votes();
+    the_largest_vector_of_the_processor_is_known();
     different_parts_or_axes_do_not_add_up_to_a_finding();
     settings_change_completely_or_not_at_all();
     std::puts("shadow tests passed");

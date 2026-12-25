@@ -31,7 +31,7 @@ import sys
 PREFIX, SUFFIX = 0xAA, 0x85
 CYCLE = 0xE7
 MAX_PAYLOAD = 4096
-OUTPUT_HZ = 10000  # rate of the analysed samples
+OUTPUT_HZ = 10000  # nominal rate of the analysed samples
 
 AXES = ("x", "y", "z")
 KINDS = ("interval", "shadow", "command", "replay")
@@ -395,33 +395,45 @@ class CycleTracker:
 AHEAD_S = 60  # a node clock further ahead of the gateway than this is wrong
 
 
+def _window_length(record):
+    """From the window start in the record to its last sample. 0 without a measurement."""
+    samples = max(record["window"]["samples"] - 1, 0)
+    return timedelta(microseconds=samples * 1_000_000 // OUTPUT_HZ)
+
+
+def _output_hz(record):
+    """Real rate of the analysed samples: 3/8 of the sensor rate when the node measured it."""
+    rate = record["window"]["sensor_rate_hz"]
+    measured = "rate_measured" in record["flags"] and rate is not None and rate > 0
+    return rate * 3 / 8 if measured else OUTPUT_HZ
+
+
 def delivery_times(records, received_at, clock=None):
     """[(UTC time of the last sample of the window, source)] for the records of one delivery, in
     the order they came: everything a node sends at one contact, or one live frame.
 
     node      the node knew UTC: the same result however often and late the frame arrives
     clock     the node only had its own clock: distance to `clock`, the (node, boot, seconds,
-              UTC time of receipt) from the greeting of the node, or without it to the last
-              record, measured just before `received_at`
+              UTC time of receipt) from the greeting of the node. Without it the last sample of
+              the last record counts as measured at `received_at`
     receipt   neither: receive time, 1 ms apart so that no point overwrites another
     """
     result = []
     if clock is None and records:
         last = records[-1]
-        clock = last["node"], last["boot"], last["time"]["clock_s"], received_at
+        own = last["time"]["clock_s"]
+        clock = last["node"], last["boot"], own, received_at - _window_length(last)
     for behind, record in zip(range(len(records) - 1, -1, -1), records):
         time = record["time"]
         if time["utc_s"] is not None:
-            samples = max(record["window"]["samples"] - 1, 0)  # 0: the start itself
-            ts = (datetime.fromtimestamp(time["utc_s"], timezone.utc)
-                  + timedelta(microseconds=samples * 1_000_000 // OUTPUT_HZ))
+            ts = datetime.fromtimestamp(time["utc_s"], timezone.utc) + _window_length(record)
             if ts <= received_at + timedelta(seconds=AHEAD_S):
                 result.append((ts, "node"))
                 continue
         elif (time["clock_s"] is not None and clock[2] is not None
               and clock[:2] == (record["node"], record["boot"]) and clock[2] >= time["clock_s"]):
             age = timedelta(seconds=clock[2] - time["clock_s"])
-            result.append((clock[3] - age, "clock"))
+            result.append((clock[3] - age + _window_length(record), "clock"))
             continue
         result.append((received_at - timedelta(milliseconds=behind), "receipt"))
     return result
@@ -484,7 +496,7 @@ def points(record, tags, ts, source, payload=None, seen="new"):
                                             "velocity_rms_mm_s", "strongest_amplitude")},
             "quality": ",".join(window["quality"]),
             "signal_problems": ",".join(dict.fromkeys(problems)) if diagnosed else None,
-            "strongest_hz": (values["strongest_bin"] * OUTPUT_HZ / window["fft_size"]
+            "strongest_hz": (values["strongest_bin"] * _output_hz(record) / window["fft_size"]
                              if window["fft_size"] and values["strongest_amplitude"] is not None
                              else None),
             **{f"deviation_{feature}": health["deviation"][f"{axis}_{feature}"]

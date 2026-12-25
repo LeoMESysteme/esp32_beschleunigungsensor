@@ -9,11 +9,17 @@
 // A finding counts when 3 of the last 5 usable measurements agree, per axis and bearing part.
 // Rule and numbers: docs/research/factory-bearing-data.md, vote() in evaluate_sca.py. A rejected
 // measurement, also one with repaired pulses, has no vote and is counted separately, so that a node
-// without a usable measurement does not look healthy.
+// without a usable measurement does not look healthy. Votes have no age: after many rejected
+// measurements the next usable one decides together with votes from before them.
 namespace bearing_vote {
 
 inline constexpr uint8_t of_last = 5;
 inline constexpr uint8_t needed = 3;
+
+// Codes of the cycle result, docs/firmware/zyklusergebnis.md, section F.
+inline constexpr uint8_t verdict_unknown = 0;
+inline constexpr uint8_t verdict_normal = 2;
+inline constexpr uint8_t verdict_notice = 3;
 
 class Vote {
 public:
@@ -78,6 +84,23 @@ public:
         }
         return false;
     }
+    // Every axis that this section measured has enough votes for a finding. Before that, no finding
+    // means nothing. False without a usable axis.
+    bool decided(const cycle::BearingSection &section) const
+    {
+        bool usable = false;
+        for (size_t i = 0; i < section.axis_count; ++i) {
+            const cycle::BearingAxis &axis = section.axes[i];
+            if (axis.axis >= axes_.size() || axis.state != 0) {
+                continue;
+            }
+            usable = true;
+            if (axes_[axis.axis].votes < needed) {
+                return false;
+            }
+        }
+        return usable;
+    }
     // Usable measurements in the vote, at most five.
     uint8_t votes(size_t axis) const
     {
@@ -107,5 +130,18 @@ private:
     uint32_t rejected_ = 0;
     uint32_t rejected_in_a_row_ = 0;
 };
+
+// Verdict of the cycle that was added last. A finding is a notice at most: the diagnosis is on
+// trial and has no healthy reference. Generated pulses say nothing about a machine.
+inline uint8_t verdict(const Vote &vote, const cycle::BearingSection &section, bool test_pulses)
+{
+    if (test_pulses) {
+        return verdict_unknown;
+    }
+    if (vote.any(section)) {
+        return verdict_notice;
+    }
+    return vote.decided(section) ? verdict_normal : verdict_unknown;
+}
 
 }  // namespace bearing_vote

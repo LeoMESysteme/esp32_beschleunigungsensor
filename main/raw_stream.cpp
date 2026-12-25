@@ -25,8 +25,9 @@ bool RawStream::step(transport::Port &port, bool ready)
     }
     // Once every stream on a finished capture has sent its final STATUS.
     if (capture::state() == capture::State::finished && !active()) {
+        const char *reason = end_reason(capture::result());
         capture::release_session();
-        arbiter_.finished();
+        arbiter_.finished(reason);
     }
     return progress;
 }
@@ -42,7 +43,10 @@ bool RawStream::service(transport::Port &port, bool ready)
     // A preview sends from its claim on: the host wrote the claim line after it opened the port,
     // so pyserial on Windows has emptied its receive buffer (F4 defect D2). Waiting longer lets
     // the ring of a full-rate capture overflow (F4 defect D3).
-    if (!output_.pending() && session_) {
+    if (!output_.pending() && waiting_error_[0] != '\0') {
+        output_.next().error(waiting_error_.data());
+        waiting_error_[0] = '\0';
+    } else if (!output_.pending() && session_) {
         next_frame();
     }
 
@@ -130,6 +134,9 @@ bool RawStream::service_connection(transport::Port &port)
                     session_ = false;
                 }
             }
+            // The next program must not receive the rest of a frame of this one.
+            port.clear_output();
+            waiting_error_[0] = '\0';
         }
         output_.discard();
     }
@@ -288,6 +295,7 @@ void RawStream::prepare()
     while (processing::front() != nullptr) {
         processing::pop();
     }
+    waiting_error_[0] = '\0';
     processing::spectrum_pop();
     processing::bands::pop();
     shadow::discard();
@@ -347,14 +355,14 @@ bool RawStream::settings_command(std::string_view text)
     if (parsed == setting_commands::Data::change) {
         problem = setup::change({nullptr, {&wanted, 1}});
     }
-    if (problem && !output_.pending()) {
+    if (problem) {
         // The live view keeps its session after texts with this beginning. ERROR texts stay
         // within 64 bytes, the limit of its frame check.
         char message[65];
         std::snprintf(message, sizeof(message), "error setting out of range: %s %.*s",
                       setup::name(problem.error), static_cast<int>(problem.key.size()),
                       problem.key.data());
-        output_.next().error(message);
+        error(message);
     }
     return true;
 }
@@ -374,9 +382,17 @@ void RawStream::claim(std::string_view token)
 // One ERROR frame for a session that could not begin.
 void RawStream::refused()
 {
+    error(capture::state() == capture::State::unavailable ? "sensor unavailable"
+                                                          : "sensor not ready");
+}
+
+// Sends an ERROR frame now, or after the frame that is being sent. Only the last one waits.
+void RawStream::error(const char *text)
+{
     if (!output_.pending()) {
-        output_.next().error(capture::state() == capture::State::unavailable ? "sensor unavailable"
-                                                                             : "sensor not ready");
+        output_.next().error(text);
+    } else {
+        std::snprintf(waiting_error_.data(), waiting_error_.size(), "%s", text);
     }
 }
 
@@ -456,6 +472,15 @@ capture::Result joined_result(const capture::Snapshot &snapshot)
     result.ring_high_water_blocks = snapshot.ring_high_water_blocks;
     result.fifo_wakeups = snapshot.fifo_wakeups;
     return result;
+}
+
+const char *end_reason(const capture::Result &result)
+{
+    return result.fifo_overruns != 0    ? "FIFO overrun"
+           : result.tag_errors != 0     ? "FIFO tag error"
+           : result.spi_errors != 0     ? "SPI error"
+           : result.dropped_blocks != 0 ? "blocks lost"
+                                        : "no sensor data";
 }
 
 // Nobody receives the capture of the autonomous detection or of a reserved preview: its queues

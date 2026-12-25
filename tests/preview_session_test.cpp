@@ -320,10 +320,113 @@ void only_the_owner_stops_a_preview()
     assert(node.capture.starts == 1 && node.frames == frames);
     // A new preview on the same port needs its own claim; the old token claims nothing.
     assert(node.preview_start("p3") == Result::ok);
+    // Time alone does not claim it, although the port is still the one of the setup.
+    node.run(1'000'000);
     assert(node.capture.starts == 1 && node.arbiter.snapshot().preview == Phase::reserved);
     assert(!node.claim("tkp1"));
     assert(node.claim(node.last_token));
     assert(node.capture.starts == 2 && node.epoch() == 2 && node.start_frames == 2);
+}
+
+void closing_the_old_port_keeps_a_new_reservation()
+{
+    Node node;
+    assert(node.preview_start("p1") == Result::ok);
+    node.open_preview();
+    assert(node.preview_stop("p1") == Result::ok);
+    node.run(STEP_US);
+    assert(node.preview_start("p2") == Result::ok);
+    node.close();
+    assert(node.arbiter.snapshot().preview == Phase::reserved);
+    node.open_preview();
+    assert(node.capture.starts == 2 && node.arbiter.snapshot().preview == Phase::streaming);
+    // A claimed preview still ends with its port.
+    node.close();
+    assert(node.arbiter.snapshot().preview == Phase::none && node.capture.stops == 2);
+}
+
+// ---- The autonomous detection after a capture error ----------------------------------------
+
+void the_detection_starts_again_after_an_error()
+{
+    constexpr int64_t second = 1'000'000;
+    acquisition::Arbiter arbiter;
+    acquisition::Conditions now;
+    Decision decision;
+    int64_t time = 0;
+    bool tried = false;
+    assert(arbiter.autonomous_start(now, decision).result == Result::ok);
+    arbiter.started(true);
+    // The wait doubles from 1 s to 60 s while the capture keeps failing.
+    for (const int64_t wait : {1, 2, 4, 8, 16, 32, 60, 60}) {
+        arbiter.finished("FIFO overrun");
+        assert(arbiter.restarting() && arbiter.snapshot().owner == Owner::none);
+        assert(arbiter.restart(now, time, tried).capture == Decision::Capture::none && !tried);
+        time += wait * second - 1;
+        assert(arbiter.restart(now, time, tried).capture == Decision::Capture::none && !tried);
+        time += 1;
+        decision = arbiter.restart(now, time, tried);
+        assert(tried && decision.capture == Decision::Capture::start);
+        assert(decision.profile == Profile::monitoring);
+        arbiter.started(true);
+        assert(!arbiter.restarting() && arbiter.snapshot().owner == Owner::autonomous);
+    }
+    const acquisition::Snapshot snapshot = arbiter.snapshot();
+    assert(snapshot.errors == 8 && std::strcmp(snapshot.last_error, "FIFO overrun") == 0);
+    // A capture that ran for a minute begins with the short wait again.
+    arbiter.tick(time);
+    time += acquisition::restart_max_us;
+    arbiter.tick(time);
+    arbiter.finished("SPI error");
+    arbiter.restart(now, time, tried);
+    arbiter.restart(now, time + second, tried);
+    assert(tried && !arbiter.restarting());
+    // A start the capture refuses is tried again.
+    arbiter.started(false);
+    assert(arbiter.restarting());
+    // So is one the node does not allow at the moment.
+    now.sensor = "sensorNotReady";
+    arbiter.restart(now, time, tried);
+    time += 60 * second;
+    assert(arbiter.restart(now, time, tried).capture == Decision::Capture::none && tried);
+    assert(arbiter.restarting());
+    // An explicit stop ends it for good.
+    assert(arbiter.autonomous_stop(decision).result == Result::ok && !arbiter.restarting());
+}
+
+void only_an_error_of_the_detection_starts_it_again()
+{
+    Decision decision;
+    // Stopped on request.
+    acquisition::Arbiter stopped;
+    stopped.autonomous_start({}, decision);
+    stopped.started(true);
+    stopped.autonomous_stop(decision);
+    stopped.finished("no sensor data");
+    assert(!stopped.restarting() && stopped.snapshot().errors == 0);
+    // The capture of a program.
+    acquisition::Arbiter classic;
+    classic.port_opened(0);
+    classic.classic_session(Profile::full);
+    classic.started(true);
+    classic.finished("FIFO overrun");
+    assert(!classic.restarting() && classic.snapshot().errors == 0);
+    // A full capture of a program delays the start, a monitoring one is taken over.
+    for (const Profile profile : {Profile::full, Profile::monitoring}) {
+        acquisition::Arbiter arbiter;
+        arbiter.autonomous_start({}, decision);
+        arbiter.started(true);
+        arbiter.finished("FIFO overrun");
+        arbiter.port_opened(0);
+        arbiter.classic_session(profile);
+        arbiter.started(true);
+        bool tried = false;
+        arbiter.restart({}, 0, tried);
+        assert(arbiter.restart({}, 1'000'000, tried).capture == Decision::Capture::none && tried);
+        const bool full = profile == Profile::full;
+        assert(arbiter.restarting() == full);
+        assert(arbiter.snapshot().owner == (full ? Owner::classic : Owner::autonomous));
+    }
 }
 
 // ---- The claim ----------------------------------------------------------------------------
@@ -782,6 +885,9 @@ int main()
                acquisition::Decision::Capture::none);
         assert(!arbiter.boot_pending());
     }
+    closing_the_old_port_keeps_a_new_reservation();
+    the_detection_starts_again_after_an_error();
+    only_an_error_of_the_detection_starts_it_again();
     a_classic_program_starts_and_ends_its_capture();
     a_classic_program_holds_the_port_against_a_preview();
     without_a_preview_no_data_flows();

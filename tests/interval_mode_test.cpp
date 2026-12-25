@@ -231,6 +231,66 @@ void test_battery()
     CHECK(node.start(Wake::timer).action == Action::check && node.state.paused == 0);
 }
 
+// The last message at a critical battery: tried again at the looks at the battery, only while an
+// alarm waits and only a few times, whether an attempt fails or ends in a brownout.
+void test_critical_message()
+{
+    enum class Radio { fails, crashes, works };
+    // A node with an alarm that could not be sent, at the moment its battery is critical.
+    const auto empty = [](Verdict verdict) {
+        Node node = running({.suspicion_repeats = 0});
+        CHECK(cycle(node, verdict, false));
+        node.sleep();
+        node.battery = 14;
+        return node;
+    };
+    // Looks at the battery `looks` times. Returns one character per look, x for an attempt.
+    const auto look = [](Node &node, int looks, Radio radio) {
+        std::string tries;
+        for (int i = 0; i < looks; ++i) {
+            node.start(Wake::timer);
+            const uint32_t start = node.now;
+            tries += node.step.action == Action::send ? 'x' : '.';
+            if (node.step.action == Action::send) {
+                if (radio == Radio::crashes) {
+                    node.now += 2;
+                    node.start(Wake::fault);
+                } else {
+                    node.done(3, radio == Radio::works);
+                }
+            }
+            node.sleep();
+            CHECK(node.now - start >= node.config.pause_s);  // never more often than the looks
+        }
+        return tries;
+    };
+    for (const Radio radio : {Radio::fails, Radio::crashes}) {
+        Node node = empty(Verdict::alarm);
+        CHECK(look(node, 10, radio) == "xxxx......");
+        CHECK(interval::critical_send_retries == 3);
+        CHECK(node.state.urgent == 1 && node.state.waiting == 1);  // kept for the recovery
+        node.battery = 20;
+        node.start(Wake::timer);
+        CHECK(cycle(node) && node.state.urgent == 0 && node.state.waiting == 0);  // at once
+        // The next pause has its own attempts.
+        node.sleep();
+        node.start(Wake::timer);
+        cycle(node, Verdict::alarm, false);
+        node.sleep();
+        node.battery = 14;
+        CHECK(look(node, 6, radio) == "xxxx..");
+    }
+    // Delivered at the first attempt, or at a later one: then quiet.
+    Node sent = empty(Verdict::alarm);
+    CHECK(look(sent, 5, Radio::works) == "x....");
+    Node late = empty(Verdict::alarm);
+    CHECK(look(late, 2, Radio::fails) == "xx" && look(late, 5, Radio::works) == "x....");
+    CHECK(late.state.urgent == 0 && late.state.waiting == 0);
+    // Without an alarm the message is tried once, as before.
+    Node calm = empty(Verdict::normal);
+    CHECK(look(calm, 5, Radio::fails) == "x....");
+}
+
 void test_faults()
 {
     Node node = running({});
@@ -507,6 +567,7 @@ int main()
     test_not_ready();
     test_suspicion();
     test_battery();
+    test_critical_message();
     test_faults();
     test_lost_state();
     test_cycle_now();

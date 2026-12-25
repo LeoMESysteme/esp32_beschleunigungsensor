@@ -271,17 +271,42 @@ class Storage(unittest.TestCase):
             (NOW - 3 * ms, "receipt"), (NOW - 2 * ms, "receipt"),
             (NOW - timedelta(seconds=1200), "clock"), (NOW, "clock")])
         # In a session the node tells its own clock, so a single late cycle gets its time too.
+        # Its clock value is the start of the window, the time stamp the last sample.
         told = (old["node"], old["boot"], old["time"]["clock_s"] + 1200, NOW)
+        measured = NOW - timedelta(seconds=1200) + timedelta(seconds=10.6495)
         self.assertEqual(cr.delivery_times([old, record], NOW, told),
-                         [(NOW - timedelta(seconds=1200), "clock"), (expected, "node")])
+                         [(measured, "clock"), (expected, "node")])
+        # The same cycle gets the same time from its clock and from UTC.
+        utc = {**old, "time": {**old["time"], "utc_s": int(NOW.timestamp()) - 1200,
+                               "clock_s": None}}
+        self.assertEqual(cr.delivery_times([utc], NOW), [(measured, "node")])
+        # Without a measurement the start counts here too, also beside a measured last cycle.
+        empty = {**old, "window": {**old["window"], "samples": 0}}
+        self.assertEqual(cr.delivery_times([empty], NOW, told),
+                         [(NOW - timedelta(seconds=1200), "clock")])
+        self.assertEqual(cr.delivery_times([empty, new], NOW), [
+            (NOW - timedelta(seconds=1200 + 10.6495), "clock"), (NOW, "clock")])
         # A frame that comes 4 s late keeps its time, and receipt times of two parts differ.
         late = NOW + timedelta(seconds=4)
-        self.assertEqual(cr.delivery_times([old], late, told),
-                         [(NOW - timedelta(seconds=1200), "clock")])
+        self.assertEqual(cr.delivery_times([old], late, told), [(measured, "clock")])
         self.assertEqual(cr.delivery_times([other], late, told), [(late, "receipt")])
         # The clock of the node and UTC are never compared.
         self.assertEqual(cr.delivery_times([old, record], NOW),
                          [(NOW - ms, "receipt"), (expected, "node")])
+
+    def test_strongest_line_uses_the_measured_sensor_rate(self):
+        record = records("normal")[0]
+        def strongest(rate, *flags):
+            changed = {**record, "flags": list(flags),
+                       "window": {**record["window"], "sensor_rate_hz": rate}}
+            return next(p["fields"]["strongest_hz"] for p in cr.points(changed, {}, NOW, "node")
+                        if p["measurement"] == "esp_cycle_axis" and p["tags"]["channel"] == "x")
+        line, size = record["axes"]["x"]["strongest_bin"], record["window"]["fft_size"]
+        nominal = line * 10000 / size
+        self.assertAlmostEqual(strongest(26826.0, "rate_measured"), line * 26826 * 3 / 8 / size)
+        self.assertAlmostEqual(strongest(26826.0, "rate_measured") / nominal, 1.006, 4)
+        for rate, flags in ((26826.0, ()), (None, ("rate_measured",)), (0.0, ("rate_measured",))):
+            self.assertEqual(strongest(rate, *flags), nominal)
 
     def test_points(self):
         counts = {}

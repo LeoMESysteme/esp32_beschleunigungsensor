@@ -116,6 +116,7 @@ Decision Arbiter::end_preview(bool abandon)
 {
     const bool streaming = phase_ == Phase::streaming;
     phase_ = Phase::none;
+    claimed_ = false;
     id_ = {};
     token_ = {};
     Decision decision;
@@ -182,6 +183,7 @@ Reply Arbiter::preview_start(std::string_view id, std::optional<capture::Profile
     token_ = {};
     token.copy(token_.data(), std::min(token.size(), token_bytes));
     phase_ = Phase::reserved;
+    claimed_ = false;
     deadline_us_ = now_us + reservation_us;
     progress_us_ = now_us;
     Reply reply;
@@ -247,19 +249,42 @@ Reply Arbiter::autonomous_start(const Conditions &now, Decision &decision)
         owner_ = Owner::autonomous;
         profile_ = capture::Profile::monitoring;
         starting_ = true;
+        restarting_ = false;
         decision = {Decision::Capture::start, profile_, Decision::Stream::none};
         return {};
     }
     if (takeable() && owner_ != Owner::autonomous) {
         owner_ = Owner::autonomous;  // the stream on the port goes on, joined
+        restarting_ = false;
         return {};
     }
     return busy(owner_ == Owner::none ? Owner::preview : owner_);
 }
 
+Decision Arbiter::restart(const Conditions &now, int64_t now_us, bool &tried)
+{
+    tried = false;
+    if (!restarting_) {
+        return {};
+    }
+    if (restart_at_us_ < 0) {
+        restart_at_us_ = now_us + restart_wait_us_;
+        restart_wait_us_ = std::min(2 * restart_wait_us_, restart_max_us);
+    }
+    if (now_us < restart_at_us_) {
+        return {};
+    }
+    tried = true;
+    restart_at_us_ = -1;
+    Decision decision;
+    autonomous_start(now, decision);  // a refusal waits again
+    return decision;
+}
+
 Reply Arbiter::autonomous_stop(Decision &decision)
 {
     decision = {};
+    restarting_ = false;
     if (owner_ != Owner::autonomous || stopping_) {
         return {};
     }
@@ -295,6 +320,7 @@ Decision Arbiter::claim(std::string_view token, int64_t now_us, bool &taken)
         return {};
     }
     taken = true;
+    claimed_ = true;
     stream_ = Stream::setup;
     progress_us_ = now_us;
     if (capture_free() || joinable()) {
@@ -306,7 +332,8 @@ Decision Arbiter::claim(std::string_view token, int64_t now_us, bool &taken)
 Decision Arbiter::port_closed()
 {
     Decision decision;
-    if (stream_ == Stream::setup && phase_ != Phase::none) {
+    // A reservation that this connection did not claim waits for the one that does.
+    if (stream_ == Stream::setup && (phase_ == Phase::streaming || claimed_)) {
         decision = end_preview(false);
     } else if (stream_ == Stream::classic && owner_ == Owner::classic && (running_ || starting_) &&
                !stopping_) {
@@ -377,7 +404,14 @@ void Arbiter::lost(uint32_t frames)
 
 Decision Arbiter::tick(int64_t now_us)
 {
-    if (phase_ == Phase::reserved && stream_ == Stream::setup && (capture_free() || joinable())) {
+    if (owner_ == Owner::autonomous && running_ && !stopping_) {
+        if (autonomous_since_us_ < 0) {
+            autonomous_since_us_ = now_us;
+        } else if (now_us - autonomous_since_us_ >= restart_max_us) {
+            restart_wait_us_ = restart_min_us;
+        }
+    }
+    if (phase_ == Phase::reserved && claimed_ && (capture_free() || joinable())) {
         progress_us_ = now_us;
         return begin_preview();
     }
@@ -400,8 +434,12 @@ void Arbiter::started(bool ok)
     }
     if (owner_ == Owner::preview) {
         phase_ = Phase::none;
+        claimed_ = false;
         id_ = {};
         token_ = {};
+    }
+    if (owner_ == Owner::autonomous && errors_ > 0) {
+        restarting_ = true;  // the sensor is still not ready after an error: wait again
     }
     owner_ = Owner::none;
 }
@@ -414,15 +452,23 @@ void Arbiter::gsvmulti_started()
     ++epoch_;
 }
 
-void Arbiter::finished()
+void Arbiter::finished(const char *error)
 {
     const Owner ended = owner_;
+    if (ended == Owner::autonomous && !stopping_) {
+        restarting_ = true;
+        restart_at_us_ = -1;
+        ++errors_;
+        last_error_ = error;
+    }
+    autonomous_since_us_ = -1;
     owner_ = Owner::none;
     running_ = stopping_ = starting_ = false;
     // Every stream on the capture got its final STATUS.
     live_ = false;
     if (phase_ == Phase::streaming || ended == Owner::preview) {
         phase_ = Phase::none;
+        claimed_ = false;
         id_ = {};
         token_ = {};
     }
@@ -442,6 +488,9 @@ Snapshot Arbiter::snapshot() const
                               !(phase_ == Phase::reserved && owner_ == Owner::none);
     snapshot.preview_losses = losses_;
     snapshot.previews_stalled = stalled_;
+    snapshot.errors = errors_;
+    snapshot.last_error = last_error_;
+    snapshot.restarting = restarting_;
     return snapshot;
 }
 

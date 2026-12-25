@@ -14,6 +14,10 @@
 // power-on. Design: docs/firmware/interval-sequence.md. Compiled, not connected yet.
 namespace interval {
 
+// Further attempts to deliver the last message at a critical battery, one per look at the battery
+// and only while an alarm waits. With the first attempt this bounds the energy of one pause.
+inline constexpr uint8_t critical_send_retries = 3;
+
 struct Config {
     uint32_t interval_s = 600;   // from start to start
     uint32_t setup_s = 180;      // awake after a power-on, so that a person can reach the node
@@ -24,7 +28,7 @@ struct Config {
     uint32_t suspicion_s = 120;  // pause before a repeated measurement on suspicion
     uint32_t suspicion_repeats = 4;  // repeats after the first suspicious cycle
     uint8_t low_percent = 30;        // below: interval times low_factor, no repeats
-    uint8_t critical_percent = 15;   // below: one last message, then a pause
+    uint8_t critical_percent = 15;   // below: one last message, then a pause, see above
     uint8_t resume_percent = 20;     // ends the pause
     uint32_t low_factor = 3;
     uint32_t pause_s = 6 * 3600;  // between two looks at the battery during the pause
@@ -80,7 +84,10 @@ struct State {
     uint8_t paused = 0;             // 1 while the battery is critical
     Action action = Action::sleep;  // step being carried out
     uint8_t battery = 100;          // percent, as given to start()
-    uint8_t spare[2] = {};
+    // Attempts left for the last message at a critical battery. It was a spare byte that is always
+    // 0: a state from before means "none left", so size and checksum seed stay the same.
+    uint8_t critical_sends = 0;
+    uint8_t spare = 0;
     uint32_t checksum = 0;
 };
 static_assert(sizeof(State) == 44);  // no padding: the checksum covers every byte

@@ -134,7 +134,9 @@ Reply apply_command(const Request &request, RawStream &raw, transport::Port &por
                 reply.text = "error conflict data.output, select raw or monitor for TCP";
                 return reply;
             }
-            if (capture_busy(raw) || port.connected()) {
+            // The restore at boot switches in any case: no stream runs yet, and a program that
+            // reopened the port at once must not keep the node from its saved output.
+            if (ready && (capture_busy(raw) || port.connected())) {
                 reply.text = "busy close data connection and wait for capture to stop";
                 return reply;
             }
@@ -171,11 +173,11 @@ Reply apply_command(const Request &request, RawStream &raw, transport::Port &por
                       : command == Command::monitor ? Mode::monitor
                                                     : Mode::gsvmulti;
     if (next != current) {
-        if (capture_busy(raw)) {
+        if (ready && capture_busy(raw)) {
             reply.text = "busy capture active";
             return reply;
         }
-        if (port.connected()) {
+        if (ready && port.connected()) {
             reply.text = "busy close data port before switching";
             return reply;
         }
@@ -223,6 +225,22 @@ void start_after_boot(RawStream &stream, transport::Port &port, bool ready)
         ESP_LOGW(TAG, "saved autonomous start failed: the capture did not start");
     } else {
         ESP_LOGI(TAG, "saved autonomous start: monitoring");
+    }
+}
+
+// The autonomous detection after its capture ended by an error. Without this the node would
+// watch nothing until somebody notices.
+void restart_after_error(RawStream &stream, transport::Port &port, bool ready)
+{
+    bool tried = false;
+    const acquisition::Decision decision =
+        arbiter.restart(conditions(ready), esp_timer_get_time(), tried);
+    const bool started = stream.carry_out(decision, port);
+    if (tried) {
+        const acquisition::Snapshot state = arbiter.snapshot();
+        ESP_LOGW(TAG, "autonomous detection after error %" PRIu32 " (%s): %s", state.errors,
+                 state.last_error != nullptr ? state.last_error : "unknown",
+                 started && !state.restarting ? "started again" : "waits");
     }
 }
 
@@ -293,6 +311,9 @@ void run(void *arg)
         // The GSVmulti stream releases its capture itself.
         if (arbiter.snapshot().owner == acquisition::Owner::gsvmulti && !gsvmulti::active()) {
             arbiter.finished();
+        }
+        if (arbiter.restarting()) {
+            restart_after_error(stream, port, ready);
         }
         uint32_t ticket = 0;
         while (requests.next(ticket, request)) {
