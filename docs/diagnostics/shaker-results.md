@@ -77,6 +77,23 @@ The diagnosis itself is wrong for some of the originals, for example for all six
 - **The magnet carries the band.** All results were measured through the magnetic mount. It kept the diagnosis of the real recordings and showed no strong resonance in 2 to 4 kHz. This does not carry over to the 080A27, which has another mass and holding force. How much of the 3 to 7 dB missing there comes from the magnet and how much from the shaker is open: that needs the same series with the board bonded to the table.
 - **Hum from the PC.** Without playback the table moves with lines at 60, 120, 180 and 240 Hz, not at multiples of 50 Hz. That points to the PC or a monitor through the audio output. In one recording with the output closed it was about four times stronger (58 against 13 mg RMS in 20 to 500 Hz), at the end of the series it was not. The cause is not proven. A divider at the plug would reduce it.
 
+### Z has been restless since this set-up
+
+Found on 2026-12-25, when four events on Z in a 10 min recording of a sensor thought to be at rest were looked at. Noise density in µg/√Hz, first 60 s or the whole recording if shorter ([all values](../../tools/research/shaker/results/2026-12-22/axis_noise.csv)):
+
+| Recording without playback | X at 100 Hz | Y at 100 Hz | Z at 50 Hz | Z at 100 Hz | Z at 500 Hz | Z at 3.5 kHz |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4, 16 and 18 December, bench | 75 to 78 | 65 to 68 | 99 to 110 | 101 to 104 | 96 to 99 | 90 to 95 |
+| 22 December, on the shaker, before and after the series | 80 to 90 | 68 to 81 | 585 to 738 | **743 to 805** | 281 to 308 | 118 to 120 |
+| 24 December, set-up not changed by the runs | 81 to 86 | 76 to 82 | 408 to 429 | **484 to 528** | 218 to 234 | 110 to 113 |
+| Datasheet, typical (at most) | 75 (110) | 75 (110) | 110 (190) | 110 (190) | 110 (190) | 110 (190) |
+
+- **What it looks like:** raised noise on Z only, strongest between about 40 and 200 Hz, with short two-sided pulses of 1 to 3 ms per half wave and up to about 1.3 m/s². In the 10 min recording of 24 December there are about 11 a minute above 0.6 m/s² (15 to 600 Hz, Butterworth of second order, run forwards; other filters give 8 to 12). They are no single wrong samples and do not follow the 64-sample blocks. X and Y show none, and neither do the quiet recordings up to 18 December.
+- **Most likely cause:** the sensor still sits on the shaker table, and Z is the direction in which the table moves. The change begins with this set-up. On 22 December the hum lines at 60 Hz and its multiples are on Z as well, so the table did move without playback.
+- **Not proven:** on 24 December these hum lines are gone, while the broad noise stays at about two thirds. The supply or the sensor itself could also disturb Z. Nobody has looked at the set-up since.
+- **Check for a person:** switch the shaker amplifier off, or put the board on the bench, record 60 s and run `axis_noise.py`. Z must fall back to about 100. If it does not, suspect the sensor board.
+- **Until then** no recording since 22 December counts as a resting sensor on Z: events, learned levels and quiet tests of these days contain this movement. Checks for lost samples, FIFO levels and computing times are not affected.
+
 ## 6. Limits
 
 - One set-up with one magnet directly on the flat shaker table, one afternoon, one run per file. No repetition after dismounting the sensor. A painted, curved or rough machine surface can carry less.
@@ -100,6 +117,7 @@ python tools/research/shaker/results_figure.py tools/research/shaker/results/202
 
 ## 8. Next
 
+0. Find out why [Z is restless without playback](#z-has-been-restless-since-this-set-up).
 1. Take the magnet off, put it back and repeat, to see how well the mount repeats. Then repeat with the board bonded to the table. The same files show directly what the magnet costs.
 2. Add the divider, set Windows to 0 dB and mark the knob.
 3. Put the clock tracking into `make_signals.py response`, correct the files and repeat the response check.

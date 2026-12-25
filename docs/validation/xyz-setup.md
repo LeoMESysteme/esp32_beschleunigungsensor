@@ -391,7 +391,7 @@ Record the browser, its version and the counters from `status` here.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
 - The setup page does not use long request frames or apply changes itself. The simulated node does not apply settings.
 - F4/P1: an autonomous event during an interrupted Wi-Fi link and the preview claim in the browser over Web Serial ([browser check](#browser-check-open-manual)).
-- Go through the [first start guide](../xyz-setup.md#first-start) with a board and a person who knocks: copied commands, the time left while learning, the knock test and the state after a reconnect. Paste `acquisition stop` and `acquisition start` together: the start may answer `busy` while the stop is still under way. Only the simulated node was used so far.
+- Go through the [first start guide](../xyz-setup.md#first-start) with a board and a person who knocks: copied commands, the time left while learning, the knock test and the state after a reconnect. Only the simulated node was used so far. One point is settled on the board (2026-12-25, firmware `c2df11f`): `acquisition stop` and `acquisition start` pasted together, 10 times 0.2 to 2 s after the last start, were accepted every time and never answered `busy`.
 - Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
