@@ -6,6 +6,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- `tools/research/shaker/axis_noise.py` shows the noise density of each axis of a recording. It revealed that Z has been [four to eight times noisier](docs/diagnostics/shaker-results.md#z-has-been-restless-since-this-set-up) between 50 and 200 Hz since the shaker set-up of 2026-12-22, probably because the sensor still stands on the shaker.
+- Research: [one axis per cycle instead of three](docs/research/factory-bearing-data.md#tested-later-one-axis-per-cycle). On seven recorded damages the alarm comes 5.9 cycles later on average, or 1.8 when an axis with a finding is measured again at once, without more false alarms. The criterion for the share of alarmed measurements was missed, so the firmware is unchanged.
 - The [diagnosis demo](docs/diagnosis-demo.md) shows the same caution as the shell for a bearing whose orders are hard to tell apart, in German and English. Demo and website share one function, tested with 409 bearings.
 - `bearing` on the shell warns about a bearing whose orders the diagnosis can [hardly tell apart](docs/firmware/bearing-core.md#caution-lines-of-a-bearing), as the Python check does.
 - `status` on the shell shows the firmware version (Git commit) and the ESP-IDF version.

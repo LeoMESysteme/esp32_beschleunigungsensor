@@ -138,7 +138,7 @@ Starting point: tuned firmware, order analysis on three axes, 10 min, 7 Ah. Each
 | One axis per cycle in turn, features and diagnosis | 0.047 mAh | **457** | **499** | **517** | the features take the same time for each axis (0.77 s) | each axis is looked at every 30 min instead of every 10 |
 | Interval of 15 min | 0.040 mAh | **422** | **445** | **454** | – | a third fewer measurements. 12 min give 350, **370** and **378** days |
 | Diagnosis of each axis every 6th cycle, features always | 0.021 mAh | 354 | **379** | **389** | – | bearing diagnosis once an hour |
-| Diagnosis of one axis per cycle in turn, features always | 0.017 mAh | 342 | 365 | **374** | – | bearing diagnosis of each axis every 30 min. Features stay at 10 min |
+| Diagnosis of one axis per cycle in turn, features always | 0.017 mAh | 342 | 365 | **374** | – | bearing diagnosis of each axis every 30 min. Features stay at 10 min. On recorded damage the alarm came 2 to 14 cycles later, or 0 to 7 when a finding is measured again at once ([test](../research/factory-bearing-data.md#tested-later-one-axis-per-cycle)) |
 | Compute on both cores | 0.013 mAh | 332 | 354 | 362 | 1.5× faster, at the datasheet current of two busy cores | firmware work. The gain is not proven, both cores share the PSRAM: 1.3× gives 310 days, 1.8× 360, 1.22× nothing (every 6th cycle) |
 | Wi-Fi connect in 1 s instead of 3 s | 0.010 mAh | 322 | 329 | 324 | 1 s with stored channel and static IP | fixed network settings in the node |
 | Awake 10 % instead of 15 % while recording | 0.007 mAh | 315 | 334 | 342 | 10 % is reachable | depends on the FIFO reads, not tested |

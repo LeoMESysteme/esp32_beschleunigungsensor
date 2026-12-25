@@ -220,6 +220,36 @@ None could reach the goal of three more bearings, because the hint already finds
 | Several nodes on one shaft | show the strongest bearing first |
 | Next studies | ball line in three bands; false alarms with 10.65 s records on our own machines |
 
+### Tested later: one axis per cycle
+
+**Result: later, not blind, but the criteria fixed beforehand were not met.** Diagnosing one axis per cycle instead of three saves energy ([what is left to save](../firmware/interval-energy-explained.md#what-is-left-to-save)). The question was what it costs in detection. The [protocol](../../tools/research/factory_data/axis_in_turn/PROTOCOL.md) was written on 2026-12-25 before the run. No diagnosis rule changed.
+
+- **In turn:** x, y, z, x, …
+- **In turn, with a repeat on a finding:** when an axis names a race, the next cycles measure the same axis again, at most four times, until the vote decides. This costs no more energy.
+
+![Two charts. Left: for seven damaged bearings the lasting alarm comes 2 to 14 cycles later when the axes take turns and 0 to 7 cycles later with repeats on a finding. Right: the computed mean time from the start of a damage to the alarm is 2.0, 7.0 and 3.0 cycles when every measurement names the damage, and 6.3, 19.9 and 12.0 when half of them do.](figures/factory-data/axis-in-turn.svg)
+
+*Figure 6. Delay in measuring cycles. The recorded bearings have one axis; the other two are taken as quiet, and the recorded axis is tried at each of the three places of the turn.*
+
+| Seven damaged bearings that are found today | All axes, as today | In turn | In turn, with repeats |
+| --- | ---: | ---: | ---: |
+| Lasting alarm before the bearing change | 7 | 7, at every place | 7, at every place |
+| Delay of that alarm, mean (range) | – | 5.9 cycles (2 to 14) | **1.8 cycles** (0 to 7) |
+| Voted in at least half of the labelled measurements | 7 | **5 to 6** | **5 to 6** |
+| False alarms after the vote, healthy bearings without machine 2/9 | 0 | 0 | 0 |
+
+| Criterion, fixed beforehand | In turn | With repeats |
+| --- | --- | --- |
+| Finds every damage that is found today | **failed:** case 9 at every place, case 4 at one | **failed:** the same |
+| No more false alarms than today | passed | passed |
+| Repeats halve the delay | | **failed narrowly:** 3.6 against 8.0 cycles when 90 % of the measurements name the damage, but 5.9 against 11.4 at 70 % |
+
+- **What the misses mean, seen after the result:** case 9 is at the limit already today (81 of 159 measurements, one more than half). Case 4 has only 6 to 8 labelled measurements left on one axis. Both still get a lasting alarm. The criterion counts shares, and few measurements make them coarse.
+- **Not to be converted into hours.** The recordings hold one or two measurements a day, the node measures every 10 minutes. In the computed case with 90 % the alarm comes after 8.0 cycles in turn and 3.6 with repeats, so 80 and 36 minutes at 10 min, but only if the errors are independent. Errors 10 minutes apart are probably alike, and then repeats help less.
+- **The computed case lets one axis see the damage,** as in the recordings. The protocol did not say so clearly. If all three axes see it, the review finds that repeats halve the delay at 70 % as well. The first criterion fails either way.
+- **False alarms are hardly tested by the recordings:** there was none to lose. Computed for independent errors in 10 % of the measurements, 19 instead of 58 alarms per month remain in turn, because fewer diagnoses are made. Repeats do not raise that number (19).
+- **Consequence:** nothing was changed in the firmware. If the axes shall take turns to reach the battery target, repeat on a finding is the better form. That is a decision of the owner.
+
 ## 9. Limits
 
 - **Three machines and 8.2 months** at 2 to 4 kHz. Everything about the slower machines is exploratory.
@@ -254,6 +284,7 @@ foreach ($b in "A", "C") { & $py -I run_records.py --data $data --set sca --band
 foreach ($s in "check_upm", "check_hust", "pump_ball", "length_check", "figure_spectra") { & $py -I "$s.py" $data }
 & $py -I ball_patterns.py $data tune; & $py -I ball_candidates.py
 & $py -I figures.py
+& $py -I axis_in_turn\axis_in_turn.py; & $py -I axis_in_turn\figure.py
 ```
 
 ## References
