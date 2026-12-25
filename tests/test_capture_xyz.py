@@ -343,13 +343,36 @@ class CaptureTest(unittest.TestCase):
                     final = cx.STATUS_BODY.pack(1, 100, last_us, 0, 0, 0, 0, 0, 900)
                     recording += stream.frame(cx.STATUS, acquired, final)
                     if not joined and name != "complete":
-                        # A capture of its own ends its events before the final STATUS.
+                        # A capture of its own ends with its events and their raw data.
                         with self.assertRaisesRegex(cx.CaptureError, "EVENT end|raw missing"):
                             cx.verify(io.BytesIO(recording))
                         continue
                     report = cx.verify(io.BytesIO(recording))
                     self.assertEqual((report["events"], report["open_events"],
                                       report["events_with_cut_raw"]), expected)
+
+    def test_a_joined_stream_may_not_lose_raw_data_before_its_end(self):
+        window = 330_000
+        for windows, accepted in ((5, True), (30, False)):
+            with self.subTest(windows=windows):
+                stream = Stream()
+                body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
+                body += struct.pack(">IIQQ", 0x0A1B2C3D, 8, window, 888_576) + bytes(14)
+                recording = stream.monitor_info() + stream.frame(cx.STATUS, window, body)
+                recording += stream.stats(window)
+                recording += stream.event(cx.EVENT_START, 3, window + 200, window)
+                recording += stream.event(cx.EVENT_END, 3, window + 900, window, window + 900)
+                for i in range(1, windows):
+                    recording += stream.stats(window + i * 10_000)
+                acquired = 888_576 + windows * 26_688
+                last_us = 100 + round((acquired - 64) / 26587.0 * 1e6)
+                final = cx.STATUS_BODY.pack(1, 100, last_us, 0, 0, 0, 0, 0, 900)
+                recording += stream.frame(cx.STATUS, acquired, final)
+                if accepted:
+                    self.assertEqual(cx.verify(io.BytesIO(recording))["events_with_cut_raw"], 1)
+                else:
+                    with self.assertRaisesRegex(cx.CaptureError, "Event raw missing"):
+                        cx.verify(io.BytesIO(recording))
 
     def test_only_a_joined_stream_may_begin_with_an_event_end(self):
         stream = Stream()

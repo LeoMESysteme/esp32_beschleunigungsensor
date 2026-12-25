@@ -732,6 +732,44 @@ void the_detection_measures_again_after_an_overrun()
     assert(bench->arbiter.snapshot().owner == Owner::autonomous);
 }
 
+// A program that hangs with the port open must not keep the detection from starting again.
+void a_stalled_program_does_not_hold_up_the_new_start()
+{
+    auto bench = autonomous();
+    bench->port.open = true;
+    bench->run(1'500'000);
+    bench->port.room = 0;
+    bench->run(1'000'000);
+    sim::node.result = {};
+    sim::node.result.fifo_overruns = 1;
+    sim::node.state = capture::State::finished;
+    bench->run(4'000'000);
+    assert(sim::node.starts == 1);  // it may still take its final STATUS
+    bench->run(4'000'000);
+    assert(sim::node.starts == 2 && sim::node.state == capture::State::recording);
+    assert(bench->arbiter.snapshot().owner == Owner::autonomous);
+}
+
+// The ERROR that waits belongs to this connection. The next program begins with its INFO.
+void a_waiting_error_ends_with_its_connection()
+{
+    auto bench = fresh();
+    bench->port.open = true;
+    bench->run(1'500'000);
+    bench->port.room = 10;
+    bench->run(1'000'000);
+    bench->send("K 0");
+    bench->run(100'000);
+    bench->port.open = false;
+    bench->run(500'000);
+    bench->port.output.clear();
+    bench->port.room = std::numeric_limits<size_t>::max();
+    bench->port.open = true;
+    bench->run(1'500'000);
+    const std::vector<Frame> frames = bench->frames();
+    assert(frames.at(0).type == frames::Type::info && count(frames, frames::Type::error) == 0);
+}
+
 // ---- Preview ------------------------------------------------------------------------------
 
 // The setup page reserves the preview, opens the port and claims it at once. pyserial on Windows
@@ -942,6 +980,8 @@ int main()
     closing_a_joined_port_leaves_the_capture_running();
     a_refused_setting_on_a_busy_port_answers_later();
     the_detection_measures_again_after_an_overrun();
+    a_stalled_program_does_not_hold_up_the_new_start();
+    a_waiting_error_ends_with_its_connection();
     a_claimed_preview_begins_on_its_claim();
     during_a_reservation_another_program_is_a_classic_program();
     a_preview_of_the_autonomous_capture_begins_on_its_claim();

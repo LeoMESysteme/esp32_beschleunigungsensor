@@ -532,7 +532,7 @@ std::string_view Session::acquisition_status()
         DIM "  Preview" RESET "  %s%s%s, %" PRIu32 " frames lost, %" PRIu32 " stalled\r\n",
         owner ? owner : "none", owner ? ", " : "", owner ? acquisition::name(state.profile) : "",
         state.epoch, state.errors, state.last_error ? ", last: " : "",
-        state.last_error ? state.last_error : "", state.restarting ? ", starts again" : "",
+        state.last_error ? state.last_error : "", state.restarting ? ", waits to start again" : "",
         preview ? preview : "none", preview ? (state.preview_shared ? ", shared " : ", own ") : "",
         preview ? acquisition::name(state.preview_profile) : "", state.preview_losses,
         state.previews_stalled);

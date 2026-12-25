@@ -274,6 +274,10 @@ Decision Arbiter::restart(const Conditions &now, int64_t now_us, bool &tried)
     if (now_us < restart_at_us_) {
         return {};
     }
+    if (!capture_free() || phase_ != Phase::none) {
+        restart_at_us_ = now_us + restart_min_us;  // no new error, so the wait does not grow
+        return {};
+    }
     tried = true;
     restart_at_us_ = -1;
     Decision decision;

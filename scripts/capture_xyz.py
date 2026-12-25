@@ -78,6 +78,7 @@ RAW_SENSOR, RAW_EVENT = 0, 1
 MAX_EVENT_RAW = 682  # samples per RAW frame of stream 1, so the payload stays below 4096
 SAMPLES_PER_BLOCK = 64
 MAX_PAYLOAD = 4096
+JOINED_CUT_SAMPLES = 10 * 10000  # 10 s at 10 kHz, see _check_monitoring_events()
 NATIVE_PER_OUTPUT = 8 / 3  # native sensor samples per 10 kHz output sample
 TCP_TRAILER = "missing (tcp)"
 SHELL_PROMPT = b"iis3dwb> "
@@ -465,7 +466,11 @@ class Session:
         # The device produces exactly 3 outputs per 8 native inputs. STATUS counts full
         # 64-sample blocks, so the final 10 kHz bound is exact.
         output_samples = math.inf if truncated else self.acquired_samples * 3 // 8
-        truncated = truncated or self.joined()
+        joined = self.joined() and not truncated
+        truncated = truncated or joined
+        # Event raw data follows its event within seconds. Only at the end can STOP cut it off.
+        cut_from = (self.stats[-1][0] + self.info["window_samples"] - JOINED_CUT_SAMPLES
+                    if joined and self.stats else 0)
         chunks = iter(self.event_raw)
         chunk = next(chunks, None)
         start = None
@@ -491,7 +496,7 @@ class Session:
 
             position = first
             while position < end:
-                if chunk is None and truncated:
+                if chunk is None and truncated and end >= cut_from:
                     raw_cut += 1  # no raw data follows at all: the capture ended here
                     break
                 if chunk is None or chunk[0] > position:

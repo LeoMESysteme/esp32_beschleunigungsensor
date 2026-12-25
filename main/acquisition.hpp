@@ -47,7 +47,9 @@ const char *name(Phase phase);  // nullptr for none
 const char *name(capture::Profile profile);  // "full" or "monitoring"
 
 inline constexpr int64_t reservation_us = 10'000'000;  // from preview.start to the open port
-inline constexpr int64_t stall_us = 5'000'000;  // a preview that takes no byte this long ends
+// A preview that takes no byte this long ends. So does a program that joined the autonomous
+// capture, once that capture has ended.
+inline constexpr int64_t stall_us = 5'000'000;
 // Wait before the autonomous detection starts again after a capture error. Doubles with every
 // error up to the maximum, and begins anew once a capture has run for restart_max_us.
 inline constexpr int64_t restart_min_us = 1'000'000;
@@ -138,7 +140,8 @@ public:
 
     // Starts the autonomous detection again after its capture ended by an error. Call it in
     // every pass while restarting(). `tried` tells that a wait has passed and a start was
-    // attempted. A capture of a program is taken over or waited for, as in autonomous_start().
+    // attempted. It waits for the end of a capture that a program or a preview has started
+    // meanwhile: taking it over would change what STOP does without the program knowing.
     Decision restart(const Conditions &now, int64_t now_us, bool &tried);
     bool restarting() const
     {

@@ -975,6 +975,10 @@ private:
         out_.put("rateHz", sensor_.recognised ? Value(capture::nominal_rate_hz *
                                                       (1.0 + 0.0015 * capture.frequency_trim))
                                               : Value());
+        // Since boot: the counters below belong to one capture and begin anew with a restart.
+        out_.put("errorStops", double(state_.acquisition.errors));
+        out_.put("lastError", state_.acquisition.last_error);
+        out_.put("restarting", state_.acquisition.restarting);
         out_.close();
         preview();
         out_.open("data");

@@ -16,6 +16,7 @@ namespace data_stream {
 bool RawStream::step(transport::Port &port, bool ready)
 {
     const bool progress = service(port, ready);
+    drop_stalled(progress, port);
     // A claimed preview that waited for the capture before it may begin here.
     if (!carry_out(arbiter_.tick(esp_timer_get_time()), port)) {
         refused();
@@ -109,6 +110,25 @@ bool RawStream::carry_out(const acquisition::Decision &decision, transport::Port
 void RawStream::watch(bool waiting, bool progress, transport::Port &port)
 {
     carry_out(arbiter_.preview_output(waiting, progress, esp_timer_get_time()), port);
+}
+
+// A program that joined the autonomous capture and takes nothing any more must not hold it after
+// an error: the capture is released, and the detection starts again, only without a stream.
+void RawStream::drop_stalled(bool progress, transport::Port &port)
+{
+    const int64_t now = esp_timer_get_time();
+    if (progress || !active() || capture::state() != capture::State::finished ||
+        arbiter_.snapshot().owner != acquisition::Owner::autonomous) {
+        stalled_since_us_ = -1;
+    } else if (stalled_since_us_ < 0) {
+        stalled_since_us_ = now;
+    } else if (now - stalled_since_us_ >= acquisition::stall_us) {
+        stalled_since_us_ = -1;
+        output_.discard();
+        waiting_error_[0] = '\0';
+        port.clear_output();
+        close_session();
+    }
 }
 
 bool RawStream::service_connection(transport::Port &port)

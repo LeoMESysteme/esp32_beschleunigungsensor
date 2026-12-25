@@ -342,6 +342,9 @@ void trigger_reasons_have_names()
     node = monitoring();
     const std::string request = R"({"op":"status","requestId":"a"})";
     assert(has(ask(request), R"("reason":"above")"));
+    assert(has(ask(request), R"("errorStops":0,"lastError":null,"restarting":false)"));
+    node.arbiter.finished("FIFO overrun");
+    assert(has(ask(request), R"("errorStops":1,"lastError":"FIFO overrun","restarting":true)"));
     node.trigger.flags = monitor::flag_drop;
     assert(has(ask(request), R"("reason":"below")"));
     node.trigger.flags = monitor::flag_sustained;

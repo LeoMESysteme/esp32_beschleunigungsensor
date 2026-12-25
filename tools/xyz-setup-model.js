@@ -492,6 +492,11 @@ export function findings(node) {
   if (learning.phase === "learning" && acquisition.state === "recording") {
     add("", "Learning what is normal", `${leftText(node)}. The node reports no events yet. Keep the machine in normal operation. A fault that is present now would be learned as normal.`, "Learning");
   }
+  // Older firmware does not count them and stays off after an error.
+  if (acquisition.errorStops) {
+    add("warn", `${n(acquisition.errorStops)} measurement${acquisition.errorStops === 1 ? "" : "s"} broken off`,
+      `Since the node started, last reason: ${acquisition.lastError ?? "unknown"}. ${acquisition.restarting ? "The node waits to measure again." : "The node measured again by itself."} Data is missing in between.`);
+  }
   if (read.stored.errors) add("bad", "Saving failed", `${n(read.stored.errors)} write error${read.stored.errors === 1 ? "" : "s"}. Settings may be lost after a restart.`);
   const groups = settingGroups(node);
   for (const { name, rows } of groups) {
@@ -509,6 +514,10 @@ export function findings(node) {
   }
   return list;
 }
+
+// The node watches the machine: it measures, has learned what is normal and may trigger.
+export const watching = ({ read, status }) => status.acquisition.state === "recording" && status.learning.phase === "armed"
+  && read.fields["monitor.enabled"]?.set !== false;
 
 // Of the capture. The node counts lost event frames since its start instead, so they stay apart.
 const lostFrames = ({ losses }) => (losses.eventFrames ? `${n(losses.eventFrames)} lost event frame${losses.eventFrames === 1 ? "" : "s"}` : "");

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, learningLeft, NodeSession, parseValue, presetView, pruneDraft, reviewDraft, settingGroups, storedRows, summary,
-  UNKNOWN, valueError, windowRows,
+  UNKNOWN, valueError, windowRows, watching,
 } from "../tools/xyz-setup-model.js";
 import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
 import { EXAMPLES, FakePort, firmware, MONITORING, NO_SENSOR, scenario } from "./xyz_setup_fake_port.mjs";
@@ -188,6 +188,14 @@ test("the overview names errors, the event and a range that waits", () => {
   assert.deepEqual([cells["Last event"].value, cells["Last event"].detail], ["Z peak 5.25 above 3.5 m/s\u00b2", "1 s ago, 1 since start"]);
 });
 
+test("only a node that measures, is armed and may trigger watches the machine", () => {
+  const node = (change = () => {}) => copy(MONITORING, (next) => { next.status.learning.phase = "armed"; change(next); });
+  assert.equal(watching(node()), true);
+  assert.equal(watching(node((next) => { next.status.acquisition.state = "idle"; })), false);
+  assert.equal(watching(node((next) => { next.status.learning.phase = "learning"; })), false);
+  assert.equal(watching(node((next) => { next.read.fields["monitor.enabled"].set = false; })), false);
+});
+
 const titles = (node) => findings(node).map(({ level, title, topic }) => [level, title, topic]);
 
 test("the findings name what needs attention and the topic it belongs to", () => {
@@ -195,6 +203,9 @@ test("the findings name what needs attention and the topic it belongs to", () =>
   assert.deepEqual(titles(FIRST_START), [["", "Nothing is monitored at the moment", ""]]);
   const healthy = copy(MONITORING, (next) => { next.status.losses.blocks = 0; next.status.trigger.active = false; next.read.pending = []; });
   assert.deepEqual(findings(healthy), []);
+  const broken = (errorStops, restarting) => copy(healthy, (next) => Object.assign(next.status.acquisition, { errorStops, lastError: "FIFO overrun", restarting }));
+  assert.deepEqual(titles(broken(1, false)), [["warn", "1 measurement broken off", ""]]);
+  assert.match(findings(broken(2, true))[0].text, /last reason: FIFO overrun\. The node waits to measure again\./);
   const set = (key, value) => copy(healthy, (next) => { next.read.fields[key].set = value; });
   assert.deepEqual(titles(set("monitor.enabled", false)), [["warn", "Event triggers are off", "Trigger"]]);
   assert.deepEqual(titles(set("monitor.post_s", 61)), [["warn", "Quiet time is longer than the longest event", "Event recording"]]);

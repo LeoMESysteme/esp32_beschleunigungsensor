@@ -696,8 +696,7 @@ function renderNode(node) {
 
   const list = findings(node);
   // Green only while the node really watches the machine: not idle, not still learning.
-  const watching = node.status.acquisition.state === "recording" && node.status.learning.phase === "armed" && node.read.fields["monitor.enabled"]?.set !== false;
-  if (watching && !list.some(({ level }) => level)) list.unshift({ level: "ok", title: "No problem found", text: "", topic: "" });
+  if (watching(node) && !list.some(({ level }) => level)) list.unshift({ level: "ok", title: "No problem found", text: "", topic: "" });
   morph($("findings"), `<ul>${list.map(({ level, title, text, topic }) => `<li data-key="${esc(title)}" data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}`
     + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
 

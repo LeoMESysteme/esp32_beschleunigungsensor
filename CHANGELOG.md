@@ -183,11 +183,11 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
-- The autonomous detection stayed off after a single capture error, such as a FIFO overrun, until somebody started it again. It now starts by itself after 1 s, after repeated errors at intervals of up to 60 s, and `acquisition` on the shell counts the errors and names the last reason ([details](docs/firmware/einsatzprofile.md#3-saved-settings-and-band)).
+- The autonomous detection stayed off after a single capture error, such as a FIFO overrun, until somebody started it again. It now starts by itself after 1 s, after repeated errors at intervals of up to 60 s, and the shell, the setup protocol and the setup page count these errors and name the last reason ([details](docs/firmware/einsatzprofile.md#3-saved-settings-and-band)).
 - A program that reopened the data port right after a restart could keep the node from its saved `mode` and `output`, and the node then saved the defaults instead. The saved values are now restored in any case.
 - After a restart, switching the monitoring off and on forgot the longest learned run of impact rule B, so normal impacts could start a sustained-rise event.
 - Setup protocol: a second `preview.start` on a port that stayed open began without its claim, and closing that port dropped the new reservation.
-- `acquisition stop` answers once the capture has ended, so that commands pasted after it do not find it busy.
+- `acquisition stop` answers once the capture has ended, so that commands pasted after it cannot find it busy. This is a precaution: 6 pasted blocks were accepted before the change as well.
 - A refused setting on the data port is answered also when a frame is just being sent, and a program no longer receives the rest of a frame meant for the program before it.
 - `capture_xyz.py` rejected a correct recording of a joined capture when an event was open at STOP, and `--min-seconds` accepted a joined recording of any length.
 - Setup page: "No problem found" appears only while the node watches the machine, and old values are marked when the node stops answering. XYZ Live no longer stalls on a damaged length field.

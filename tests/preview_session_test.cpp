@@ -411,7 +411,7 @@ void only_an_error_of_the_detection_starts_it_again()
     classic.started(true);
     classic.finished("FIFO overrun");
     assert(!classic.restarting() && classic.snapshot().errors == 0);
-    // A full capture of a program delays the start, a monitoring one is taken over.
+    // A capture of a program delays the start until it has ended. The wait does not grow.
     for (const Profile profile : {Profile::full, Profile::monitoring}) {
         acquisition::Arbiter arbiter;
         arbiter.autonomous_start({}, decision);
@@ -422,10 +422,15 @@ void only_an_error_of_the_detection_starts_it_again()
         arbiter.started(true);
         bool tried = false;
         arbiter.restart({}, 0, tried);
-        assert(arbiter.restart({}, 1'000'000, tried).capture == Decision::Capture::none && tried);
-        const bool full = profile == Profile::full;
-        assert(arbiter.restarting() == full);
-        assert(arbiter.snapshot().owner == (full ? Owner::classic : Owner::autonomous));
+        constexpr int64_t second = 1'000'000;
+        for (int i = 1; i <= 200; ++i) {
+            assert(arbiter.restart({}, i * second, tried).capture == Decision::Capture::none);
+            assert(!tried && arbiter.restarting() && arbiter.snapshot().owner == Owner::classic);
+        }
+        arbiter.classic_stop();
+        arbiter.finished();
+        assert(arbiter.restart({}, 201 * second, tried).capture == Decision::Capture::start);
+        assert(tried && arbiter.snapshot().owner == Owner::autonomous);
     }
 }
 

@@ -88,6 +88,7 @@ public:
 private:
     bool service(transport::Port &port, bool ready);
     void watch(bool waiting, bool progress, transport::Port &port);
+    void drop_stalled(bool progress, transport::Port &port);
     bool service_connection(transport::Port &port);
     void start_on_connect(bool ready);
     void next_frame();
@@ -130,6 +131,7 @@ private:
     size_t band_part_ = 0;  // 1 to 9: next channel frame of the started group
     bool auto_started_ = false;
     int64_t connected_us_ = -1;
+    int64_t stalled_since_us_ = -1;  // see drop_stalled()
 };
 
 // The final STATUS for a program that joined a running capture and sent STOP: the totals of the
