@@ -4,7 +4,7 @@
 
 Find what you see on the screen, read the cause and try the fix. All messages that the firmware and the recorder `capture_xyz.py` can report are on this page in their exact wording, so a search for a few words of the message leads to its row. The [glossary](#glossary) explains the terms of the whole documentation.
 
-**Status, 2026-12-22:** complete against the firmware on `main`. A test of the website compares the messages with the source code.
+**Status, 2026-12-22:** complete against the firmware of that day. A test of the website compares the messages with the source code.
 
 | You have … | Go to |
 | --- | --- |
@@ -40,7 +40,7 @@ The firmware never skips samples silently. Any of the four counters **ends the r
 
 | Symptom | Likely cause | What to do |
 | --- | --- | --- |
-| <a id="sensor-ready"></a>`id 0x7B`, `State idle`, errors 0 | Everything is fine. The node measures only while a program has the data port open | Start the recorder or the live view |
+| <a id="sensor-ready"></a>`id 0x7B`, `State idle`, errors 0 | Everything is fine. The node measures only while a program has the data port open, or after `acquisition start` | Start the recorder or the live view, or type `acquisition start` |
 | <a id="state-finished"></a>`State finished` does not go away | The recording has ended and its last frames wait for a program that no longer reads | Close the program on the data port. If that does not help, press **RESET** |
 | `State recording`, but `Samples` stands still | The status is older than you think, or the sensor stopped less than 100 ms ago | Type `status` again. A stopped sensor ends the recording with `spi 1` |
 
@@ -132,6 +132,7 @@ The text behind `SPI errors`:
 | `Capture incomplete: no INFO frame` | The file is empty or not a recording | Record again |
 | `Capture too short to measure the sample rate`, `Capture too short: needs two STATS windows to measure the rate` | Fewer than two blocks, or two windows in monitoring | Record at least 10 s |
 | `Capture duration …s is under …s` | The recording is shorter than requested | Look for a reason in `status`, record again |
+| `Joined recording holds …s, under …s` | The program joined a capture that was already running, and the file itself is shorter than requested | Record again with the full time |
 | `Sample rate … Hz differs from … Hz by over 1%` | Time gaps in the recording, or a sensor outside its trim | Record 60 s and compare. If it stays, note both rates and report them |
 | `Requested … profile but device started …` | Old firmware without this profile, or TCP with another `mode` | Flash, or set `mode raw` or `mode monitor` before |
 | `Unknown capture profile: …` | Misspelt profile | `--profile full` or `--profile monitoring` |
@@ -172,7 +173,7 @@ Learning and detection run **only while a recording runs**. Type `events` on the
 | Learning starts again after a restart | Learning time, mode, horizon, quantile or range changed, so the saved band does not fit | Normal. Let it learn again |
 | Armed, but a knock gives no event | The knock stays below the trigger or the floor | Compare `last` with `trigger` in the reply of `baseline`. A smaller `trigger k` makes it more sensitive |
 | Events all the time | The band was learned in another state of the machine | `baseline reset` while the machine runs normally. Keep the node running until `events` shows `armed`, otherwise it [learns again from the start](firmware/einsatzprofile.md#3-saved-settings-and-band) after a restart |
-| Events on a machine that knocks regularly | Known limit of the present rule | [Known limit](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength). A new rule is on a branch |
+| Events on a machine that knocks regularly | Rule B is off: a rail preset, or settings from older firmware. Stage A alone reports such knocks ([known limit](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)) | `trigger impact 4`. The node then learns again ([rule B](firmware/impact-rule-firmware.md)) |
 | An event at every stop of the machine | Drop triggers are on | `trigger drop off` |
 | `training rejected` in the line `Rhythm` | The impacts were not regular enough | [Impact rhythm mode](firmware/ereigniserkennung.md#8-optional-impact-rhythm-mode) |
 | `late` or `frames dropped` in `events` is not 0 | A band was computed too late, or the PC did not collect the events | Note the value and what ran at the time, and report it |
@@ -413,10 +414,10 @@ Each entry says what the word means in this project. "More" leads to the page th
 | **Learning time, horizon** | Time until armed, and how far back the band remembers. Both 1 h by default | [Learning modes](firmware/ereigniserkennung.md#4-learning-modes) |
 | **Continuous, fixed** | The band keeps learning, or freezes after the learning time | [Learning modes](firmware/ereigniserkennung.md#4-learning-modes) |
 | **Learned set** | The stored window values behind the band: the newest 3,600 exact, older ones as hourly histograms | [Learned set](research/hybrid-lernset.md#exact-ring-and-hour-blocks) |
-| **Baseline v2, stages A, B, C** | Learned band (in the firmware), taking over lasting changes (planned), fixed health reference (prototype) | [Stages](firmware/baseline-v2-design.md#9-stages-and-acceptance) |
+| **Baseline v2, stages A, B, C** | Learned band (in the firmware), taking over lasting changes (planned), fixed health reference (compiled, not connected) | [Stages](firmware/baseline-v2-design.md#9-stages-and-acceptance) |
 | **Health reference** | Frozen picture of the healthy machine. It shows slow wear that a learning band would adopt | [Reference](firmware/baseline-v2-design.md#6-reference-and-health) |
-| **Rule B, `cluster_z4_run_v2`** | Decided rule for machines that knock regularly. On a branch, not in `main` | [How it works](firmware/impact-threshold-explained.md#3-how-the-new-rule-works) |
-| **Knock check** | Bench test with a knock every 3 s. The present rule failed it with 14 events | [Known limit](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) |
+| **Rule B, `cluster_z4_run_v2`** | Rule for machines that knock regularly. In the firmware, on in the preset `machine`, set with `trigger impact` | [How it works](firmware/impact-threshold-explained.md#3-how-the-new-rule-works) |
+| **Knock check** | Bench test with a knock every 3 s. Stage A without rule B failed it with 14 events. Not repeated with rule B | [Known limit](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) |
 | **Impact rhythm mode** | Experimental mode that expects a regular impact and reports extra or missing ones | [Rhythm mode](firmware/ereigniserkennung.md#8-optional-impact-rhythm-mode) |
 | **Shadow mode** | A new method runs along and is logged, but raises no alarm | [Order of adoption](firmware/fehlererkennung-verbessern.md#adopt-in-this-order) |
 | **Interval mode, cycle** | Planned operation: measure, compute, send and sleep every 10 min to 1 h | [Operating modes](firmware/intervallbetrieb-und-betriebsarten.md#2-operating-modes) |
@@ -467,7 +468,7 @@ Each entry says what the word means in this project. "More" leads to the page th
 | **mDNS, `.local`** | Finds the node by its name `iis3dwb-xxxxxx.local` | [Join a network](wifi-tcp.md#join-a-network) |
 | **RSSI** | Received signal strength in dBm. Closer to 0 is stronger | [Join a network](wifi-tcp.md#join-a-network) |
 | **LoRa, SF, airtime** | Slow radio with long range, its spreading factor (higher reaches farther) and the time one message takes. Low priority | [LoRa values](firmware/interval-energy-sources.md#lora-wio-sx1262-and-sx1262) |
-| **CAN Edge** | Our gateway software on a Raspberry Pi. Its input for this node is on a branch | [Plan](superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md) |
+| **CAN Edge** | Our gateway software on a Raspberry Pi. Its input for this node is an open pull request | [Plan](superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md) |
 | **InfluxDB, Grafana** | Database for measured values over time, and dashboards on top of it | [Data flow](firmware/sensorknoten-konzept.md#3-data-flow) |
 | **GSV, GSV-32, GSV-pico** | Our measuring amplifiers. The frame format follows GSV-32 | [GSV-pico as reference](superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#gsv-pico-as-the-reference-for-wi-fi-and-the-gateway-link) |
 | **S24** | Signed 24-bit raw value of a GSV | [Upstream review](superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#upstream-review-2026-12-16) |

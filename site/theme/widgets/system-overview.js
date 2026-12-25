@@ -8,7 +8,7 @@
     SPI: RATE * 7, RAW, SPECTRA, VALUES, EVENT,
     /* Bytes per second that leave the node. */
     rate: (output, event) => output === "gsvmulti" ? 10 * LINE : (output === "full" ? RAW + SPECTRA : 0) + VALUES + (event ? EVENT : 0),
-    /* state: main = in the firmware, branch, planned. page: where to read on. */
+    /* state: main = running, idle = compiled but not connected, planned. page: where to read on. */
     BLOCKS: {
       sensor: { name: "Sensor", line: "IIS3DWB", state: "main", page: "docs/hardware/verdrahtung.md", read: "Wiring and electrical checks",
         text: "The IIS3DWB measures X, Y and Z 26,667 times per second with 16 bits each and keeps the samples in its own queue of 512 entries, the FIFO. The range is ±2, 4, 8 or 16 g. Today it sits on the ST evaluation board." },
@@ -19,7 +19,7 @@
       processing: { name: "Processing", line: "10 kHz, 1 s", state: "main", page: "docs/firmware/datenpfad-und-verarbeitung.md#6-window-statistics", read: "Window statistics",
         text: "The samples are resampled to exactly 10 kHz. Every 1 s window gives mean, minimum, maximum, RMS, peak and kurtosis per axis. In full rate a spectrum with 4096 points is computed as well." },
       monitor: { name: "Monitor", line: "band", state: "main", page: "docs/firmware/ereigniserkennung.md", read: "Event detection",
-        text: "It learns what is normal for nine values (RMS, peak and kurtosis of each axis) and judges every window against this band. A value far outside starts an event. Learning runs only while a recording runs." },
+        text: "It learns what is normal for nine values (RMS, peak and kurtosis of each axis) and judges every window against this band. A value far outside starts an event. Rule B keeps the usual knocks of a machine from raising events. Learning runs only while the node measures." },
       flash: { name: "Flash", line: "settings, band", state: "main", page: "docs/firmware/einsatzprofile.md#3-saved-settings-and-band", read: "Saved settings and band",
         text: "Settings, the last preset and the learned band are stored in the NVS partition. They survive a restart and a reflash. Measurements are never stored on the node." },
       memory: { name: "Event memory", line: "last 26 s", state: "main", page: "docs/firmware/ereigniserkennung.md#5-events", read: "Events",
@@ -27,11 +27,11 @@
       data: { name: "Data task", line: "core 0", state: "main", page: "docs/usb-schnittstellen.md#4-the-data-port", read: "The data port",
         text: "A task on core 0 packs everything into numbered frames with a checksum and sends them on the USB data port or on TCP port 5001. The shell on the second USB port keeps working meanwhile." },
       receiver: { name: "Receiver", line: "PC", state: "main", page: "docs/quickstart.md", read: "Quickstart",
-        text: "The recorder capture_xyz.py, the live view and GSVmulti run on the PC. The node measures only while such a program is connected. The input of the CAN Edge gateway for this node is still on a branch." },
-      branch: { name: "On a branch", line: "not in main", state: "branch", page: "docs/fault-detection.md", read: "Every detection layer and its status",
-        text: "Written, but not in the firmware of main: rule B for machines with recurring impacts, the bearing diagnosis core in C++, the start without a PC with its setup page, and the protocol with the CAN Edge gateway." },
+        text: "The recorder capture_xyz.py, the live view and GSVmulti run on the PC. The node measures while such a program is connected, or on its own after acquisition start. The input of the CAN Edge gateway for this node is still an open pull request." },
+      idle: { name: "Not connected", line: "compiled only", state: "idle", page: "docs/fault-detection.md", read: "Every detection layer and its status",
+        text: "Compiled with the firmware, but nothing calls it yet: the health trend for slow wear, the envelope analysis, the healthy reference of a bearing, the recording store for an SD NAND and the order of the steps in interval mode. The bearing diagnosis already runs on trial, only after bearing on." },
       planned: { name: "Planned", line: "concept", state: "planned", page: "docs/firmware/intervallbetrieb-und-betriebsarten.md", read: "Interval mode",
-        text: "Measure every 10 min to 1 h and sleep in between, speed and load as inputs, SD NAND as recorder, updates and settings over Wi-Fi. LoRa stays an option with very low priority." },
+        text: "Measure every 10 min to 1 h and sleep in between, speed and load sensors, SD NAND as recorder, updates and settings over Wi-Fi. LoRa stays an option with very low priority." },
     },
   };
   if (typeof document === "undefined") { globalThis.WidgetModel = model; return; }
@@ -55,10 +55,10 @@
       if (!w) return;
       const wide = w >= 560, k = (w - 4) / 760, g = 20, half = (w - 4 - g) / 2, at = wide ? {
         sensor: [0, 74, 106, 104], capture: [156, 40, 98, 172], ring: [290, 40, 112, 62], processing: [290, 150, 112, 62], monitor: [434, 150, 98, 62], data: [566, 40, 84, 172], receiver: [682, 74, 78, 104],
-        flash: [156, 236, 236, 48], memory: [414, 236, 236, 48], branch: [0, 318, 371, 48], planned: [389, 318, 371, 48],
+        flash: [156, 236, 236, 48], memory: [414, 236, 236, 48], idle: [0, 318, 371, 48], planned: [389, 318, 371, 48],
       } : {
         sensor: [0, 0, w - 4, 46], capture: [0, 72, w - 4, 46], ring: [0, 144, half, 122], processing: [half + g, 144, half, 48], monitor: [half + g, 218, half, 48], data: [0, 292, w - 4, 46], receiver: [0, 364, w - 4, 46],
-        flash: [0, 436, half, 48], memory: [half + g, 436, half, 48], branch: [0, 502, half, 48], planned: [half + g, 502, half, 48],
+        flash: [0, 436, half, 48], memory: [half + g, 436, half, 48], idle: [0, 502, half, 48], planned: [half + g, 502, half, 48],
       };
       if (wide) for (const p of Object.values(at)) { p[0] *= k; p[2] *= k; }
       const high = wide ? 372 : 554, raw = state.output === "full", none = state.output === "gsvmulti", leaves = model.rate(state.output, state.event);
@@ -97,7 +97,7 @@
     kit.layout(host, {
       title: "What the node does with the signal",
       controls: [], picture: [stage], results: [facts.element, text],
-      note: "Select a part to read what it does. Solid: in the firmware of main. Dashed: not in main. The width of a flow is its data rate, computed from the frame sizes at the nominal sample rate with spectra every second.",
+      note: "Select a part to read what it does. Solid: runs on the node. Dashed: does not run yet. The width of a flow is its data rate, computed from the frame sizes at the nominal sample rate with spectra every second.",
     });
     const body = host.querySelector(".widget-body"), controls = host.querySelector(".widget-controls");
     body.style.gridTemplateColumns = "minmax(0, 1fr)";

@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [How fault detection works](../fault-detection.md) · [Event detection](ereigniserkennung.md) · [Study note](impact-threshold-study.md) · [Baseline v2 design](baseline-v2-design.md) · [Known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) · [Figure generator](../../tools/research/impact_threshold/figures.py)
 
-**Status, 2026-12-22: rule B was chosen on 2026-12-18 as the future default.** The firmware port is on branch `feature/impact-rule-b` and not on `main`. The node still uses the stage A rule.
+**Status, 2026-12-25: rule B was chosen on 2026-12-18 and is in the firmware.** The preset `machine` uses it with `z` = 4, the rail presets keep stage A, and `trigger impact 2..8|off` changes it ([port](impact-rule-firmware.md)). A node updated from an older settings format keeps the rule off until you set it. It has not been checked with real impacts on the board. On this page "today" and "stage A" mean the firmware of 2026-12-18, without rule B.
 
 Some machines knock during normal work. This page explains why today's rule reports many of those knocks, how the new rule avoids it and what that costs. The [study note](impact-threshold-study.md) of 2026-12-18 is the full record; this page tells the same story in order, with pictures, and gives the source of every number. Apart from the bench recordings in [section 5.6](#56-the-bench-recordings), all data are synthetic 1 s windows replayed in Python.
 

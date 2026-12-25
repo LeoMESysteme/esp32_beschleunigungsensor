@@ -4,7 +4,7 @@
 
 `tools/diagnosis-demo.html` shows bearing diagnosis results on a 3D model of a rolling bearing for demonstrations. It reads cycle results in the `bearing/1` format of the order analysis (package 1) and tints the component that the result names as suspect. It is a presentation tool. It computes no diagnosis of its own, and its cycles are simulated.
 
-> **Status, 2026-12-22.** In `main` and on the [website](website.md), page "Bearing". The node sends no such results yet: the firmware on `main` has no bearing diagnosis.
+> **Status, 2026-12-25.** In `tools/` and on the [website](website.md), page "Bearing". The page does not read results of the node: the [bearing diagnosis on trial](firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background) sends binary cycle frames (`0xE7`), not `bearing/1`.
 
 The page opens with a **guided tour** for visitors and keeps every tool in an **expert view**. It speaks German and English and can be embedded in a website page (see [Embedding on a website](#embedding-on-a-website)).
 
@@ -103,7 +103,7 @@ The page shows what the result says and nothing more.
   - Suspect from 16 dB; confidence (score − 10 dB) / 16 dB, × 0.75 in a degraded cycle.
 
   The test "JS scoring reproduces all examples exactly" checks all eight examples with the tolerance of package 1's `test_contract.py`: the same `suspect`, and `score_db` and `confidence` within 0.001. A second test checks an owner chain (BPFO → FTF → BSF). The demo only shapes a growing outer-race defect and is scored with the same function; it is not tuned to the rule. The page itself only displays the values it receives and marks a component as suspect only from `suspect`, never from `score_db`.
-- **Web Serial** is untested with a node, because the firmware does not send `bearing/1` yet. It needs a desktop browser with Web Serial, such as Chrome or Edge; examples, files and the demo work without it.
+- **Web Serial** is untested with a node, because the firmware does not send `bearing/1`. It needs a desktop browser with Web Serial, such as Chrome or Edge; examples, files and the demo work without it.
 - **WebGL.** Without WebGL, or when a shader fails to compile or the WebGL context is lost, the page shows a clickable 2D front view instead of the 3D model; the table, spectrum and history work as usual. `diagnosis-demo.html?webgl=0` forces this view.
 - **Reduced motion.** With the system setting *reduce motion* the model does not turn, geometry changes switch at once instead of morphing, and nothing animates; **Rotate** turns rotation on by hand in 3D and 2D.
 - **Rendering cost.** The 3D view draws only when something changes (camera, rotation, morph, selection), caps the device pixel ratio at 2 and allocates nothing per frame. Measured in headless Edge with SwiftShader (software rendering, no GPU) about 16,400 triangles and 3.9–6.0 ms per frame for the 9-ball examples (run-to-run spread; cutting the balls changed no triangle count and no measurable time), 23,100 triangles and 6.3 ms for a 13-ball angular-contact bearing, at 933 × 345 CSS pixels (`diagnosisDemo.scene.bench(120)` in the console).

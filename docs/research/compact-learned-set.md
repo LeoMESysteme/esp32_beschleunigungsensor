@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [The same idea, explained with pictures](hybrid-lernset.md) · [Event detection](../firmware/ereigniserkennung.md) · [Baseline v2 design](../firmware/baseline-v2-design.md#4-definitions)
 
-**Status, 2026-12-22: finished, and the recommended hybrid is in the firmware on `main`.** "Today" and "stage A" in this report mean the firmware before that change, which kept all 24 h as float32 values.
+**Status, 2026-12-22: finished, and the recommended hybrid is in the firmware.** "Today" and "stage A" in this report mean the firmware before that change, which kept all 24 h as float32 values.
 
 Can a much smaller structure replace the 3.3 MiB learned set (scratch included) of baseline v2 and still give the same band? This report compares the candidates, gives their errors and explains the choice. The prototype and its evaluation are in [`scripts/research/compact_learned_set.py`](../../scripts/research/compact_learned_set.py), with unit tests in [`tests/test_compact_learned_set.py`](../../tests/test_compact_learned_set.py). The recommendation is implemented in [the firmware](../../main/monitor_learned_set.cpp) and [the replay](../../scripts/learned_set.py). The measurements and CPU estimates below describe the prototype.
 

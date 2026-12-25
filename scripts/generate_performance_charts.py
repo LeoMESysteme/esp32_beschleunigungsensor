@@ -117,7 +117,7 @@ CATALOGUE = (
     ("TinyUSB buffers 2 KB", 0, 1, "s7", True),
     ("USB task notification", 0, 0, "s2", False),
     ("Hybrid learned set", 1, 2, "s5", True),
-    ("Larger capture ring", 0, 2, "s6", False),
+    ("Larger capture ring", 0, 2, "s6", True),
     ("Spectrum as fp16", 1, 1, "s3", False),
     ("INT1 back (after SPI fix)", 2, 1, "s2", False),
     ("Band task cost measured", 0, 1, "s2", False),

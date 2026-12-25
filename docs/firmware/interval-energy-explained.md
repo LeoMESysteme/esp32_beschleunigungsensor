@@ -2,7 +2,7 @@
 
 [Energy and compute budget](interval-energy-budget.md) · [Source values](interval-energy-sources.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Model](../../tools/research/interval_energy/budget.py) · [Figure generator](../../tools/research/interval_energy/figures.py) · [Battery runtime calculator](../../tools/energy-calculator.html)
 
-> **Status, 2026-12-23: a plan and a calculation.** The firmware in `main` measures continuously and never sleeps; interval mode, deep sleep and the tuning steps named here are not implemented. **No current of the node has been measured.** Every number comes from the model `budget.py`, fed with datasheet currents, computing times measured on the board and assumptions ([which is which](#measured-verified-or-assumed)). The [measurement protocol](interval-energy-budget.md#6-measurement-protocol) will replace the assumptions.
+> **Status, 2026-12-23: a plan and a calculation.** The firmware measures continuously and never sleeps; interval mode, deep sleep and the tuning steps named here are not implemented. **No current of the node has been measured.** Every number comes from the model `budget.py`, fed with datasheet currents, computing times measured on the board and assumptions ([which is which](#measured-verified-or-assumed)). The [measurement protocol](interval-energy-budget.md#6-measurement-protocol) will replace the assumptions.
 
 This page answers four questions: where the battery charge goes, how long the node would run with which settings, what a year would need, and how far the numbers can be trusted.
 

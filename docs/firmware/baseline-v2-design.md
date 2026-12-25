@@ -2,11 +2,11 @@
 
 [Project overview](../../README.md) · [Event detection](ereigniserkennung.md) · [USB interfaces, baseline STATUS](../usb-schnittstellen.md#baseline-status) · [Live view](../live-view.md) · [Concept](sensorknoten-konzept.md)
 
-**Status, 2026-12-22: stage A is in the firmware. Stages B and C are planned.** Proposal of 2026-12-09, stage A implemented on 2026-12-11.
+**Status, 2026-12-25: stage A is in the firmware, with rule B for recurring impacts. Stages B and C are planned.** Proposal of 2026-12-09, stage A implemented on 2026-12-11.
 
 This is the specification of the learned band: definitions, learning rules, frame layouts and acceptance criteria. It is written for whoever changes the firmware, the live view ([xyz-live.html](../../tools/xyz-live.html)) or the reference model ([events.py](../../scripts/events.py)). To learn how the detection works today, read [event detection](ereigniserkennung.md) instead.
 
-| Part of this specification | State on `main` |
+| Part of this specification | State |
 | --- | --- |
 | Window values, band and thresholds ([section 4](#4-definitions)), both modes, adjustable learning time and horizon ([section 3](#3-learning-modes-and-the-learning-time)) | **In the firmware** |
 | Band group after every window ([section 8.1](#81-frames-per-window)), `K` and `RESET` from the data port ([section 8.4](#84-settings-from-the-viewer)) | **In the firmware** |
@@ -15,8 +15,8 @@ This is the specification of the learned band: definitions, learning rules, fram
 | Hybrid learned set instead of the full float32 ring | **In the firmware** ([explained](../research/hybrid-lernset.md)) |
 | Pending buffer and adoption of a new level ([section 5](#5-learning-rules), rules 3 to 5) | Planned, stage B |
 | Notice frames ([section 8.1](#81-frames-per-window)), `trigger adopt` | Planned, stage B |
-| Reference, health ratio and levels ([section 6](#6-reference-and-health)), `baseline accept`, `health` | Planned, stage C. A Python prototype is on branch `research/stage-c-prototype` |
-| Rule for recurring impacts ([known limit](#known-limit-recurring-impacts-of-varying-strength)) | Chosen on 2026-12-18, on branch `feature/impact-rule-b` |
+| Reference, health ratio and levels ([section 6](#6-reference-and-health)), `baseline accept`, `health` | Planned, stage C. There is a [Python prototype](../research/stage-c-prototype.md), and the C++ module [health trend](health-trend.md) is compiled but not connected |
+| Rule for recurring impacts ([known limit](#known-limit-recurring-impacts-of-varying-strength)) | **In the firmware**: [rule B](impact-rule-firmware.md), chosen on 2026-12-18, on in the preset `machine`. Not yet checked with real impacts on the board |
 
 **Acceptance:** passed on the bench with a still sensor. The knock check of 2026-12-16 failed, and the stop check is still open ([section 9](#9-stages-and-acceptance)).
 
@@ -331,7 +331,7 @@ A replay of the same recording with other settings, window checks only:
 
 These settings were chosen after the fact on one recording with hand knocks, so they are no recommendation. Higher thresholds also miss weaker real impacts. The defaults stay unchanged.
 
-**What follows:** a study compared new rules, and rule B was chosen on 2026-12-18 ([explained](impact-threshold-explained.md)). It is not on `main` yet. For a regular impact process, use the [impact rhythm mode](ereigniserkennung.md#8-optional-impact-rhythm-mode). The follow-up replay and proposed bench pilot are in the [Stage A threshold study](../research/stage-a-threshold.md).
+**What follows:** a study compared new rules, and rule B was chosen on 2026-12-18 ([explained](impact-threshold-explained.md)). It is in the firmware since 2026-12-19 ([port](impact-rule-firmware.md)); the knock check has not been repeated with it. For a regular impact process, use the [impact rhythm mode](ereigniserkennung.md#8-optional-impact-rhythm-mode). The follow-up replay and proposed bench pilot are in the [Stage A threshold study](../research/stage-a-threshold.md).
 
 ## 10. Bandwidth and memory
 

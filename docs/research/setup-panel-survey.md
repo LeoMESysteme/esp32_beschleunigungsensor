@@ -37,7 +37,7 @@ An independent reviewer on a different model then fetched the HTML sources witho
 
 ## 2. Our setup page today
 
-The page, its description `docs/xyz-setup.md` and its validation page `docs/validation/xyz-setup.md` exist only on `feature/xyz-setup`, not on this branch. The page is an offline browser page that talks to the node's shell port over USB (Web Serial).
+The page, its description `docs/xyz-setup.md` and its validation page `docs/validation/xyz-setup.md` existed only on `feature/xyz-setup` when this survey was written (2026-12-21). *Since merged:* the [page](../xyz-setup.md) and its [validation](../validation/xyz-setup.md) are part of this repository. The page is an offline browser page that talks to the node's shell port over USB (Web Serial).
 
 - **State row:** sensor, capture, data quality, monitoring and last event. A list **What to look at** names every problem in one sentence, most important first.
 - **Five stations along the signal:** Measure, Learn, Trigger, Record, Send. Each has a picture and its settings. Every setting has an info card: what it is, what a higher and a lower value does, allowed values and the node's key.
@@ -128,11 +128,11 @@ The page, its description `docs/xyz-setup.md` and its validation page `docs/vali
 
 ## 5. Proposed plan for the remaining setup page work
 
-The order keeps each step useful on its own and puts page-only work before firmware changes. It does not change the plan items of the setup plan `docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md` on `feature/xyz-setup` (the copy on this branch is older); it adds to them. The support archive in step 3 is new; the rest of step 3 is P3 as planned.
+The order keeps each step useful on its own and puts page-only work before firmware changes. It does not change the plan items of the setup plan `docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md` on `feature/xyz-setup` (the copy beside this survey was older then); it adds to them. The support archive in step 3 is new; the rest of step 3 is P3 as planned.
 
 | Step | Content | Needs | Check |
 | --- | --- | --- | --- |
-| 0 | Finish the open checks first: browser check of the preview with a person at the port chooser, F4 event during Wi-Fi link loss | Person at the board | `docs/validation/xyz-setup.md` on `feature/xyz-setup` |
+| 0 | Finish the open checks first: browser check of the preview with a person at the port chooser, F4 event during Wi-Fi link loss | Person at the board | [Validation page](../validation/xyz-setup.md) |
 | 1 | **Done on 2026-12-22, checked with the simulated node.** Page only (no firmware): A1 node health badges, A4 alert explained in words, A6 learning progress with remaining time, A5 "healthy run" confirmation before learning, S2 preset descriptions by machine and speed | Status fields that exist today | Node tests with the simulated node; browser check |
 | 2 | **Page part done on 2026-12-22, board run open.** Guided first-time flow (S1) over the stations, ending with a hand-over summary | Step 1 | Simulated node, then one board run |
 | 3 | **P3 apply from the page** with A2 write colour, confirmation and modified indicator; A3 profile export and import and the support archive (no device ID, no Wi-Fi data) | P3 as planned | P3 tests and verification as planned |

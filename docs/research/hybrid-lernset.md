@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Event detection](../firmware/ereigniserkennung.md) · [How fault detection works](../fault-detection.md) · [Research report](compact-learned-set.md) · [Interactive figures](hybrid-lernset.html)
 
-**Status, 2026-12-22: in the firmware on `main`** ([source](../../main/monitor_learned_set.hpp)).
+**Status, 2026-12-22: in the firmware** ([source](../../main/monitor_learned_set.hpp)).
 
 To know what is normal, the node remembers up to 24 hours of values. This page shows how it does that in 485 KiB instead of 3.3 MiB, scratch memory included, and what the shortcut costs in accuracy.
 

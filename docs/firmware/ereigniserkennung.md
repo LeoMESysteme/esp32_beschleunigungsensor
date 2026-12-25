@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [How fault detection works](../fault-detection.md) · [Data path and processing](datenpfad-und-verarbeitung.md) · [Shell commands](../usb-schnittstellen.md#shell-commands) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Live view](../live-view.md)
 
-**Status: in the firmware on `main`, checked against the code on 2026-12-22.** This is baseline v2, stage A, with settings and band saved in flash.
+**Status: in the firmware, checked against the code on 2026-12-25.** This is baseline v2, stage A, with [rule B](impact-rule-firmware.md) for recurring impacts, with settings and band saved in flash.
 
 This page is the reference for what the node does today: which values it computes, how it learns what is normal, when it reports an event and what an event contains. For the wider picture, including what is only planned, start with [how fault detection works](../fault-detection.md).
 
@@ -202,13 +202,13 @@ The EVENT frame carries the channel, the value, the band center and MAD, the thr
 > [!WARNING] Do not learn a fault away
 > After `baseline reset` the node takes the present state for normal. If the cause is a fault, it stays silent from then on.
 
-An event never names a part. For bearings the [bearing diagnosis](../bearing-diagnosis.md) is in development and not in the firmware.
+An event never names a part. For bearings the [bearing diagnosis](bearing-core.md#on-the-node-the-diagnosis-in-the-background) runs on trial beside the events, only after `bearing on`. It starts no event and changes none.
 
 ## 6. After a restart
 
 Settings and the learned band are saved in flash ([details](einsatzprofile.md#3-saved-settings-and-band)):
 
-- A saved band is restored only if range, learning time, mode, horizon and quantile are unchanged. The node is then armed from the first window, and the band header sets state bit 5 (value 32).
+- A saved band is restored only if range, learning time, mode, horizon, quantile and the setting of rule B (`trigger impact`) are unchanged. The node is then armed from the first window, and the band header sets state bit 5 (value 32).
 - In continuous mode learning goes on in the background. A new band replaces the restored one after a full new learning time. In fixed mode the restored band stays until learning is started anew.
 - `store forget` erases settings and band; the defaults apply after the next restart. **Restart right after it:** a running node can save its band again.
 
@@ -276,7 +276,7 @@ On the data port:
 
 | Limit | What happens | Planned answer |
 | --- | --- | --- |
-| Recurring impacts of varying strength | Every impact a little harder than the learned ones is an event: 14 events in 135 armed seconds in the bench check ([details](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)) | [Rule B](impact-threshold-explained.md), chosen on 2026-12-18, on a branch |
+| Recurring impacts of varying strength, with rule B off | Every impact a little harder than the learned ones is an event: 14 events in 135 armed seconds in the bench check ([details](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)) | [Rule B](impact-threshold-explained.md): on in the preset `machine`, otherwise `trigger impact 4`. Not yet checked with real impacts on the board |
 | Slow growth | The continuous band learns it | [Fixed health reference](baseline-v2-design.md#6-reference-and-health) (stage C) |
 | Lasting new level | One event of `max` length after another, because event windows are not learned. It stops only when learning is started again (`baseline reset`) | [Adoption with a notice](baseline-v2-design.md#5-learning-rules) (stage B) |
 | Several normal states, for example idle and load | One band covers all of them and becomes wide | One band per operating state ([plan](einsatzprofile.md#4-planned-operating-states-and-context)) |

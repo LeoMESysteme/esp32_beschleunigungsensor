@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Interval energy, explained](interval-energy-explained.md) · [Resources and optimisation](ressourcen-und-optimierung.md) · [Wi-Fi and TCP](../wifi-tcp.md) · [Carrier Rev A](../../hardware/v1/README.md)
 
-> **Status, 2026-12-22: considerations, nothing implemented.** The firmware in `main` has no sleep mode and keeps Wi-Fi fully on. **The node's current has not been measured.** Values marked *estimate* are calculated from datasheets and assumptions. The planned application is [interval mode](intervallbetrieb-und-betriebsarten.md); its battery life has [its own page](interval-energy-explained.md).
+> **Status, 2026-12-22: considerations, nothing implemented.** The firmware has no sleep mode and keeps Wi-Fi fully on. **The node's current has not been measured.** Values marked *estimate* are calculated from datasheets and assumptions. The planned application is [interval mode](intervallbetrieb-und-betriebsarten.md); its battery life has [its own page](interval-energy-explained.md).
 
 This page answers two questions: what the node draws when it measures **continuously**, as today, and how **sleep** would work on this hardware, with its wake sources, its traps and its effect on CAN Edge.
 

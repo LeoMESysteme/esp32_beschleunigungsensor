@@ -183,6 +183,18 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- The autonomous detection stayed off after a single capture error, such as a FIFO overrun, until somebody started it again. It now starts by itself after 1 s, after repeated errors at intervals of up to 60 s, and `acquisition` on the shell counts the errors and names the last reason ([details](docs/firmware/einsatzprofile.md#3-saved-settings-and-band)).
+- A program that reopened the data port right after a restart could keep the node from its saved `mode` and `output`, and the node then saved the defaults instead. The saved values are now restored in any case.
+- After a restart, switching the monitoring off and on forgot the longest learned run of impact rule B, so normal impacts could start a sustained-rise event.
+- Setup protocol: a second `preview.start` on a port that stayed open began without its claim, and closing that port dropped the new reservation.
+- `acquisition stop` answers once the capture has ended, so that commands pasted after it do not find it busy.
+- A refused setting on the data port is answered also when a frame is just being sent, and a program no longer receives the rest of a frame meant for the program before it.
+- `capture_xyz.py` rejected a correct recording of a joined capture when an event was open at STOP, and `--min-seconds` accepted a joined recording of any length.
+- Setup page: "No problem found" appears only while the node watches the machine, and old values are marked when the node stops answering. XYZ Live no longer stalls on a damaged length field.
+- Bearing diagnosis: the verdict stays "unknown" until every axis in use has three usable measurements, `config_id` names only settings that were completely in use when the window began, and switching on also checks for a large enough piece of free PSRAM.
+- `cycle_reader.py`: `strongest_hz` uses the measured sensor rate, and time stamps from the clock of the node are those of the last sample, no longer of the window start.
+- Interval mode (not connected): an alarm that could not be sent at a critical battery is tried again up to three times, also after a crash while sending.
+- Documentation: about 40 pages described impact rule B, the setup page, the bearing diagnosis and measuring without a program as not yet built.
 - `scripts/check_usb_shell.py` rejected the reply of `baseline` when impact rule B is on, because of its second table.
 - After `baseline reset` the saved band stayed in flash. A restart before the node was armed again brought the old band back, armed, and a reset sent before the first capture had no effect. The reset now erases the saved band within about a second, also while no capture runs ([details](docs/firmware/einsatzprofile.md#3-saved-settings-and-band)).
 - Full-rate captures ended with a FIFO overrun after 35 to 56 min while a band was being learned. For impact rule B the capture task read up to 32,400 learned values from PSRAM every tenth second, longer with every learned window. The band task on the other core now counts the runs in advance, and the capture task reads at most 120 values per channel, whatever the machine does, with the same result. Only a setting that moves the body lines (`k`, a floor), switching monitoring on or off and a band more than 60 windows late still read the whole hour in the capture task.

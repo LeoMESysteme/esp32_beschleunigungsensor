@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Order analysis design note](order-analysis-design.md) · [Result format and rules](../../tools/research/order_analysis/contract.md) · [Cycle result](zyklusergebnis.md)
 
-> **Status, 2026-12-23: runs on the PC and, switched on by hand, in the background of the firmware on the integration branch.** It changes no trigger. Time, memory and accuracy were measured on the board with test pulses, not with a damaged bearing.
+> **Status, 2026-12-25: runs on the PC and, switched on by hand, in the background of the firmware.** It changes no trigger. Time, memory and accuracy were measured on the board with test pulses, not with a damaged bearing.
 
 `main/bearing.cpp` turns one cycle window into a bearing diagnosis. It is the algorithmic part of the work packages 3, 5 and 6 of the [design note](order-analysis-design.md#11-work-packages-for-the-c-implementation).
 
@@ -128,7 +128,7 @@ The caller provides the buffers. The core allocates nothing. The whole diagnosis
 
 - **The samples can lie in the envelope buffer.** They are then overwritten, and no second 416 KiB buffer is needed.
 - **Pulse times** come on top with 8 bytes each: about 25 KiB for 1500 rpm and 12 pulses per revolution.
-- **Placement:** PSRAM. The design note reports 5,074 KiB free beside the running firmware.
+- **Placement:** PSRAM. 4,176 KiB are free beside the running firmware since the larger capture ring of 2026-12-24 (5,074 KiB before).
 - **Stack and flash:** about 2.4 KiB of stack along the deepest call chain of the core, from the compiler's frame sizes and without library functions, and 21 KiB of code.
 
 ## Time on the ESP32-S3
@@ -198,10 +198,11 @@ The board value holds for test pulses from the same crystal. A real sensor adds 
 **Finding, vote and rejection:**
 
 - A finding counts when **3 of the last 5 usable cycles** agree, per axis and part ([rule](../research/factory-bearing-data.md)). A measurement with repaired pulses has no vote. A changed bearing, band, axis or pulse setting starts the vote again.
+- **Votes have no age.** Rejected cycles do not count, by design, so they push no old vote out either. After a long run of rejected cycles the next usable one is judged together with votes from before that run, which can be days old: an old finding can come back as a notice although the new cycle is clean, and *normal* can rest on old clean cycles. Look at the number of rejected cycles in a row and at the lines of the cycle itself.
 - Rolling element and cage stay hints.
 - **No diagnosis without a measured speed.** Such a cycle is sent as rejected, with the reason.
 - `bearing` counts the rejected cycles, also those in a row: a node that rejects everything must not look healthy.
-- The verdict in the frame is at most *notice*. It is *unknown* after a rejected cycle and with test pulses. Only axes that the cycle itself could use count, so an old finding of a failed axis does not live on. How several axes and a healthy reference combine is still open.
+- The verdict in the frame is at most *notice*. It is *unknown* after a rejected cycle, with test pulses, and until every axis that the cycle could use has **3 usable measurements**: before that no finding is possible, so its absence says nothing. Only axes that the cycle itself could use count, so an old finding of a failed axis does not live on. How several axes and a healthy reference combine is still open.
 
 **Test pulses without a speed sensor:** `bearing test 1500` drives GPIO1 itself and reads the pulses back through the same capture unit. The node refuses when something else drives the pin. Such results carry the flag *speed from the test generator* instead of *speed valid*, so no gateway takes them for a machine.
 

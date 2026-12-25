@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [USB data port format](../usb-schnittstellen.md#41-raw-mode-frame-format-v1) · [Detection architecture](detection-architecture.md)
 
-> **Status, 2026-12-22: draft.** Step 1 of the [order](intervallbetrieb-und-betriebsarten.md#10-order). The fields, units and the frame layout still need the agreement of the gateway owner. The [protocol page](can-edge-protocol.md) is the entry for the gateway: connection, bearing section, loss and duplicates, storage, reader and questions. The frame type `0xE7` is provisional like `0xE0`–`0xE6`. The processing core computes the window, quality of the samples, features, spectrum summary and bands today and runs on the PC ([section 7](#7-processing-core-and-replay-on-the-pc)). The firmware compiles it but does not send the frame yet.
+> **Status, 2026-12-25: draft.** Step 1 of the [order](intervallbetrieb-und-betriebsarten.md#10-order). The fields, units and the frame layout still need the agreement of the gateway owner. The [protocol page](can-edge-protocol.md) is the entry for the gateway: connection, bearing section, loss and duplicates, storage, reader and questions. The frame type `0xE7` is provisional like `0xE0`–`0xE6`. The processing core computes the window, quality of the samples, features, spectrum summary and bands today and runs on the PC ([section 7](#7-processing-core-and-replay-on-the-pc)). The firmware sends the frame only while the [bearing diagnosis on trial](bearing-core.md#on-the-node-the-diagnosis-in-the-background) is on, as a shadow cycle. Interval mode does not run yet.
 
 One measurement cycle ends with one cycle result. Every operating mode produces it with the same code: interval mode after each measurement, continuous mode as a shadow cycle, training runs in the background, and the PC replay from a recording. Learning, trends and the gateway use only cycle results.
 
@@ -10,7 +10,7 @@ One measurement cycle ends with one cycle result. Every operating mode produces 
 
 - **One record per cycle,** 327 bytes with the default bands, 419 with the bearing diagnosis of one axis, in the GSV-32 style envelope of the data port: frame type `0xE7`, big-endian, CRC-16/MODBUS.
 - **The record is self-contained:** node, boot, cycle number, window, quality, operating state, features, bands and the configuration, so it can be stored for years and compared without the frames around it.
-- **Values the node cannot compute yet are NaN or marked as missing,** not left out: speed, load, health reference and envelope.
+- **Values the node cannot compute yet are NaN or marked as missing,** not left out: load, health reference and envelope, and the speed without speed pulses.
 - **Extensible:** decoders read the length of the fixed part from the record and accept longer bodies. New sections follow the bands with their own header.
 - **A compact status of 45 bytes** is the LoRa projection of the same record.
 
@@ -28,14 +28,14 @@ One measurement cycle ends with one cycle result. Every operating mode produces 
 | Mean, RMS, peak, kurtosis | As in STATS, over the whole window: RMS around the mean, peak = max(max − mean, mean − min), kurtosis = m4 / m2², not excess (Gaussian = 3), NaN without variance. Same moment sums as the firmware, flushed after every 64-sample block | m/s² |
 | Crest factor | Peak / RMS, NaN when RMS is 0 | – |
 | Welch spectrum | Periodic Hann, N = 4096, hop 2048, segments counted from the window's first sample. P̄k = mean of \|Xk\|² over the segments | – |
-| Band RMS | Band set `machine`: edges 10, 200, 1000, 2400, 4500 Hz, half-open. Bin of an edge = ceil(Hz · N / 10000), so bins 5, 82, 410, 984, 1844. RMS = sqrt(16 / (3N²) · Σ P̄k). Same edges and formula as the shadow band values of the D3 branch (commit `9368625`). A line within one bin of an edge splits between two bands | m/s² |
+| Band RMS | Band set `machine`: edges 10, 200, 1000, 2400, 4500 Hz, half-open. Bin of an edge = ceil(Hz · N / 10000), so bins 5, 82, 410, 984, 1844. RMS = sqrt(16 / (3N²) · Σ P̄k). Same edges and formula as the [shadow band values](../research/band-energy-shadow.md#firmware-implementation) of the opt-in build `CONFIG_XYZ_SHADOW_BANDS`. A line within one bin of an edge splits between two bands | m/s² |
 | Velocity RMS | 10–1000 Hz (ISO 20816 range), integrated in a second Welch sum with N = 16384 and hop 8192 (0.61 Hz bins): v² = 16 / (3N²) · Σ P̄k / (2π fk)² over bins 17 to 1638, × 1000 for mm/s. The finer bins keep the 1/f² weight accurate at shaft frequencies; with 2.44 Hz bins a line near 12 Hz would be off by about 20 % | mm/s |
 | Strongest line | Largest P̄k from bin 2 upwards (bins 0 and 1 ignored), as the firmware's spectrum summary. Amplitude as in SPECTRUM: sqrt(P̄k) / Σ hann, doubled except for DC and Nyquist. The bin can flip between two lines of nearly equal height | bin, m/s² |
 | Clipped samples | Sensor samples with at least one axis at −32768 or +32767, from the window's first output on | count |
 
 16 / (3N²) is 2 / (N · Σ hann²) for the periodic Hann window: the one-sided Parseval sum. For a sine of amplitude a the band RMS is a / √2 and the velocity RMS a / (2πf √2).
 
-**Limits.** Peak, crest and kurtosis over 10 s depend on single samples and are not comparable between window lengths; flag bit 8 marks a shortened window. All Hz values assume the nominal sensor rate unless flag bit 1 says it was measured: the sensor clock error scales every frequency in the record.
+**Limits.** Peak, crest and kurtosis over 10 s depend on single samples and are not comparable between window lengths; flag bit 8 marks a shortened window. The node computes the band edges and the velocity RMS with the nominal sensor rate, also when flag bit 1 says that the rate was measured. The sensor clock is at most about 1 % off: the real band edges are shifted by that share, and the velocity RMS of a line is wrong by the same share. The strongest line is a bin number. With flag bit 1 its frequency is bin · sensor rate · 3/8 / FFT size, otherwise bin · 10,000 / FFT size.
 
 ## 3. Frame layout
 
@@ -56,7 +56,7 @@ The body has a fixed part of 236 bytes, then the bands, then optional sections. 
 | 12 | u32 | Firmware version | major · 65536 + minor · 256 + patch, 0 for a build without a version number |
 | 16 | u32 | Boot ID | Random after every start except waking from deep sleep |
 | 20 | u32 | Cycle number | +1 per cycle, kept across deep sleep. A new boot starts at 1. Node ID, boot ID and cycle number together are unique |
-| 24 | u32 | Configuration ID | Identifies the settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)): the settings revision `configRev` of `feature/xyz-setup` ([proposal](can-edge-protocol.md#113-profiles-trial-and-rollback)). 0 until the firmware has it |
+| 24 | u32 | Configuration ID | Identifies the settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)): the settings revision [`configRev`](../xyz-setup-protocol.md#read) that was completely in use at the start of the window. While a newer revision, or a part of it, waits for the next window or capture, the older one stands here. The startup and connection settings change no measurement and do not count for this ([use at the gateway](can-edge-protocol.md#113-profiles-trial-and-rollback)). The PC replay sends 0 |
 | 28 | u32 | UTC or clock | Window start in seconds. With flag bit 0 since 1970 (UTC), without it since power-on on the node's own clock, which runs on in deep sleep. 0 without either |
 | 32 | u32 | UTC age | Seconds since the last time synchronisation, `0xFFFFFFFF` never |
 | 36 | u32 | Window samples | 10 kHz samples in the window. 0: no measurement in this cycle, all measured values are NaN ([cases](can-edge-protocol.md#5-rejected-and-missing-measurements)) |
@@ -69,7 +69,7 @@ The body has a fixed part of 236 bytes, then the bands, then optional sections. 
 | 52 | u16 | Lost blocks | FIFO overruns plus dropped blocks, saturating |
 | 54 | u16 | Bus errors | SPI and tag errors, saturating |
 
-The code that drives the cycle (the replay today, the interval mode later) closes a window with lost blocks as short and sets the gap bit. Its values are kept, so the gateway decides.
+The code that drives the cycle (the shadow cycle and the replay today, the interval mode later) closes a window with lost blocks as short and sets the gap bit. Its values are kept, so the gateway decides.
 
 **B. Operating state**
 
@@ -90,9 +90,9 @@ The code that drives the cycle (the replay today, the interval mode later) close
 
 **D. Spectrum summary.** Offset 152: per axis the strongest bin (u16) and its amplitude (f32), 18 bytes. Offset 170: averaged segments of the band spectrum (u16).
 
-**E. Health reference.** Offset 172: status (u8: 0 none, 1 learning, 2 normal, 3 notice), reserved (u8), notice channel mask (u16, bit = axis · 3 + feature), fixed reference revision (u32), adaptive baseline revision (u32), then nine f32 deviations for X/Y/Z × RMS, peak, kurtosis in the order of the D2 health trend, as a signed fraction of the reference (0.2 = 20 % above). NaN until D2 is in `main`. 48 bytes, up to offset 219.
+**E. Health reference.** Offset 172: status (u8: 0 none, 1 learning, 2 normal, 3 notice), reserved (u8), notice channel mask (u16, bit = axis · 3 + feature), fixed reference revision (u32), adaptive baseline revision (u32), then nine f32 deviations for X/Y/Z × RMS, peak, kurtosis in the order of the D2 health trend, as a signed fraction of the reference (0.2 = 20 % above). The status stays 0 and the deviations NaN until the [health trend](health-trend.md) is connected; the firmware only compiles it. 48 bytes, up to offset 219.
 
-**F. Envelope, bearing and verdict.** Offset 220: carrier low and high edge (u16 Hz each), envelope RMS (f32, m/s²), repetition frequency (f32, Hz), evidence (u8: 0 none, 1 single line, 2 harmonic series, 3 ambiguous, as in D4), verdict (u8: 0 unknown, 1 learning, 2 normal, 3 notice, 4 warning, 5 alarm), reserved (u16), up to offset 235. The bearing diagnosis is an optional section.
+**F. Envelope, bearing and verdict.** The verdict of the bearing diagnosis stays *unknown* until the [vote](bearing-core.md#on-the-node-the-diagnosis-in-the-background) has enough usable measurements. Offset 220: carrier low and high edge (u16 Hz each), envelope RMS (f32, m/s²), repetition frequency (f32, Hz), evidence (u8: 0 none, 1 single line, 2 harmonic series, 3 ambiguous, as in D4), verdict (u8: 0 unknown, 1 learning, 2 normal, 3 notice, 4 warning, 5 alarm), reserved (u16), up to offset 235. The bearing diagnosis is an optional section.
 
 **G. Bands.** At the fixed length (offset 236): band set (u8, 1 = `machine`), band count n (u8, at most 8), the n + 1 edges (u16 Hz), then n × 3 f32 band RMS, axis by axis (X band 0 … n − 1, then Y, then Z). For `machine`: 2 + 10 + 48 = 60 bytes.
 
@@ -131,17 +131,17 @@ The node ID comes from the LoRaWAN device address. 51 bytes is the LoRaWAN EU868
 
 ## 5. Relation to the open detection branches
 
-Checked on 2026-12-18 against the open detection branches. None is in `main`; all except the detection architecture branch (commit `82de94a`) are merged into `feature/xyz-setup`.
+This section compares the cycle result with the detection work that was open on 2026-12-18. Since then the modules have become part of the firmware source: the band values send data only in the opt-in build `CONFIG_XYZ_SHADOW_BANDS`; the health trend and the envelope are compiled but not connected.
 
-| Branch | What the cycle result takes over |
+| Work | What the cycle result takes over |
 | --- | --- |
 | D3 band values, commit `9368625` | Band edges, bin rule and band RMS formula (section G). D3 sends 1 s values as STATUS flags 16, the cycle result the same quantity over the whole window |
-| D2 health reference, commit `3ebf584`, and `research/stage-c-prototype` | Channel order X/Y/Z × RMS, peak, kurtosis, the quality causes and the reference revision (section E) |
-| D4 envelope, commit `51c4616` | Carrier band, evidence classes and repetition frequency (section F). D4 has its own FFT in `envelope.cpp`; unify it with `welch.cpp` when D4 lands |
+| D2 health reference, commit `3ebf584`, and the [stage C prototype](../research/stage-c-prototype.md) | Channel order X/Y/Z × RMS, peak, kurtosis, the quality causes and the reference revision (section E) |
+| D4 envelope, commit `51c4616` | Carrier band, evidence classes and repetition frequency (section F). D4 has its own FFT in `envelope.cpp`; unify it with `welch.cpp` before it is connected |
 | Stage A threshold, commit `0e28c78` | Nothing: the trigger threshold belongs to the 1 s events, not to the cycle |
 | Detection architecture, commit `82de94a` | Boot ID, half-open sample ranges, versioned operating states |
 
-STATUS flags 16 is used twice on those branches (notice STATUS in the baseline v2 design, D3 band values), so the cycle result uses its own frame type.
+STATUS flags 16 is taken twice (planned notice STATUS in the baseline v2 design, D3 band values), so the cycle result uses its own frame type.
 
 ## 6. Questions for the gateway owner
 

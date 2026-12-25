@@ -69,7 +69,7 @@ The recommendations of 2026-12-11, with later decisions as notes:
 4. **Validate the mounting point and the range first for axleboxes.** The IIS3DWB is a candidate for the car body and many bogie measurements. Full-scale wheel-flat tests exceeded ±16 g. Mount a high-range reference accelerometer next to the node on the intended axlebox before choosing the sensor.
 
 > [!NOTE] Later decisions
-> - **To 1:** the stage A impact rule raises false events on recurring impacts of varying strength ([known limit](../firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength), 2026-12-16). Its replacement was chosen on 2026-12-18 and is not in the firmware yet.
+> - **To 1:** the stage A impact rule raises false events on recurring impacts of varying strength ([known limit](../firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength), 2026-12-16). Its replacement, [rule B](../firmware/impact-rule-firmware.md), was chosen on 2026-12-18 and is in the firmware.
 > - **To 3:** bearing diagnosis by envelope and order analysis is now planned on the node, which gets its own speed input. Track-position matching still needs data from outside the node.
 
 For a node with only its accelerometer, prioritise local impact capture, selected frequency bands and a fixed health comparison. Use repeating impacts as a hint, and name a cause only when the vibration supports it. [Accelerometer-only operation](#accelerometer-only-operation)
@@ -98,7 +98,7 @@ The upper trigger is `max(hi + k × spread, floor)`. The lower trigger is active
 
 **How the replays work**
 
-- **Input.** The project parser checks each XYZ recording, including framing and CRC. Some recordings come from a test firmware with an extra *provisional* event notice. It is not part of the firmware on `main`. A research adapter accepts it and checks that a confirmed start follows. Raw replays use the stored filter coefficients and the nominal sample time.
+- **Input.** The project parser checks each XYZ recording, including framing and CRC. Some recordings come from a test firmware with an extra *provisional* event notice. It is not part of the firmware. A research adapter accepts it and checks that a confirmed start follows. Raw replays use the stored filter coefficients and the nominal sample time.
 - **Decision rule.** Fixed-window comparisons use `events.band_stats` with q = 0.99 and k = 3. They score every threshold decision and then merge neighbouring alarms into episodes.
 - **Drift replay.** It models stage A learning, recomputation and hold for one channel. It agreed with the reference model in a focused cross-check.
 
@@ -603,7 +603,7 @@ This is the order proposed on 2026-12-11. The current order is in the [TODO](../
    - Move proven features with bounded cost to the node. Test multivariate and class scores against these simpler baselines on independent machines before they may raise alarms.
 
 > [!NOTE] Done since
-> The node saves its settings and the adaptive band in NVS since 2026-12-11 ([saved settings](../firmware/einsatzprofile.md#3-saved-settings-and-band)). Wi-Fi with live TCP output exists, without a replay queue. Stages B and C, provisional event IDs and band energies are not on `main`.
+> The node saves its settings and the adaptive band in NVS since 2026-12-11 ([saved settings](../firmware/einsatzprofile.md#3-saved-settings-and-band)). Wi-Fi with live TCP output exists, without a replay queue. Stages B and C and provisional event IDs are not in the firmware. Band energies are sent only by an opt-in build (`CONFIG_XYZ_SHADOW_BANDS`).
 
 [Latency plan and Pi measurement](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#e-measure-latency-and-scale-on-the-pi)
 

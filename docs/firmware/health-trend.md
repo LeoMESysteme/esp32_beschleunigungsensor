@@ -2,6 +2,8 @@
 
 [Stage C replay](../research/stage-c-prototype.md) · [Baseline v2](baseline-v2-design.md) · [D2 plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#d2--schleichende-änderungen-gegen-eine-feste-gesundreferenz-erkennen)
 
+> **Status, 2026-12-25: compiled, not connected.** The firmware builds the module, but nothing calls it: the node learns no health reference and sends no notice. It was tested on the PC only ([host test](../../tests/health_trend_test.cpp)), not on the board.
+
 [The module](../../main/health_trend.hpp) processes one XYZ window per second with RMS, peak and kurtosis for each axis. A notice means that one feature moved persistently relative to an approved healthy run from the same measurement setup. Comparisons need a repeatable operating state, including comparable load and speed. Stage A continues to handle sudden changes and raw-data events. D2 produces notice starts and ends.
 
 ## Reference and trend

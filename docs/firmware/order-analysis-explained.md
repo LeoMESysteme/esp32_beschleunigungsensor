@@ -2,7 +2,7 @@
 
 [Bearing diagnosis at a glance](../bearing-diagnosis.md) · [Design note](order-analysis-design.md) · [Test on real bearings](../research/real-bearing-data.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md)
 
-> **Status, 2026-12-22: research.** The method runs in Python on the PC. A C++ version is on the branch `feature/bearing-core`, not in `main`. The detection figures on this page are **simulated**: computed impacts added to the noise of a sensor lying still. Nothing here was measured on a machine.
+> **Status, 2026-12-25: research, on trial in the firmware.** This page explains the Python prototype. The [C++ version](bearing-core.md) runs in the background of the firmware after `bearing on`, is off after every start and changes no trigger. The detection figures on this page are **simulated**: computed impacts added to the noise of a sensor lying still. Nothing here was measured on a machine.
 
 This page explains with pictures how the diagnosis gets from a vibration signal and a speed pulse to the name of a bearing part, how good that is in simulation, and where it fails. If the topic is new to you, read the [overview](../bearing-diagnosis.md) first; it takes 10 minutes. For the results on real damaged bearings see the [public recordings](../research/real-bearing-data.md) and the [follow-up study](../research/bearing-detection-improvements.md).
 

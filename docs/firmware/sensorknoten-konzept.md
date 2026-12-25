@@ -16,13 +16,14 @@ This page holds the reasons behind the node: why 10 kHz, why these statistics, w
 | Learned band, events, raw data before and after an event | ✓ **built** as [baseline v2 stage A](baseline-v2-design.md), which replaced the median and MAD of this note. Known limit: recurring impacts | [5.3](#53-baseline-and-trigger), [5.4](#54-event-recording-and-smart-compression) |
 | Frames over USB, or over TCP to one client | ✓ **built**; full rate over TCP passed one hour on a good link | [6](#6-frame-format), [7](#7-transport-and-loss-protection) |
 | Settings and band saved in flash, presets | ✓ **built** | [8](#8-configuration) |
-| Impact rule B for recurring impacts | **on a branch** (`feature/impact-rule-b`) | [study](impact-threshold-study.md) |
-| Setup page, measuring without a client, envelope analysis | **on a branch** (`feature/xyz-setup`) | [stage 6](#11-stages) |
-| Cycle result, one record per measuring cycle | **on a branch**, draft | [interval mode](intervallbetrieb-und-betriebsarten.md) |
-| Bearing diagnosis in the firmware | **on a branch** (`feature/bearing-core`); the study is in `main` | [bearing diagnosis](../bearing-diagnosis.md) |
+| Impact rule B for recurring impacts | ✓ **built**, on in the preset `machine`; not yet checked with real impacts on the board | [firmware](impact-rule-firmware.md), [study](impact-threshold-study.md) |
+| Setup page with its protocol, measuring without a client | ✓ **built** | [setup page](../xyz-setup.md), [autonomous start](einsatzprofile.md#3-saved-settings-and-band) |
+| Envelope analysis, health trend | **compiled, not connected** | [envelope](envelope.md), [health trend](health-trend.md) |
+| Cycle result, one record per measuring cycle | **draft**, sent only while the bearing diagnosis is on | [cycle result](zyklusergebnis.md) |
+| Bearing diagnosis in the firmware | **on trial**: in the background after `bearing on`, changes no trigger, tested only with test pulses and without a damaged bearing | [bearing core](bearing-core.md), [bearing diagnosis](../bearing-diagnosis.md) |
 | CAN Edge input for this node | **open pull request** in the CAN Edge repository | [10](#10-gateway-side-can-edge) |
 | Node evaluates locally, CAN Edge stores and monitors | **decided** 2026-12-21, return channel not built | [detection architecture](../research/detection-architecture-review.md#6-recommended-decision) |
-| Interval mode with sleep, speed input | **planned**, no firmware. The speed input is on the [Rev A](../../hardware/v1/README.md) draft | [interval mode](intervallbetrieb-und-betriebsarten.md) |
+| Interval mode with sleep, speed sensor | **planned**. The order of the steps is compiled but not connected, and there is no deep sleep. The firmware reads speed pulses on GPIO1 for the diagnosis on trial; the input stage is on the [Rev A](../../hardware/v1/README.md) draft | [interval mode](intervallbetrieb-und-betriebsarten.md) |
 | Send buffer, replay after a disconnect | **proposed**, not built | [7](#7-transport-and-loss-protection) |
 | Lossless compression, web page on the node, 13.3 kHz output rate | **ideas**, not built | [12](#12-open-points) |
 | LoRa | very low priority since 2026-12-21, no module on Rev A | [backlog](../../TODO.md) |
@@ -137,7 +138,7 @@ The statistics are accumulated sample by sample, so the window needs no buffer. 
   - Resolution: 2.44 Hz with 2049 bins from 0 to 5 kHz
   - Normalisation: same as `daq_amplitude_spectrum`, giving peak amplitude in m/s². A sine with amplitude *a* shows as *a*.
   - The averaging lowers the noise compared with the single 1 s FFT in CAN Edge. It also allows long averages, such as one smoothed spectrum per minute.
-- **Envelope spectrum (stage 6, not in `main`; an envelope analysis is on the branch `feature/xyz-setup`):**
+- **Envelope spectrum (stage 6, not connected; the module [`envelope`](envelope.md) is compiled and works differently from this plan):**
   - Band-pass with ESP-DSP biquads, for example 1 to 4 kHz. 5 kHz is above the alias-free range.
   - Then magnitude via Hilbert transform, mean removal, and Welch as above.
 - **Size:** 2049 bins × 4 bytes = 8.2 KB per axis and spectrum type.
@@ -249,8 +250,8 @@ What was built differently:
 ## 7. Transport and loss protection
 
 > [!NOTE] Built and not built
-> **Built:** the TCP server, the same frames over USB, and the gap detection by `sequence` and `sample_index`. A capture starts 350 ms after the connection. If a frame cannot be sent within 0.5 s, the node closes the connection; if the RAM ring fills up, the capture ends.
-> **Not built:** the send buffer in PSRAM and options A and B. Data produced while no client is connected are lost.
+> **Built:** the TCP server, the same frames over USB, and the gap detection by `sequence` and `sample_index`. A capture starts 350 ms after the connection. If a frame cannot be sent within 4 s, the node closes the connection; if the RAM ring fills up, the capture ends.
+> **Not built:** the send buffer in PSRAM and options A and B. The node does not send later what it measured while no client was connected.
 
 - **Wi-Fi:**
   - The ESP is a TCP server on port 5001, the GSV-32 convention. It accepts one client and starts sending by itself.
@@ -267,7 +268,7 @@ What was built differently:
 
 ## 8. Configuration
 
-- Through the USB shell. A setup page is in work on `feature/xyz-setup`. A return channel for configuration over Wi-Fi was decided on 2026-12-21 and is not built.
+- Through the USB shell, by hand or with the [setup page](../xyz-setup.md). A return channel for configuration over Wi-Fi was decided on 2026-12-21 and is not built.
 - Settings are stored in NVS (implemented 2026-12-11, [saved settings](einsatzprofile.md#3-saved-settings-and-band)). A new spectrum interval or profile increments `config_number` during a session and sends a new `INFO` frame. Range and SPI settings apply at the next session, which starts with its own `INFO`.
 
 | Parameter | Proposed on 2026-12-02 | In the firmware |
@@ -395,11 +396,11 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 | --- | --- | --- |
 | 1 ✅ | Resampler and window statistics. Results as STATS frames in the XYZ1 stream and via the shell command `stats`. [Details](../usb-schnittstellen.md#44-statistics-and-spectra-at-10-khz) | Done 2026-12-02: 60 of 60 windows match `window_stats.py check`, with the largest error at 5 % of the tolerance. A unit test checks a 1 kHz sine for unity gain. Load is 113 ms per window, 11 % of core 1 at 240 MHz. |
 | 2 ✅ | Welch spectrum and the new frame format over USB. Python parser and verifier. Live view migrated. | Done 2026-12-02: 54 of 54 spectra in three recordings match `window_stats.py check`, with the largest error at 0.24 % of the tolerance. Statistics stay within 2.6 % of their tolerance. A switch from 1 s to 3 s during a recording produces a new INFO frame and correct periods. Load is 164 ms per window, 16 % of core 1. Free heap 98 KB, largest block 52 KB. 1 h run on 2026-12-02: 96.0 million samples, 3601 windows and 3601 spectra, no CRC error, gap or device error, RAM ring peak 44 of 128 blocks. |
-| 3 ✅ | Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames. | In `main`; its baseline has been replaced, see the next row. A 300 s recording with `trigger learn 120` and taps on the sensor gave 10 events, all from the 100 ms fast path, each with start and end frame. `events.py check` passed: no missed or extra triggers, no ambiguous decisions, 524,000 event raw samples without gaps, at most 1 count from the reference. Ring peak 24 of 128 blocks. The criterion "no event over 24 h at rest" was not shown for this version; the 24 h quiet test now belongs to the [field basics](einsatzprofile.md#5-open-points). |
+| 3 ✅ | Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames. | In the firmware; its baseline has been replaced, see the next row. A 300 s recording with `trigger learn 120` and taps on the sensor gave 10 events, all from the 100 ms fast path, each with start and end frame. `events.py check` passed: no missed or extra triggers, no ambiguous decisions, 524,000 event raw samples without gaps, at most 1 count from the reference. Ring peak 24 of 128 blocks. The criterion "no event over 24 h at rest" was not shown for this version; the 24 h quiet test now belongs to the [field basics](einsatzprofile.md#5-open-points). |
 | 3 → v2 🔧 | [Baseline v2 stage A](baseline-v2-design.md#9-stages-and-acceptance): band from window values, learning modes, band groups. Field basics: 8 MB flash with OTA slots, settings and band in NVS, presets, selectable range | Implemented 2026-12-11 and accepted on the bench with a still sensor. The knock check failed on 2026-12-16 ([known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)). Open: the stop check with a person at the sensor, see the [project TODO](../../TODO.md). |
-| 4 🔧 | Wi-Fi, TCP server, send buffer, replay (A or B) | **Partly built:** Wi-Fi and the TCP server are in `main`. Send buffer and replay are not. The one-hour full-rate run failed on 2026-12-16 and passed on a good link on 2026-12-24 ([runs](../wifi-tcp.md#stability-at-full-rate)). Done when pulling the Wi-Fi for 30 s causes no gap at the gateway. |
+| 4 🔧 | Wi-Fi, TCP server, send buffer, replay (A or B) | **Partly built:** Wi-Fi and the TCP server are in the firmware. Send buffer and replay are not. The one-hour full-rate run failed on 2026-12-16 and passed on a good link on 2026-12-24 ([runs](../wifi-tcp.md#stability-at-full-rate)). Done when pulling the Wi-Fi for 30 s causes no gap at the gateway. |
 | 5 🔧 | CAN Edge input (in the CAN Edge repository) | Open pull request. Done with data in Influx in the same shape as MCC 172 data |
-| 6 | Envelope spectrum, optional raw compression and web configuration | As needed. Envelope analysis and a setup page exist on `feature/xyz-setup` |
+| 6 | Envelope spectrum, optional raw compression and web configuration | As needed. The [setup page](../xyz-setup.md) is built. The [envelope analysis](envelope.md) is compiled but not connected |
 
 The stages of this note end here. The next steps follow the [order of the interval mode plan](intervallbetrieb-und-betriebsarten.md#10-order): cycle result, replay on the PC, operating modes, sleep, speed input.
 
@@ -411,7 +412,7 @@ The projected gains and a suggested order of the optimisations are shown in [Res
 
 **Open:**
 
-- **To do: further optimisations.** Internal RAM is still tighter than CPU. The [optimisation catalogue](optimierungen.md) lists every open step with effort and benefit: a larger capture ring, recovery from a FIFO overrun, half-size real FFT, a task notification for the USB data task and spectra as fp16. Measure the heap again with a real gateway connection over one hour and before adding an HTTP server.
+- **To do: further optimisations.** Internal RAM is still tighter than CPU. The [optimisation catalogue](optimierungen.md) lists every open step with effort and benefit: recovery from a FIFO overrun, half-size real FFT, a task notification for the USB data task and spectra as fp16. Measure the heap again with a real gateway connection over one hour and before adding an HTTP server.
 - **Idea for stage 6: web dashboard on the ESP.** A variant of `tools/xyz-live.html` served by the ESP itself. Details in [Resources, section 6](ressourcen-und-optimierung.md#idea-web-dashboard-on-the-esp).
 - Frame type numbers and the GSV-32 type table
 - Loss protection option A or B, to be decided with the CAN Edge maintainer

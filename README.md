@@ -1,6 +1,6 @@
 # ESP32-S3 with IIS3DWB
 
-A vibration sensor node for machine and rail monitoring. A **Seeed XIAO ESP32S3** reads the **IIS3DWB** three-axis vibration sensor at 26.667 kHz, computes statistics and spectra, learns the normal behaviour of the machine and reports unusual events with their raw data over USB or Wi-Fi. This works today on a bench setup with ST evaluation boards. A dedicated circuit board, battery operation and bearing diagnosis on the node are in design.
+A vibration sensor node for machine and rail monitoring. A **Seeed XIAO ESP32S3** reads the **IIS3DWB** three-axis vibration sensor at 26.667 kHz, computes statistics and spectra, learns the normal behaviour of the machine and reports unusual events with their raw data over USB or Wi-Fi. This works today on a bench setup with ST evaluation boards. A dedicated circuit board and battery operation are in design, and bearing diagnosis on the node is on trial.
 
 ![Carrier Rev A in the open enclosure with an external M8 sensor connection](hardware/v1/renders/photo-enclosure-open.jpg)
 
@@ -22,9 +22,9 @@ A vibration sensor node for machine and rail monitoring. A **Seeed XIAO ESP32S3*
 
 ## System overview
 
-![Block diagram of the node. The IIS3DWB sends 26,667 samples per second and axis over SPI to the XIAO ESP32S3. Core 1 captures blocks of 64 samples into a ring of 2048 blocks, resamples to 10 kHz, computes 1 s statistics and spectra, and a monitor compares every window with a learned band. The data task on core 0 sends frames over USB or Wi-Fi TCP to a program on the PC. Flash keeps settings and the band. Dashed boxes name what is on a branch or planned.](docs/assets/system-overview.svg)
+![Block diagram of the node. The IIS3DWB sends 26,667 samples per second and axis over SPI to the XIAO ESP32S3. Core 1 captures blocks of 64 samples into a ring of 2048 blocks, resamples to 10 kHz, computes 1 s statistics and spectra, and a monitor compares every window with a learned band. The data task on core 0 sends frames over USB or Wi-Fi TCP to a program on the PC. Flash keeps settings and the band. Rule B, the bearing diagnosis on trial and the start without a PC are part of the firmware. Dashed boxes name what is compiled but not connected, and what is planned.](docs/assets/system-overview.svg)
 
-*Data rates computed from the frame sizes. Solid boxes are in the firmware on `main`, dashed boxes are not.*
+*Data rates computed from the frame sizes. Solid boxes run on the node, dashed boxes do not.*
 
 | Property | Value |
 | --- | --- |
@@ -38,20 +38,20 @@ A vibration sensor node for machine and rail monitoring. A **Seeed XIAO ESP32S3*
 
 ## What works today
 
-Status of `main` on 2026-12-22.
+Status of the firmware in this repository on 2026-12-25.
 
 | Function | Status | Evidence and limits |
 | --- | --- | --- |
 | Gap-free recording over USB, all raw data | **Works** | 1 h with 96 million samples per axis without an error, on the bench ([latency](docs/firmware/ressourcen-und-optimierung.md#3-latency)) |
 | Values and events over Wi-Fi (monitoring) | **Works** | 1 h at 1,017 B/s on the bench ([Wi-Fi and TCP](docs/wifi-tcp.md#hardware-acceptance)) |
-| All raw data over Wi-Fi (full rate) | **Limited** | The 1 h test broke off 87 times ([stability](docs/wifi-tcp.md#stability-at-full-rate)). Use USB |
-| Learned band and events | **Works, acceptance open** | False events on machines that knock regularly ([known limit](docs/firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)). Not yet tested on a real machine |
+| All raw data over Wi-Fi (full rate) | **Works on a good link** | 1 h without a loss on 2026-12-24, stalls of up to about 4 s are bridged ([stability](docs/wifi-tcp.md#stability-at-full-rate)). A link that loses packets is not tested. For complete recordings use USB |
+| Learned band and events | **Works, acceptance open** | Without rule B, false events on machines that knock regularly ([known limit](docs/firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)). Not yet tested on a real machine |
 | Settings and band survive a restart | **Works** | [Saved settings and band](docs/firmware/einsatzprofile.md#3-saved-settings-and-band) |
 | Live view in the browser, recorder, GSVmulti | **Works** | [Live view](docs/live-view.md) · [Quickstart](docs/quickstart.md) · [GSVmulti](docs/firmware/gsvmulti.md) |
-| Measuring without a connected program | **On a branch** | On `main` the node measures and learns only while a program has the data port or the TCP connection open |
-| Rule for machines with recurring impacts | **On a branch** | Decided on 2026-12-18 ([explained](docs/firmware/impact-threshold-explained.md)) |
-| Input in the CAN Edge gateway | **On a branch** | [Integration plan](docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md) |
-| Naming the damaged bearing part | **Research** | Tested in Python on simulated data and public recordings. First C++ parts are on a branch ([overview](docs/bearing-diagnosis.md)) |
+| Measuring without a connected program | **Works** | `acquisition start`, or at every boot with `acquisition autostart on` ([saved settings](docs/firmware/einsatzprofile.md#3-saved-settings-and-band)). Off by default: then the node measures and learns only while a program is connected |
+| Rule for machines with recurring impacts | **Built, impacts not tested on the board** | Rule B, on in the preset `machine` ([firmware](docs/firmware/impact-rule-firmware.md), [explained](docs/firmware/impact-threshold-explained.md)). A node updated from older settings keeps it off until you set it |
+| Input in the CAN Edge gateway | **Open pull request** in the CAN Edge repository | [Integration plan](docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md) |
+| Naming the damaged bearing part | **On trial** | Runs in the background after `bearing on` and changes no trigger ([firmware](docs/firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background)). On the node tested only with test pulses and without a damaged bearing. The method is research ([overview](docs/bearing-diagnosis.md)) |
 | Interval mode with sleep, battery operation, updates over Wi-Fi | **Planned** | Battery life is computed, not measured ([energy budget](docs/firmware/interval-energy-budget.md)) |
 | Circuit board Carrier Rev A | **Draft** | Passed the design checks, not manufactured ([carrier](hardware/v1/README.md)) |
 
@@ -99,7 +99,7 @@ The [data path overview](docs/firmware/datenpfad-und-verarbeitung.md#1-overview)
 
 ## Bearing diagnosis
 
-The target application measures every 10 min to 1 h, sleeps in between, takes shaft speed and load as inputs and names the suspected bearing part: outer race, inner race, rolling element or cage. This is **research; nothing of it is in the firmware on `main`.**
+The target application measures every 10 min to 1 h, sleeps in between, takes shaft speed and load as inputs and names the suspected bearing part: outer race, inner race, rolling element or cage. Interval mode and sleep are **planned**. The diagnosis itself is **on trial**: the firmware computes it in the background after the shell command `bearing on`. It is off after every start and changes no trigger. On the node it was tested only with test pulses and a sensor without a damaged bearing ([details](docs/firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background)).
 
 ![Processing steps of one window: speed pulses become a shaft angle, the acceleration becomes an envelope, is resampled at equal angle steps and turned into an order spectrum, which is scored at the four bearing orders and checked against pattern rules](docs/firmware/figures/order-analysis/pipeline.svg)
 
@@ -135,7 +135,7 @@ The **Carrier Rev A** connects a XIAO ESP32S3 to a speed sensor and one external
 | --- | --- | --- |
 | Node concept | [Smart sensor node concept](docs/firmware/sensorknoten-konzept.md) · [Module structure](docs/firmware/modularitaet.md) | Stages 1 to 3 built, the rest proposed |
 | Detection baseline | [Baseline v2 design](docs/firmware/baseline-v2-design.md) · [Compact learned set](docs/research/compact-learned-set.md) | Stage A built, B and C planned |
-| Recurring impacts | [Impact threshold study](docs/firmware/impact-threshold-study.md) · [Explained](docs/firmware/impact-threshold-explained.md) | Rule B decided, port on a branch |
+| Recurring impacts | [Impact threshold study](docs/firmware/impact-threshold-study.md) · [Explained](docs/firmware/impact-threshold-explained.md) | Rule B built, check with real impacts open |
 | Fault detection research | [Recommendations](docs/firmware/fehlererkennung-verbessern.md) · [Research report](docs/research/detection-improvements.md) | Research |
 | Node, gateway and server | [Detection architecture](docs/firmware/detection-architecture.md) · [Review](docs/research/detection-architecture-review.md) · [Research brief](docs/research/detection-architecture-brief.md) | Direction decided on 2026-12-21, details open |
 | Product | [Competitor comparison](docs/competitor-comparison.md) · [Competitor analysis](docs/research/competitor-analysis-sensor-node.md) | Research |

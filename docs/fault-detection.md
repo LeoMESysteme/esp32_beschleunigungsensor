@@ -2,15 +2,15 @@
 
 [Project overview](../README.md) · [Event detection](firmware/ereigniserkennung.md) · [Bearing diagnosis at a glance](bearing-diagnosis.md) · [Impact rule, explained](firmware/impact-threshold-explained.md) · [Interval mode](firmware/intervallbetrieb-und-betriebsarten.md) · [Glossary](#glossary)
 
-**Status, 2026-12-22: layers 1 and 2 of 5 are in the firmware. Layers 3 to 5 are on a branch or research. No real machine has been measured yet.**
+**Status, 2026-12-25: layers 1 to 3 of 5 are in the firmware. Layer 4 runs there on trial, when switched on by hand. Layer 5 is compiled but not connected. No real machine has been measured yet.**
 
 This page explains in 5 to 10 minutes how the node decides that something is wrong, what it can do today, what is only planned, and how good each part is. It needs no signal processing background. Exact rules, settings and formulas are on the linked pages.
 
 ## In short
 
 - **The node judges the vibration itself.** It computes nine values per second, learns what is normal for this machine and starts an **event** when a value leaves the learned range. It keeps the raw signal around the event as evidence.
-- **An event says "unusual", not "broken".** The node does not name a cause today.
-- **Three more layers are planned.** One is for machines that knock anyway (rule B, on a branch). One names the damaged bearing part and one spots slow wear (both research).
+- **An event says "unusual", not "broken".** An event never names a cause.
+- **Three more layers go further.** One is for machines that knock anyway (rule B, in the firmware). One names the damaged bearing part (on trial, changes no trigger). One spots slow wear (not connected yet).
 - **The biggest gap today is slow wear.** The learned range follows a fault that grows slowly, so nothing is reported ([layer 5](#5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse)).
 - **The evidence comes from the bench, simulations and public lab recordings.** A quiet sensor gave no event in 70 min, but 12 peak events of unknown cause in 24 h. The bearing diagnosis finds many race faults on public recordings, but also suspects many healthy bearings ([all results](#how-good-is-it)).
 
@@ -18,15 +18,15 @@ This page explains in 5 to 10 minutes how the node decides that something is wro
 | --- | --- | --- |
 | [1. Signal features](#1-signal-features-how-strong-how-spiky) | How strong and how spiky is the vibration? | **In the firmware** |
 | [2. Learned band and events](#2-learned-band-and-events-is-this-unusual-for-this-machine) | Is this unusual for this machine? | **In the firmware** |
-| [3. Rule B for recurring impacts](#3-recurring-impacts-and-sustained-rise-knocking-anyway-but-worse) | It knocks anyway, but is it getting worse? | On a branch |
-| [4. Bearing diagnosis](#4-which-bearing-part-is-damaged) | Which bearing part is damaged? | Research, Python |
-| [5. Health reference](#5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse) | Is it slowly getting worse? | Prototype on a branch |
+| [3. Rule B for recurring impacts](#3-recurring-impacts-and-sustained-rise-knocking-anyway-but-worse) | It knocks anyway, but is it getting worse? | **In the firmware**, on in the preset `machine` |
+| [4. Bearing diagnosis](#4-which-bearing-part-is-damaged) | Which bearing part is damaged? | On trial, off after every start |
+| [5. Health reference](#5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse) | Is it slowly getting worse? | Compiled, not connected |
 
 ## Before and now
 
-![Two panels. Before: a sensor on a DAQ board sends raw samples to CAN Edge on the Pi, which computes RMS, kurtosis and min/max every second for a database and dashboard with fixed limits; a person reads the curves and decides. Now: the node computes features, learns its normal and records events with raw clips in the firmware; rule B, bearing diagnosis and slow wear are on a branch or research. Today the node sends events and raw clips; a compact result is planned, and the CAN Edge input is in progress. A person gets a reason and the raw clip.](assets/fault-detection/before-and-now.svg)
+![Two panels. Before: a sensor on a DAQ board sends raw samples to CAN Edge on the Pi, which computes RMS, kurtosis and min/max every second for a database and dashboard with fixed limits; a person reads the curves and decides. Now: the node computes features, learns its normal and records events with raw clips; rule B for knocking machines is in the firmware too. The bearing diagnosis is on trial and slow wear is not connected. Today the node sends events and raw clips, and a compact result only during the trial, and the CAN Edge input is in progress. A person gets a reason and the raw clip.](assets/fault-detection/before-and-now.svg)
 
-*Figure 1. Solid boxes are in the firmware on `main`. Dashed boxes are on a branch or research only.*
+*Figure 1. Solid boxes are in the firmware. Dashed boxes are on trial, not connected or in progress.*
 
 | | Before | Now |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ This page explains in 5 to 10 minutes how the node decides that something is wro
 | **What "normal" means** | A fixed limit that a person sets on the dashboard | A band the node **learns** from this machine, per value ([band](firmware/ereigniserkennung.md#3-the-band-and-its-thresholds)) |
 | **What happens at a crossing** | Nothing is kept: CAN Edge captures raw data on a threshold for some inputs, but not for this DAQ input | An **event** with the value, the band and **10 kHz raw data** from up to 10 s before the trigger ([events](firmware/ereigniserkennung.md#5-events)) |
 | **Who is told** | Nobody automatically. CAN Edge has no notification channel ([plan, package B](superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording)) | Still open. The node sends events; the CAN Edge input for them is in progress, and what happens next is to be decided with the CAN Edge owners |
-| **Which part is damaged** | Not answered | Planned: the node names the suspect bearing part (research, [layer 4](#4-which-bearing-part-is-damaged)) |
+| **Which part is damaged** | Not answered | On trial: the node names the suspect bearing part when the diagnosis is switched on ([layer 4](#4-which-bearing-part-is-damaged)) |
 
 **How we got here:**
 
@@ -43,15 +43,16 @@ This page explains in 5 to 10 minutes how the node decides that something is wro
 | --- | --- |
 | 2026-12-02 | The node computes RMS, peak and kurtosis itself ([concept, stages](firmware/sensorknoten-konzept.md#11-stages)) and gets a first learned baseline with events and raw clips (stage 3). Its trigger sat `k` = 6 spreads above a 24 h median of minute medians ([stage 3 baseline](firmware/sensorknoten-konzept.md#53-baseline-and-trigger)) |
 | 2026-12-11 | **Stage A** replaces it: a band learned from single windows, adjustable learning time, saved in flash ([baseline v2](firmware/baseline-v2-design.md#9-stages-and-acceptance)) |
-| 2026-12-14 | Python prototype of a fixed health reference with trend detectors (branch `research/stage-c-prototype`) |
+| 2026-12-14 | Python prototype of a fixed health reference with trend detectors ([stage C](research/stage-c-prototype.md)) |
 | 2026-12-18 | Impact threshold study: **rule B decided** as the default. Bearing diagnosis study. **Interval mode** agreed as the target application ([changes of that day](research/2026-12-18-changes.md)) |
-| 2026-12-19 | Rule B ported to the firmware on branch `feature/impact-rule-b` |
+| 2026-12-19 | Rule B ported to the firmware ([design note](firmware/impact-rule-firmware.md)) |
 | 2026-12-21 | Decision: the node evaluates everything locally, the gateway monitors remotely ([detection architecture](firmware/detection-architecture.md#the-decision-of-2026-12-21)) |
 | 2026-12-22 | First test of the bearing diagnosis with our own sensor, on a shaker ([results](diagnostics/shaker-results.md)) |
+| 2026-12-23 | The bearing diagnosis runs in the background of the firmware, on trial ([bearing core](firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background)) |
 
 ## The detection layers
 
-![A staircase of five cards: 1 features (how strong, how spiky; in firmware), 2 learned band (unusual for this machine; in firmware), 3 rule B (knocking anyway, but worse; on a branch), 4 bearing parts (which part is damaged; research only), 5 health trend (slowly getting worse; prototype on a branch).](assets/fault-detection/detection-ladder.svg)
+![A staircase of five cards: 1 features (how strong, how spiky; in firmware), 2 learned band (unusual for this machine; in firmware), 3 rule B (knocking anyway, but worse; in firmware), 4 bearing parts (which part is damaged; on trial), 5 health trend (slowly getting worse; not connected).](assets/fault-detection/detection-ladder.svg)
 
 *Figure 2. Each layer builds on the one below and answers a question that the lower layer cannot.*
 
@@ -91,17 +92,17 @@ During a **learning time** (1 h by default) the node collects each of the nine v
 
 **What it misses:**
 
-- **A machine that knocks anyway.** Every knock a little harder than the learned ones starts an event: 14 events in 135 s on the bench ([known limit](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)). Layer 3 is meant to fix this.
+- **A machine that knocks anyway.** Every knock a little harder than the learned ones starts an event: 14 events in 135 s on the bench ([known limit](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)). Layer 3 fixes this in simulation and replay.
 - **Slow wear.** The band keeps learning, so it follows a fault that grows slowly. Layer 5 is meant to fix this.
 - **The cause.** An event does not say what is damaged. That is layer 4.
 
 ### 3. Recurring impacts and sustained rise: knocking anyway, but worse?
 
-**On a branch.** Decided on 2026-12-18: **option B becomes the default**, configurable per preset ([decision](firmware/impact-threshold-study.md#decision-needed)). The firmware port is on branch `feature/impact-rule-b` (2026-12-19), not merged. On the board it was only checked on a quiet bench (30 min armed, 0 events); the impact lines themselves still need a vibration source at the sensor. The rail presets keep stage A until a vehicle recording exists.
+**In the firmware since 2026-12-19.** Decided on 2026-12-18: **option B is the default**, configurable per preset ([decision](firmware/impact-threshold-study.md#decision-needed)). The preset `machine` uses it with `z` = 4, `trigger impact 2..8` changes the margin and `trigger impact off` returns to stage A ([in the firmware](firmware/impact-rule-firmware.md)). A node updated from an older settings format keeps the rule off until you set it. On the board it was only checked on a quiet bench (30 min armed, 0 events); the impact lines themselves still need a vibration source at the sensor. The rail presets keep stage A until a vehicle recording exists.
 
 ![Peak of every window of a synthetic knock-like run over 420 s. In the 5 armed minutes the stage A line sits just above most knocks, and 9 knocks start events. The line of the new rule sits between 7 and 14 m/s² and starts no event.](firmware/figures/impact-threshold/knock-timeline.svg)
 
-*Figure 5. A simulated machine that knocks every 3.1 s. Today's rule (stage A) reports every harder knock, rule B does not ([explained](firmware/impact-threshold-explained.md#2-why-recurring-impacts-of-varying-strength-break-it)).*
+*Figure 5. A simulated machine that knocks every 3.1 s. Stage A alone reports every harder knock, rule B does not ([explained](firmware/impact-threshold-explained.md#2-why-recurring-impacts-of-varying-strength-break-it)).*
 
 **What it looks at:** the learned values of each channel, split into two groups. Values far above the usual level (more than 6 spreads above the center) form the **impact cluster**, the knocks. The rest is the **body**, the quiet windows between them. Rule B describes how much the knocks vary and puts the impact trigger **4 standard deviations above the typical knock**. A second test, the **sustained rise**, watches the body: if the level stays above the body trigger for at least 2 windows longer in a row than the longest run seen while learning, an event starts ([how the rule works](firmware/impact-threshold-explained.md#3-how-the-new-rule-works)).
 
@@ -133,7 +134,7 @@ Numbers with 1 h of learning, from the [decision table](firmware/impact-threshol
 
 ### 4. Which bearing part is damaged?
 
-**Research only.** The method runs in Python on a PC, not on the node ([bearing diagnosis at a glance](bearing-diagnosis.md)). It has been tested in simulation, on [public recordings of real damaged bearings](research/real-bearing-data.md) and, on 2026-12-22, with our own sensor on a [shaker that replayed such recordings](diagnostics/shaker-results.md). One building block, a C++ envelope module, exists on branch `feature/xyz-setup` but is not used there yet. The port to the firmware is estimated at about 34 days of work and needs a speed sensor on the node.
+**On trial.** The firmware computes the diagnosis in the background after `bearing on`. It is off after every start, changes no trigger and no event, and sends its result as a [cycle result](firmware/zyklusergebnis.md) ([bearing core](firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background)). On the node it was tested only with test pulses and a sensor without a damaged bearing. The method itself ([at a glance](bearing-diagnosis.md)) has been tested on the PC in simulation, on [public recordings of real damaged bearings](research/real-bearing-data.md) and, on 2026-12-22, with our own sensor on a [shaker that replayed such recordings](diagnostics/shaker-results.md). A real use still needs a speed sensor on the node and a measurement on a damaged bearing.
 
 ![Three panels with a synthetic outer race fault: the raw acceleration, in which the impacts hide; the envelope of the 2–4 kHz band with one pulse per impact; the envelope order spectrum with lines at 3.6, 7.2 and 10.8.](assets/bearing/envelope-chain.svg)
 
@@ -160,11 +161,11 @@ One measurement window lasts 10.65 s. The method is explained step by step in [b
 - **Stay quiet on every healthy bearing yet.** On the public lab data healthy bearings raised suspects (up to 19 of 20 on one data set). An alarm on a rise over a healthy level learned on the machine is the planned fix, to be tried on machine data ([improvements](bearing-diagnosis.md#35-what-the-improvements-change)).
 - **Hear very early faults.** The sensor is useful up to about 6 kHz, so faults that ring at 10–30 kHz are out of reach.
 
-A simpler step in the same direction: **frequency band energies**, the vibration energy in a few fixed bands per axis. On a public bearing rig one such band flagged 56 of 56 fault windows where stage A with the time features of layer 1 flagged 6 ([research](firmware/fehlererkennung-verbessern.md#1-can-a-bearing-fault-hide-from-rms-peak-and-kurtosis)). Band values exist as an opt-in on branch `feature/xyz-setup`; they are not yet used for detection.
+A simpler step in the same direction: **frequency band energies**, the vibration energy in a few fixed bands per axis. On a public bearing rig one such band flagged 56 of 56 fault windows where stage A with the time features of layer 1 flagged 6 ([research](firmware/fehlererkennung-verbessern.md#1-can-a-bearing-fault-hide-from-rms-peak-and-kurtosis)). The firmware sends such band values only in a build with `CONFIG_XYZ_SHADOW_BANDS`; they are not used for detection.
 
 ### 5. Slow trends against a fixed health reference: slowly getting worse?
 
-**Prototype on a branch.** The design calls it stage C ([reference and health](firmware/baseline-v2-design.md#6-reference-and-health)). A Python prototype is on branch `research/stage-c-prototype` (2026-12-14). A C++ module with a fixed health reference and EWMA and CUSUM detectors (D2) was merged into branch `feature/xyz-setup` but is not wired into live monitoring.
+**Not connected.** The design calls it stage C ([reference and health](firmware/baseline-v2-design.md#6-reference-and-health)). There is a [Python prototype](research/stage-c-prototype.md) (2026-12-14). A C++ module with a fixed health reference and EWMA and CUSUM detectors, the [health trend](firmware/health-trend.md), is compiled with the firmware and tested on the PC, but live monitoring does not call it.
 
 ![Warning delay after drift onset for three drift rates: EWMA against a frozen reference warns after 39 to 89 seconds, while the adaptive band center absorbs 83 to 100 percent of the drift.](research/figures/drift-warning.svg)
 
@@ -192,7 +193,7 @@ Imagine a fan whose outer race gets a small spot that grows over weeks. The figu
 3. **Growing slowly.** The values creep up. Layer 2 learns the slow rise as the new normal and stays silent. **Layer 5 raises a drift notice** once the rise passes its limit (+20 % in the prototype). Layer 4 keeps naming the outer race. Its score is a contrast, not a size, so it does not say how large the damage is.
 4. **Strong impacts.** Peak and kurtosis jump. **Layer 2 starts events** with raw clips. On a machine that knocks anyway, layer 3 ignores the usual knocks and **reports the fault impacts once they stand out**, a few times above the typical knock.
 
-Today only layers 1 and 2 run on the node. With them alone, the fault would be reported in phase 4, and only if it grows fast enough not to be learned. That is why layers 4 and 5 are the next big steps. The [diagnosis demo](diagnosis-demo.md) plays 24 simulated cycles of exactly this case on a 3D bearing.
+Today layers 1 to 3 judge the machine on the node. With them alone, the fault would be reported in phase 4, and only if it grows fast enough not to be learned. Layer 4 runs only on trial and layer 5 is not connected. That is why these two are the next big steps. The [diagnosis demo](diagnosis-demo.md) plays 24 simulated cycles of exactly this case on a 3D bearing.
 
 ## How good is it
 
@@ -214,16 +215,16 @@ There are no results from a real machine yet. Each table says how its numbers we
 | Does it notice slow growth? | **No.** The band takes in 83 to 100 % of the rise | Replay with an added rise ([research](firmware/fehlererkennung-verbessern.md#2-does-a-slowly-worsening-machine-look-normal)) |
 | Do healthy factory machines stay quiet (layer 4)? | **0 of 421** race alarms on three machines, records of 1.3 to 2 s. Damaged races: 7 of 9 reported 4 to 116 days before the bearing change | Public pulp mill data, not our sensor ([factory test](research/factory-bearing-data.md)) |
 
-**Rule B, on a branch (layer 3)**
+**Rule B, in the firmware (layer 3)**
 
-| Question | Today's rule | Rule B | Obtained by |
+| Question | Stage A alone | Rule B | Obtained by |
 | --- | --- | --- | --- |
 | Events in the knock recording above | 14 | **0** | Replay |
 | False events on a machine that knocks | 40 to 143 per hour | **0.015 per hour** (10 in 666 h) | Simulation, 3 of 9 channels ([study](firmware/impact-threshold-study.md#in-short)) |
 | Smallest single impact found after knocks of 1 m/s² were learned | 1.5 to 3 m/s² | **5 to 20 m/s²** | Simulation |
 | A doubled level underneath the knocks | found | found in 24 of 24 runs | Simulation |
 
-**Bearing diagnosis, research (layer 4)**
+**Bearing diagnosis, on trial (layer 4)**
 
 | Question | Result | Obtained by |
 | --- | --- | --- |
@@ -235,12 +236,12 @@ There are no results from a real machine yet. Each table says how its numbers we
 | Do the adopted improvements help? | Paderborn false calls 18 → 0 of 40, all from one 100 Hz line on one bearing. UORED and CWRU unchanged | Held-out public data ([improvements](research/bearing-detection-improvements.md)) |
 | Does our sensor pass the signal on unchanged? | Same verdict as the original file for **34 of 36** recordings of real bearings | Bench: shaker with replayed public data ([results](diagnostics/shaker-results.md)) |
 
-**Health reference, prototype (layer 5)**
+**Health reference, not connected (layer 5)**
 
 | Question | Result | Obtained by |
 | --- | --- | --- |
 | How fast does it report a fast rise (+10 to +100 % per hour)? | 39 to 89 s | Replay, 70 min recording with an added rise |
-| How fast does it report a doubling within 24 h? | 2.9 to 4.8 h | Replay, prototype on its branch |
+| How fast does it report a doubling within 24 h? | 2.9 to 4.8 h | Replay, Python prototype |
 | Does it stay quiet? | 0 notices in 51 h | Replay of quiet recordings |
 
 **In plain words:** the node learns its machine and reports sudden changes with evidence. The parts that matter most for an early warning, layers 4 and 5, are prototypes. Who is notified of an event is still open. [How sure can we be](bearing-diagnosis.md#38-how-sure-can-we-be) rates each statement about the bearing diagnosis.

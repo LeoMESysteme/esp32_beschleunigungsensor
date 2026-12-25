@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Illustrated explanation](firmware/order-analysis-explained.md) · [Design note](firmware/order-analysis-design.md) · [Test on real bearings](research/real-bearing-data.md) · [Diagnosis demo](diagnosis-demo.md) · [Interval mode](firmware/intervallbetrieb-und-betriebsarten.md)
 
-> **Status, 2026-12-22: research.** The firmware on `main` contains no bearing diagnosis. The method runs in Python on the PC; a C++ version is on a branch. It was tested on simulations, on public recordings from lab test rigs and from nine machines of a pulp mill ([factory test](research/factory-bearing-data.md)), and on a shaker, never on a machine of our own.
+> **Status, 2026-12-25: research, on trial in the firmware.** The node computes the diagnosis in the background after the shell command `bearing on` ([bearing core](firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background)). It is off after every start and changes no trigger. On the node it was tested only with test pulses and a sensor without a damaged bearing. The method was tested on the PC on simulations, on public recordings from lab test rigs and from nine machines of a pulp mill ([factory test](research/factory-bearing-data.md)), and on a shaker, never on a machine of our own.
 
 A rolling bearing with a damaged spot knocks in a fixed rhythm, and the rhythm tells which part is damaged. This page explains how that works, starting from zero, and how far the diagnosis can be trusted today. It takes about 10 minutes and needs no prior knowledge of bearings.
 
@@ -40,7 +40,7 @@ A rolling bearing with a damaged spot knocks in a fixed rhythm, and the rhythm t
 | **False call** | A suspect on a healthy bearing |
 | **Seeded fault** | Damage made on purpose, for example by spark erosion |
 | **Held out** | Recordings that were not looked at while the rules were chosen |
-| **Package R** | The present set of rules, in `main` as Python code since 2026-12-21 |
+| **Package R** | The present set of rules, as Python code since 2026-12-21 and in the C++ [bearing core](firmware/bearing-core.md) |
 
 ## 1. From vibration to a damaged part, in four steps
 
@@ -121,9 +121,9 @@ There are two levels. **Event detection** says "something changed" without knowi
 
 ### 3.1 Event detection: stage A with rule B
 
-Stage A learns a band per channel (RMS, peak and kurtosis on X, Y and Z) and raises an event when a 1 s window leaves it ([baseline v2](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)). On a machine that knocks with varying strength, every knock a little harder than the learned ones started an event: 14 in 135 armed windows on the bench. Rule B, an impact cluster line at `z` = 4 with a sustained-rise test, fixes that. **Owner decision of 2026-12-18:** option B is the default, because the target application is slowly developing damage. Rule and parameters stay configurable per preset ([decision](firmware/impact-threshold-study.md#decision-needed)). The rule is not in the firmware yet.
+Stage A learns a band per channel (RMS, peak and kurtosis on X, Y and Z) and raises an event when a 1 s window leaves it ([baseline v2](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)). On a machine that knocks with varying strength, every knock a little harder than the learned ones started an event: 14 in 135 armed windows on the bench. Rule B, an impact cluster line at `z` = 4 with a sustained-rise test, fixes that. **Owner decision of 2026-12-18:** option B is the default, because the target application is slowly developing damage. Rule and parameters stay configurable per preset ([decision](firmware/impact-threshold-study.md#decision-needed)). The rule is in the firmware and on in the preset `machine` ([port](firmware/impact-rule-firmware.md)); a check with real impacts on the board is open.
 
-| Question | Stage A today | Rule B | Test conditions |
+| Question | Stage A alone | Rule B | Test conditions |
 | --- | --- | --- | --- |
 | False events with recurring impacts | 40 to 143 per hour | **0.015 per hour** (10 in 666 run-hours, at most 0.025 per hour at 95 %) | synthetic, three channels; a node has nine, so up to three times as many |
 | Knock recording, 2026-12-16 | 14 events | **0** in 135 armed windows | the only real impact data, 4 min of hand knocks |

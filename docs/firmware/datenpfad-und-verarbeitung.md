@@ -4,7 +4,7 @@
 
 This page follows one sample from the vibration sensor to the PC. You learn which task on which core touches it, where it waits, how much time each step may take, how the chain can fail, and which function to open for each step.
 
-**Status 2026-12-22:** describes the firmware on `main`. The code has not changed since the build of 2026-12-16 (`c264d27`). It measures without a break. The product is planned to measure in intervals and sleep between them ([interval mode](intervallbetrieb-und-betriebsarten.md)); that is not built yet.
+**Status 2026-12-25:** describes the present firmware. Buffer sizes and times with an older date were not measured again. It measures without a break. The product is planned to measure in intervals and sleep between them ([interval mode](intervallbetrieb-und-betriebsarten.md)); that is not built yet.
 
 **In short:**
 

@@ -4,7 +4,7 @@
 
 This is the reference for everything that talks to the node from a PC: the ports, every shell command and every byte on the data port. Section 4 is complete enough to write a decoder in any language, and it comes with example frames to test it.
 
-**Status 2026-12-22:** describes the firmware in `main` (baseline v2, stage A). The frame layouts were checked against `main/frame_builder.cpp` and against recordings from the board.
+**Status 2026-12-22:** describes the firmware (baseline v2, stage A with rule B). The frame layouts were checked against `main/frame_builder.cpp` and against recordings from the board.
 
 **In short:**
 
@@ -253,8 +253,8 @@ iis3dwb> store
 
 | Command | Effect | Saved |
 | --- | --- | --- |
-| `acquisition` | Shows the owner and epoch of the capture and the preview | |
-| `acquisition start\|stop` | Starts or stops the detection in the monitoring profile without a program on the data port. A program or [preview](xyz-setup-protocol.md#previewstart-and-previewstop) may join it; `stop` then hands the capture to it | No |
+| `acquisition` | Shows the owner and epoch of the capture, how many captures of the detection ended by an error with the last reason, and the preview | |
+| `acquisition start\|stop` | Starts or stops the detection in the monitoring profile without a program on the data port. A program or [preview](xyz-setup-protocol.md#previewstart-and-previewstop) may join it; `stop` then hands the capture to it, otherwise it answers once the capture has ended. After a capture error the detection [starts again by itself](firmware/einsatzprofile.md#3-saved-settings-and-band) | No |
 | `acquisition autostart on\|off` | Whether the detection starts by itself at the next boot. Default off | Yes |
 | `setup describe\|read\|status` | Abilities and limits, settings, or state of the node. Programs send `setup {...}` and get one line of JSON ([setup protocol](xyz-setup-protocol.md)) | Reading changes nothing. `setup` with `apply` saves all changes as one revision |
 

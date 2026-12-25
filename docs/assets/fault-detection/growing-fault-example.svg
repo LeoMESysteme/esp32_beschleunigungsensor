@@ -32,11 +32,11 @@
     <text x="24" y="310" font-size="17" font-weight="700" fill="#0f172a">2  Learned band</text>
     <text x="46" y="331" font-size="14" fill="#00837e">in firmware</text>
     <text x="24" y="380" font-size="17" font-weight="700" fill="#0f172a">3  Rule B</text>
-    <text x="46" y="401" font-size="14" fill="#b45309">on a branch</text>
+    <text x="46" y="401" font-size="14" fill="#00837e">in firmware</text>
     <text x="24" y="450" font-size="17" font-weight="700" fill="#0f172a">4  Bearing parts</text>
-    <text x="46" y="471" font-size="14" fill="#64748b">research only</text>
+    <text x="46" y="471" font-size="14" fill="#b45309">on trial</text>
     <text x="24" y="520" font-size="17" font-weight="700" fill="#0f172a">5  Health trend</text>
-    <text x="46" y="541" font-size="14" fill="#64748b">prototype on a branch</text>
+    <text x="46" y="541" font-size="14" fill="#64748b">not connected</text>
   </g>
 
   <!-- segment styles: learn = grey, silent = white, sees = teal -->

@@ -2,7 +2,7 @@
 
 [Illustrated explanation](order-analysis-explained.md) · [Bearing diagnosis at a glance](../bearing-diagnosis.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Resources, latency and optimisation](ressourcen-und-optimierung.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md)
 
-> **Status, 2026-12-22: design and study, not in the firmware.** `main` holds the Python prototype with the package R rules. A C++ core with fixed test data is on the branch `feature/bearing-core`; `main/` has no envelope, no speed input and no diagnosis. Nothing was validated on a target machine. Sections 3 and 4 report the earlier simulated study. The [real-bearing test](../research/real-bearing-data.md) and the [improvement study](../research/bearing-detection-improvements.md) report the results on public recordings. [Reproduce the numbers](#12-reproduce-the-numbers)
+> **Status, 2026-12-25: design and study, with a first version on trial in the firmware.** The Python prototype has the package R rules. The [C++ bearing core](bearing-core.md) computes envelope, order spectrum and rules on the node, with speed pulses from GPIO1, but only after `bearing on`. It changes no trigger and was tested on the node only with test pulses and a sensor without a damaged bearing. Nothing was validated on a target machine. Sections 3 and 4 report the earlier simulated study. The [real-bearing test](../research/real-bearing-data.md) and the [improvement study](../research/bearing-detection-improvements.md) report the results on public recordings. [Reproduce the numbers](#12-reproduce-the-numbers)
 
 The node shall name the suspected bearing component from one vibration axis and the shaft speed, while the speed varies. This page is for whoever builds or reviews that function. It recommends a method, gives its limits and lists what the speed sensor, the board and the firmware need. **New to the topic?** Start with the [illustrated explanation](order-analysis-explained.md).
 
@@ -386,7 +386,7 @@ The diagnosis therefore adds no measuring time to the cycle of the [interval mod
 
 | Envelope path | Passes | Highest speed |
 | --- | --- | ---: |
-| D4 envelope module as it is on `feature/xyz-setup`: 400 Hz low-pass, 1 kHz output | 400 Hz | 2000 rpm |
+| [D4 envelope module](envelope.md) as it is: 400 Hz low-pass, 1 kHz output | 400 Hz | 2000 rpm |
 | Envelope and raw signal stored at 2.5 kHz, as assumed in [section 7](#7-esp32-s3-estimate) | 1.1 kHz | about 5600 rpm |
 | Python prototype: 10 kHz, low-pass at 32 orders up to 2 kHz, check at 1.8 kHz | 1.8 kHz | 9000 rpm |
 
@@ -442,11 +442,11 @@ Scaled from the measured processing times of the firmware: the resampler takes 3
 - **The estimate is for a streaming implementation.** Causal filters run block by block, and only the envelope and the low-passed raw signal at 2.5 kHz are kept for the window. The Python prototype instead filters forward and backward over the whole window at 10 kHz and takes the analytic signal of the whole window. A C++ copy of that would need one or two more buffers of 416 KiB each (106,496 float samples): 0.4 to 0.8 MiB on top of the table.
 - **Consequence for the golden fixtures.** Causal filters change the envelope slightly, so results of the firmware core will not match the prototype exactly. Compare with a tolerance, or give the prototype a causal mode before the fixtures are made.
 - **FFT size.** The prototype's FFT has points per revolution times revolutions: 17,024 points for 1500 rpm, 10.65 s and 64 points per revolution. The estimate uses the next power of two, 32,768, spread over the same revolutions, which gives the same step in orders.
-- **Further assumptions:** the envelope costs 55 ms per second of signal, the upper estimate of the D4 envelope module on `feature/xyz-setup`, which is itself not measured. The FFT in PSRAM is twice as slow as the measured one in internal RAM. One interpolated point costs 200 ns. 64 points per revolution are used, which the prototype accepts ([test](../../tools/research/order_analysis/test_analysis.py)).
+- **Further assumptions:** the envelope costs 55 ms per second of signal, the upper estimate of the [D4 envelope module](envelope.md), which is itself not measured. The bearing core has its own envelope, and its time [was measured](bearing-core.md#measured-on-the-board). The FFT in PSRAM is twice as slow as the measured one in internal RAM. One interpolated point costs 200 ns. 64 points per revolution are used, which the prototype accepts ([test](../../tools/research/order_analysis/test_analysis.py)).
 - **Conservative on the FFT.** The raw and the envelope spectrum are two real FFTs here. One complex FFT can carry both and would halve that part.
 - **The FFT is larger than today's.** The firmware has a 4096-point FFT in a 32 KiB internal buffer. The order spectrum needs up to 65,536 points, 512 KiB, in PSRAM. Lowering the low-pass to 16 orders would halve the size (not tested).
 - **The envelope rate limits the speed.** The 2.5 kHz of this estimate reach about 5600 rpm, and the 3000 rpm row needs at least 1.32 kHz. The D4 module with its 1 kHz output stops at 2000 rpm ([section 5](#5-limits)).
-- **Memory.** The working memory holds the envelope and the low-passed raw signal at 2.5 kHz, the FFT buffer with its tables and the pulse times. With or without the whole-window buffers it fits the 5,074 KiB of free PSRAM beside the raw capture of 1,664 KiB for XYZ over 10.65 s. No internal RAM is needed beyond filter coefficients.
+- **Memory.** The working memory holds the envelope and the low-passed raw signal at 2.5 kHz, the FFT buffer with its tables and the pulse times. With or without the whole-window buffers it fits the 5,074 KiB of PSRAM that were free on 2026-12-16 (4,176 KiB since 2026-12-24, [measured use](bearing-core.md#measured-on-the-board)) beside the raw capture of 1,664 KiB for XYZ over 10.65 s. No internal RAM is needed beyond filter coefficients.
 - **No real-time limit.** Interval mode records first and computes afterwards, so the 3.6 ms blocking budget of the capture task does not apply. In continuous mode the computation belongs to the shadow cycle on core 0.
 - **Against the cycle estimate.** The first interval mode plan assumed 2 s of computing per cycle. Measured are 2.8 s with order analysis on one axis and 3.6 s with three, features included.
 
@@ -517,19 +517,19 @@ Speeds below 120 rpm, cage faults and a second vibration source near the housing
 
 ## 11. Work packages for the C++ implementation
 
-After the merge of the cycle result branch (commit `3cdabb0`), which brings the portable processing core (`main/cycle.cpp`, `main/welch.cpp`, `main/resampler.hpp`), the PC replay (`tools/xyz_replay.cpp`) and the golden tests. Effort in working days, *estimated*.
+After the merge of the cycle result branch (commit `3cdabb0`), which brings the portable processing core (`main/cycle.cpp`, `main/welch.cpp`, `main/resampler.hpp`), the PC replay (`tools/xyz_replay.cpp`) and the golden tests. Effort in working days, *estimated*. The table is the plan of that time. What the firmware has today and what is missing is on the page of the [bearing core](bearing-core.md#still-missing).
 
 | # | Package | Content | Depends on | Days |
 | --- | --- | --- | --- | ---: |
 | 1 | Pulse capture | MCPWM capture on GPIO1 with hardware time stamps, a pulse ring, the link between pulse time and sample index, the measured sensor rate, a shell readout. Firmware only | board, J3 input stage | 4 |
 | 2 | Pulse track in recordings | A frame type for pulse times in the `.xyz` format, reader support in `capture_xyz.py` and `xyz_replay` | agreement with the gateway owner | 3 |
 | 3 | Shaft angle in the core | Pulse check, repair of single gaps, turns over time, mean speed and variation into section B of the cycle result. Host tests from the pulse cases of `test_analysis.py`. Verify speed accuracy against [section 6](#6-speed-sensor-requirements-for-j3) | replay merge | 2 |
-| 4 | Envelope for the cycle window | Reuse the I/Q envelope of D4 (`main/envelope.cpp` on `feature/xyz-setup`) and keep the decimated envelope of the window. Widen its low-pass and raise its output rate for speeds above 2000 rpm ([section 5](#5-limits)) | D4 in `main` | 3 |
+| 4 | Envelope for the cycle window | Reuse the I/Q envelope of D4 (`main/envelope.cpp`) and keep the decimated envelope of the window. Widen its low-pass and raise its output rate for speeds above 2000 rpm ([section 5](#5-limits)) | D4 | 3 |
 | 5 | Angle resampling and order spectrum | Low-pass, interpolation at equal angles, power-of-two FFT in PSRAM shared with `welch.cpp`, shaft-locked envelope removal by default | 3, 4 | 4 |
 | R | **Rule revision in the Python prototype. Done on 2026-12-20** on the branch `research/order-analysis-r`: outer race as sideband head, harmonic carriers, strongest carrier wins, shaft comb, configuration check, study with random slip, two failed confirmation runs and a final run with one never-seen geometry, contract, golden test and the JavaScript mirror. One pattern stays open ([section 3.9](#39-other-geometries-and-the-package-r-rules)) | none | 5 |
 | 6 | Bearing indicators | Raw-cycle validity checks, orders from the geometry, score and pattern rules, BSF and FTF hints at low confidence. Golden fixtures from the Python prototype with a tolerance | 5, R | 3 |
 | 7 | Result | Optional section in the cycle result, replay projection and decoder in `capture_xyz.py`. Agree on the contract for validity and hints and enforce the hint alarm rule | 6, gateway owner | 3 |
-| 8 | Settings | Geometry, pulses per revolution, envelope band and tolerance in the settings table and the setup protocol | setup protocol in `main` | 2 |
+| 8 | Settings | Geometry, pulses per revolution, envelope band and tolerance in the settings table and the setup protocol | setup protocol | 2 |
 | 9 | On the board | Time and memory per step, buffer placement, bench protocol B1 to B7 | 1 to 7 | 3 |
 | 10 | Historical data | Evaluation per data set and a threshold study once the data arrive | data | 2 |
 

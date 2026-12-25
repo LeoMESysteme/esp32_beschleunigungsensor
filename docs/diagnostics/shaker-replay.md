@@ -11,7 +11,7 @@ This page is the test plan: how files with simulated and recorded bearing damage
 - **It works on paper, with a wide margin.** The test needs at most 2 g at the table. With about 0.28 kg moving mass that is 5.5 N, or 5.5 % of the 100 N of the DynaLabs DYN-PM-100. The envelope band of 2–4 kHz lies inside its 0–7.5 kHz.
 - **The mounting decides, not the force.** A sensor board on corner screws or on soft tape can resonate inside 2–4 kHz. Bond it flat on a small, thick aluminium plate.
 - **Low frequencies need the high-pass.** The stroke of 5 mm limits everything below about 60 Hz. All files pass a 15 Hz high-pass, and a shaft line below about 900 rpm cannot be replayed at its true level.
-- **What can be tested today:** real sensor, SPI, full-rate recording and resampler, with the diagnosis on the PC. The firmware has **no order analysis and no speed input yet**, so the diagnosis on the node waits for later packages ([section 2](#2-what-can-be-tested-now)).
+- **What can be tested today:** real sensor, SPI, full-rate recording and resampler, with the diagnosis on the PC. The firmware has the [diagnosis on trial](../firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background), but it needs speed pulses at GPIO1 that match the replayed file, and nothing supplies them yet ([section 2](#2-what-can-be-tested-now)).
 - **It proves the chain, not the diagnosis.** The simulated damage comes from the same simulator the rules were built with. A pass does not show that real damage is found on a real machine ([section 9](#9-what-this-test-cannot-show)).
 - **Recordings of real damage can be replayed too** ([below](#replay-recordings-of-real-damage)): 36 records from four public data sets. The test asks whether the diagnosis says the same after shaker and sensor as on the original file.
 
@@ -42,8 +42,8 @@ This page is the test plan: how files with simulated and recorded bearing damage
 | Bearing diagnosis on real sensor data | yes, **on the PC**, with `make_signals.py evaluate` | – |
 | Speed pulses | known from the file, tied to the recording by two chirps | – |
 | Event detection on the node (stage A) | yes, with `growth-outer` | – |
-| Speed pulse at the node's input | no: `main/` has no pulse capture | [packages 1 and 2](../firmware/order-analysis-design.md#11-work-packages-for-the-c-implementation) and the input stage of [section 3.5](#35-speed-pulse-at-33-v) |
-| Diagnosis computed on the node | no: `main/` has no envelope or order analysis | packages 3 to 7 |
+| Speed pulse at the node's input | not yet: the firmware captures pulses on GPIO1 while the diagnosis is on, but nothing feeds them from the file | the input stage of [section 3.5](#35-speed-pulse-at-33-v) |
+| Diagnosis computed on the node | not yet with a replayed file. The firmware computes it after `bearing on` | speed pulses that match the file |
 
 **How the speed gets in today.** Every file starts and ends with a 50 ms chirp. The evaluation finds both in the recording and maps the known pulse times onto it. This also takes out the sensor clock, which may be 2 % off ([IIS3DWB datasheet, page 5](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)). It **skips** the pulse capture and the common time base of the node, so those stay untested.
 
@@ -274,7 +274,7 @@ Twelve of twelve still allows a true rate as low as 78 % (95 % confidence). For 
 - **Real speed changes:** load steps, torsion, slip that depends on load. The files only ramp smoothly.
 - **The sensor mounting on a machine** (magnet, screw, adhesive, paint, cable), and the external sensor head, which is a different board.
 - **Three axes.** The shaker moves one. X and Y show cross-axis motion only.
-- **The speed input of the node,** until packages 1 and 2 and the stage of [section 3.5](#35-speed-pulse-at-33-v) exist.
+- **The speed input of the node,** until the stage of [section 3.5](#35-speed-pulse-at-33-v) exists.
 
 *Next step with more value:* record healthy machines and a small test rig with damaged bearings using our own sensor.
 

@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Power consumption and sleep](energiesparmodus-und-sleep.md) · [Modularity](modularitaet.md) · [Detection architecture](detection-architecture.md) · [Improving fault detection](fehlererkennung-verbessern.md) · [Carrier Rev A](../../hardware/v1/README.md)
 
-> **Status, 2026-12-22: a plan, not firmware.** The firmware in `main` measures continuously, needs a connected client and never sleeps. Only a draft of the [cycle result](zyklusergebnis.md) and the processing core on the PC (steps 1 and 2) exist, on a branch. The application was agreed with Herr Kabelitz on 2026-12-18. Battery figures are calculated, not measured.
+> **Status, 2026-12-25: a plan; parts of it are in the firmware.** The firmware measures continuously, also without a client (`acquisition start`), and never sleeps. The draft of the [cycle result](zyklusergebnis.md), the processing core with its PC replay and shadow cycles exist; the shadow cycles run only while the [bearing diagnosis on trial](bearing-core.md#on-the-node-the-diagnosis-in-the-background) is on. The [order of the steps](interval-sequence.md) in interval mode is compiled but not connected. The application was agreed with Herr Kabelitz on 2026-12-18. Battery figures are calculated, not measured.
 
 The planned application measures for about ten seconds every 10 min to 1 h and sleeps in between. The node gets a speed input and diagnoses bearing faults itself. Continuous measurement stays for bench setups and training runs. This page describes the modes, one measuring cycle, what is sent, and the order of the work.
 
@@ -70,7 +70,7 @@ flowchart LR
 
 | Limit | Value | Consequence |
 | --- | --- | --- |
-| PSRAM | 160 KB/s for XYZ, about 5 MB free → about 30 s | The planned window of 10.65 s needs 1.7 MB. Two fit with room for the computation. One axis: about 90 s |
+| PSRAM | 160 KB/s for XYZ, 4,176 KiB free since 2026-12-24 → about 26 s | The planned window of 10.65 s needs 1.7 MB. One window with the computation for three axes takes [3,957 KB](bearing-core.md#measured-on-the-board), so a second one does not fit beside it. One axis: about 80 s |
 | Window | 10.65 s, 5 s as the lower limit ([order analysis study](order-analysis-design.md#4-required-measurement-time-per-cycle)) | Frequency resolution 1/T, about 0.1 Hz |
 | Steady speed | 1 % speed change smears a 90 Hz line by about 1 Hz | Varying speed needs order analysis |
 | Sensor | ±16 g, useful up to about 6 kHz | Early faults ringing at 10–30 kHz are out of reach of a MEMS sensor |
@@ -82,7 +82,7 @@ flowchart LR
 - **The cycle result** holds time, operating state, features, bands, bearing indicators, verdict and the configuration ID.
 - **Processing core on the PC.** The same C++ source is also built for the PC as a development tool. A replay tool feeds recordings through it, so parameters can be tuned on training data without a board, and Python research calls it instead of re-implementing algorithms. On the node nothing changes: the ESP computes everything. [Modularity, target structure](modularitaet.md#2-target-structure)
 - **Golden tests.** Selected recordings with their expected results run in `scripts/check.ps1` and CI. Since 2026-12-18 `check.ps1` runs the C++ host tests and the [golden replays](zyklusergebnis.md#7-processing-core-and-replay-on-the-pc); CI and the Python tests do not yet.
-- **No long-lived branch.** Interval mode lands in `main` in small steps, off by default.
+- **No long-lived branch.** Interval mode is added in small steps, off by default.
 
 ## 5. Learning
 
@@ -145,8 +145,8 @@ The target is **more than 365 days at 10 min**. The tuned firmware misses it ove
 | Application | Operating mode, interval, window length, features, outputs, running condition, low battery behaviour | NVS, presets |
 | Measuring point | Bearing geometry, pulses per revolution, limits, baseline per operating state | NVS |
 
-- **Today** the settings are one packed binary record in NVS with a layout tag ([node_store.cpp](../../main/node_store.cpp), [saved settings](einsatzprofile.md#3-saved-settings-and-band)). There is no export or import.
-- **Readable format.** The branch `feature/xyz-setup` has a JSON setup protocol: `describe`, `read`, `validate` and `apply` with revisions, parsed on the node and specified by test fixtures. A profile file would be JSON in the form of `apply`. It is planned to reach `main` before other configuration paths appear.
+- **Today** the settings are one packed binary record in NVS with a layout tag ([node_store.cpp](../../main/node_store.cpp), [saved settings](einsatzprofile.md#3-saved-settings-and-band)). There is no export or import of a file.
+- **Readable format.** The firmware has a JSON [setup protocol](../xyz-setup-protocol.md): `describe`, `read`, `validate` and `apply` with revisions, parsed on the node and specified by test fixtures. A profile file would be JSON in the form of `apply`.
 - **Few versioned profiles** (decided on 2026-12-21). A node runs one of a few released profiles, not any combination of settings, so that quality assurance stays possible and every node sends the same data format. Whether one or three axes of order analysis become part of the profile is open.
 - **One settings table in the code** as the only source: key, type, unit, range, default, when it takes effect, whether it is saved, and its level. Shell checks, storage, export and a generated documentation table all come from it.
 - **Configuration ID.** A hash over all settings goes into INFO and every cycle result, so each recording can be traced to its configuration.
@@ -157,7 +157,7 @@ The live view and the setup page could be served by the node over Wi-Fi. The bro
 
 - **Small:** gzip-compressed, `xyz-live.html` is about 94 KB and `xyz-setup.html` about 49 KB. Both load nothing from the internet.
 - **No version drift:** page and firmware come from the same build.
-- **Transport:** the setup page already separates its transport (`xyz-setup-transport.js` on `feature/xyz-setup`). A WebSocket adapter fits next to Web Serial. ESP-IDF 6.0 supports WebSocket in its HTTP server (`CONFIG_HTTPD_WS_SUPPORT`).
+- **Transport:** the setup page already separates its transport ([`xyz-setup-transport.js`](../../tools/xyz-setup-transport.js)). A WebSocket adapter fits next to Web Serial. ESP-IDF 6.0 supports WebSocket in its HTTP server (`CONFIG_HTTPD_WS_SUPPORT`).
 - **No secure context over plain HTTP.** A page from `http://<node address>` can use neither Web Serial nor a service worker, so it cannot work offline like an app. HTTPS needs a self-signed certificate with browser warnings.
 - **Data rate:** monitoring (about 1 KB/s) is easy; full rate (160 KB/s) is tight.
 - **Access:** a page that changes settings needs at least a password or token, read-only by default or enabled only in setup mode.
@@ -170,18 +170,18 @@ The live view and the setup page could be served by the node over Wi-Fi. The bro
 3. Autonomous measurement ([plan, package D](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#d-autonomous-acquisition-wi-fi-and-replay)) and an operating mode layer. Continuous mode stays the default.
 4. Shadow cycles in continuous mode.
 5. Interval mode with `sleep none` and `cycle now`, then light and deep sleep. The [order of the steps](interval-sequence.md) is written and tested on the PC, not connected yet.
-6. Setup protocol in `main`, settings table, configuration ID.
+6. Setup protocol, settings table, configuration ID.
 7. Speed input (MCPWM capture), further sensors, LoRa only if it is needed. Pin facts from the [V1 carrier draft](../../hardware/v1/README.md#mcu-pin-map) (KiCad, 2026-12-18, not built):
    - **Speed:** track A on D0/GPIO1 through an inverting transistor stage (sensor high → GPIO low). Track B on D1/GPIO2 through solder bridge R33, closed by default. The [V1.1 rework](../todo/modular-sensor-pcb-v1.1.md) may use a non-inverting Schmitt-trigger buffer instead, so the input polarity is a setting.
-   - **D1 alternatives:** IIS3DWB INT1 (R14) or front-end DRDY (R15) instead of track B. The firmware must keep working without INT1, as `main` already does with timed FIFO reads.
+   - **D1 alternatives:** IIS3DWB INT1 (R14) or front-end DRDY (R15) instead of track B. The firmware must keep working without INT1, as it already does with timed FIFO reads.
    - **D2/GPIO3** is a strapping pin, optional CS2 for the J2 front end, left open.
    - **I²C on D4/D5:** load front end on J2 (polled, no DRDY needed) and a TCA9536 I/O expander. P0 switches the front-end supply `VMEAS`, P1 the speed sensor supply. Both switches are off at reset: clear the output latches before setting the pins to output.
    - **SPI on D8/D9/D10** is shared by the IIS3DWB (CS on D3) and the Wio-SX1262. In interval mode measuring and sending follow each other. In continuous mode the radio needs a bus lock and short transfers, so the sensor FIFO does not overflow.
    - **Temperature:** the XIAO's ESP32-S3R8 is rated to 65 °C ambient, to 85 °C only with PSRAM ECC, which leaves less usable PSRAM. Keep PSRAM buffer sizes, and so the longest measurement window, configurable.
 
-Steps 1 to 4 pay off even without a battery: they make training data usable and algorithm changes testable. Steps 1 and 2 are drafted on a branch and will not reach `main` before January 2027. The energy work packages for step 5 are in the [budget, section 7](interval-energy-budget.md#7-firmware-work-packages).
+Steps 1 to 4 pay off even without a battery: they make training data usable and algorithm changes testable. **State on 2026-12-25:** steps 1 and 2 are drafted and in use, the agreement of the gateway owner is open. Of step 3 the autonomous measurement is built, the operating mode layer is not. Shadow cycles (step 4) run only with the bearing diagnosis on trial. Of step 5 only the order of the steps exists, not connected and without sleep. Of step 6 the setup protocol and the settings revision `configRev`, which is the configuration ID in the cycle result, are built. Of step 7 the firmware reads speed pulses on GPIO1 for the trial. The energy work packages for step 5 are in the [budget, section 7](interval-energy-budget.md#7-firmware-work-packages).
 
-**Plan check, 2026-12-18,** before steps 1 and 2, against this page, [TODO.md](../../TODO.md), the [integration plan of 2026-12-04](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md), the [setup plan of 2026-12-16](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) and the open detection and research branches:
+**Plan check, 2026-12-18 (history, not the present state),** before steps 1 and 2, against this page, [TODO.md](../../TODO.md), the [integration plan of 2026-12-04](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md), the [setup plan of 2026-12-16](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) and the open detection and research branches:
 
 - **Still holds:** the order, the cycle result as the common contract, one code path for all modes, and the processing core on the PC.
 - **Steps 1 and 2 are drafted:** the [cycle result](zyklusergebnis.md) with its frame layout, the portable processing core in `main/`, the replay tool and golden tests in `check.ps1`. The gateway owner has not agreed the format yet.

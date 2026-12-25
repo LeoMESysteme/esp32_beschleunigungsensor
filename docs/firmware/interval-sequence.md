@@ -29,12 +29,14 @@ flowchart LR
 | **Receiver not reachable** | Keeps the results and tries again after 1, 2, 4, then every 8 cycles. A new alarm is tried at once, unless an earlier one is still waiting. If the memory is full, results are given up and counted | 12 results |
 | **Suspicion or alarm** | Repeats the measurement soon, so that the [vote over five measurements](bearing-core.md#on-the-node-the-diagnosis-in-the-background) has its answer in minutes instead of 50. A suspicion that stays does not repeat again | 4 repeats, each 120 s after the end of the one before |
 | **Battery low** | Longer interval, no repeats | below 30 %: 3 times the interval |
-| **Battery critical** | One last message, then only a look at the battery now and then. Goes on once it has recovered | below 15 %, look every 6 h, on from 20 % |
+| **Battery critical** | One last message, then only a look at the battery now and then. If the message fails or the node crashes while sending it, the next looks try again, but only while an alarm waits. Goes on once the battery has recovered, and an alarm that still waits is then sent after the first cycle | below 15 %, look every 6 h, at most 3 more attempts, on from 20 % |
 | **Crash, watchdog, brownout** | Sleeps one interval. Each further one in a row doubles the pause, up to one day. One complete cycle ends the row. A crash while sending also counts as a failed attempt, so that the next cycles measure without the radio | |
 | **Command `cycle now`** (planned) | Starts a cycle at once. The regular starts stay | |
 | **Shorter interval set** | Counts from the end of the next cycle. A sleep that has begun still ends as planned | |
 
 **Why the pause after a crash.** With a weak battery the current peak of the Wi-Fi can pull the voltage down, and the node restarts. If it stayed awake three minutes each time, it would drain what is left. Only a crash during the waiting time after power-on starts that time again, once, because somebody may be setting the node up.
+
+**Why only three more attempts.** An alarm must not stay silent until somebody charges the battery, but every attempt costs the energy of a Wi-Fi connection. One pause therefore has at most four attempts: the first one and one at each of the next three looks, 18 h with the default. The count is a constant (`critical_send_retries`) and is kept in the state, so that a crash cannot start it again.
 
 ## What the firmware has to provide
 

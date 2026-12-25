@@ -2,16 +2,16 @@
 
 [Project overview](../../README.md) · [How fault detection works](../fault-detection.md) · [Event detection](ereigniserkennung.md) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Optimisation catalogue](optimierungen.md) · [Full research report](../research/detection-improvements.md)
 
-**Status, 2026-12-22: research of 2026-12-11 with the project's assessment.** Of the recommendations, only the smaller learned set is in the firmware.
+**Status, 2026-12-25: research of 2026-12-11 with the project's assessment.** Of the recommendations, the smaller learned set is in the firmware. Frequency-band energies are sent only by an opt-in build. The health reference with its slow trend is compiled but not connected.
 
 The node reports sudden changes well. Which faults does it miss, and what would help? This page explains the answers of the [detection research report](../research/detection-improvements.md) without assuming knowledge of signal processing, and records what the project takes from them. The report stays the detailed reference with all numbers, sources and scripts.
 
 > [!NOTE] What changed since this research
 >
-> - **The memory problem is solved.** The [hybrid learned set](../research/hybrid-lernset.md) needs 49 KiB per channel instead of 337.5 KiB. Twelve band channels would take about 588 KiB, and 5,074 KiB of PSRAM are free (2026-12-16).
+> - **The memory problem is solved.** The [hybrid learned set](../research/hybrid-lernset.md) needs 49 KiB per channel instead of 337.5 KiB. Twelve band channels would take about 588 KiB, and 4,176 KiB of PSRAM are free (2026-12-24).
 > - **The target is interval mode since 2026-12-18.** The node measures every 10 min to 1 h, reads speed and load itself and diagnoses bearings itself. Envelope analysis and order tracking are therefore planned **on the node**, not on the gateway ([interval mode](intervallbetrieb-und-betriebsarten.md), [bearing diagnosis](../bearing-diagnosis.md)).
 > - **On 2026-12-21 the split was decided:** the node evaluates everything locally, the gateway monitors remotely and keeps the history ([detection architecture](detection-architecture.md)).
-> - **Knocking machines** get their own rule ([rule B](impact-threshold-explained.md)), chosen on 2026-12-18.
+> - **Knocking machines** get their own rule ([rule B](impact-threshold-explained.md)), chosen on 2026-12-18 and in the firmware since.
 
 **In short:**
 

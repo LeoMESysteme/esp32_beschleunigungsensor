@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" width="1100" height="610" role="img" aria-labelledby="title desc" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <title id="title">Five detection layers, from simple to specific</title>
-  <desc id="desc">A staircase of five cards. Layer 1, features (RMS, peak, kurtosis), asks how strong and how spiky the vibration is; in firmware. Layer 2, learned band with events and raw clips, asks whether a value is unusual for this machine; in firmware. Layer 3, rule B for recurring impacts, asks whether a machine that knocks anyway is getting worse; on a branch. Layer 4, bearing parts by order analysis, asks which part is damaged; research only. Layer 5, health trend against a fixed reference, asks whether the machine is slowly getting worse; a prototype, with a C++ module on a branch that is not yet wired into monitoring.</desc>
+  <desc id="desc">A staircase of five cards. Layer 1, features (RMS, peak, kurtosis), asks how strong and how spiky the vibration is; in firmware. Layer 2, learned band with events and raw clips, asks whether a value is unusual for this machine; in firmware. Layer 3, rule B for recurring impacts, asks whether a machine that knocks anyway is getting worse; in firmware. Layer 4, bearing parts by order analysis, asks which part is damaged; on trial in the firmware, off after every start. Layer 5, health trend against a fixed reference, asks whether the machine is slowly getting worse; compiled with the firmware but not connected to monitoring.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 Z" fill="#475569"/>
@@ -47,28 +47,28 @@
 
   <!-- Layer 3 -->
   <g>
-    <rect x="448" y="210" width="200" height="180" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2" stroke-dasharray="7 4"/>
-    <circle cx="480" cy="244" r="19" fill="#b45309"/>
+    <rect x="448" y="210" width="200" height="180" rx="10" fill="#e6f7f6" stroke="#00837e" stroke-width="2"/>
+    <circle cx="480" cy="244" r="19" fill="#00837e"/>
     <text x="480" y="251" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
     <text x="508" y="251" font-size="18" font-weight="700" fill="#0f172a">Rule B</text>
     <text x="462" y="292" font-size="15" fill="#334155">recurring impacts</text>
     <text x="462" y="320" font-size="16" font-style="italic" fill="#0f172a">Knocking anyway,</text>
     <text x="462" y="341" font-size="16" font-style="italic" fill="#0f172a">but worse?</text>
-    <rect x="462" y="352" width="172" height="28" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
-    <text x="548" y="371" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">On a branch</text>
+    <rect x="462" y="352" width="172" height="28" rx="14" fill="#00837e"/>
+    <text x="548" y="371" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">In firmware</text>
   </g>
 
   <!-- Layer 4 -->
   <g>
-    <rect x="660" y="150" width="200" height="180" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2" stroke-dasharray="7 4"/>
-    <circle cx="692" cy="184" r="19" fill="#64748b"/>
+    <rect x="660" y="150" width="200" height="180" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2" stroke-dasharray="7 4"/>
+    <circle cx="692" cy="184" r="19" fill="#b45309"/>
     <text x="692" y="191" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
     <text x="720" y="191" font-size="18" font-weight="700" fill="#0f172a">Bearing parts</text>
     <text x="674" y="232" font-size="15" fill="#334155">order analysis</text>
     <text x="674" y="260" font-size="16" font-style="italic" fill="#0f172a">Which part is</text>
     <text x="674" y="281" font-size="16" font-style="italic" fill="#0f172a">damaged?</text>
-    <rect x="674" y="292" width="172" height="28" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-    <text x="760" y="311" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Research only</text>
+    <rect x="674" y="292" width="172" height="28" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+    <text x="760" y="311" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">On trial</text>
   </g>
 
   <!-- Layer 5 -->
@@ -81,7 +81,7 @@
     <text x="886" y="200" font-size="16" font-style="italic" fill="#0f172a">Slowly getting</text>
     <text x="886" y="221" font-size="16" font-style="italic" fill="#0f172a">worse?</text>
     <rect x="886" y="232" width="172" height="28" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-    <text x="972" y="251" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Prototype on a branch</text>
+    <text x="972" y="251" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">Not connected</text>
   </g>
 
   <!-- axis -->

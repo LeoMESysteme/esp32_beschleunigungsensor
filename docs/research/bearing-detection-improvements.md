@@ -2,7 +2,7 @@
 
 [Bearing diagnosis at a glance](../bearing-diagnosis.md) · [First test on real damaged bearings](real-bearing-data.md) · [Order analysis design](../firmware/order-analysis-design.md) · [Contract](../../tools/research/order_analysis/contract.md) · [Interval energy budget](../firmware/interval-energy-budget.md)
 
-> **Status, 2026-12-22.** Study of 2026-12-21 on public recordings from lab test rigs and on simulations, evaluated on the PC. None of the changes is in the firmware on `main`. The branch `feature/bearing-core` has two of them in C++: shaft lines removed and unusable measurements rejected. Reporting ball and cage only as hints is still to do there.
+> **Status, 2026-12-25.** Study of 2026-12-21 on public recordings from lab test rigs and on simulations, evaluated on the PC. The C++ [bearing core](../firmware/bearing-core.md), which runs in the firmware on trial, has three of the changes: shaft lines removed, unusable measurements rejected, and ball and cage reported only as hints.
 
 The first test on real bearings accused many healthy ones and missed most ball and cage faults. This page tests the proposed fixes and says which to adopt, which to try on a machine and which to drop.
 

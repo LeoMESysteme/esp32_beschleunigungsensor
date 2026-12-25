@@ -23,7 +23,7 @@
   const HOURS = 36, SPREADS = [33, 50, 65], middle = (v) => (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2;
   const model = {
     DATA, HOURS, QUIET: .4,
-    NAMES: { A: "Stage A, today's firmware", B: "Rule B, chosen", C: "z = 3, rejected form", "C'": "z = 3 on rule B", D: "Settings only: 99.9 %, k 10" },
+    NAMES: { A: "Stage A, rule off", B: "Rule B, the default", C: "z = 3, rejected form", "C'": "z = 3 on rule B", D: "Settings only: 99.9 %, k 10" },
     /* Events per hour and the smallest impact found (lowest, median, highest) of an option for one spread or "all". */
     result(learn, option, spread) {
       const rows = DATA[learn][option], used = spread === "all" ? SPREADS : [spread], found = used.flatMap((s) => rows[s].slice(1)).sort((a, b) => a - b);

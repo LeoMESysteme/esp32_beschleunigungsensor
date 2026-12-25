@@ -60,14 +60,15 @@ def draw():
     rate = rates()
     full = rate["raw"] + rate["spectra"] + rate["values"]
     drawing = Drawing(
-        1040, 640, "What the node does with the signal",
+        1040, 730, "What the node does with the signal",
         f"The IIS3DWB sends {RATE} samples per second and axis over SPI, {kilobytes(rate['spi'])}. On core 1 the capture task "
         f"reads blocks of {BLOCK} samples. The raw samples pass a ring of {RING} blocks to the data task on core 0. The same "
         f"blocks are resampled to {OUTPUT} Hz, reduced to statistics per second and spectra, and judged by the monitor "
         f"against a learned band. The data port sends everything, {kilobytes(full)}, or values and events only, "
         f"{kilobytes(rate['values'])}, over USB or TCP port {PORT}. A second USB port carries the shell. Settings and the "
-        "band are kept in flash. Rule B, the bearing diagnosis core, the start without a PC and the CAN Edge protocol are on "
-        "branches. Interval mode, updates over Wi-Fi and LoRa are planned.",
+        "band are kept in flash. The monitor includes rule B for machines with recurring impacts. The node can start measuring "
+        "without a PC. A bearing diagnosis runs in the background on trial. Health trend, envelope analysis, the recording store "
+        "and the steps of interval mode are compiled but not connected. Interval mode with sleep, updates over Wi-Fi and LoRa are planned.",
     )
     text, box = drawing.text, drawing.box
 
@@ -88,9 +89,9 @@ def draw():
     text(24, 64, "Blue: raw samples. Green: computed values. The width of a flow is its data rate.", size=13, weight=400, fill=SOFT)
 
     # The frame of the board first, then the flows, then the blocks on top of their ends.
-    box(204, 84, 566, 356, "#ffffff", "#334155")
+    box(204, 84, 566, 444, "#ffffff", "#334155")
     text(218, 107, "XIAO ESP32S3", size=15, weight=700, fill=INK)
-    text(332, 107, "firmware in main, runs on the bench today", size=13, weight=400, fill=SOFT)
+    text(332, 107, "in the firmware, runs on the bench today", size=13, weight=400, fill=SOFT)
 
     ribbon([(150, 186), (226, 186)], rate["spi"], RAW)
     ribbon([(330, 166), (660, 166)], rate["raw"], RAW)
@@ -113,12 +114,14 @@ def draw():
         f"{RING} blocks, {RING * BLOCK * 6 // 1024} KiB", f"bridges {RING * BLOCK / RATE:.1f} s", "if the PC is late"], INK)
     block(364, 226, 144, 112, "Processing", [
         f"to {OUTPUT // 1000} kHz, then per", f"{WINDOW // OUTPUT} s window RMS,", "peak, kurtosis", "and a spectrum"], INK)
-    block(534, 254, 92, 84, "Monitor", ["learns a", "band, finds", "events"], INK)
+    block(534, 254, 92, 84, "Monitor", ["learned band", "and rule B", "find events"], INK)
     block(652, 124, 104, 214, "Data task", [
         "Core 0", "builds frames", "with CRC and", "counters", "", "Profile:", "full rate or", "monitoring"], INK)
     block(218, 352, 254, 74, "Flash (NVS)", ["Settings, preset and learned band", "survive a restart and a reflash"])
     block(486, 352, 270, 74, "Event memory (PSRAM)", [
         f"last {(1 << 18) // OUTPUT} s at {OUTPUT // 1000} kHz, so an event", "carries up to 10 s before its trigger"])
+    block(218, 440, 254, 74, "Bearing diagnosis, on trial", ["In the background after \"bearing on\",", "changes no trigger, sends cycle frames"])
+    block(486, 440, 270, 74, "Start without a PC", ["By command or at every boot, monitoring.", "Settings also from the setup page"])
 
     block(800, 112, 216, 92, "Full rate", [
         f"{kilobytes(full)}, {full * 3600 / 1e9:.2f} GB per hour", "every sample, spectra, values", "recorder, live view"], RAW)
@@ -128,20 +131,20 @@ def draw():
     block(800, 336, 216, 104, "Ports", [
         f"USB data port or TCP {PORT}", "USB shell port: commands", "UART0 pads: log messages", "Text for GSVmulti, 10 Hz"])
 
-    text(24, 474, "Not in main yet", size=15, weight=700, fill=INK)
-    text(142, 474, "nothing below runs on the node today", size=13, weight=400, fill=SOFT)
+    text(24, 564, "Not running yet", size=15, weight=700, fill=INK)
+    text(148, 564, "nothing below runs on the node today", size=13, weight=400, fill=SOFT)
     for x, width, title, lines in (
-        (24, 488, "On a branch", [
-            "Rule B for machines with recurring impacts", "Bearing diagnosis core in C++ (order analysis)",
-            "Start without a PC, setup page", "Protocol and reader for the CAN Edge gateway"]),
+        (24, 488, "Compiled, but not connected", [
+            "Health trend against a fixed reference (slow wear)", "Envelope analysis, healthy reference of a bearing",
+            "Recording store for an SD NAND, without a driver", "Order of the steps in interval mode"]),
         (528, 488, "Planned", [
-            "Interval mode: measure, send, sleep 10 min to 1 h", "Speed and load inputs, SD NAND as recorder",
-            "Updates and settings over Wi-Fi", "LoRa as an option with very low priority"])):
-        dashed(x, 488, width, 118)
-        text(x + 14, 512, title, size=14, weight=700, fill=INK)
+            "Interval mode: measure, send, sleep 10 min to 1 h", "Speed and load sensors, SD NAND as recorder",
+            "CAN Edge gateway, updates and settings over Wi-Fi", "LoRa as an option with very low priority"])):
+        dashed(x, 578, width, 118)
+        text(x + 14, 602, title, size=14, weight=700, fill=INK)
         for row, line in enumerate(lines):
-            text(x + 14, 534 + 19 * row, line, size=13, weight=400, fill=SOFT)
-    text(24, 628, "Data rates computed from the frame sizes at the nominal sample rate, spectra every second, no event.", size=12, weight=400, fill=SOFT)
+            text(x + 14, 624 + 19 * row, line, size=13, weight=400, fill=SOFT)
+    text(24, 718, "Data rates computed from the frame sizes at the nominal sample rate, spectra every second, no event.", size=12, weight=400, fill=SOFT)
     return drawing.output().replace("generate_wiring_diagrams.py", "generate_system_overview.py")
 
 

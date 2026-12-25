@@ -4,7 +4,7 @@
 
 `tools/firmware-tour.html` is an interactive walkthrough of the firmware for developers who are new to the project. Read this page to learn how to open and steer it, what it shows, and how to keep it in step with the code.
 
-**Status 2026-12-22:** the tour matches the firmware on `main`. `scripts/generate_firmware_tour.py --check` passes.
+**Status 2026-12-22:** the tour matches the firmware. `scripts/generate_firmware_tour.py --check` passes.
 
 The tour shows a top view of the boards and wires. Step by step, it lights up the parts a function uses and pins the exact source lines to that part of the drawing. A small diagram under each text shows where the step sits on the way from the sensor to the PC. The fields on the right show the device state after each step: capture state, detector, tasks per core, FIFO and ring, ports, saved data, sensor registers and log.
 

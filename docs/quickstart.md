@@ -164,7 +164,7 @@ python scripts/capture_xyz.py verify smoke.xyz --min-seconds 10
 **Expected result:** the same report appears without an error. The check covers checksums, gap-free sample numbers, error counters, that the device read the FIFO, and that the measured rate is within 1 % of the sensor estimate.
 
 > [!NOTE] Learning
-> The node learns the normal vibration and looks for events only while a program has the data port open. With the default settings it needs one hour of recording before it can report anything. For a bench test type `trigger learn 2m` on the shell. See [Events and learning](glossar-fehlersuche.md#events-and-learning).
+> The node learns the normal vibration and looks for events only while a program has the data port open, or after `acquisition start`. With the default settings it needs one hour of recording before it can report anything. For a bench test type `trigger learn 2m` on the shell. See [Events and learning](glossar-fehlersuche.md#events-and-learning).
 
 ## Where to go next
 

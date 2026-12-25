@@ -2,10 +2,10 @@
 
 [Project overview](../../README.md) · [Cycle result](zyklusergebnis.md) · [Bearing core](bearing-core.md) · [Interval mode](intervallbetrieb-und-betriebsarten.md) · [USB frame format](../usb-schnittstellen.md#41-raw-mode-frame-format-v1) · [Detection architecture](../research/detection-architecture-review.md#6-recommended-decision)
 
-> **Status, 2026-12-22: draft for review by the gateway owner.** Nothing on this page is agreed yet.
+> **Status, 2026-12-25: draft for review by the gateway owner.** Nothing on this page is agreed yet.
 >
-> - **Node to gateway:** specified, with encoder, reader and test files. The running firmware does not send the frame yet.
-> - **Gateway to node:** a described proposal without code.
+> - **Node to gateway:** specified, with encoder, reader and test files. The firmware sends the frame only while the [bearing diagnosis on trial](bearing-core.md#on-the-node-the-diagnosis-in-the-background) is switched on (`bearing on`).
+> - **Gateway to node:** a described proposal. The node has the setup protocol it builds on, but only on the USB shell.
 
 The node measures, diagnoses and decides by itself. CAN Edge archives the results, compares nodes and is the place where a person approves something. This page is the entry point for both directions.
 
@@ -162,6 +162,7 @@ The data length must be exactly H + axes × (A + lines × L).
 | Case | Frame | Window samples | Features and bands | Bearing section | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | Good cycle, no finding | sent | > 0 | values | state ok | normal |
+| **Good cycle, too few for the vote:** a used axis has fewer than 3 usable measurements since the start or a changed bearing setting | sent | > 0 | values | state ok | unknown |
 | **Diagnosis rejected:** clipping, knock, flat signal | sent | > 0 | values, for the record | state invalid, reason 11 and problem bits | unknown, unless something else decides |
 | **No usable speed** | sent | > 0 | values | state invalid, reason 4 to 10 | as above |
 | **Window with a gap** | sent | > 0, flag bit 8 when shorter | values | as computed | as computed |
@@ -238,10 +239,11 @@ Then the gateway assigns the times, stores and acknowledges **what has arrived**
 | Flag bit 0 | Offset 28 | Time stamp | Name in the reader |
 | --- | --- | --- | --- |
 | 1 | UTC, seconds since 1970 | From the frame. The same for every repetition | `node` |
-| 0, field not 0 | The node's own clock since power-on. It runs on in deep sleep | Receive time of the own clock − (its value − clock of this cycle). Only with the same boot ID | `clock` |
+| 0, field not 0 | The node's own clock since power-on. It runs on in deep sleep | Receive time of the own clock − (its value − clock of this cycle) + (window samples − 1) / 10,000 s. Only with the same boot ID | `clock` |
 | Everything else | Nothing usable | Receive time − 1 ms for each later cycle of the delivery, whatever their source | `receipt` |
 
-- **The own clock** and its receive time come from `hello`. It also works when the delivery stays incomplete and when the node has learned UTC in the meantime. Without `hello` the last cycle of the delivery takes its place, and then **neither may have UTC**.
+- **The own clock** and its receive time come from `hello`. It also works when the delivery stays incomplete and when the node has learned UTC in the meantime. Without `hello` the last cycle of the delivery takes its place: its last sample counts as measured at the receive time. Then **neither may have UTC**.
+- **The clock in the frame is the start of the window,** as with UTC, so both rows add the length of the window. With 0 window samples nothing is added.
 - When the node sets UTC it keeps the difference to its own clock, so that the own clock goes on without a jump.
 - The own clock works because ESP-IDF keeps the system time on the RTC timer through deep sleep and every reset except power-on, while the high-resolution timer restarts ([system time](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/system/system_time.html)). The default RTC clock source is an RC oscillator that drifts with temperature, so the node should synchronise at every contact.
 - **UTC that lies more than 60 s after the receive time is wrong.** Use `receipt` then.
@@ -263,6 +265,7 @@ The points have the form of the existing spool: `measurement`, `tags`, `ts`, `fi
 
 - **Tags of every point:** those of the input (`protocol`, `input_name`, `source`, `device`, `serial`), the `instance` that the spool adds, and `node`.
 - **Values of the tags:** `node` is the node ID as 8 hex digits, `channel` is `x`, `y` or `z`, `bearing` is the bearing number, `component` is `bpfo`, `bpfi`, `bsf` or `ftf`.
+- **`strongest_hz`** uses the measured sensor rate when flag bit 1 is set. The names of the bands and the velocity RMS come from the node and assume the nominal clock, at most about 1 % off ([limits](zyklusergebnis.md#2-definitions-of-the-values)).
 - **A component the reader does not know** gets its number, such as `code_4`.
 - **`quality` and, for a diagnosed axis, `signal_problems` stand at every axis point too,** so that clipping or a knock does not look like a normal peak.
 - **Boot ID and cycle number are fields,** not tags. As tags every cycle would open a new series.
@@ -335,7 +338,7 @@ python tests\test_cycle_reader.py                                  # Python side
 
 ## 11. Gateway to node, proposal
 
-**Not coded and not decided.** The contents of requests and replies are those of the JSON setup protocol on the branch `feature/xyz-setup` (`describe`, `read`, `validate`, `apply`), so there is only one way to change a setting.
+**Not coded and not decided.** The contents of requests and replies are those of the JSON [setup protocol](../xyz-setup-protocol.md) (`describe`, `read`, `validate`, `apply`), so there is only one way to change a setting. The firmware has this protocol on the USB shell. The session with the gateway, the trial and the messages below do not exist yet.
 
 ### 11.1 Session
 
@@ -400,7 +403,7 @@ Every request has a `requestId`, the `deviceId`, an expiry time and `by`, a shor
 
 **A few versioned profiles** instead of free settings. A profile has a name, a version and a complete set of values. A published version never changes. What belongs to the measuring point is separate: bearing geometry, pulses per revolution, speed range, envelope band.
 
-- **`configRev`** counts every change of the settings on the node. It is the configuration ID in every result. CAN Edge stores for each node which `configRev` had which content.
+- **`configRev`** counts every change of the settings on the node. The configuration ID of a result is the newest one that was completely in use when its window began, so it can be older than the `configRev` in `hello`. CAN Edge stores for each node which `configRev` had which content.
 - **A change over USB** also gets a new `configRev`. The node then reports the profile as "changed locally". CAN Edge shows this and does not overwrite it on its own.
 
 **Trial:**
@@ -429,7 +432,7 @@ Every request has a `requestId`, the `deviceId`, an expiry time and `by`, a shor
 
 **During a trial** the node answers `busy` to `apply`, `reference.approve`, `reference.reject`, `reference.restore`, `learning.start`, `learning.finish` and `update.offer`. The same holds for changes over USB, where `confirm` and `revert` work too. The gateway holds such requests back until the trial is over. This is never longer than the 14 days, and `revert` ends it at once.
 
-The two storage slots of `feature/xyz-setup` protect one save against power loss. The trial has to keep the old set in addition.
+The two [storage slots](einsatzprofile.md#3-saved-settings-and-band) of the firmware protect one save against power loss. The trial has to keep the old set in addition.
 
 ### 11.4 Approval of the healthy reference
 

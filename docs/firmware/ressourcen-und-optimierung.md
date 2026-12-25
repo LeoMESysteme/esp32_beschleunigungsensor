@@ -4,7 +4,7 @@
 
 This page answers how much of the ESP32-S3 the firmware uses, how much room is left for new functions, and how the numbers were obtained.
 
-**Status 2026-12-22:** the firmware has not changed since the build of 2026-12-16. Core 1 is about 23 % busy, 166 KiB of internal heap and 5 MB of PSRAM are free with Wi-Fi streaming at full rate. A one-hour full-rate run over TCP passed on 2026-12-24 on a good link, and the supply current has not been measured. All numbers are for continuous measuring. The planned [interval mode](intervallbetrieb-und-betriebsarten.md) has its own [energy budget](interval-energy-budget.md).
+**Status 2026-12-25:** with Wi-Fi streaming at full rate, core 1 is about 23 % busy and 166 KiB of internal heap are free (build of 2026-12-16). PSRAM has 4,176 KiB free since the larger capture ring of 2026-12-24. The firmware has grown since 2026-12-16, and the rows with that date have not been measured again. A one-hour full-rate run over TCP passed on 2026-12-24 on a good link, and the supply current has not been measured. All numbers are for continuous measuring. The planned [interval mode](intervallbetrieb-und-betriebsarten.md) has its own [energy budget](interval-energy-budget.md).
 
 <a id="firmware-size"></a>
 <a id="full-rate-tcp-resources"></a>
@@ -14,7 +14,7 @@ This page answers how much of the ESP32-S3 the firmware uses, how much room is l
 | Core 1, capture task at full rate | 19 to 23 % | 77 % on average, but no delay above [6 ms](#3-latency) | measured 2026-12-11 and 2026-12-16 |
 | Internal RAM, static | 167 KiB | 167 of 334 KiB | build of 2026-12-16 |
 | Internal heap, Wi-Fi on, full rate over TCP | – | 166 KiB, largest block 124 KiB | measured 2026-12-16 |
-| PSRAM, 8 MB | about 3.1 MB | 5,074 KiB | measured 2026-12-16 |
+| PSRAM, 8 MB | about 3.9 MB | 4,176 KiB, 210 KiB with the three-axis bearing diagnosis on | measured 2026-12-24 ([capture ring](optimierungen.md#larger-capture-ring)) |
 | App slot, 3 MiB | 907.7 KiB (29.5 %) | 2.11 MiB | build of 2026-12-16, 929,504 bytes |
 | Data port at full rate | 196.6 KiB/s | USB full speed carries at most about 1,190 KiB/s | measured 2026-12-16, limit computed |
 
@@ -25,10 +25,11 @@ This page answers how much of the ESP32-S3 the firmware uses, how much room is l
 | Full rate | USB | 2026-12-16 | 120 s | Passed, ring peak 17 of 128 blocks |
 | Full rate | USB | 2026-12-09 | 1 h | Passed, 96.3 million samples without an error |
 | Full rate | TCP | 2026-12-16 | 1 h | **Failed:** 87 aborted captures, 156.5 KiB/s on average |
+| Full rate | TCP | 2026-12-24 | 1 h | Passed on a good link, 96.6 million samples without a loss, ring peak 36 of 2048 blocks |
 | Monitoring | USB and TCP | 2026-12-13 | 60 s each | Passed, about 1.0 KiB/s each |
 | Monitoring | TCP | 2026-12-12 | 1 h | Passed, 1,017 bytes/s, no events |
 
-The aborts over TCP come from pauses on the network that are longer than the capture ring can bridge. The cause of the pauses is still open. Heap and largest block stayed stable through all 87 reconnects. [Test log](../wifi-tcp.md#stability-at-full-rate)
+The aborts over TCP on 2026-12-16 came from pauses on the network that were longer than the capture ring of that time (0.3 s) could bridge. The ring now bridges 4.9 s. The cause of the pauses is still open. Heap and largest block stayed stable through all 87 reconnects. [Test log](../wifi-tcp.md#stability-at-full-rate)
 
 ## Power measurement (open)
 
@@ -153,7 +154,7 @@ Over USB, 128 blocks were plenty. Over Wi-Fi they were not, so the ring has held
 
 The values come from the link maps of the commits `d9787b9` (stage 2), `11e416f` (stage 3), `4fda08e` (2026-12-11) and `c264d27` (2026-12-16). What is free here becomes heap at run time.
 
-**PSRAM.** The 8 MB are used like this at full rate over TCP:
+**PSRAM.** The 8 MB were used like this at full rate over TCP on 2026-12-16. Since 2026-12-24 the capture ring takes 736 KiB more (768 instead of 48 KiB, and 16 KiB for its time stamps), and 4,176 KiB are free:
 
 | Use | Size | How it is known |
 | --- | ---: | --- |

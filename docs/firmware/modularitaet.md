@@ -4,7 +4,7 @@
 
 The node should stay easy to adapt: another vibration sensor, a slow sensor such as one for air quality, more data in the protocol, or a new mounting position. This page shows how the firmware is divided into modules, how far that supports such changes today, and what to build next.
 
-**Status 2026-12-22:** section 1 describes the code on `main`. Section 2 is a target, nothing of it is built. [Section 4](#4-implemented) lists the steps that are done.
+**Status 2026-12-25:** section 1 describes the present code. Section 2 is a target, nothing of it is built. [Section 4](#4-implemented) lists the steps that are done.
 
 **In short:**
 
@@ -16,7 +16,7 @@ The node should stay easy to adapt: another vibration sensor, a slow sensor such
 
 ## 1. Today's structure
 
-![Dependency matrix of the 57 firmware modules with 142 dependencies. Twenty marks point back up: most of them around the settings, which the data port, the signal chain and the monitor use, the others inside the signal chain and the cycle result.](../assets/module-map.svg)
+![Dependency matrix of the 57 firmware modules with 145 dependencies. 23 marks point back up: most of them around the settings, which the data port, the signal chain and the monitor use, the others inside the signal chain and the cycle result.](../assets/module-map.svg)
 
 How to read it: pick a module on the left. Every mark in its row is a module it uses, named by the number of the column. A blue mark points to a layer below or to a neighbour. An orange mark points back up, so the two modules depend on each other. The figure is generated from the `#include` lines.
 
@@ -32,7 +32,9 @@ How to read it: pick a module on the left. Every mark in its row is a module it 
 | [`transport`](../../main/transport.hpp), [`usb_cdc`](../../main/usb_cdc.cpp), [`tcp_port`](../../main/tcp_port.cpp) | Byte stream over USB or TCP | `connected`, `write`, `read` | no |
 | [`wifi_station`](../../components/wifi/wifi_station.cpp) | Joins the saved network, reconnects | `init` with a link callback | no |
 | [`setup_service`](../../main/setup_service.cpp), [`setup_changes`](../../main/setup_changes.cpp), [`setup_validation`](../../main/setup_validation.cpp) | Setup protocol, one check and one save for every change of a setting | `change`, `check` | limits of range and SPI clock |
-| [`cycle`](../../main/cycle.cpp), [`bearing`](../../main/bearing.cpp), [`cycle_record`](../../main/cycle_record.cpp) | Result of one measuring cycle with bearing diagnosis. Portable, tested on the PC, not called by the running firmware yet | plain classes without ESP-IDF | no |
+| [`cycle`](../../main/cycle.cpp), [`bearing`](../../main/bearing.cpp), [`cycle_record`](../../main/cycle_record.cpp) | Result of one measuring cycle with bearing diagnosis. Portable, tested on the PC. The firmware calls it through `shadow_cycle` | plain classes without ESP-IDF | no |
+| [`shadow_cycle`](../../main/shadow_cycle.cpp), [`shadow_settings`](../../main/shadow_settings.cpp) | [Bearing diagnosis in the background](bearing-core.md#on-the-node-the-diagnosis-in-the-background), off after every start: window copy, speed pulses, cycle result | `feed`, `command`, `status`, `take` | range, sensor rate |
+| [`health_trend`](../../main/health_trend.cpp), [`envelope`](../../main/envelope.cpp), [`bearing_reference`](../../main/bearing_reference.cpp) | [Slow trend](health-trend.md), [envelope analysis](envelope.md) and the [healthy reference of a bearing](bearing-core.md#healthy-reference-extra-information-not-connected). Portable, tested on the PC, not connected | plain classes without ESP-IDF | no |
 | [`interval_mode`](../../main/interval_mode.cpp) | [Order of the steps](interval-sequence.md) in interval mode. Portable, tested on the PC, not connected | `start`, `next`, `cycle_now` | no |
 | [`recording_store`](../../main/recording_store.cpp) | [Ring of recordings](recording-store.md) for the SD NAND. Portable, tested on the PC, not connected | `begin`, `append`, `finish`, `newest`, `read` | no |
 | [`node_store`](../../main/node_store.cpp), [`presets`](../../main/presets.cpp) | Saved settings, mounting presets | `apply_saved`, `apply` | no |
@@ -49,7 +51,7 @@ What is hard-wired, and where:
 - `processing::interp`, `decim`, the resampler taps and `std::array<..., 3>` for the axes ([processing.hpp](../../main/processing.hpp)).
 - `monitor::axes`, `features`, `channels` and the raw ring in int16 counts ([monitor.hpp](../../main/monitor.hpp)).
 - The STATS body (3 axes × 6 values) and the EVENT axis field ([frame_builder.cpp](../../main/frame_builder.cpp)).
-- Two large source files with several jobs: `monitor.cpp` (927 lines: band, events, fast path, raw ring) and `shell_commands.cpp` (784 lines).
+- Two large source files with several jobs: `monitor.cpp` (about 1,100 lines: band, events, fast path, raw ring) and `shell_commands.cpp` (about 950 lines).
 
 ### If you add something
 

@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [The same study, explained with figures](impact-threshold-explained.md) · [Baseline v2 design](baseline-v2-design.md) · [Known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) · [Event detection](ereigniserkennung.md) · [Study code](../../tools/research/impact_threshold/study.py) · [Rules](../../tools/research/impact_threshold/rules.py) · [Inputs](../../tools/research/impact_threshold/datasets.md)
 
-**Status, 2026-12-22: finished on 2026-12-18, option B chosen the same day.** The firmware port is on branch `feature/impact-rule-b`, not on `main`. This note stays as the dated record.
+**Status, 2026-12-25: finished on 2026-12-18, option B chosen the same day.** Rule B is in the firmware ([port](impact-rule-firmware.md)). This note stays as the dated record; "today" means the firmware of 2026-12-18.
 
 The study looks for a trigger rule that stays quiet on a machine that knocks during normal work and still finds real changes. It replays 1 s window values in Python; no board was used. This page is the full record with every candidate, round and limit. For a first reading take the [illustrated explainer](impact-threshold-explained.md).
 
@@ -155,7 +155,7 @@ All candidates keep the stage A drop side and change only the rise lines. `cente
 | --- | --- |
 | `stage_a` | Today: `hi` = Q99, `k` = 3 |
 | `q999_k10` | Higher quantile and wider margin: `hi` = Q99.9, `k` = 10. The setting that gave no event in the [after-the-fact replay](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) with kurtosis off |
-| `tail2` | Spread of the upper edge: margin `3 × spread + 2 × (Q95 − Q80)` when `Q80 − center > 6 × spread`. The pilot rule proposed by the replay on the stage A threshold branch, commit `0e28c78` (document `docs/research/stage-a-threshold.md` on `feature/xyz-setup`) |
+| `tail2` | Spread of the upper edge: margin `3 × spread + 2 × (Q95 − Q80)` when `Q80 − center > 6 × spread`. The pilot rule proposed by the replay on the stage A threshold branch, commit `0e28c78` ([document](../research/stage-a-threshold.md)) |
 | `gpd` | Extreme value model: generalised Pareto fit to the excesses over Q90 (method of moments), trigger at the level expected in 1 of 10,000 windows |
 | `cluster_*` | Statistic of the impact process: the windows more than 6 spreads above the center form the impact cluster. The impact strength is taken as log-normal and the trigger lies `z` standard deviations above the cluster median. Variants: `z` 3, 3.5, 4, 5; `raw` and `excess` fit the value or the part above the center for every feature; `v1` takes the spread from one quantile only (first frozen rule); `v2` takes the larger of two (second frozen rule) |
 | `*_run` | Adds the sustained-rise test: a channel that stays above its quiet-body trigger for longer than it ever did while learning triggers as well |

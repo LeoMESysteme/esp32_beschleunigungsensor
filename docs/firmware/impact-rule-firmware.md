@@ -42,8 +42,9 @@ Differences from the replay of the study, chosen for the node:
 
 - `run` and `longest` saturate at 255 (`uint8_t`). A channel whose longest learned run is 253 or more has no sustained-rise test.
 - While learning, `longest` covers the exact part of the learned set, that is the last hour. The replay covers the whole learning time. Both are the same for learning times up to 1 h (default). With a longer learning time a rescan never shortens `longest`: the longer of the old and the new value stays, which can only make a sustained-rise event less likely.
-- When `k`, a floor or `quantile` changes while armed, the body trigger moves. `longest` is then measured again in the learned values against the new line, again without shortening it. The replay has no such change.
-- The band task counts the runs of a new band in advance (`prepare_runs()`), because reading an hour of values for nine channels in the capture task made the sensor FIFO overrun ([measurement](datenpfad-und-verarbeitung.md#23-when-a-recording-stops-by-itself)). The result is the same. The whole hour is still read in the capture task when `k` or a floor moves the lines, when monitoring is switched on or off, and when a band arrives more than 60 windows late.
+- When `k`, a floor or `quantile` changes while armed, the body trigger moves. `longest` is then measured again in the learned values against the new line, again without shortening it. A new `quantile` or `horizon` has no effect on a restored band until a full learning time has passed, and none on a fixed band until the next relearn. The band is still saved with the new value, so that a restart does not reject it and leave the node learning. The replay has no such change.
+- The band task counts the runs of a new band in advance (`prepare_runs()`), because reading an hour of values for nine channels in the capture task made the sensor FIFO overrun ([measurement](datenpfad-und-verarbeitung.md#23-when-a-recording-stops-by-itself)). The result is the same. The whole hour is still read in the capture task when `k` or a floor moves the lines, when monitoring is switched on or off, and when a band arrives more than 60 windows late. On a machine with regular impacts and a full hour of values such a change can therefore come close to a FIFO overrun at full rate (estimated, not measured).
+- After a restart the history is empty and `longest` comes from the saved band. It is not shortened until the history covers as many windows as the band.
 - Armed, `longest` forgets nothing until the next relearn. The study proposed a forgetting per hour block, but never simulated it. The replay keeps it for the whole run as well.
 - Lines are computed in `float`, the logarithms in `double`. The host test bounds the difference (section 5).
 - A sustained-rise event is assigned to the channel with an active cluster that is furthest beyond its longest learned run. The replay takes the furthest channel of all, also one without a cluster; its end line would then be the ordinary end. The start window is the same.
@@ -68,7 +69,7 @@ Differences from the replay of the study, chosen for the node:
 
 - Settings record format 5 appends `impact_z` (`f32`) to format 4: 85 bytes instead of 81, same two slots.
 - A record of format 1 to 4 restores with `impact_z` = 0. The node keeps the behaviour it had before the update, and the setting stays readable and changeable. `preset machine` or `trigger impact 4` turns the rule on. Format 4 firmware reading a format 5 record reports `newer` and blocks saving, as for every newer format.
-- Saved band layout 2 appends `impact_z` and, per channel, the cluster statistics (`members` `u16`, `A`, `B`, `C`, body hi `f32`) and `longest` (`u8`): 349 bytes instead of 174. It restores only with the same `impact_z`. A layout 1 band of older firmware restores only when `impact_z` is 0. The lines are recomputed from the restored statistics with the active `k` and floors, as for stage A today. Firmware with layout 1 reads a layout 2 band as unreadable and learns anew.
+- Saved band layout 2 appends `impact_z` and, per channel, the cluster statistics (`members` `u16`, `A`, `B`, `C`, body hi `f32`) and `longest` (`u8`): 345 bytes instead of 170. It restores only with the same `impact_z`. A layout 1 band of older firmware restores only when `impact_z` is 0. The lines are recomputed from the restored statistics with the active `k` and floors, as for stage A today. Firmware with layout 1 reads a layout 2 band as unreadable and learns anew.
 
 ## 3. Shell, setup protocol and data port
 
@@ -97,7 +98,7 @@ The PC tools read these fields since 2026-12-22 (study, section 10, steps 4 and 
 
 ## 5. Host test
 
-`tests/impact_rule_fixture.py` writes `tests/fixtures/impact_rule.txt` from the study code (`rules.py`, `datasets.py`) on `main`. Window values are rounded to `float32` before the Python replay, and `q` is the `float32` value of the setting, so that both sides start from the same numbers. The fixture holds:
+`tests/impact_rule_fixture.py` writes `tests/fixtures/impact_rule.txt` from the study code (`rules.py`, `datasets.py`). Window values are rounded to `float32` before the Python replay, and `q` is the `float32` value of the setting, so that both sides start from the same numbers. The fixture holds:
 
 - Learned sets with the lines `rules.fit_channel` gives for them, for RMS, peak and kurtosis, with and without an active cluster.
 - Window rows and the event starts of `rules.replay` for the rules `stage_a`, `cluster_z4_run_v2`, the same with `z` = 3, and `q999_k10`, on synthetic cases of the study (regular and jittered impacts, a load step for the sustained rise) and on the bench knock recording of 2026-12-16.
@@ -113,7 +114,7 @@ The PC tools read these fields since 2026-12-22 (study, section 10, steps 4 and 
 
 ## 6. Status and board check of 2026-12-19
 
-Done on `feature/impact-rule-b`: steps 1 to 4 of section 4, and the checks of step 5. `scripts/check.ps1` and `scripts/check_setup.ps1` (15 host tests) pass, as do the setup page tests (`node tests/test_xyz_setup.mjs` 26 of 26, `tests/test_xyz_setup_transport.mjs` 21, `tests/test_xyz_live_events.mjs` 13) and the Python tests of `capture_xyz`, `events` and the setup contract (69). `tests/impact_rule_test.cpp` matches all 18 learned sets and all 20 replays of the fixture. An independent review found no bug; its four risks led to band layout 2, the rescan that keeps learned runs and the stricter channel choice of a sustained rise.
+Done: steps 1 to 4 of section 4, and the checks of step 5. `scripts/check.ps1` and `scripts/check_setup.ps1` (15 host tests) pass, as do the setup page tests (`node tests/test_xyz_setup.mjs` 26 of 26, `tests/test_xyz_setup_transport.mjs` 21, `tests/test_xyz_live_events.mjs` 13) and the Python tests of `capture_xyz`, `events` and the setup contract (69). `tests/impact_rule_test.cpp` matches all 18 learned sets and all 20 replays of the fixture. An independent review found no bug; its four risks led to band layout 2, the rescan that keeps learned runs and the stricter channel choice of a sustained rise.
 
 Board, XIAO ESP32S3 on the bench without a vibration source, firmware `2fdc541`, then `44ff4ed`:
 

@@ -60,8 +60,8 @@ Operating states make both worse: at standstill, at 40 km/h and at 160 km/h the 
 | Learned band saved in NVS, armed again after restart | Implemented | [Saved settings](einsatzprofile.md#3-saved-settings-and-band) |
 | Learned set: hybrid of the newest hour exact plus hourly log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.3 MiB (both with scratch) | Implemented | [Compact learned set](../research/compact-learned-set.md#recommendation) |
 | Adoption of lasting changes and notices | Stage B, planned | [Learning rules](baseline-v2-design.md#5-learning-rules) |
-| Fixed health reference and health ratio | Stage C, planned | [Reference and health](baseline-v2-design.md#6-reference-and-health) |
-| Frequency-band energies in shadow mode | Python prototype, not in the firmware | [Band energies in shadow mode](../research/band-energy-shadow.md) |
+| Fixed health reference and health ratio | Stage C, planned. The module [health trend](health-trend.md) is compiled but not connected | [Reference and health](baseline-v2-design.md#6-reference-and-health) |
+| Frequency-band energies in shadow mode | Opt-in build `CONFIG_XYZ_SHADOW_BANDS` sends the band values; learning and judging them exists only as a Python prototype | [Band energies in shadow mode](../research/band-energy-shadow.md) |
 | Operating-state context from the gateway, one band per state | Planned, no protocol yet | [Operating states and context](einsatzprofile.md#4-planned-operating-states-and-context) |
 | Wi-Fi station and TCP port 5001, live only, no replay | Implemented | [Wi-Fi and TCP](../wifi-tcp.md#select-tcp) |
 | Send buffer, replay and gap reporting | Planned | [Transport and loss protection](sensorknoten-konzept.md#7-transport-and-loss-protection), [plan, package D](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#d-autonomous-acquisition-wi-fi-and-replay) |

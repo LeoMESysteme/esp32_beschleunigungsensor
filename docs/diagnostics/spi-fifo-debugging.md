@@ -4,7 +4,7 @@
 
 From the afternoon of 2026-12-04 to 2026-12-09, full-rate recordings stopped with a FIFO tag error, mostly within a second. This page explains the fault, its trigger, the proof and the fix, and keeps the complete log of 173 bench runs below.
 
-**Status: fixed on 2026-12-09.** The trigger is the INT1 output of the IIS3DWB. The firmware on `main` keeps it off and reads the FIFO on a timer. A one-hour recording passed without an error. Why the output disturbs the SPI transfer inside the sensor is still unknown.
+**Status: fixed on 2026-12-09.** The trigger is the INT1 output of the IIS3DWB. The firmware keeps it off and reads the FIFO on a timer. A one-hour recording passed without an error. Why the output disturbs the SPI transfer inside the sensor is still unknown.
 
 ![Time until the fault or the end of each run on a logarithmic scale. With the INT1 output on, 150 of 164 runs failed, mostly within a second; nine of them are not drawn, because their length was not recorded. The 14 clean ones had little or no USB traffic. With the output off, all 9 runs were clean, the last one for one hour.](../assets/spi-fault-runs.svg)
 

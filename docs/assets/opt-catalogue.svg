@@ -102,8 +102,6 @@
     <text class="ink" x="422.0" y="238.0" font-size="13" font-weight="400" text-anchor="start">Half-size real FFT</text>
     <circle class="s2" cx="170.0" cy="334.0" r="6"/>
     <text class="ink" x="182.0" y="338.0" font-size="13" font-weight="400" text-anchor="start">USB task notification</text>
-    <circle class="s6" cx="170.0" cy="134.0" r="6"/>
-    <text class="ink" x="182.0" y="138.0" font-size="13" font-weight="400" text-anchor="start">Larger capture ring</text>
     <circle class="s3" cx="410.0" cy="260.0" r="6"/>
     <text class="ink" x="422.0" y="264.0" font-size="13" font-weight="400" text-anchor="start">Spectrum as fp16</text>
     <circle class="s2" cx="650.0" cy="234.0" r="6"/>

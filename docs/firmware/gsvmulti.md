@@ -4,7 +4,7 @@
 
 GSVmulti is a Windows measurement program for the amplifiers of ME-Meßsysteme. With the XYZ session below it shows X, Y and Z in mg at 10 Hz. The 10 Hz stream is a **snapshot** for monitoring. For the full waveform record with [the Windows logger](../../scripts/capture_xyz.py) or the [live view](../live-view.md).
 
-**Status 2026-12-22:** checked against the firmware in `main`. GSVmulti works over USB only. If the node sends over TCP, run `output usb` first.
+**Status 2026-12-22:** checked against the firmware. GSVmulti works over USB only. If the node sends over TCP, run `output usb` first.
 
 ```mermaid
 flowchart LR

@@ -68,7 +68,7 @@ The model follows the FFT assembly of ESP-DSP, including its fused multiply-adds
 | Verdict | Starts events | Reported only |
 | Stage C | Drift notice at 20 % | Shadow drift bit at 40 % |
 
-The floor is relative because band levels differ by orders of magnitude between mounts. With r = 0 the model equals `events.Band` without floors and drops, window by window (unit test). The trend part equals the stage C prototype on branch `research/stage-c-prototype`; its test is skipped until that branch is merged and passed here against commit `5d3e0c3`.
+The floor is relative because band levels differ by orders of magnitude between mounts. With r = 0 the model equals `events.Band` without floors and drops, window by window (unit test). The trend part equals the stage C prototype ([page](stage-c-prototype.md)); its test is skipped until that branch is merged and passed here against commit `5d3e0c3`.
 
 **Known weakness:** like stage A without stage B, a shadow band that steps up and stays there never learns the new level.
 
