@@ -108,6 +108,8 @@ To apply one:
 
 **Example.** The peak of a channel normally reaches 2 m/s² and its spread is 10 % of that. `machine` triggers at 2.6 m/s², `rail-carbody` at 2.8 m/s², `rail-bogie` at its floor of 10 m/s² and `rail-axlebox` at its floor of 50 m/s². The same knock is an event for one preset and nothing for the other.
 
+**A sensor on a table is not free of events.** In the 24 h test of 2026-12-11 with `machine`, a still sensor gave 12 peak events of 0.54 to 2.02 m/s² against the floor of 0.5 m/s². Their raw data show real vibration: the waveforms swing for 2 to 124 ms, most of them on several axes, none fits a single wrong sample, and no sample is missing. They fell on Friday at 19:36 and on Saturday between about 09:29 and 09:58, none in the night between. Somebody moving in the building fits; what it was is not known. A higher `trigger floor peak` hides them, but on a machine it hides weak impacts of the same size as well.
+
 <details>
 <summary>Why the rail presets differ from the machine preset</summary>
 

@@ -205,6 +205,15 @@ Both recordings hold 140 windows and 140 spectra, and `window_stats.py check` ac
 
 So the peak is lower than the 454 of the 2 h run before the change, but it does not stay at the 285 of the short run. USB with a full set comes as close to the limit as Wi-Fi, so Wi-Fi alone does not explain the higher level. What adds the last 70 entries is not known; the size of the learned set is the obvious difference. About 150 entries stay free, 5.6 ms.
 
+**A changed setting with one hour of learned values** (2026-12-26). When `k` or a floor moves the lines, or monitoring is switched, impact rule B searches the whole hour again. Settings of the test: `k` 0.5 and 0.6 in turn, quantile 90 %, floors 0, so that many learned values lie above the line. Ten changes in each recording of 21 s at full rate over USB, no error in any:
+
+| Highest FIFO level / longest block | No search (`trigger drop`) | `trigger k` | `trigger on`, `off` |
+| --- | ---: | ---: | ---: |
+| All nine channels in the block of the window (`66c8442`) | 289 / 3.92 ms | 307 / 5.79 ms | 285 / 5.65 ms |
+| One channel per block (`6a5a63d`) | 283 / 4.43 ms | 286 / 4.26 ms | 286 / 4.11 ms |
+
+The estimated overrun did not show: the search took about 2 ms more in one block, and the level stayed far from 512. With one channel per block the longest block is no longer than in a capture without a search.
+
 - The FIFO level here is computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
 
 The STATUS frame also carries a text of up to 63 characters, for example `tag=0x00 slot=0 expected=1 entry=5`. If the FIFO cannot be switched off at the end, the sensor counts as unavailable until the next restart.
