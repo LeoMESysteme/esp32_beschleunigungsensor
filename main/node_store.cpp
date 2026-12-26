@@ -104,13 +104,6 @@ uint32_t resets_seen;    // resets track_band_range() knows
 uint32_t resets_erased;  // resets after which the saved band was erased
 bool erase_failed;       // reported once, tried again every second
 
-void set_problem(const char *problem)
-{
-    portENTER_CRITICAL(&info_lock);
-    shared.problem = problem;
-    portEXIT_CRITICAL(&info_lock);
-}
-
 void set_band_problem(const char *problem)
 {
     portENTER_CRITICAL(&info_lock);

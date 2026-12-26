@@ -2,8 +2,8 @@
 
 #include <cstdint>
 
-// Stand-in for the FreeRTOS header in the host tests. They run in one thread, so critical
-// sections do nothing.
+// Stand-in for the FreeRTOS header in the host tests. What critical sections protect is used by one
+// thread at a time there, so they do nothing.
 using TickType_t = std::uint32_t;
 
 struct portMUX_TYPE {};
@@ -14,3 +14,4 @@ struct portMUX_TYPE {};
 #define portEXIT_CRITICAL(lock) static_cast<void>(lock)
 #define portMAX_DELAY 0xffffffffu
 #define pdTRUE 1
+#define pdMS_TO_TICKS(ms) static_cast<TickType_t>(ms)

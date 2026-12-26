@@ -35,6 +35,7 @@ struct Node {
     monitor::Settings settings = monitor::default_settings();
     monitor::Status status{};
     monitor::Event trigger{};
+    monitor::SavedBand restored_band{};  // the last one queued for restore, basis 0 for none
     bool has_window = false;
     processing::WindowStats window{};
     node_store::Info store{};
@@ -286,8 +287,9 @@ void request_rhythm_accept()
 {
     ++mutations;
 }
-void restore_band(const SavedBand &)
+void restore_band(const SavedBand &band)
 {
+    node.restored_band = band;
     ++mutations;
 }
 }  // namespace monitor
@@ -301,8 +303,13 @@ const char *output_name()
 {
     return node.output;
 }
-const char *control(Command)
+const char *control(Command command)
 {
+    node.mode = command == Command::raw        ? "raw"
+                : command == Command::monitor  ? "monitor"
+                : command == Command::gsvmulti ? "gsvmulti"
+                                               : node.mode;
+    node.output = command == Command::usb ? "usb" : command == Command::tcp ? "tcp" : node.output;
     ++mutations;
     return "ok";
 }
