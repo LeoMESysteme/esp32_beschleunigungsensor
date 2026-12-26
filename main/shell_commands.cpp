@@ -813,11 +813,16 @@ std::string_view Session::spectrum()
 {
     const processing::Config config = processing::active_config();
     const uint32_t wanted = setup::set_point().values.spectrum_interval_s;
+    char note[48] = "";
+    if (config.spectrum_interval_s == 0 && wanted != 0) {
+        // Not a pending change: a monitoring capture computes no spectra at all.
+        std::snprintf(note, sizeof(note), " (%" PRIu32 " s set, used at full rate)", wanted);
+    } else if (wanted != config.spectrum_interval_s) {
+        std::snprintf(note, sizeof(note), " (change pending)");
+    }
     int length = std::snprintf(text_.data(), text_.size(),
                                DIM "  Interval" RESET " %" PRIu32 " s%s, config %" PRIu32 "\r\n",
-                               config.spectrum_interval_s,
-                               wanted != config.spectrum_interval_s ? " (change pending)" : "",
-                               config.number);
+                               config.spectrum_interval_s, note, config.number);
     processing::SpectrumSummary summary{};
     if (!processing::latest(summary)) {
         return reply("%s  no spectrum yet, start a capture\r\n", text_.data());

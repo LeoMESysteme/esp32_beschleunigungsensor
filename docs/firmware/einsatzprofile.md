@@ -113,7 +113,7 @@ To apply one:
 <details>
 <summary>Why the rail presets differ from the machine preset</summary>
 
-- **Range.** EN 61373 sorts railway equipment by mounting position: category 1 on the car body, category 2 on the bogie, category 3 on the axle. The shock test levels commonly cited for these categories are about 5 g, 30 g and 100 g. The presets take the smallest IIS3DWB range above the expected operating vibration, with headroom for shocks: ±8 g on the car body, ±16 g on the bogie. **Check these levels against the standard** before a deployment; this page has no copy of it.
+- **Range.** EN 61373 sorts railway equipment by mounting position. The presets take ±8 g on the car body and ±16 g on the bogie. The [test levels of the standard](#test-levels-of-en-61373) fit into ±8 g for category 1; for categories 2 and 3 the shocks go beyond ±16 g.
 - **Drops off.** A drop is a value below the band. On a train every stop at a station would be one.
 - **24 h horizon, 2 h learning.** Speed, track and load change all the time. A band over a whole service day contains all normal states, and 2 h of learning covers more of them than 1 h before the first trigger. The price: the band is wide, so the sensitivity is lower than on a steady machine. Operating states (section 4) are the real fix.
 - **Higher k and quantile.** Rail vibration has heavier tails than a steady machine: switches, rail joints and curves are normal. q = 0.995 and k = 4 put the trigger further out.
@@ -132,6 +132,20 @@ To apply one:
 | Axle box | wheel flats, bearing defects, shocks of tens of g and above | **not suitable**: clips. Use a high-g MEMS or IEPE sensor. The preset exists for trials and warns when applied |
 
 `capture_xyz.py verify` reports the range of every recording. A recording where samples sit at the limit has clipped. In our recording of hard taps at ±2 g the limit was ±32,764 counts, not 32,767 ([how to count them](../usb-schnittstellen.md#47-turn-a-recording-into-a-table)).
+
+### Test levels of EN 61373
+
+Looked up on 2026-12-26 in public sources, because this project has no copy of the standard. The levels belong to editions before 2026; some sources do not name theirs.
+
+| Category | Position | Shock, half sine | Functional random vibration, vertical, r.m.s. | Fits the preset? |
+| --- | --- | --- | --- | --- |
+| 1, class A and B | on or under the car body, or inside a cabinet there | class B: 30 m/s² vertical and lateral, 50 m/s² along the vehicle, 30 ms ([test confirmation](https://cache.industry.siemens.com/dl/files/704/109813704/att_1115950/v1/7952_202209221252364592.pdf)) | 0.75 m/s² (A, [test report](https://hafner-pneumatik.com/media/3e/84/20/1729606661/Ber2024-0075-VU_Hafner_Kramer.pdf)), 1.01 m/s² (B, test confirmation) | yes, ±8 g is 78 m/s² |
+| 2 | bogie | about 300 m/s², 18 ms ([patent](https://patents.google.com/patent/US6854908B2/en), which names neither category nor axes) | about 5.5 m/s² ([paper](https://www.mdpi.com/2075-1702/13/7/613), as the level of the standard for a bogie motor) | vibration yes, shock no: ±16 g is 157 m/s² |
+| 3 | axle | 1000 m/s², 6 ms ([maker's document](http://www.dicel.fr/Doc/Railway%20minmax.pdf), weak source) | 38 m/s² ([review](https://www.emerald.com/insight/content/doi/10.1108/rs-12-2023-0048/full/html)) | no: shocks clip, and random peaks of four times the r.m.s. value (152 m/s²) already fill ±16 g |
+
+- **These are test severities, not a forecast.** The standard says how hard equipment is shaken in the laboratory. What a sensor meets in service depends on vehicle, track and position, and measured axle box vibration with worn wheels [goes beyond category 3](https://www.emerald.com/insight/content/doi/10.1108/rs-12-2023-0048/full/html). Set range and thresholds from a recording at the real position.
+- **The band of the test is narrow.** The random vibration ends at 150 Hz in category 1 (up to 500 kg, test confirmation) and at 500 Hz or less in category 3, depending on the mass (review). The IIS3DWB also sees the vibration above that, so its RMS is not comparable with these numbers.
+- **The 2026 edition differs.** Its foreword names new functional spectra, a new method for the long-life test and a new annex for vehicles on tyres ([preview](https://assets.vde-verlag.de/iec-normen/preview-pdf/info_iec61373%7Bed3.0%7Den.pdf)). It names no change of the shock levels. The free preview does not show the new numbers.
 
 ## 3. Saved settings and band
 
@@ -185,7 +199,7 @@ The [baseline v2 design](baseline-v2-design.md#11-open-points) lists a cycle-sta
 
 ## 5. Open points
 
-- Verify the EN 61373 categories and levels and record the source. EN IEC 61373 now has a 2026 edition ([research report, standards](../research/detection-improvements.md#standards-and-thresholds)); check the levels against it.
+- Check the [test levels](#test-levels-of-en-61373) against the text of EN IEC 61373:2026 before a deployment. They come from public sources on the older editions, and the 2026 edition has new random vibration spectra.
 - Revisit the preset ranges after the first vehicle recordings. The research cites HS2 measuring ranges of about ±1 g on the car body and ±5.1 g on the bogie. The presets use ±8 g and ±16 g; a smaller range resolves finer steps (0.061 mg per count at ±2 g, 0.488 mg at ±16 g, [datasheet, page 5](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)). Choose the smallest range that does not clip the recorded peaks, and keep `presets.cpp` unchanged until then. [Research summary](fehlererkennung-verbessern.md#4-what-is-special-about-rail-vehicles)
 - Recordings from a car body and a bogie, then set k, quantile and floors from them.
 - Decide on a high-g sensor for the axle box, then a driver for it (see [modularity](modularitaet.md#2-target-structure)).

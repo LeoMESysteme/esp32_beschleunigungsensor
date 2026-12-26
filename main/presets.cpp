@@ -17,9 +17,10 @@ namespace {
 // the rule behaves there, see docs/firmware/impact-rule-firmware.md.
 //
 // Rail ranges follow the EN 61373 mounting categories: car body, bogie, axle box, with shock
-// test levels of about 5, 30 and 100 g. Verify these levels against the standard before a
-// deployment. The rail presets turn drops off, because every stop at a station would otherwise
-// be an event, and keep a 24 h continuous horizon, so the band covers a whole service day.
+// test levels of about 5, 30 and 100 g (sources in docs/firmware/einsatzprofile.md). Only the
+// first fits the sensor. Check the edition of 2026 before a deployment. The rail presets turn drops
+// off, because every stop at a station would otherwise be an event, and keep a 24 h continuous
+// horizon, so the band covers a whole service day.
 constexpr std::array<Preset, 4> PRESETS{{
     {"machine",
      "stationary machine, +/-2 g, default settings",
