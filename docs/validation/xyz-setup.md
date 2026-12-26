@@ -358,6 +358,7 @@ The setup page's JavaScript adapter and decoder were run against the physical bo
 | XYZ Live, events | With `k` 0.5 and floors 0 the restless Z axis gave events at full rate. One ran to the maximum length and delivered 300,000 raw samples (30 s), with 42 band groups, 42 spectra and no gap in 42 s |
 | XYZ Live, wrong port | Shell port as data port and the other way round: named in the page, and a new session starts afterwards |
 | XYZ Live, shell panel | Connected beside the stream. It passed over `Version`, `Rule B` and problems of the flash store without a word. Now shown, together with the FIFO level |
+| XYZ Live, start | 26 direct starts with `MONITOR` 300 to 400 ms after the port opened, around the automatic start of the node: every one delivered windows and no early end (firmware `9b9faf3`) |
 | Setup page, connecting | Cancelled chooser, data port instead of the shell port, then the right port: no capture started |
 | Setup page, preview | Monitoring and full rate start in 0.2 s and stop again, `status` shows an idle node. With `acquisition start` the monitoring preview joins (`Shared capture`, same epoch) and leaves the capture running |
 | Setup page, refused preview | Full rate during an autonomous capture gave only "Preview refused: busy." It now names the running profile and what to choose |
@@ -369,7 +370,7 @@ In the first runs the preview counted gaps. The node had lost nothing: Windows k
 .venv\Scripts\python scripts\serial_bridge.py --data COM14 --shell COM15
 ```
 
-Open the printed address, enter for example `__bridge.choose("shell", "data")` in the console of the browser and use the page as usual: each entry answers one port chooser. Loading a page closes both ports, so use one page at a time.
+Open the printed address, enter for example `__bridge.choose("shell", "data")` in the console of the browser and use the page as usual: each entry answers one port chooser. Loading a page closes both ports, so use one page at a time. A script must not press **Start** blindly after connecting: the node starts by itself after 350 ms, and the button is **Stop** from then on.
 
 ### Browser check (open, manual)
 

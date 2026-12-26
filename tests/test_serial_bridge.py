@@ -21,6 +21,7 @@ class FakeSerial:
     def __init__(self):
         self.dtr = self.rts = None
         self.is_open, self.events, self.incoming, self.rest = False, [], queue.Queue(), b""
+        self.reading = False
 
     def __setattr__(self, name, value):
         super().__setattr__(name, value)
@@ -36,6 +37,7 @@ class FakeSerial:
         self.events.append("open")
 
     def close(self):
+        assert not self.reading, "closed during a read"
         self.is_open = False
 
     def write(self, data):
@@ -45,10 +47,13 @@ class FakeSerial:
         if not self.is_open:
             raise OSError("closed")
         if not self.rest:
+            self.reading = True
             try:
                 item = self.incoming.get(timeout=0.05)
             except queue.Empty:
                 return b""
+            finally:
+                self.reading = False
             if item is None:
                 raise OSError("unplugged")
             self.rest = item
@@ -93,6 +98,7 @@ class SerialBridgeTest(unittest.TestCase):
         self.request("POST", "/bridge/data/open")
         self.fake.incoming.put(None)
         self.assertEqual(self.request("POST", "/bridge/data/read").status, 409)
+        self.wire.close()
         self.assertFalse(self.fake.is_open)
         self.request("POST", "/bridge/data/close")
         self.assertEqual(self.request("POST", "/bridge/data/read").status, 409)
@@ -122,6 +128,12 @@ class SerialBridgeTest(unittest.TestCase):
         self.request("GET", "/xyz-live.html").read()
         self.assertFalse(self.fake.is_open)
         self.assertEqual(self.request("POST", "/bridge/data/open").status, 200)
+
+    def test_a_port_is_never_closed_during_a_read(self):
+        for _ in range(20):
+            self.assertEqual(self.request("POST", "/bridge/data/open").status, 200)
+            self.assertEqual(self.request("POST", "/bridge/data/close").status, 200)
+            self.assertFalse(self.fake.is_open)
 
     def test_errors_of_the_port_reach_the_page(self):
         self.assertEqual(self.request("POST", "/bridge/data/write", b"x").status, 409)

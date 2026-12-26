@@ -127,14 +127,16 @@ class Wire:
 
     def __init__(self, device, factory=serial.Serial):
         self.device, self.factory = device, factory
-        self.port, self.inbox = None, bytearray()
+        self.port, self.inbox, self.reader = None, bytearray(), None
         self.lock = threading.Lock()  # opening and closing
+        self.sending = threading.Lock()  # writing, and closing the handle
         self.arrived = threading.Condition()  # guards inbox and port
 
     def open(self):
         with self.lock:
             if self.port:
                 raise OSError("The port is already open.")
+            self.wait_for_reader()
             port = self.factory()
             port.port, port.baudrate, port.timeout = self.device, 115200, 0.02
             port.write_timeout = 2
@@ -145,49 +147,57 @@ class Wire:
             with self.arrived:
                 self.inbox.clear()
                 self.port = port
-            threading.Thread(target=self.collect, args=(port,), daemon=True).start()
+            self.reader = threading.Thread(target=self.collect, args=(port,), daemon=True)
+            self.reader.start()
 
     def close(self):
-        self.release(self.port)
-
-    def release(self, port):
         with self.lock:
-            with self.arrived:
-                if self.port is port:
-                    self.port = None
-                self.arrived.notify_all()
-            if port:
-                port.close()
+            self.forget(self.port)
+            self.wait_for_reader()
+
+    def wait_for_reader(self):
+        if self.reader:
+            self.reader.join(5)
+            self.reader = None
+
+    def forget(self, port):
+        with self.arrived:
+            if self.port is port:
+                self.port = None
+            self.arrived.notify_all()
 
     def collect(self, port):
+        """Reads until the port is closed or lost. Only this thread closes the handle: closing it
+        during a read of another thread crashes pyserial on Windows."""
         try:
             while self.port is port:
                 data = port.read(max(1, port.in_waiting))
                 with self.arrived:
                     if self.port is not port:
-                        return
+                        break
                     self.inbox += data
                     if len(self.inbox) > MAX_WAITING:
                         break  # nobody reads: end as an error, never as a silent gap
                     if data:
                         self.arrived.notify_all()
-        except (OSError, TypeError, AttributeError):  # unplugged, or closed while reading
+        except OSError:  # unplugged
             pass
-        self.release(port)
+        finally:
+            self.forget(port)
+            with self.sending:
+                port.close()
 
     def write(self, data):
-        port = self.port
-        if not port:
-            raise OSError("The port is closed.")
-        try:
+        with self.sending:
+            port = self.port
+            if not port:
+                raise OSError("The port is closed.")
             port.write(data)
-        except (TypeError, AttributeError) as error:  # closed by another thread while writing
-            raise OSError("The port is closed.") from error
 
     def signals(self, dtr=None):
-        port = self.port
-        if dtr is not None and port:
-            port.dtr = dtr
+        with self.sending:
+            if dtr is not None and self.port:
+                self.port.dtr = dtr
 
     def read(self):
         """What has arrived, or b"" after READ_WAIT_S. OSError when the port is closed or lost."""
