@@ -79,7 +79,7 @@ You change these on the [shell](usb-schnittstellen.md#shell-commands). The node 
 > | 5 MHz (default) | 0.72 ms | 30 % |
 > | 10 MHz | 0.36 ms | 15 % |
 >
-> To test long or doubtful wires, use `spi clock 3`. Computed from the burst length in `main/iis3dwb.hpp`, not measured on the board. The first check of the sensor ID runs at 1 MHz without a problem, because it reads single registers.
+> To test long or doubtful wires, use `spi clock 3`. Computed from the burst length in `main/iis3dwb.hpp`. On the board, five captures at 1 MHz each ended with a FIFO overrun within 0.2 s (2026-12-26); the other rows are not measured. The first check of the sensor ID runs at 1 MHz without a problem, because it reads single registers.
 
 Not saved: `color`, `stream` and the confirmation of an impact rhythm (`trigger accept`).
 
