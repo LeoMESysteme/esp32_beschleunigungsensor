@@ -449,8 +449,10 @@ void run(void *)
         const bool armed =
             status.phase == monitor::Phase::armed || status.phase == monitor::Phase::event;
         // A band from before a reset is never saved: the reset may not have reached a window yet.
+        // Nor is one whose learned runs are still being searched.
         if (armed && status.set_size > 0 && band_range != 0 && !band_mixed &&
-            status.resets == monitor::reset_requests()) {
+            status.resets == monitor::reset_requests() &&
+            status.window_count == monitor::window_count()) {
             save_band(status, esp_timer_get_time(), band_saved_this_boot, last_band_save);
         }
     }

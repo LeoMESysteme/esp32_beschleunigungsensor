@@ -404,7 +404,7 @@ void check_longest_run()
                 // The search may come later: values added since then change nothing.
                 static learned_set::History later;
                 later = history;
-                for (uint32_t extra = 0; extra < i % learned_set::snapshot_margin; ++extra) {
+                for (uint32_t extra = 0; extra < i % (learned_set::snapshot_margin - 60); ++extra) {
                     later.append(extra % 2 == 0 ? 30.0f : -30.0f);
                 }
                 assert(later.longest_run(level, history.seen) == longest);

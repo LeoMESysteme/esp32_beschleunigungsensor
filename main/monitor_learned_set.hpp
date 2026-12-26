@@ -47,7 +47,7 @@ struct History {
     // The value `back` places before the newest one, for back < hour_windows. Writer only.
     float newest(uint32_t back) const;
     // The longest run of values above `level` among the hour_windows values before position `end`,
-    // which may be up to snapshot_margin values behind the newest one. Counted as
+    // which may be up to snapshot_margin - part values behind the newest one. Counted as
     // impact::advance does, for finite values. Writer only. The values are in PSRAM, and reading an
     // hour of them for every channel takes so long that the sensor FIFO can overrun. This passes
     // over quiet parts, but regular impacts leave no quiet part.

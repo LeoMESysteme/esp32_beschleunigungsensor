@@ -644,6 +644,16 @@ void finish_run_search()
     }
 }
 
+// Status first, then the count: who sees the new count finds the final status of that window.
+// While a search is open the status is provisional and the count stays behind it.
+void publish_window()
+{
+    publish_status();
+    if (run_search.left == 0) {
+        published_windows.store(windows_seen, std::memory_order_release);
+    }
+}
+
 // Channel of a sustained rise: the one furthest beyond its longest learned run.
 size_t longest_rise()
 {
@@ -963,7 +973,7 @@ void end_block(uint64_t outputs, uint64_t now_us)
     if (run_search.left > 0 && !window_in_block) {
         search_runs();
         if (run_search.left == 0) {
-            publish_status();
+            publish_window();
         }
     }
     window_in_block = false;
@@ -1164,8 +1174,7 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     ++windows_seen;
     window_first_index = stats.first_index;
     window_done_us = stats.done_us;
-    publish_status();
-    published_windows.store(windows_seen, std::memory_order_release);
+    publish_window();
 }
 
 void session_end(uint64_t outputs, uint64_t now_us)
@@ -1174,7 +1183,7 @@ void session_end(uint64_t outputs, uint64_t now_us)
     if (phase == Phase::event) {
         end_event(outputs, now_us, flag_session_end);
     }
-    publish_status();
+    publish_window();
 }
 
 }  // namespace monitor

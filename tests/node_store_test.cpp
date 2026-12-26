@@ -310,10 +310,29 @@ void only_an_armed_band_is_saved()
             node.status.phase = monitor::Phase::learning;
         },
         nothing,
-        [] { node.status.window_count = 0; },
+        [] {
+            armed(1.0f);
+            node.status.window_count = 0;
+        },
         nothing,
     });
     assert(band_writes == 0);
+}
+
+void a_band_waits_for_its_learned_runs()
+{
+    boot();
+    store_task({
+        [] {
+            armed(1.0f);
+            node.searching = true;
+        },
+        [] {
+            assert(band_writes == 0);
+            node.searching = false;
+        },
+        [] { assert(band_writes == 1); },
+    });
 }
 
 // The band mixes two ranges after the change: a restart must not load it as a band of either.
@@ -416,6 +435,7 @@ const std::vector<std::vector<scenarios::Scenario>> NODES = {
     {{"a_failed_erase", a_failed_erase}},
     {{"a_changing_band_is_saved_every_ten_minutes", a_changing_band_is_saved_every_ten_minutes}},
     {{"only_an_armed_band_is_saved", only_an_armed_band_is_saved}},
+    {{"a_band_waits_for_its_learned_runs", a_band_waits_for_its_learned_runs}},
     {{"a_band_over_a_change_of_the_range", a_band_over_a_change_of_the_range}},
     {{"saves_a_band_of_another_range", saves_a_band_of_another_range},
      {"a_band_of_another_range_stays_in_flash", a_band_of_another_range_stays_in_flash}},

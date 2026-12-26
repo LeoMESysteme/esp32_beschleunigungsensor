@@ -206,11 +206,34 @@ void a_rise_under_way_counts_as_learned_after_switching()
     window(1.53f);
     assert(monitor::status().phase == monitor::Phase::armed);
     blocks(monitor::channels);
-    assert(longest() == before);  // not published before all channels are done
+    // Not published before all channels are done, and the count shows it.
+    assert(longest() == before);
+    assert(monitor::window_count() == monitor::status().window_count - 1);
     blocks(1);
+    assert(monitor::window_count() == monitor::status().window_count);
     assert(longest() == rise && monitor::status().events == events);
     window(1.53f);  // two windows beyond the learned length, as every longer rise
     assert(monitor::status().events == events + 1);
+}
+
+// The capture ends right after the window that took the setting: no further block comes.
+void a_session_end_finishes_the_search()
+{
+    monitor::session_end(windows * processing::window_samples, windows * 1'000'000);
+    enable(false);
+    window(1.0f);
+    blocks(monitor::channels + 1);
+    const int before = longest();
+    for (int i = 0; i < before + 13; ++i) {
+        window(1.53f);
+        blocks(monitor::channels + 1);
+    }
+    enable(true);
+    window(1.53f);
+    assert(monitor::window_count() != monitor::status().window_count);
+    monitor::session_end(windows * processing::window_samples, windows * 1'000'000);
+    assert(monitor::window_count() == monitor::status().window_count);
+    assert(longest() == before + 13);
 }
 
 }  // namespace
@@ -220,6 +243,7 @@ int main()
     a_restored_run_survives_switching_the_monitoring();
     a_moved_line_is_searched_block_by_block();
     a_rise_under_way_counts_as_learned_after_switching();
+    a_session_end_finishes_the_search();
     std::puts("monitor tests passed");
     return 0;
 }

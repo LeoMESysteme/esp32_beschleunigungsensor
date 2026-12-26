@@ -34,6 +34,7 @@ struct Node {
     bool dsp = true;
     monitor::Settings settings = monitor::default_settings();
     monitor::Status status{};
+    bool searching = false;  // the learned runs of the last window are not final yet
     monitor::Event trigger{};
     monitor::SavedBand restored_band{};  // the last one queued for restore, basis 0 for none
     bool has_window = false;
@@ -268,6 +269,10 @@ Settings settings()
 Status status()
 {
     return node.status;
+}
+uint32_t window_count()
+{
+    return node.status.window_count - (node.searching ? 1 : 0);
 }
 bool last_trigger(Event &out)
 {
