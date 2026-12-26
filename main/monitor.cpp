@@ -56,6 +56,17 @@ uint32_t resets_applied;  // value of reset_count at the last window
 bool band_dirty;          // a band or the settings changed while the thresholds were held
 bool restored;            // the band in use came from node_store and no new band has replaced it
 
+// Channels whose longest learned run is still to be searched in the whole hour, see
+// rescan_runs(). One channel per block, all of them long before the next window.
+struct RunSearch {
+    std::array<bool, channels> open;
+    std::array<bool, channels> keep;      // the longer of the old and the new value stays
+    std::array<uint32_t, channels> seen;  // the hour ends at this position of the history
+    size_t left;                          // open channels
+};
+RunSearch run_search;
+bool window_in_block;  // the current block completed a window, which is work enough for it
+
 // ---- Band recomputation, shared with the band task ----------------------------------------
 struct BandJob {
     uint32_t generation;  // changes with every baseline reset, stale results are dropped
@@ -423,6 +434,7 @@ void clear_baseline()
     band_job_pending = false;
     portEXIT_CRITICAL(&band_lock);
     band_job_open = false;
+    run_search = {};
     learned = 0;
     since_request = 0;
     baseline_valid = false;
@@ -582,8 +594,9 @@ bool strongest(const std::array<float, channels> &values, size_t &best, bool &dr
 // contain the runs that were learned before.
 // With a new band the band task has counted the runs. Without one, only the channels whose line a
 // setting moved from `before` are measured, and all when monitoring was switched: a rise that
-// is under way at that moment counts as learned. They read the whole hour here, as does a band
-// that was requested under other settings or came more than scan_margin windows late.
+// is under way at that moment counts as learned. They need the whole hour, as does a band that was
+// requested under other settings or came more than scan_margin windows late. Reading that for nine
+// channels at once fills the sensor FIFO, so search_runs() does it in the following blocks.
 void rescan_runs(bool keep, bool new_band, bool switched, const std::array<float, channels> &before)
 {
     for (size_t channel = 0; channel < channels; ++channel) {
@@ -592,12 +605,42 @@ void rescan_runs(bool keep, bool new_band, bool switched, const std::array<float
             continue;
         }
         const auto &history = learned_history[channel];
-        const uint8_t longest = new_band
-                                    ? history.longest_run(entry.body_on, taken_band.runs[channel])
-                                    : history.longest_run(entry.body_on);
         const bool partial =
             keep || history.seen > learned_set::hour_windows || history.seen < band_basis;
-        entry.run.longest = partial ? std::max(entry.run.longest, longest) : longest;
+        if (new_band && history.covers(entry.body_on, taken_band.runs[channel])) {
+            const uint8_t longest = history.longest_run(entry.body_on, taken_band.runs[channel]);
+            entry.run.longest = partial ? std::max(entry.run.longest, longest) : longest;
+            continue;
+        }
+        run_search.open[channel] = true;
+        run_search.keep[channel] = partial;
+        run_search.seen[channel] = history.seen;
+        ++run_search.left;
+    }
+}
+
+// Searches the next open channel, over the hour before the window of the request.
+void search_runs()
+{
+    for (size_t channel = 0; channel < channels; ++channel) {
+        if (!run_search.open[channel]) {
+            continue;
+        }
+        auto &entry = baseline[channel];
+        const uint8_t longest =
+            learned_history[channel].longest_run(entry.body_on, run_search.seen[channel]);
+        entry.run.longest =
+            run_search.keep[channel] ? std::max(entry.run.longest, longest) : longest;
+        run_search.open[channel] = false;
+        --run_search.left;
+        return;
+    }
+}
+
+void finish_run_search()
+{
+    while (run_search.left > 0) {
+        search_runs();
     }
 }
 
@@ -917,6 +960,13 @@ void end_block(uint64_t outputs, uint64_t now_us)
     portENTER_CRITICAL(&raw_lock);
     raw_written = outputs;
     portEXIT_CRITICAL(&raw_lock);
+    if (run_search.left > 0 && !window_in_block) {
+        search_runs();
+        if (run_search.left == 0) {
+            publish_status();
+        }
+    }
+    window_in_block = false;
     if (active.enabled && rhythm.status().accepted && outputs > ImpactDetector::max_delay) {
         const uint32_t missing = rhythm.status().missing;
         // A pending impact may still be reported with an earlier sample index.
@@ -929,6 +979,9 @@ void end_block(uint64_t outputs, uint64_t now_us)
 
 void window(const processing::WindowStats &stats, uint64_t outputs)
 {
+    // Only when fewer blocks than channels passed since the last window, never in a capture.
+    finish_run_search();
+    window_in_block = true;
     bool changed = false;
     bool restart_rhythm = false;
     if (band_task == nullptr) {
@@ -1028,15 +1081,17 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     }
     mean_valid = true;
 
-    // Rule B: runs above the body trigger, counted in every window once a band exists.
+    // Rule B: runs above the body trigger, counted in every window once a band exists. While a
+    // search is open the longest learned run is not known, so a rise can start one window later.
     std::array<uint8_t, channels> ended{};
     bool sustained = false;
     if (baseline_valid) {
         for (size_t c = 0; c < channels; ++c) {
             auto &entry = baseline[c];
             ended[c] = impact::advance(entry.run, values[c], entry.body_on);
-            sustained = sustained || (active.impact_z > 0 && window_channel(c) &&
-                                      impact::sustained(entry.run, std::isfinite(entry.split)));
+            sustained =
+                sustained || (active.impact_z > 0 && run_search.left == 0 && window_channel(c) &&
+                              impact::sustained(entry.run, std::isfinite(entry.split)));
         }
     }
 
@@ -1115,6 +1170,7 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
 
 void session_end(uint64_t outputs, uint64_t now_us)
 {
+    finish_run_search();
     if (phase == Phase::event) {
         end_event(outputs, now_us, flag_session_end);
     }

@@ -46,13 +46,16 @@ struct History {
     void copy_raw(uint32_t at, uint32_t offset, float *to, uint32_t count) const;
     // The value `back` places before the newest one, for back < hour_windows. Writer only.
     float newest(uint32_t back) const;
-    // The longest run of values above `level` among the newest hour_windows values, counted as
+    // The longest run of values above `level` among the hour_windows values before position `end`,
+    // which may be up to snapshot_margin values behind the newest one. Counted as
     // impact::advance does, for finite values. Writer only. The values are in PSRAM, and reading an
     // hour of them for every channel takes so long that the sensor FIFO can overrun. This passes
     // over quiet parts, but regular impacts leave no quiet part.
-    uint8_t longest_run(float level) const;
-    // The same result from a scan prepared in another task. Reads at most 2 * scan_margin values.
-    // Looks at the whole hour when the scan has another level or is too old.
+    uint8_t longest_run(float level, uint32_t end) const;
+    // Whether a scan prepared in another task has this level and is new enough.
+    bool covers(float level, const RunScan &prepared) const;
+    // The result of longest_run(level, seen) from a scan that covers it. Reads at most
+    // 2 * scan_margin values.
     uint8_t longest_run(float level, const RunScan &prepared) const;
     // An empty scan for the values before position `at`. It leaves out the oldest scan_margin
     // values of a full hour, which may leave the hour before the scan is used.

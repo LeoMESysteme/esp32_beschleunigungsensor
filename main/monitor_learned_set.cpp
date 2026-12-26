@@ -231,12 +231,12 @@ float History::newest(uint32_t back) const
     return raw[(seen - 1 - back) % raw.size()];
 }
 
-uint8_t History::longest_run(float level) const
+uint8_t History::longest_run(float level, uint32_t last) const
 {
     impact::Run scan{0, 0};
-    for (uint32_t at = seen - std::min(seen, hour_windows); at < seen;) {
+    for (uint32_t at = last - std::min(last, hour_windows); at < last;) {
         const uint32_t slot = at % raw.size();
-        const uint32_t end = std::min(at + part - slot % part, seen);
+        const uint32_t end = std::min(at + part - slot % part, last);
         if (part_max[slot / part] > level) {
             for (const float *value = &raw[slot]; at < end; ++at, ++value) {
                 impact::advance(scan, *value, level);
@@ -271,13 +271,16 @@ void History::extend(RunScan &scan, uint32_t to) const
     }
 }
 
+bool History::covers(float level, const RunScan &prepared) const
+{
+    const uint32_t start = seen - std::min(seen, hour_windows);
+    return prepared.level == level && prepared.end <= seen && seen - prepared.end <= scan_margin &&
+           prepared.first >= start && prepared.first - start <= scan_margin;
+}
+
 uint8_t History::longest_run(float level, const RunScan &prepared) const
 {
     const uint32_t start = seen - std::min(seen, hour_windows);
-    if (prepared.level != level || prepared.end > seen || seen - prepared.end > scan_margin ||
-        prepared.first < start || prepared.first - start > scan_margin) {
-        return longest_run(level);
-    }
     // The values before the scan, then the scan itself, then the values after it.
     RunScan all{level, start, start, 0, 0, 0};
     extend(all, prepared.first);

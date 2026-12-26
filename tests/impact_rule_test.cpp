@@ -341,7 +341,10 @@ uint8_t prepared_run(const learned_set::History &history, float level, uint32_t 
     while (scan.end < at) {
         history.extend(scan, std::min<uint32_t>(scan.end + learned_set::copy_chunk, at));
     }
-    return history.longest_run(level, scan);
+    // The capture task looks at the whole hour when the scan does not cover it.
+    const bool usable = history.covers(level, scan);
+    assert(usable == (std::min(history.seen, age) <= learned_set::scan_margin));
+    return usable ? history.longest_run(level, scan) : history.longest_run(level, history.seen);
 }
 
 // A quiet part ends a run: 10 values before it and 10 after it are not 20 in a row.
@@ -355,12 +358,12 @@ void check_run_borders()
     for (const uint32_t age : {0U, 55U, 60U, 125U}) {
         assert(prepared_run(history, 1.0f, age) == 10);  // a value on the line is not above it
     }
-    assert(history.longest_run(1.0f) == 10);
+    assert(history.longest_run(1.0f, history.seen) == 10);
     // A scan of another level is not used.
     auto other = learned_set::History::begin_scan(history.seen, 0.0f);
     history.extend(other, history.seen);
     assert(other.longest == 180);
-    assert(history.longest_run(1.0f, other) == 10);
+    assert(history.covers(0.0f, other) && !history.covers(1.0f, other));
     // Everything above the line: the runs of all three pieces join, and the counter saturates.
     for (const uint32_t count : {100U, 200U, 5000U}) {
         history.seen = 0;
@@ -397,7 +400,14 @@ void check_longest_run()
                     impact::advance(scan, history.newest(back), level);
                     longest = std::max(longest, scan.run);
                 }
-                assert(history.longest_run(level) == longest);
+                assert(history.longest_run(level, history.seen) == longest);
+                // The search may come later: values added since then change nothing.
+                static learned_set::History later;
+                later = history;
+                for (uint32_t extra = 0; extra < i % learned_set::snapshot_margin; ++extra) {
+                    later.append(extra % 2 == 0 ? 30.0f : -30.0f);
+                }
+                assert(later.longest_run(level, history.seen) == longest);
                 for (const uint32_t age : {0U, 2U, 37U, 60U, 61U, 400U}) {
                     assert(prepared_run(history, level, age) == longest);
                 }

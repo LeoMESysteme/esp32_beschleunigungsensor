@@ -2,8 +2,10 @@
 // between two windows.
 #include "monitor.hpp"
 
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
+#include <vector>
 
 #include "freertos/task.h"
 #include "processing.hpp"
@@ -107,11 +109,117 @@ void a_restored_run_survives_switching_the_monitoring()
     assert(monitor::last_trigger(event) && (event.flags & monitor::flag_sustained) != 0);
 }
 
+// Between two windows the capture task handles about 400 blocks.
+void blocks(int count)
+{
+    for (int i = 0; i < count; ++i) {
+        monitor::end_block(windows * processing::window_samples, windows * 1'000'000);
+    }
+}
+
+// Learns 900 windows from new: every fourth window holds impacts, one run of six is longer.
+std::vector<float> learn_impacts()
+{
+    monitor::Settings settings = monitor::default_settings();
+    settings.learn_s = 900;
+    settings.floor = {0.0f, 0.5f, 6.0f};
+    settings.impact_z = 4.0f;
+    monitor::set_settings(settings);
+    monitor::request_baseline_reset();
+    std::vector<float> values;
+    for (int i = 0; i < 900; ++i) {
+        const float quiet = 1.0f + 0.002f * static_cast<float>(i % 7);
+        const bool impact = i % 4 == 0 || (i >= 401 && i < 406);
+        values.push_back(impact ? 1.5f + 0.01f * static_cast<float>(i % 5) : quiet);
+        window(values.back());
+        blocks(monitor::channels + 1);
+    }
+    return values;
+}
+
+uint8_t longest_above(const std::vector<float> &values, float level)
+{
+    int run = 0;
+    int longest = 0;
+    for (const float value : values) {
+        run = value > level ? run + 1 : 0;
+        longest = std::max(longest, run);
+    }
+    return static_cast<uint8_t>(longest);
+}
+
+// A new k or floor moves the body line. The hour is then searched in the blocks after the window,
+// one channel per block, and the result is the one of a search at once.
+void a_moved_line_is_searched_block_by_block()
+{
+    std::vector<float> values = learn_impacts();
+    window(1.0f);  // the band of the full learning time applies
+    values.push_back(1.0f);
+    blocks(1);
+    for (int i = 0; i < 5 && monitor::status().phase != monitor::Phase::armed; ++i) {
+        window(1.0f);
+        values.push_back(1.0f);
+        blocks(1);
+    }
+    const monitor::Status before = monitor::status();
+    assert(before.phase == monitor::Phase::armed);
+    assert(before.channel[0].run.longest == longest_above(values, before.channel[0].body_on));
+    assert(before.channel[0].run.longest < 10);
+
+    // Below the quiet windows: every learned value is above the new line.
+    monitor::Settings settings = monitor::settings();
+    settings.k = monitor::limits::k_min;
+    monitor::set_settings(settings);
+    window(1.0f);
+    values.push_back(1.0f);
+    const float line = monitor::status().channel[0].body_on;
+    assert(line < before.channel[0].body_on);
+    const uint8_t expected = std::max(before.channel[0].run.longest, longest_above(values, line));
+    blocks(monitor::channels + 1);
+    assert(longest() == expected);
+}
+
+// Switching the monitoring on searches all channels. A rise that is under way counts as learned:
+// its length so far starts no event, also while the search is still open. The block of the window
+// does no search, and every later one does a single channel.
+void a_rise_under_way_counts_as_learned_after_switching()
+{
+    enable(false);
+    window(1.0f);
+    blocks(monitor::channels + 1);
+    // Off, nothing is judged and everything is learned. Every new band measures the rise so far.
+    const auto rise_window = [] {
+        window(1.53f);
+        blocks(monitor::channels + 1);
+    };
+    int rise = 0;
+    for (const uint8_t quiet = longest(); longest() == quiet || rise < quiet; ++rise) {
+        rise_window();
+    }
+    const uint8_t before = longest();
+    for (int i = 0; i < monitor::impact::run_margin + 1; ++i, ++rise) {
+        rise_window();
+    }
+    assert(longest() == before && before + monitor::impact::run_margin < rise);
+    const uint32_t events = monitor::status().events;
+    enable(true);
+    window(1.53f);
+    assert(monitor::status().phase == monitor::Phase::armed);
+    blocks(monitor::channels);
+    assert(longest() == before);  // not published before all channels are done
+    blocks(1);
+    assert(longest() == rise && monitor::status().events == events);
+    window(1.53f);  // two windows beyond the learned length, as every longer rise
+    assert(monitor::status().events == events + 1);
+}
+
 }  // namespace
 
 int main()
 {
     a_restored_run_survives_switching_the_monitoring();
+    a_moved_line_is_searched_block_by_block();
+    a_rise_under_way_counts_as_learned_after_switching();
     std::puts("monitor tests passed");
     return 0;
 }
