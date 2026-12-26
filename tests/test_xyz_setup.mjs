@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, learningLeft, NodeSession, parseValue, presetView, pruneDraft, reviewDraft, settingGroups, storedRows, summary,
+  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, learningLeft, NodeSession, parseValue, presetView, previewRefusal, pruneDraft, reviewDraft, settingGroups, storedRows, summary,
   UNKNOWN, valueError, windowRows, watching,
 } from "../tools/xyz-setup-model.js";
 import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
@@ -525,4 +525,17 @@ test("preview confirms the serial identity and decodes split INFO, stream start 
   assert.deepEqual(frames.axes.map((axis) => axis[3].toFixed(2)), ["0.12", "0.18", "0.27"]);
   assert.throws(() => new PreviewFrames({ ...identity, bootId: "deadbeef" }).feed(bytes),
     /another node or boot/);
+});
+
+test("a refused preview says what stands in the way", () => {
+  const reply = (name) => EXAMPLES[name].reply;
+  assert.match(previewRefusal(reply("preview-busy")), /already measuring with the profile Monitoring\. Choose Monitoring/);
+  assert.match(previewRefusal(reply("preview-unavailable")), /finds no sensor/);
+  assert.match(previewRefusal({ error: "busy", owner: "classic", next: "wait" }), /Another program/);
+  assert.match(previewRefusal({ error: "busy", owner: null, reason: "queueFull" }), /Try again in a moment/);
+  assert.match(previewRefusal({ error: "busy", owner: "autonomous", next: "wait" }), /The node is busy/);
+  for (const reason of ["restoring", "gsvmulti", "tcpOutput", "sensorNotReady", "sensorUnknown", "sensorNotDetected", "sensorInitialising", "sensorFailed"]) {
+    assert.doesNotMatch(previewRefusal({ error: "unavailable", reason }), /refused/, reason);
+  }
+  assert.equal(previewRefusal({ error: "unknownOperation" }), "The node refused the preview: unknownOperation.");
 });

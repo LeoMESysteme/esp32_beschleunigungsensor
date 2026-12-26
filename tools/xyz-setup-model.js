@@ -516,6 +516,25 @@ export function findings(node) {
 }
 
 // The node watches the machine: it measures, has learned what is normal and may trigger.
+const PREVIEW_REFUSED = {
+  sensorNotDetected: "The node finds no sensor. Check its wiring.", sensorInitialising: "The sensor is still starting. Try again in a moment.",
+  sensorFailed: "The sensor does not answer as expected. Check its wiring, then restart the node.",
+  sensorUnknown: "The node finds a sensor that it does not support.",
+  sensorNotReady: "The sensor is not ready. Read the node again and look at its sensor state.",
+  gsvmulti: "The data port sends text for GSVmulti. Close GSVmulti, then enter stream off and mode monitor on the shell.",
+  tcpOutput: "The data goes out by Wi-Fi. Disconnect the Wi-Fi receiver, then enter acquisition stop and output usb on the shell.", restoring: "The node is still loading its settings. Try again in a moment.",
+};
+const PROFILE_NAMES = { monitoring: "Monitoring", full: "Full rate" };
+// Reply of preview.start with ok false: what stands in the way and what to do.
+export function previewRefusal({ error, reason, owner, next, profile }) {
+  if (error === "busy" && next === "preview.start" && PROFILE_NAMES[profile]) {
+    return `The node is already measuring with the profile ${PROFILE_NAMES[profile]}. Choose ${PROFILE_NAMES[profile]} to see that measurement.`;
+  }
+  if (error === "busy" && owner === "preview") return "Another preview is open. Close it, or wait a few seconds.";
+  if (error === "busy" && owner === "classic") return "Another program uses the data port of the node. Close it, then start again.";
+  return PREVIEW_REFUSED[reason] ?? (error === "busy" ? "The node is busy. Try again in a moment." : `The node refused the preview: ${reason ?? error}.`);
+}
+
 export const watching = ({ read, status }) => status.acquisition.state === "recording" && status.learning.phase === "armed"
   && read.fields["monitor.enabled"]?.set !== false;
 

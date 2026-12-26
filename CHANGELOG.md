@@ -6,6 +6,10 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- `scripts/serial_bridge.py` runs XYZ Live and the setup page in a browser against a real node without the port chooser. Both pages [passed on the board](docs/validation/xyz-setup.md#pages-against-the-real-board).
+- XYZ Live shows the firmware version, the FIFO level, impact rule B and problems of the flash store from the shell. A refused preview on the setup page says what stands in the way and what to do.
+- `spectrum` on the shell no longer calls the interval a pending change while the node runs in monitoring, which computes no spectra.
+- The rail presets name the [test levels of EN 61373](docs/firmware/einsatzprofile.md#test-levels-of-en-61373) with their sources. Only category 1 fits the range of the sensor completely.
 - `tools/research/shaker/axis_noise.py` shows the noise density of each axis of a recording. It revealed that Z has been [four to eight times noisier](docs/diagnostics/shaker-results.md#z-has-been-restless-since-this-set-up) between 50 and 200 Hz since the shaker set-up of 2026-12-22, probably because the sensor still stands on the shaker.
 - Research: [one axis per cycle instead of three](docs/research/factory-bearing-data.md#tested-later-one-axis-per-cycle). On seven recorded damages the alarm comes 5.9 cycles later on average, or 1.8 when an axis with a finding is measured again at once, without more false alarms. The criterion for the share of alarmed measurements was missed, so the firmware is unchanged.
 - The [diagnosis demo](docs/diagnosis-demo.md) shows the same caution as the shell for a bearing whose orders are hard to tell apart, in German and English. Demo and website share one function, tested with 409 bearings.

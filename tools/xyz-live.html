@@ -2257,6 +2257,7 @@ class SimShell {
     const phase = band ? ["off", "learning", "armed", "event"][band.phase] : "learning";
     const up = Math.round((performance.now() - this.boot) / 1000);
     if (cmd === "status") return [
+      "  Version  simulated, ESP-IDF v6.0.2",
       "  Sensor   id 0x7B, +/-2 g",
       `  State    ${running ? "recording" : "idle"}`,
       `  Rate     26667 Hz nominal, ${(sim ? sim.rate : 26627).toFixed(2)} Hz estimated`,
@@ -2273,6 +2274,7 @@ class SimShell {
       `  Baseline fixed, ${band ? band.learned : 0} windows learned of ${fmtDuration(sim ? sim.learnS : SIM_LEARN)}, set ${band ? band.size : 0} of ${sim ? sim.learnS : SIM_LEARN} windows, q 0.990${band?.holding ? ", holding" : ""}, late 0`,
       `  Events   ${d.events} since boot, active ${d.active ? d.active.id : 0}, 0 frames dropped`,
       `  Trigger  k ${(sim ? sim.k : SIM_K).toFixed(1)}, floor rms 0.100 peak 0.500 kurtosis 6.0, drops on`,
+      "  Rule B   off, stage A, z 0.0",
       "  Raw      pre 2 s, post 2 s, max 30 s",
       "  Rhythm   off, threshold 0.000, learned 0, period 0.00 ms +/- 0.00 ms",
       "  Impacts  normal 0, extra 0, missing 0, strength notes 0, strength alarms 0",
@@ -2307,13 +2309,15 @@ function parseShellReply(cmd, lines, v) {
     const label = m ? m[1] : "", rest = m ? m[2].trim() : line.trim();
     let r = null;
     if (cmd === "status") {
-      if (label === "Sensor") v.sensorId = rest;
+      if (label === "Version") v.version = rest.split(",")[0];
+      else if (label === "Sensor") v.sensorId = rest;
       else if (label === "State") v.state = rest.split(/\s/)[0];
       else if (label === "Errors" && (r = /fifo (\d+), spi (\d+), tag (\d+), dropped (\d+)/.exec(rest))) v.errors = r.slice(1).map(Number);
       else if (label === "Memory" && (r = /(\d+) KB free, largest block (\d+) KB, PSRAM (\d+) KB free/.exec(rest))) v.memory = r.slice(1).map(Number);
       else if (label === "Core 1") v.core = (r = /([\d.]+) % busy, SPI ([\d.]+) %/.exec(rest)) ? [num(r[1]), num(r[2])] : rest;
       else if (label === "Output" && (r = /mode (\w+)/.exec(rest))) v.mode = r[1];
       else if (label === "Buffer" && (r = /(\d+)\/(\d+) blocks, peak (\d+)/.exec(rest))) v.ring = r.slice(1).map(Number);
+      else if (label === "FIFO" && (r = /peak (\d+)\/(\d+) entries, longest block ([\d.]+) ms/.exec(rest))) v.fifo = r.slice(1).map(Number);
       else if (!["Rate", "Samples", "Buffer", "FIFO"].includes(label)) unknown.push(line);
     } else if (cmd === "trigger") {
       if (label === "Phase") v.phase = rest.split(/\s/)[0];
@@ -2323,13 +2327,21 @@ function parseShellReply(cmd, lines, v) {
       else if (label === "Trigger" && (r = /k ([\d.]+), floor rms ([\d.]+) peak ([\d.]+) kurtosis ([\d.]+), drops (on|off)/.exec(rest))) {
         v.trigger = { k: num(r[1]), floor: [num(r[2]), num(r[3]), num(r[4])], drops: r[5] === "on" };
       } else if (label === "Raw" && (r = /pre ([\d.]+) s, post ([\d.]+) s, max ([\d.]+) s/.exec(rest))) v.raw = r.slice(1).map(Number);
+      else if (label === "Rule" && (r = /^B\s+(on|off)\b.*?(?:, z ([\d.]+))?$/.exec(rest))) v.impactRule = r[1] === "on" ? `on${r[2] ? `, z ${r[2]}` : ""}` : "off";
       else if (label === "Rhythm") v.rhythm = rest.split(/[\s,]/)[0];
       else if (!["Impacts", "Extra"].includes(label)) unknown.push(line);
     } else if (cmd === "store") {
       if (label === "Settings") v.storeSettings = rest;
-      else if (label === "Band") v.storeBand = rest;
+      else if (label === "Band") {
+        v.storeBand = rest;
+        if ((r = /not used: (.+)$/.exec(rest))) v.storeProblem = `saved band not used: ${r[1]}`;
+      }
       else if (label === "In") v.storeInUse = rest.replace(/^use\s+/, "");
-      else if (label !== "NVS") unknown.push(line);
+      else if (label === "NVS") {
+        if ((r = /, (\d+) errors(?:, last: (.+))?$/.exec(rest)) && (+r[1] || r[2])) v.storeErrors = `${r[1]} errors${r[2] ? `, last: ${r[2]}` : ""}`;
+      } else if (/^\s*At boot\s/.test(line)) {
+        if (/not taken over/.test(line)) v.storeBoot = "settings changed by an older firmware, not taken over";
+      } else unknown.push(line);
     } else if (cmd === "wifi status") {
       // Counters follow on indented lines: only the first line is the state.
       if (/^wifi\s/.test(line)) v.wifi = line.trim().replace(/^wifi\s+/, "");
@@ -4132,6 +4144,8 @@ xp.canvas.addEventListener("keydown", (e) => {
 /* ------------------------------------------------------------------ */
 const PHASE_NAMES = ["off", "learning", "armed", "event"];
 let detHtml = "", nodeHtml = "";
+// Text of the node inside HTML.
+const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 function defsRow(rows, label, value, src, cls = "", meter = null) {
   rows.push({ label, value, src, cls, meter, level: meter?.level || (cls === "dim" ? "" : cls) });
 }
@@ -4145,6 +4159,7 @@ const LIMITS = {
   block: { warn: 40, bad: 20 },         // KB, largest free block
   psram: { warn: 1024, bad: 256 },      // KB free
   ring: { warn: 50, bad: 90 },          // % of the blocks at the peak
+  fifo: { warn: 80, bad: 95 },          // % of the entries at the peak
 };
 const LEVEL_SVG = {
   warn: '<svg viewBox="0 0 12 12" role="img" aria-label="Warning"><path d="M6 .8 11.6 11H.4z" fill="currentColor"/><path d="M6 4.4v3.2M6 8.7v1.1" stroke="#fff" stroke-width="1.3"/></svg>',
@@ -4162,8 +4177,8 @@ const SUB_DOT = '<span class="sub"> · </span>';
 const ROW_GROUPS = {
   det: [["State", "Phase", "Holding"], ["Learning", "Learning mode", "Band", "Learned", "Set size", "Late updates"],
     ["Trigger rule", "k", "Quantile", "Floors", "Drop triggers", "Impact rule", "Rhythm"]],
-  node: [["Operation", "Sensor", "Profile", "Preset", "Output", "Wi-Fi", "Events"],
-    ["Health", "Core 1", "DSP load", "Internal RAM", "PSRAM", "Ring buffer", "Errors"], ["Recording and storage", "Raw clip", "Store"]],
+  node: [["Operation", "Sensor", "Firmware", "Profile", "Preset", "Output", "Wi-Fi", "Events"],
+    ["Health", "Core 1", "DSP load", "Internal RAM", "PSRAM", "Sensor FIFO", "Ring buffer", "Errors"], ["Recording and storage", "Raw clip", "Store"]],
 };
 const SOURCE_NAMES = { stream: "from the device stream", shell: "from the shell", simulated: "from the simulated shell" };
 const SOURCE_SHORT = { stream: "stream", shell: "shell", simulated: "simulated shell" };
@@ -4249,6 +4264,7 @@ function renderDetector(force) {
       defsRow(rows, "Floors", `RMS ${t.floor[0].toFixed(3)} m/s²<span class="sub"> · </span>peak ${t.floor[1].toFixed(3)} m/s²<span class="sub"> · </span>kurtosis ${t.floor[2].toFixed(1)}`, sh);
       defsRow(rows, "Drop triggers", t.drops ? "on" : "off", sh);
     } else ["k", "Quantile", "Floors", "Drop triggers"].forEach((l) => dash(l, sh));
+    if (v.impactRule) defsRow(rows, "Impact rule", v.impactRule, sh);
     defsRow(rows, "Rhythm", v.rhythm || "—", sh);
     defsRow(rows, "Holding", b ? b.holding ? "yes, thresholds held during the event" : "no" : "—", sh);
   } else if (d.windows < 3) {
@@ -4288,9 +4304,10 @@ function renderNode(force) {
   const rows = [], s = sh || "shell";
   const dash = (l) => defsRow(rows, l, "—", s, "dim");
   defsRow(rows, "Profile", S.profile ? PROFILE_LABELS[S.profile] : "—", "stream", S.profile ? "" : "dim");
+  if (sh && v.version) defsRow(rows, "Firmware", esc(v.version), sh); else dash("Firmware");
   if (sh && v.preset !== undefined) defsRow(rows, "Preset", `${v.preset || "none active"}${v.presetLast && v.presetLast !== v.preset ? `<span class="sub"> · last applied ${v.presetLast}</span>` : ""}`, sh); else dash("Preset");
   if (sh && v.output) defsRow(rows, "Output", v.output.toUpperCase(), sh); else dash("Output");
-  if (sh && v.wifi) defsRow(rows, "Wi-Fi", v.wifi, sh, /fail/.test(v.wifi) ? "bad" : ""); else dash("Wi-Fi");
+  if (sh && v.wifi) defsRow(rows, "Wi-Fi", esc(v.wifi), sh, /fail/.test(v.wifi) ? "bad" : ""); else dash("Wi-Fi");
   if (sh && v.core) {
     if (Array.isArray(v.core)) {
       const level = levelUp(v.core[0], LIMITS.core);
@@ -4318,13 +4335,18 @@ function renderNode(force) {
     defsRow(rows, "Ring buffer", `${mark(`peak ${peak} of ${size}`, level)}${SUB_DOT}now\u00a0${now}`, sh, "",
       { share: peak / size, at: LIMITS.ring.warn / 100, level, title: `Capture ring in blocks, highest fill since the capture started. Warning from ${LIMITS.ring.warn} %, critical from ${LIMITS.ring.bad} %` });
   } else dash("Ring buffer");
+  if (sh && v.fifo) {
+    const [peak, size, ms] = v.fifo, level = levelUp((peak / size) * 100, LIMITS.fifo);
+    defsRow(rows, "Sensor FIFO", `${mark(`peak ${peak} of ${size}`, level)}${SUB_DOT}longest\u00a0block ${ms.toFixed(1)} ms`, sh, "",
+      { share: peak / size, at: LIMITS.fifo.warn / 100, level, title: `Highest fill of the sensor's own memory since the capture started. Warning from ${LIMITS.fifo.warn} %, critical from ${LIMITS.fifo.bad} %` });
+  } else dash("Sensor FIFO");
   const errText = (e) => ["fifo", "spi", "tag", "dropped"].map((n, i) => mark(`${n} ${fmtInt(e[i])}`, e[i] ? "bad" : "")).join(SUB_DOT);
   const errRow = (e, extra, src) => { defsRow(rows, "Errors", errText(e) + extra, src); rows.at(-1).level = e.some(Boolean) ? "bad" : ""; };
   if (sh && v.errors) errRow(v.errors, "", sh);
   else if (S.report) errRow([S.report.fifo, S.report.spi, S.report.tag, S.report.dropped], '<span class="sub"> · final STATUS</span>', "stream");
   else dash("Errors");
   if (sh && v.raw) defsRow(rows, "Raw clip", `pre ${v.raw[0]} s · post ${v.raw[1]} s · max ${v.raw[2]} s`, sh); else dash("Raw clip");
-  if (sh && (v.storeSettings || v.storeInUse)) defsRow(rows, "Store", `${v.storeSettings ? `settings ${v.storeSettings.split(",")[0]}` : ""}${v.storeSettings && v.storeInUse ? "<span class=\"sub\"> · </span>" : ""}${v.storeInUse || ""}`, sh); else dash("Store");
+  if (sh && (v.storeSettings || v.storeInUse)) defsRow(rows, "Store", `${v.storeSettings ? `settings ${v.storeSettings.split(",")[0]}` : ""}${v.storeSettings && v.storeInUse ? "<span class=\"sub\"> · </span>" : ""}${v.storeInUse || ""}${[v.storeBoot, v.storeProblem, v.storeErrors].filter(Boolean).map((t) => SUB_DOT + mark(esc(t), "warn")).join("")}`, sh, v.storeBoot || v.storeProblem || v.storeErrors ? "warn" : ""); else dash("Store");
   if (sh && v.events) defsRow(rows, "Events", `${fmtInt(v.events[0])} since boot${SUB_DOT}${mark(`${fmtInt(v.events[2])} event frames dropped`, v.events[2] ? "bad" : "")}`, sh);
   else if (S.profile) defsRow(rows, "Events", `${fmtInt(d.eventStarts)} in this session`, "stream");
   else dash("Events");
@@ -4383,6 +4405,7 @@ const icon = (name) => (ICON_PATHS[name] ? `<svg class="ico" viewBox="0 0 16 16"
 const TOPIC_ICONS = {
   State: "state", Learning: "learn", "Trigger rule": "rule", Operation: "tune", Health: "heart", "Recording and storage": "store",
   Sensor: "axes", Profile: "layers", Preset: "flag", Output: "plug", "Wi-Fi": "wifi", Events: "bolt",
+  Firmware: "tune", "Sensor FIFO": "ring",
   "Core 1": "chip", "DSP load": "bars", "Internal RAM": "ram", PSRAM: "ram", "Ring buffer": "ring", Errors: "alert",
   "Raw clip": "clip", Store: "store",
   Mean: "mean", Min: "min", Max: "max", "RMS AC": "rms", "Peak AC": "peak", Kurtosis: "kurt", Crest: "crest", "Top peak": "bars",
@@ -4433,6 +4456,7 @@ const HELP = {
 
   Sensor: ["State of the IIS3DWB and the ID it answers with.", "Expected ID: 0x7B. It proves that the wiring works."],
   Profile: ["<b>Full rate</b> sends every sample. <b>Monitoring</b> sends 1 s statistics, and raw data only around events."],
+  Firmware: ["Version of the firmware on the node."],
   Preset: ["The deployment preset for the detector and the sensor range, if one is active."],
   Output: ["Where the node sends its data: USB, or TCP over Wi-Fi."],
   "Wi-Fi": ["Connection state of the node's Wi-Fi."],
@@ -4441,6 +4465,7 @@ const HELP = {
   "DSP load": ["Share of core 1 spent on the statistics, spectra and detection.", `Orange from ${LIMITS.core.warn} %, red from ${LIMITS.core.bad} %.`],
   "Internal RAM": ["Free fast memory on the chip and its largest free piece. The bar shows how much is used.", `Orange from ${LIMITS.ram.warn} KB free, red from ${LIMITS.ram.bad} KB. For the largest piece: ${LIMITS.block.warn} and ${LIMITS.block.bad} KB.`],
   PSRAM: ["Free external memory. It holds the learned values and the raw data kept for events.", `Orange from ${fmtInt(LIMITS.psram.warn)} KB free, red from ${LIMITS.psram.bad} KB.`],
+  "Sensor FIFO": ["Memory inside the sensor. The node empties it every few milliseconds. The longest block is the longest time the node was busy in between.", `Orange from ${LIMITS.fifo.warn} %, red from ${LIMITS.fifo.bad} %. When it is full, samples are lost and the capture ends.`],
   "Ring buffer": ["Waiting room between sensor and sender. It bridges a pause of about 4.9 s (0.3 s with 128 blocks). Peak is the highest fill since the capture started.", `Orange from ${LIMITS.ring.warn} %, red from ${LIMITS.ring.bad} %. When it is full, data is lost.`],
   Errors: ["<b>fifo</b>: the sensor's buffer ran over.<br><b>spi</b>: a transfer from the sensor failed.<br><b>tag</b>: unexpected data in the sensor's buffer.<br><b>dropped</b>: the ring buffer was full.", "Expected: all 0."],
   "Raw clip": ["Raw data sent per event: <b>pre</b> seconds before the trigger, <b>post</b> quiet seconds before it ends, <b>max</b> the longest duration."],

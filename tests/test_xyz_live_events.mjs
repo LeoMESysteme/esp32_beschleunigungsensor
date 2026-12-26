@@ -15,6 +15,33 @@ const page = readFileSync(new URL("../tools/xyz-live.html", import.meta.url), "u
 const parserSource = page.slice(page.indexOf("const NOMINAL_HZ"), page.indexOf("class Recorder"));
 const frameSource = page.match(/^function frameBytes\([\s\S]*?^}/m)[0];
 
+// Replies of the firmware as in main/shell_commands.cpp.
+test("the shell panel knows every line of the firmware's status, trigger and store", () => {
+  const source = page.match(/^function parseShellReply\([\s\S]*?^}/m)[0];
+  const parse = runInNewContext(`${source}; parseShellReply`);
+  const v = {};
+  const unknown = [
+    ...parse("status", ["  Version  20e3dfe, ESP-IDF v6.0.2", "  Sensor   id 0x7B, +/-2 g", "  State    recording",
+      "  Rate     26667 Hz nominal, 26627.00 Hz estimated", "  Samples  322688", "  Buffer   0/2048 blocks, peak 17",
+      "  FIFO     peak 283/512 entries, longest block 3.76 ms", "  Errors   fifo 0, spi 0, tag 0, dropped 0",
+      "  Output   mode monitor, stream off, missed ticks 0", "  Memory   156 KB free, largest block 112 KB, PSRAM 4175 KB free",
+      "  Core 1   20.5 % busy, SPI 2.7 % (65 us per block)"], v),
+    ...parse("trigger", ["  Rule B   on, impact lines and sustained rise, z 4.0", "  Impacts  normal 0, extra 0, missing 0"], v),
+    ...parse("store", ["  Settings saved, revision 7, saved 7, 3 writes, loaded at boot", "  At boot  slots",
+      "  Band     saved, 1 writes, last at 90 s uptime, not used: other range", "  In use   band learned since boot",
+      "  NVS      40 of 504 entries used, 2 errors, last: write failed"], v),
+  ];
+  assert.deepEqual(unknown, []);
+  assert.deepEqual([v.version, [...v.fifo], v.impactRule], ["20e3dfe", [283, 512, 3.76], "on, z 4.0"]);
+  assert.deepEqual([v.storeProblem, v.storeErrors], ["saved band not used: other range", "2 errors, last: write failed"]);
+  const fine = {};
+  parse("trigger", ["  Rule B   off, stage A, z 0.0"], fine);
+  parse("store", ["  NVS      40 of 504 entries used, 0 errors"], fine);
+  assert.deepEqual([fine.impactRule, fine.storeErrors, v.storeBoot], ["off", undefined, undefined]);
+  parse("store", ["  At boot  slots, older firmware changed its settings since, not taken over"], fine);
+  assert.match(fine.storeBoot, /older firmware/);
+});
+
 function openSession(profile = "full", simulate = false) {
   const context = { performance, TextDecoder };
   const simulatorSource = simulate ? page.slice(page.indexOf("class SimSource"), page.indexOf("function impactSignal")) : "";
@@ -390,4 +417,24 @@ test("publishes only complete v2 band groups linked to a STATS window and abando
   assert.equal(view.S.dev.bands.length, 2);
   assert.equal(view.S.dev.band.index, 20000);
   assert.equal(view.S.dev.band.channels[0].dropOn, 0.125);
+});
+
+// The firmware does not do this yet. It may once EVENT frames move ahead of a started group.
+test("an event and its raw data between the frames of a band group do not break the group", () => {
+  const { view, event, raw, feed } = openSession("monitoring");
+  const stats = Buffer.alloc(84), header = Buffer.alloc(48);
+  stats.writeUInt32BE(10000);
+  header.set([4, 3, 8, 1]);
+  feed(0xe2, 10000, stats);
+  feed(0xe4, 10000, header);
+  for (let c = 0; c < 9; c++) {
+    const body = Buffer.alloc(60);
+    body.set([8, c, 2, 255]);
+    feed(0xe4, 10000, body);
+    if (c === 2) event(1, 7, 19000, 18900, 1);
+    if (c === 5) raw(18900, [1, 2, 3, 4, 5, 6]);
+  }
+  const { S } = view;
+  assert.deepEqual([S.dev.band?.index, S.dev.groupsComplete, S.dev.groupsAbandoned, S.gaps], [10000, 1, 0, 0]);
+  assert.deepEqual([S.dev.active?.id, S.dev.active?.received], [7, 2]);
 });

@@ -347,6 +347,30 @@ The USB adapter takes the token from `preview.start`, writes the claim after ope
 
 The setup page's JavaScript adapter and decoder were run against the physical board on COM15 and COM14 through a Windows serial test bridge. Monitoring confirmed epoch 1 and decoded three statistics windows. Full rate confirmed epoch 2, decoded three windows and received 86,528 native samples. Both sessions reached firmware state `streaming` and returned to idle after stop. INFO and stream start matched the shell identity. There were no CRC or sequence gaps, capture errors or preview losses. Browser-side Web Serial port selection is a separate manual check.
 
+### Pages against the real board
+
+**Status 2026-12-26: passed** with firmware `20e3dfe`, without a person. [`scripts/serial_bridge.py`](../../scripts/serial_bridge.py) serves the pages on `127.0.0.1` and replaces only `navigator.serial` by the two COM ports, so the whole page runs in a browser (Chromium) against the node. **Not covered:** the port chooser and the Web Serial of the browser, and everything that needs a knock or a pulled cable.
+
+| Check | Result |
+| --- | --- |
+| XYZ Live, monitoring | Learned 30 s and armed. Every window had a complete band group. 360 band values of five windows equal the reply of `baseline` on the shell to its last digit |
+| XYZ Live, profile switch | Monitoring to full rate and back, each confirmed by the new INFO frame and without a CRC error or gap |
+| XYZ Live, events | With `k` 0.5 and floors 0 the restless Z axis gave events at full rate. One ran to the maximum length and delivered 300,000 raw samples (30 s), with 42 band groups, 42 spectra and no gap in 42 s |
+| XYZ Live, wrong port | Shell port as data port and the other way round: named in the page, and a new session starts afterwards |
+| XYZ Live, shell panel | Connected beside the stream. It passed over `Version`, `Rule B` and problems of the flash store without a word. Now shown, together with the FIFO level |
+| Setup page, connecting | Cancelled chooser, data port instead of the shell port, then the right port: no capture started |
+| Setup page, preview | Monitoring and full rate start in 0.2 s and stop again, `status` shows an idle node. With `acquisition start` the monitoring preview joins (`Shared capture`, same epoch) and leaves the capture running |
+| Setup page, refused preview | Full rate during an autonomous capture gave only "Preview refused: busy." It now names the running profile and what to choose |
+| Setup page, lost connection | The bridge stopped while the page was connected: "The USB connection was lost" |
+
+In the first runs the preview counted gaps. The node had lost nothing: Windows keeps 16 KB for the port, 80 ms at full rate, and the bridge did not read while the page was busy. It now reads all the time, and a page that stood still for 3 s lost nothing. A browser has to do the same; both pages ask Web Serial for a larger buffer (64 KB and 1 MB). Whether that suffices with a page that stands still is not tested.
+
+```powershell
+.venv\Scripts\python scripts\serial_bridge.py --data COM14 --shell COM15
+```
+
+Open the printed address, enter for example `__bridge.choose("shell", "data")` in the console of the browser and use the page as usual: each entry answers one port chooser. Loading a page closes both ports, so use one page at a time.
+
 ### Browser check (open, manual)
 
 **Status 2026-12-18: not done.** Two automated attempts could not choose a port. One browser automation refused Firefox. An embedded browser pane has `navigator.serial`, but `requestPort()` returns `NotFoundError` at once without showing a chooser. The port chooser needs a person.

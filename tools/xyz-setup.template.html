@@ -548,7 +548,7 @@ async function startPreview() {
     const reply = await transport.startPreview({ deviceId, profile }, choosePort);
     if (active !== preview || active.state !== "starting") return;
     if (!reply.ok) {
-      await stopPreview(active, `Preview refused: ${reply.reason ?? reply.error}.`);
+      await stopPreview(active, previewRefusal(reply));
     } else {
       active.timer = setTimeout(() => {
         void stopPreview(active, "No preview stream start arrived. Check the selected data port.");
