@@ -234,9 +234,7 @@ void RawStream::next_frame()
     } else if (const monitor::Event *event = monitor::event_front()) {
         output_.next().event(*event);
         monitor::event_pop();
-    } else if (monitor::window_count() != band_window_) {
-        band_ = monitor::status();
-        band_window_ = band_.window_count;
+    } else if (take_band()) {
         output_.next().band_header(band_);
         band_part_ = 1;
     } else if (const auto *shadow = processing::bands::front()) {
@@ -269,6 +267,22 @@ void RawStream::next_frame()
     } else if (state == capture::State::finished) {
         output_.next().final_status(capture::result());
     }
+}
+
+// The band of the newest window, once its values are final. The count is read first: a status that
+// is ahead of it belongs to a newer window that is not final yet, and is taken in a later pass.
+bool RawStream::take_band()
+{
+    const uint32_t count = monitor::window_count();
+    if (count == band_window_) {
+        return false;
+    }
+    band_ = monitor::status();
+    if (band_.window_count != count) {
+        return false;
+    }
+    band_window_ = count;
+    return true;
 }
 
 // Windows and event frames a preview did not get because it fell behind.
@@ -321,7 +335,8 @@ void RawStream::prepare()
     processing::bands::pop();
     shadow::discard();
     monitor::consumer_reset();
-    band_window_ = monitor::window_count();
+    band_ = monitor::status();
+    band_window_ = band_.window_count;  // also when its values are not final yet
     band_part_ = 0;
     spectrum_axis_ = 0;
     spectrum_bin_ = 0;

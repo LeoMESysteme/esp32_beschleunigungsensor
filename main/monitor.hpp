@@ -195,7 +195,8 @@ void request_rhythm_accept();  // freeze the approved training data at the next 
 Status status();
 // Windows processed since boot. Changes once per window, after status() covers that window. After
 // a changed setting the longest learned runs in status() follow some blocks later: until then this
-// count is behind Status::window_count.
+// count is behind Status::window_count. A reader that needs the final values reads the count first
+// and then a status with the same count.
 uint32_t window_count();
 // The last event start since boot, also after the event has ended. False when there was none.
 bool last_trigger(Event &out);

@@ -92,6 +92,7 @@ private:
     bool service_connection(transport::Port &port);
     void start_on_connect(bool ready);
     void next_frame();
+    bool take_band();
     void count_losses(const processing::WindowStats &window);
     frames::StreamStart stream_start(bool joined) const;
     void prepare();

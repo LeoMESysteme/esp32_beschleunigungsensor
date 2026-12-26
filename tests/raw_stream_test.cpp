@@ -106,7 +106,8 @@ std::vector<Frame> parse(const std::vector<uint8_t> &bytes)
 }
 
 constexpr uint8_t FINAL = 1, BAND_HEADER = 4, BAND_CHANNEL = 8, STREAM_START = 32;
-constexpr int64_t STEP_US = 1000;  // one pass of the data task
+constexpr int64_t STEP_US = 1000;      // one pass of the data task
+constexpr size_t LEARNED_WINDOWS = 4;  // offset in the body of a band header
 
 struct Bench {
     acquisition::Arbiter arbiter;
@@ -216,6 +217,46 @@ void a_ready_change_mid_iteration_cannot_start_a_classic_capture()
     bench->stream.carry_out(bench->arbiter.after_restore({}, true), bench->port);
     assert(bench->arbiter.snapshot().owner == acquisition::Owner::autonomous);
     assert(bench->arbiter.snapshot().profile == capture::Profile::monitoring);
+}
+
+// After a changed setting the status of a window comes first and its final values some blocks
+// later. Only the final group goes out, once, also when the program reads late.
+void a_band_group_waits_for_its_final_values()
+{
+    auto bench = fresh();
+    bench->port.open = true;
+    bench->run(1'500'000);
+    const auto groups = [&] { return count(bench->frames(), frames::Type::status, BAND_HEADER); };
+    const size_t before = groups();
+    assert(before == 1);
+    const auto next_window = [] {
+        ++sim::node.status.window_count;
+        sim::node.status.learned_windows = 1;  // provisional
+    };
+    const auto finish = [] {
+        sim::node.status.learned_windows = 2;
+        sim::node.window_count = sim::node.status.window_count;
+    };
+    next_window();
+    bench->run(20'000);
+    assert(groups() == before);
+    finish();
+    bench->run(20'000);
+    assert(groups() == before + 1);
+    // Behind: one window is final and not sent yet when the next one is provisional.
+    next_window();
+    finish();
+    next_window();
+    bench->run(20'000);
+    assert(groups() == before + 1);
+    finish();
+    bench->run(20'000);
+    assert(groups() == before + 2);
+    for (const Frame &frame : bench->frames()) {
+        if (frame.flags() == BAND_HEADER && frame.field(LEARNED_WINDOWS, 4) != 0) {
+            assert(frame.field(LEARNED_WINDOWS, 4) == 2);
+        }
+    }
 }
 
 void a_classic_program_gets_the_frames_of_older_firmware()
@@ -688,6 +729,7 @@ int main()
     a_reset_wakes_the_store_task_to_erase_the_saved_band();
     a_cycle_result_goes_out_once_with_the_numbers_of_the_session();
     a_ready_change_mid_iteration_cannot_start_a_classic_capture();
+    a_band_group_waits_for_its_final_values();
     a_classic_program_gets_the_frames_of_older_firmware();
     closing_the_port_stops_and_releases_the_own_capture();
     the_capture_is_released_only_after_the_final_status();

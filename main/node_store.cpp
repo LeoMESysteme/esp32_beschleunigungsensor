@@ -441,6 +441,7 @@ void run(void *)
 
         // Band: after the first window of this boot, when a restore had its chance.
         static monitor::Status status;  // static: too large for the task stack
+        const uint32_t final_windows = monitor::window_count();  // first, see its comment
         status = monitor::status();
         if (status.window_count == 0) {
             continue;
@@ -451,8 +452,7 @@ void run(void *)
         // A band from before a reset is never saved: the reset may not have reached a window yet.
         // Nor is one whose learned runs are still being searched.
         if (armed && status.set_size > 0 && band_range != 0 && !band_mixed &&
-            status.resets == monitor::reset_requests() &&
-            status.window_count == monitor::window_count()) {
+            status.resets == monitor::reset_requests() && status.window_count == final_windows) {
             save_band(status, esp_timer_get_time(), band_saved_this_boot, last_band_save);
         }
     }
