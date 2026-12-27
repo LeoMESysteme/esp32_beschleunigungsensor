@@ -60,6 +60,7 @@ NAV = [
         ("docs/firmware/impact-rule-firmware.md", "Impact rule B in the firmware"),
         ("docs/research/stage-a-threshold.md", "Stage A threshold study"),
         ("docs/firmware/health-trend.md", "Health trend"),
+        ("docs/research/load-cycle-model.md", "Load-cycle model"),
         ("docs/firmware/envelope.md", "Envelope analysis"),
         ("docs/research/band-energy-shadow.md", "Frequency-band values"),
         ("docs/research/stage-c-prototype.md", "Stage C prototype"),

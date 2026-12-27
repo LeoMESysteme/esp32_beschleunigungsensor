@@ -1,0 +1,13 @@
+{
+  "blocks": 153,
+  "watched_days": 85.5,
+  "accepted": 15,
+  "timing_on": 7,
+  "notices": 17,
+  "notices_per_day": 0.199,
+  "notices_per_accepted_day": 1.612,
+  "flat_events_per_day": 49.66,
+  "passed": {
+    "6 recorded": false
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "healthy_days": 540,
+  "false_per_day": 0.0778,
+  "worst_cell": [
+    "sine",
+    180,
+    0.03,
+    0.45
+  ],
+  "accepted": 0.9833,
+  "timing_on_steady": 0.9694,
+  "timing_on_3_percent": 0.1889,
+  "timing_found_steady": 0.9806,
+  "timing_found_3_percent": 0.1222,
+  "level_found": 0.963,
+  "level_found_flat": 0.4741,
+  "timing_found_flat": 0.0,
+  "flat_events_per_day": 0.0074,
+  "frozen_accepted": 0.6481,
+  "frozen_events_per_day": 775.0,
+  "irregular": {
+    "scatter 25 %": {
+      "accepted": 0.0,
+      "notices_per_day": 0.0
+    },
+    "random pauses": {
+      "accepted": 0.0,
+      "notices_per_day": 0.0
+    },
+    "no cycle": {
+      "accepted": 0.0,
+      "notices_per_day": 0.0
+    },
+    "slow wander": {
+      "accepted": 0.0,
+      "notices_per_day": 0.0
+    }
+  },
+  "passed": {
+    "1 quiet": true,
+    "2 timing": true,
+    "3 level": true,
+    "4 accepts": true,
+    "5 irregular": true
+  }
+}

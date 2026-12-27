@@ -44,7 +44,7 @@ The band is **not** a curve that follows the signal. It describes the level and 
 <details>
 <summary>Simulator only: a load-cycle model that is not planned for the firmware in this form</summary>
 
-The [project TODO](../../TODO.md) lists why this model must be rethought before it goes into the firmware.
+This model must not go into the firmware: as soon as period or level wander a little, its frozen phase and level no longer fit the machine. A model that follows the phase was [tested on the PC](../research/load-cycle-model.md) on 2026-12-27 and failed on the recording of a real compressor.
 
 The simulator can detect a change in timing even when the signal still has its usual amplitude. It estimates the load period from the 1 s RMS windows, searching for periods of at least 12 s with at least two observed cycles. It fits an offset and a sine to each channel with a clear cycle after trimming extreme learning samples and refitting without large residuals. The expected range at each time comes from the fitted sine and the 98th percentile of the absolute, median-centered residuals. The usual symmetric `k` margin applies outside that range. A channel with insufficient evidence of a cycle uses a fixed normal range. After arming, the reference and learned spread are frozen and the band moves with the predicted phase, including during an event. **Phase shift** advances the simulated load by one quarter of a cycle to test this detector.
 
@@ -340,7 +340,7 @@ These settings were chosen after the fact on one recording with hand knocks, so 
 
 ## 11. Open points
 
-- **Operating states:** one band per state (idle, running, product A/B), selected by RMS level or by a signal from the gateway. This is the clean answer for machines with cyclic or switched operation.
+- **Operating states:** one band per state (idle, running, product A/B), selected by RMS level or by a signal from the gateway. This is the clean answer for machines with cyclic or switched operation. A learned period [failed on a compressor that switches on demand](../research/load-cycle-model.md#the-recorded-compressor).
 - **Severity in velocity:** ISO 20816 zones need vibration velocity in mm/s (integrated acceleration, 10 Hz to 1 kHz). A later STATS field.
 - **Kurtosis health:** a ratio against the reference may be too coarse. Compare with recordings before fixing the defaults.
 - **Who changes settings in production:** the shell, the data-port lines of section 8.4 and the presets. With the gateway, a settings frame from the gateway to the device is needed.

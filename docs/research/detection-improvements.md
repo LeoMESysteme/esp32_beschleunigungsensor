@@ -448,7 +448,7 @@ The report's advice was to share and bound the history across states, to use sho
 - Satellite speed is a weaker source in the open. Account for its age and for wheel slip.
 - Without context, follow a stable family of harmonics and give a confidence before assigning an order.
 - Grouping by vibration level is exploratory. Freeze it during a suspected fault, or the fault becomes a new healthy state.
-- For cyclic load, follow the phase with a cycle-start signal or a running estimate. Use fixed references for amplitude and residuals. The [TODO](../../TODO.md) explains why a frozen free-running phase causes false notices.
+- For cyclic load, follow the phase with a cycle-start signal or a running estimate. Use fixed references for amplitude and residuals. A frozen free-running phase causes false notices, and a running estimate [failed on a real compressor](load-cycle-model.md).
 
 [Computed order tracking](https://doi.org/10.1006/mssp.1996.0056) · [Tacholess tracking review](https://doi.org/10.1109/TIM.2019.2902806)
 

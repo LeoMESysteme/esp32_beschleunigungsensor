@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Research: a [load-cycle model that follows the phase](docs/research/load-cycle-model.md) of the machine instead of freezing it. On computed machines with steady cycles it passed (0.08 false notices per day, 98 % of the timing jumps found). It failed on the recording of a real compressor with twice the allowed number of notices, and it is not quiet enough when the cycles scatter by 3 to 5 %. Firmware and simulator are unchanged.
 - `scripts/serial_bridge.py` runs XYZ Live and the setup page in a browser against a real node without the port chooser. Both pages [passed on the board](docs/validation/xyz-setup.md#pages-against-the-real-board).
 - XYZ Live shows the firmware version, the FIFO level, impact rule B and problems of the flash store from the shell. A refused preview on the setup page says what stands in the way and what to do.
 - `spectrum` on the shell no longer calls the interval a pending change while the node runs in monitoring, which computes no spectra.
