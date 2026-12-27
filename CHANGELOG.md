@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Research: [one band per operating state](docs/research/state-bands.md) instead of one band for all levels of a machine. It finds a sudden rise of one level by 20 % far more often than a single band (82 against 21 % on computed machines, 90 and 98 % on a recorded compressor, where a single band sees nothing) and needs no fixed cycle. It failed two of five criteria: 0.15 instead of at most 0.1 false notices per day on the compressor, and a level that rises onto its neighbour is missed. A rise over several hours is learned and not reported. The firmware is unchanged.
 - Research: a [load-cycle model that follows the phase](docs/research/load-cycle-model.md) of the machine instead of freezing it. On computed machines with steady cycles it passed (0.08 false notices per day, 98 % of the timing jumps found). It failed on the recording of a real compressor with twice the allowed number of notices, and it is not quiet enough when the cycles scatter by 3 to 5 %. Firmware and simulator are unchanged.
 - `scripts/serial_bridge.py` runs XYZ Live and the setup page in a browser against a real node without the port chooser. Both pages [passed on the board](docs/validation/xyz-setup.md#pages-against-the-real-board).
 - XYZ Live shows the firmware version, the FIFO level, impact rule B and problems of the flash store from the shell. A refused preview on the setup page says what stands in the way and what to do.

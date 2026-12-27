@@ -1,0 +1,27 @@
+{
+  "blocks": 101,
+  "watched_days": 52.8,
+  "switched_on": 98,
+  "episodes": 8,
+  "episodes_flat": 156,
+  "per_day": 0.151,
+  "per_day_flat": 2.954,
+  "idle": {
+    "blocks": 96,
+    "found_states": 0.8958,
+    "found_flat": 0.2188,
+    "unchanged_states": 0.0104,
+    "unchanged_flat": 0.2188
+  },
+  "loaded": {
+    "blocks": 97,
+    "found_states": 0.9794,
+    "found_flat": 0.2577,
+    "unchanged_states": 0.0206,
+    "unchanged_flat": 0.268
+  },
+  "passed": {
+    "2 quiet": false,
+    "4 finds": true
+  }
+}

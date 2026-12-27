@@ -340,7 +340,7 @@ These settings were chosen after the fact on one recording with hand knocks, so 
 
 ## 11. Open points
 
-- **Operating states:** one band per state (idle, running, product A/B), selected by RMS level or by a signal from the gateway. This is the clean answer for machines with cyclic or switched operation. A learned period [failed on a compressor that switches on demand](../research/load-cycle-model.md#the-recorded-compressor).
+- **Operating states:** one band per state (idle, running, product A/B), selected by RMS level or by a signal from the gateway. This is the clean answer for machines with cyclic or switched operation. A learned period [failed on a compressor that switches on demand](../research/load-cycle-model.md#the-recorded-compressor). One band per level was [tested on the PC](../research/state-bands.md): it finds far more sudden changes, but is not ready.
 - **Severity in velocity:** ISO 20816 zones need vibration velocity in mm/s (integrated acceleration, 10 Hz to 1 kHz). A later STATS field.
 - **Kurtosis health:** a ratio against the reference may be too coarse. Compare with recordings before fixing the defaults.
 - **Who changes settings in production:** the shell, the data-port lines of section 8.4 and the presets. With the gateway, a settings frame from the gateway to the device is needed.

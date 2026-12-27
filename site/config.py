@@ -61,6 +61,7 @@ NAV = [
         ("docs/research/stage-a-threshold.md", "Stage A threshold study"),
         ("docs/firmware/health-trend.md", "Health trend"),
         ("docs/research/load-cycle-model.md", "Load-cycle model"),
+        ("docs/research/state-bands.md", "One band per operating state"),
         ("docs/firmware/envelope.md", "Envelope analysis"),
         ("docs/research/band-energy-shadow.md", "Frequency-band values"),
         ("docs/research/stage-c-prototype.md", "Stage C prototype"),

@@ -62,7 +62,7 @@ The compressor of a train fills an air tank and pauses until the pressure has dr
 ## What follows
 
 - **Do not port this model.** Tuning it on this recording would only fit one machine.
-- **More promising for machines that switch on demand:** one band for each operating state, or a signal for the start of the cycle from the machine or the gateway ([open points of the design](../firmware/baseline-v2-design.md#11-open-points)). Neither has been tested.
+- **More promising for machines that switch on demand:** one band for each operating state, or a signal for the start of the cycle from the machine or the gateway ([open points of the design](../firmware/baseline-v2-design.md#11-open-points)). The first was [tested afterwards](state-bands.md).
 - **Where the model could still help:** machines with a fixed program. That needs a vibration recording of such a machine over several days, and a second look at the timing notice, which causes most false notices.
 - **For the simulator:** its phase model stays a demonstration. It must not be taken as a promise of what the node can do.
 
