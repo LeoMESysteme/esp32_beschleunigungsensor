@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Inter, Segoe UI, Arial, sans-serif" role="img">
+<title>Scatter of 1 s vibration values of real machines and the rises that a learned band notices</title>
+<rect width="1200" height="560" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Scatter of the 1 s values</text>
+<text x="24.0" y="52.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">one dot per bearing or machine, black bar: median; logarithmic scale</text>
+<rect x="270.0" y="84.0" width="202.5" height="396.0" fill="#e8f7f3"/>
+<line x1="270.0" y1="84.0" x2="270.0" y2="480.0" stroke="#e4e4e4"/>
+<text x="270.0" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.1 %</text>
+<line x1="378.8" y1="84.0" x2="378.8" y2="480.0" stroke="#e4e4e4"/>
+<text x="378.8" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0.5 %</text>
+<line x1="425.6" y1="84.0" x2="425.6" y2="480.0" stroke="#e4e4e4"/>
+<text x="425.6" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">1 %</text>
+<line x1="472.5" y1="84.0" x2="472.5" y2="480.0" stroke="#00b894"/>
+<text x="472.5" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">2 %</text>
+<line x1="534.4" y1="84.0" x2="534.4" y2="480.0" stroke="#e4e4e4"/>
+<text x="534.4" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">5 %</text>
+<line x1="581.2" y1="84.0" x2="581.2" y2="480.0" stroke="#e4e4e4"/>
+<text x="581.2" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">10 %</text>
+<line x1="690.0" y1="84.0" x2="690.0" y2="480.0" stroke="#e4e4e4"/>
+<text x="690.0" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">50 %</text>
+<text x="466.5" y="76.0" font-size="12" fill="#00b894" text-anchor="end" font-weight="600">assumed until now: 2 %</text>
+<text x="24.0" y="115.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">Own chain, 160 Hz tone</text>
+<text x="24.0" y="133.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">2 recordings, 34 s</text>
+<circle cx="292.7" cy="108.0" r="3.4" fill="#ffffff" stroke="#191919" stroke-width="1.6"><title>23-calibration-160hz-leise: 0.14 %</title></circle>
+<circle cx="301.8" cy="117.0" r="3.4" fill="#ffffff" stroke="#191919" stroke-width="1.6"><title>01-calibration-160hz-leise: 0.16 %</title></circle>
+<rect x="295.9" y="97.0" width="3.0" height="40.0" fill="#191919"/>
+<text x="297.4" y="93.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">0.2 %</text>
+<text x="24.0" y="181.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">Laboratory, neighbouring seconds</text>
+<text x="24.0" y="199.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">5 rigs</text>
+<circle cx="344.2" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_9: 0.30 %</title></circle>
+<circle cx="365.4" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_18: 0.41 %</title></circle>
+<circle cx="385.2" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_7: 0.55 %</title></circle>
+<circle cx="386.4" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_12: 0.56 %</title></circle>
+<circle cx="386.4" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_2: 0.56 %</title></circle>
+<circle cx="390.0" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_19: 0.59 %</title></circle>
+<circle cx="406.2" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_20: 0.75 %</title></circle>
+<circle cx="408.0" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>HUST 5: 0.77 %</title></circle>
+<circle cx="417.7" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>CWRU 98: 0.89 %</title></circle>
+<circle cx="420.0" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_17: 0.92 %</title></circle>
+<circle cx="426.3" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>HUST 7: 1.01 %</title></circle>
+<circle cx="426.3" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_13: 1.01 %</title></circle>
+<circle cx="427.0" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_14: 1.02 %</title></circle>
+<circle cx="430.2" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_4: 1.07 %</title></circle>
+<circle cx="435.1" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_1: 1.15 %</title></circle>
+<circle cx="437.4" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_3: 1.19 %</title></circle>
+<circle cx="442.3" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>Paderborn K001: 1.28 %</title></circle>
+<circle cx="447.4" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_15: 1.38 %</title></circle>
+<circle cx="449.3" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_10: 1.42 %</title></circle>
+<circle cx="468.6" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_8: 1.89 %</title></circle>
+<circle cx="478.3" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>HUST 6: 2.18 %</title></circle>
+<circle cx="482.5" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UPM EE: 2.32 %</title></circle>
+<circle cx="485.3" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_5: 2.42 %</title></circle>
+<circle cx="493.0" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>HUST 8: 2.71 %</title></circle>
+<circle cx="514.4" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>HUST 4: 3.72 %</title></circle>
+<circle cx="514.6" cy="183.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_11: 3.73 %</title></circle>
+<circle cx="526.4" cy="192.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_6: 4.44 %</title></circle>
+<circle cx="554.4" cy="174.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>UORED H_16: 6.72 %</title></circle>
+<rect x="431.2" y="163.0" width="3.0" height="40.0" fill="#191919"/>
+<text x="432.7" y="159.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">1.1 %</text>
+<text x="24.0" y="247.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">Factory, neighbouring seconds</text>
+<text x="24.0" y="265.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">6 machines</text>
+<circle cx="463.0" cy="240.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>8/11: 1.74 %</title></circle>
+<circle cx="473.0" cy="249.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>7: 2.02 %</title></circle>
+<circle cx="474.8" cy="258.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>10: 2.07 %</title></circle>
+<circle cx="501.3" cy="240.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>2/9: 3.06 %</title></circle>
+<circle cx="522.0" cy="249.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>1: 4.16 %</title></circle>
+<circle cx="544.0" cy="258.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>3: 5.77 %</title></circle>
+<rect x="487.8" y="229.0" width="3.0" height="40.0" fill="#191919"/>
+<text x="489.3" y="225.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2.6 %</text>
+<text x="24.0" y="313.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">IMS rig, 100 values in 17 h</text>
+<text x="24.0" y="331.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">12 bearings</text>
+<circle cx="424.2" cy="306.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_2_2: 0.98 %</title></circle>
+<circle cx="434.2" cy="315.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_1_3: 1.14 %</title></circle>
+<circle cx="436.2" cy="324.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_3_2: 1.17 %</title></circle>
+<circle cx="441.2" cy="306.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_2_1: 1.26 %</title></circle>
+<circle cx="441.8" cy="315.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_2_4: 1.27 %</title></circle>
+<circle cx="445.9" cy="324.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_3_4: 1.35 %</title></circle>
+<circle cx="445.9" cy="306.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_1_2: 1.35 %</title></circle>
+<circle cx="468.3" cy="315.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_3_1: 1.88 %</title></circle>
+<circle cx="477.7" cy="324.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_1_4: 2.16 %</title></circle>
+<circle cx="482.3" cy="306.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_1_1: 2.32 %</title></circle>
+<circle cx="492.0" cy="315.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_2_3: 2.67 %</title></circle>
+<circle cx="498.7" cy="324.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>IMS ims_3_3: 2.95 %</title></circle>
+<rect x="444.4" y="295.0" width="3.0" height="40.0" fill="#191919"/>
+<text x="445.9" y="291.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">1.4 %</text>
+<text x="24.0" y="379.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">XJTU-SY rig, up to 100 min</text>
+<text x="24.0" y="397.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">15 bearings</text>
+<circle cx="452.1" cy="372.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_1_5: 1.48 %</title></circle>
+<circle cx="474.6" cy="381.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_1_3: 2.06 %</title></circle>
+<circle cx="479.7" cy="390.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_3_4: 2.23 %</title></circle>
+<circle cx="493.7" cy="372.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_1_1: 2.74 %</title></circle>
+<circle cx="495.0" cy="381.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_3_3: 2.79 %</title></circle>
+<circle cx="504.3" cy="390.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_3_1: 3.21 %</title></circle>
+<circle cx="508.0" cy="372.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_1_4: 3.38 %</title></circle>
+<circle cx="513.2" cy="381.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_2_2: 3.66 %</title></circle>
+<circle cx="526.7" cy="390.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_2_1: 4.46 %</title></circle>
+<circle cx="527.0" cy="372.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_2_3: 4.49 %</title></circle>
+<circle cx="528.5" cy="381.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_3_2: 4.58 %</title></circle>
+<circle cx="547.7" cy="390.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_2_5: 6.09 %</title></circle>
+<circle cx="560.7" cy="372.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_2_4: 7.38 %</title></circle>
+<circle cx="569.4" cy="381.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_1_2: 8.40 %</title></circle>
+<circle cx="675.1" cy="390.0" r="3.4" fill="#ffffff" stroke="#257de0" stroke-width="1.6"><title>XJTU xjtu_3_5: 40.13 %</title></circle>
+<rect x="511.7" y="361.0" width="3.0" height="40.0" fill="#191919"/>
+<text x="513.2" y="357.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">3.7 %</text>
+<text x="24.0" y="445.0" font-size="13" fill="#191919" text-anchor="start" font-weight="400">Factory, days to months</text>
+<text x="24.0" y="463.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">9 machines</text>
+<circle cx="487.3" cy="438.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>5: 2.49 %</title></circle>
+<circle cx="524.7" cy="447.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>6: 4.33 %</title></circle>
+<circle cx="531.3" cy="456.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>8/11: 4.78 %</title></circle>
+<circle cx="549.8" cy="438.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>4: 6.29 %</title></circle>
+<circle cx="575.5" cy="447.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>1: 9.19 %</title></circle>
+<circle cx="578.3" cy="456.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>10: 9.58 %</title></circle>
+<circle cx="592.6" cy="438.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>3: 11.84 %</title></circle>
+<circle cx="600.2" cy="447.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>7: 13.24 %</title></circle>
+<circle cx="623.7" cy="456.0" r="3.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>2/9: 18.76 %</title></circle>
+<rect x="574.0" y="427.0" width="3.0" height="40.0" fill="#191919"/>
+<text x="575.5" y="423.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">9.2 %</text>
+<text x="760.0" y="32.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Which rise does the band notice?</text>
+<text x="760.0" y="52.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">share of the blocks with a notice, 100 values learned, 50 judged</text>
+<line x1="820.0" y1="480.0" x2="1160.0" y2="480.0" stroke="#e4e4e4"/>
+<text x="810.0" y="484.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">0 %</text>
+<line x1="820.0" y1="381.0" x2="1160.0" y2="381.0" stroke="#e4e4e4"/>
+<text x="810.0" y="385.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">25 %</text>
+<line x1="820.0" y1="282.0" x2="1160.0" y2="282.0" stroke="#e4e4e4"/>
+<text x="810.0" y="286.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">50 %</text>
+<line x1="820.0" y1="183.0" x2="1160.0" y2="183.0" stroke="#e4e4e4"/>
+<text x="810.0" y="187.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">75 %</text>
+<line x1="820.0" y1="84.0" x2="1160.0" y2="84.0" stroke="#e4e4e4"/>
+<text x="810.0" y="88.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">100 %</text>
+<text x="820.0" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">none</text>
+<text x="888.0" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">+10 %</text>
+<text x="956.0" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">+20 %</text>
+<text x="1024.0" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">+30 %</text>
+<text x="1092.0" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">+50 %</text>
+<text x="1160.0" y="500.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">+100 %</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2.2" stroke-linejoin="round" points="820.0,469.7 888.0,204.0 956.0,97.1 1024.0,86.8 1092.0,84.0 1160.0,84.0"/>
+<circle cx="820.0" cy="469.7" r="3.4" fill="#257de0"><title>IMS rig, x 1.0: 2.6 %</title></circle>
+<circle cx="888.0" cy="204.0" r="3.4" fill="#257de0"><title>IMS rig, x 1.1: 69.7 %</title></circle>
+<circle cx="956.0" cy="97.1" r="3.4" fill="#257de0"><title>IMS rig, x 1.2: 96.7 %</title></circle>
+<circle cx="1024.0" cy="86.8" r="3.4" fill="#257de0"><title>IMS rig, x 1.3: 99.3 %</title></circle>
+<circle cx="1092.0" cy="84.0" r="3.4" fill="#257de0"><title>IMS rig, x 1.5: 100.0 %</title></circle>
+<circle cx="1160.0" cy="84.0" r="3.4" fill="#257de0"><title>IMS rig, x 2.0: 100.0 %</title></circle>
+<text x="944.0" y="102.1" font-size="12" fill="#257de0" text-anchor="end" font-weight="600">IMS rig 97 %</text>
+<polyline fill="none" stroke="#f47230" stroke-width="2.2" stroke-linejoin="round" points="820.0,480.0 888.0,452.3 956.0,275.7 1024.0,120.0 1092.0,84.0 1160.0,84.0"/>
+<circle cx="820.0" cy="480.0" r="3.4" fill="#f47230"><title>XJTU-SY rig, x 1.0: 0.0 %</title></circle>
+<circle cx="888.0" cy="452.3" r="3.4" fill="#f47230"><title>XJTU-SY rig, x 1.1: 7.0 %</title></circle>
+<circle cx="956.0" cy="275.7" r="3.4" fill="#f47230"><title>XJTU-SY rig, x 1.2: 51.6 %</title></circle>
+<circle cx="1024.0" cy="120.0" r="3.4" fill="#f47230"><title>XJTU-SY rig, x 1.3: 90.9 %</title></circle>
+<circle cx="1092.0" cy="84.0" r="3.4" fill="#f47230"><title>XJTU-SY rig, x 1.5: 100.0 %</title></circle>
+<circle cx="1160.0" cy="84.0" r="3.4" fill="#f47230"><title>XJTU-SY rig, x 2.0: 100.0 %</title></circle>
+<text x="968.0" y="280.7" font-size="12" fill="#f47230" text-anchor="start" font-weight="600">XJTU-SY rig 52 %</text>
+<text x="24.0" y="536.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Data: XJTU-SY, IMS (NASA), SCA pulp mill, HUST, UPM/CITEF Madrid, UORED, Paderborn, CWRU. Healthy bearings or the first third of their life.</text>
+</svg>

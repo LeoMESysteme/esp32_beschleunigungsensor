@@ -57,6 +57,7 @@ PICTURES = {
     "docs/research/figures/factory-data/motor-history.svg": "date axis with month names; every dot carries its date and value",
     "docs/research/figures/factory-data/record-length.svg": "the step 'whole record' is not read; every dot carries its counts",
     "docs/research/figures/factory-data/rolling-elements.svg": "date axis in one half; every dot carries its value",
+    "docs/research/figures/value-scatter.svg": "one mark per bearing on six rows and a logarithmic scale; every dot carries its value",
     "docs/research/figures/wheel-phase-and-track-position.svg": "schematic signal",
     "hardware/v1/sensor-head/board/schematic.svg": "circuit diagram, no axis",
 }

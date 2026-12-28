@@ -1,0 +1,10 @@
+recording,axis,values,rms_mg,short,hour
+quiet-24h-20261211,x,86741,5.799,0.82,0.93
+quiet-24h-20261211,y,86741,5.454,0.87,1.07
+quiet-24h-20261211,z,86741,7.156,0.76,0.81
+01-calibration-160hz-leise,x,34,6.869,1.11,1.2
+01-calibration-160hz-leise,y,34,5.535,0.94,1.29
+01-calibration-160hz-leise,z,34,350.066,0.14,0.16
+23-calibration-160hz-leise,x,34,6.775,1.44,1.06
+23-calibration-160hz-leise,y,34,5.496,0.95,1.3
+23-calibration-160hz-leise,z,34,350.8,0.17,0.14

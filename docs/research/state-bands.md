@@ -50,7 +50,7 @@ These checks came after the final run, with 20 runs per value ([table](../../too
 | +20 % | 100 / 100 % | 25 / 40 % | 0 / 0 % |
 | +50 % | 100 / 100 % | 100 / 100 % | 15 / 75 % |
 
-- **The scatter of the values decides.** With 2 %, which is an assumption, small changes are found. With 10 % even a rise by half is found unreliably. How much the 1 s values of a real machine scatter within one level must be measured first.
+- **The scatter of the values decides.** With 2 %, which is an assumption, small changes are found. With 10 % even a rise by half is found unreliably. Real values were [measured afterwards](value-scatter.md): 1.4 and 3.7 % on two test rigs, so 2 % is too optimistic.
 - **Slow wander counts too:** with a wander of the level by ±20 % instead of ±3 %, a rise by 20 % is found in 60 %.
 - **Levels need a distance:** at a ratio of 1.1 they are taken for one level, at 1.2 they are separated. A change of a level towards its neighbour is missed whenever it ends in the neighbour's band.
 - **A drop is no easier:** the higher level at 0.8 is missed when the ratio of the levels is 1.2 or 1.3.
@@ -67,7 +67,9 @@ The bands learn continuously. On a computed machine with three levels, one level
 | 6 h | 0 % | 5 % | 0 % |
 | 24 h | 0 % | 0 % | 0 % |
 
-**Wear is slow, so this model alone does not see it.** That is the task of the fixed [health reference](../firmware/baseline-v2-design.md#6-reference-and-health). A reference per level would be the matching step and has not been tested.
+**Wear is slow, so this model alone does not see it.** That is the task of the fixed [health reference](../firmware/baseline-v2-design.md#6-reference-and-health). A reference per level was [tested afterwards](level-reference.md): on computed machines it finds slow rises, but real machines need a wide limit.
+
+**Neighbouring bands can grow into each other.** The same later study found it at levels of 1.0 and 1.3 with a scatter of 4 %: each band learns the windows near its edge, also those of its neighbour, and the centers wander within a day. Letting a level learn only the windows closest to its own center cured it there. The model of this page does not have that correction.
 
 ## What follows
 

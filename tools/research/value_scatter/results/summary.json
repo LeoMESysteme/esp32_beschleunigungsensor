@@ -1,0 +1,180 @@
+{
+  "seconds": {
+    "CWRU": {
+      "short": {
+        "units": 1,
+        "median": 0.89,
+        "lowest": 0.89,
+        "highest": 0.89
+      },
+      "within": {
+        "units": 1,
+        "median": 0.74,
+        "lowest": 0.74,
+        "highest": 0.74
+      }
+    },
+    "HUST": {
+      "short": {
+        "units": 5,
+        "median": 2.18,
+        "lowest": 0.77,
+        "highest": 3.72
+      },
+      "within": {
+        "units": 5,
+        "median": 2.7,
+        "lowest": 1.0,
+        "highest": 4.69
+      }
+    },
+    "UORED": {
+      "short": {
+        "units": 20,
+        "median": 1.04,
+        "lowest": 0.3,
+        "highest": 6.72
+      },
+      "within": {
+        "units": 20,
+        "median": 1.52,
+        "lowest": 0.46,
+        "highest": 8.47
+      }
+    },
+    "Paderborn": {
+      "short": {
+        "units": 1,
+        "median": 1.28,
+        "lowest": 1.28,
+        "highest": 1.28
+      },
+      "within": {
+        "units": 1,
+        "median": 1.36,
+        "lowest": 1.36,
+        "highest": 1.36
+      }
+    },
+    "UPM": {
+      "short": {
+        "units": 1,
+        "median": 2.32,
+        "lowest": 2.32,
+        "highest": 2.32
+      },
+      "within": {
+        "units": 1,
+        "median": 10.34,
+        "lowest": 10.34,
+        "highest": 10.34
+      }
+    },
+    "factory machines": {
+      "short": {
+        "units": 6,
+        "median": 2.57,
+        "lowest": 1.74,
+        "highest": 5.77
+      },
+      "within": {
+        "units": 6,
+        "median": 4.12,
+        "lowest": 1.83,
+        "highest": 6.62
+      }
+    }
+  },
+  "life": {
+    "XJTU": {
+      "short": {
+        "units": 15,
+        "median": 2.32,
+        "lowest": 1.25,
+        "highest": 4.43
+      },
+      "block": {
+        "units": 15,
+        "median": 3.66,
+        "lowest": 1.48,
+        "highest": 40.13
+      },
+      "worst_block": {
+        "units": 15,
+        "median": 4.46,
+        "lowest": 1.48,
+        "highest": 40.13
+      },
+      "whole": {
+        "units": 15,
+        "median": 4.15,
+        "lowest": 1.48,
+        "highest": 40.13
+      }
+    },
+    "IMS": {
+      "short": {
+        "units": 12,
+        "median": 1.23,
+        "lowest": 0.97,
+        "highest": 2.71
+      },
+      "block": {
+        "units": 12,
+        "median": 1.35,
+        "lowest": 0.98,
+        "highest": 2.95
+      },
+      "worst_block": {
+        "units": 12,
+        "median": 2.94,
+        "lowest": 0.99,
+        "highest": 7.23
+      },
+      "whole": {
+        "units": 12,
+        "median": 2.83,
+        "lowest": 1.17,
+        "highest": 7.96
+      }
+    }
+  },
+  "finding": {
+    "XJTU": {
+      "units": 5,
+      "x1.0": 0.0,
+      "x1.1": 0.07,
+      "x1.2": 0.516,
+      "x1.3": 0.909,
+      "x1.5": 1.0,
+      "x2.0": 1.0
+    },
+    "IMS": {
+      "units": 12,
+      "x1.0": 0.026,
+      "x1.1": 0.697,
+      "x1.2": 0.967,
+      "x1.3": 0.993,
+      "x1.5": 1.0,
+      "x2.0": 1.0
+    }
+  },
+  "factory months": {
+    "short": {
+      "units": 9,
+      "median": 4.29,
+      "lowest": 2.5,
+      "highest": 8.04
+    },
+    "scatter": {
+      "units": 9,
+      "median": 9.19,
+      "lowest": 2.49,
+      "highest": 18.76
+    }
+  },
+  "met": {
+    "1 two percent": false,
+    "2 finds 20 percent": false
+  }
+}

@@ -133,7 +133,7 @@ The adoption rule is what lets the band follow P3 instead of producing endless e
 - **Capture:** at the end of the first learning, and with `baseline accept` (operator confirms a good state, for example after maintenance). The reference stores `center`, `spread`, `lo` and `hi` per channel and the time it was taken.
 - **Persistence:** reference and adaptive band go to NVS. Write the reference when it changes, and the adaptive band at most every 10 minutes (flash wear). *Implemented for the adaptive band on 2026-12-11* ([saved settings](einsatzprofile.md#3-saved-settings-and-band)); the reference follows with stage C.
 - **Health ratio:** `ratio = center / reference center` per channel, sent every window.
-- **Health levels:** per feature, a warn and an alarm ratio. Defaults: RMS 2.0 and 4.0 (+6 dB and +12 dB), peak 2.0 and 4.0, kurtosis 1.5 and 2.5. A level change (ok → warn → alarm and back) is sent as a health notice. The ratio has a hysteresis of 10 %, so the level does not chatter.
+- **Health levels:** per feature, a warn and an alarm ratio. Defaults: RMS 2.0 and 4.0 (+6 dB and +12 dB), peak 2.0 and 4.0, kurtosis 1.5 and 2.5. A level change (ok → warn → alarm and back) is sent as a health notice. The ratio has a hysteresis of 10 %, so the level does not chatter. In a pulp mill an RMS ratio of 2.0 showed [4 of 10 damaged bearings and 1.3 showed 8](../research/level-reference.md#what-follows), but 1.3 also came for 7 of 32 bearings labelled healthy, and two test rigs did not confirm it.
 - **Trends over days and weeks** belong on the gateway and in Grafana, where there is storage. The device only supplies the ratio and the notices.
 
 ## 7. Settings and shell commands
@@ -340,7 +340,7 @@ These settings were chosen after the fact on one recording with hand knocks, so 
 
 ## 11. Open points
 
-- **Operating states:** one band per state (idle, running, product A/B), selected by RMS level or by a signal from the gateway. This is the clean answer for machines with cyclic or switched operation. A learned period [failed on a compressor that switches on demand](../research/load-cycle-model.md#the-recorded-compressor). One band per level was [tested on the PC](../research/state-bands.md): it finds far more sudden changes, but is not ready.
+- **Operating states:** one band per state (idle, running, product A/B), selected by RMS level or by a signal from the gateway. This is the clean answer for machines with cyclic or switched operation. A learned period [failed on a compressor that switches on demand](../research/load-cycle-model.md#the-recorded-compressor). One band per level was [tested on the PC](../research/state-bands.md): it finds far more sudden changes, but is not ready. A [fixed reference per level](../research/level-reference.md) adds the slow ones.
 - **Severity in velocity:** ISO 20816 zones need vibration velocity in mm/s (integrated acceleration, 10 Hz to 1 kHz). A later STATS field.
 - **Kurtosis health:** a ratio against the reference may be too coarse. Compare with recordings before fixing the defaults.
 - **Who changes settings in production:** the shell, the data-port lines of section 8.4 and the presets. With the gateway, a settings frame from the gateway to the device is needed.

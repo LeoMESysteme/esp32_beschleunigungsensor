@@ -1,0 +1,51 @@
+view,rig,unit,band_hz,records,values,longest_s,short,within
+"seconds, laboratory",CWRU,98,5000,1,9,9,0.89,0.74
+"seconds, laboratory",HUST,4,5000,3,27,9,3.72,4.69
+"seconds, laboratory",HUST,5,5000,3,27,9,0.77,1.0
+"seconds, laboratory",HUST,6,5000,3,27,9,2.18,4.66
+"seconds, laboratory",HUST,7,5000,3,27,9,1.01,1.43
+"seconds, laboratory",HUST,8,5000,3,27,9,2.71,2.7
+"seconds, laboratory",UORED,H_10,5000,1,9,9,1.42,0.79
+"seconds, laboratory",UORED,H_11,5000,1,9,9,3.73,2.82
+"seconds, laboratory",UORED,H_12,5000,1,9,9,0.56,1.91
+"seconds, laboratory",UORED,H_13,5000,1,9,9,1.01,1.75
+"seconds, laboratory",UORED,H_14,5000,1,9,9,1.02,0.99
+"seconds, laboratory",UORED,H_15,5000,1,9,9,1.38,1.29
+"seconds, laboratory",UORED,H_16,5000,1,9,9,6.72,8.47
+"seconds, laboratory",UORED,H_17,5000,1,9,9,0.92,4.4
+"seconds, laboratory",UORED,H_18,5000,1,9,9,0.41,5.08
+"seconds, laboratory",UORED,H_19,5000,1,9,9,0.59,7.7
+"seconds, laboratory",UORED,H_1,5000,1,9,9,1.15,1.08
+"seconds, laboratory",UORED,H_20,5000,1,9,9,0.75,0.7
+"seconds, laboratory",UORED,H_2,5000,1,9,9,0.56,0.82
+"seconds, laboratory",UORED,H_3,5000,1,9,9,1.19,0.85
+"seconds, laboratory",UORED,H_4,5000,1,9,9,1.07,0.84
+"seconds, laboratory",UORED,H_5,5000,1,9,9,2.42,3.1
+"seconds, laboratory",UORED,H_6,5000,1,9,9,4.44,3.71
+"seconds, laboratory",UORED,H_7,5000,1,9,9,0.55,0.86
+"seconds, laboratory",UORED,H_8,5000,1,9,9,1.89,2.45
+"seconds, laboratory",UORED,H_9,5000,1,9,9,0.3,0.46
+"seconds, laboratory",Paderborn,K001,5000,80,240,3,1.28,1.36
+"seconds, laboratory",UPM,EE,5000,3,171,57,2.32,10.34
+"seconds, factory",1,1 train DS,250,78,1950,25,3.95,4.04
+"seconds, factory",1,1 train FS,250,78,1950,25,4.16,4.39
+"seconds, factory",1,1 test FS,250,50,1250,25,4.58,4.76
+"seconds, factory",2/9,2 train DS,2000,124,372,3,3.33,3.61
+"seconds, factory",2/9,2 train FS,2000,124,372,3,2.8,2.72
+"seconds, factory",2/9,2 test FS,2000,296,888,3,0.67,0.87
+"seconds, factory",3,3 train DS,200,98,1568,16,5.48,6.54
+"seconds, factory",3,3 train FS,200,100,1600,16,5.39,5.59
+"seconds, factory",3,3 test DS,200,102,1632,16,6.05,19.04
+"seconds, factory",3,3 test FS,200,48,768,16,6.17,6.7
+"seconds, factory",7,7 train Upper,1600,126,504,4,2.75,8.28
+"seconds, factory",7,7 train Lower,2000,126,378,3,1.97,7.0
+"seconds, factory",7,7 test Upper,1600,247,988,4,2.06,2.3
+"seconds, factory",7,7 test Lower,2000,270,810,3,1.75,2.08
+"seconds, factory",8/11,8 train DS,2000,249,747,3,1.99,2.12
+"seconds, factory",8/11,8 train FS,2000,237,711,3,1.49,1.55
+"seconds, factory",8/11,8 test DS,2000,224,672,3,2.28,2.17
+"seconds, factory",8/11,8 test FS,2000,239,717,3,0.8,1.08
+"seconds, factory",2/9,9 train DS,2000,477,1431,3,5.09,6.48
+"seconds, factory",2/9,9 train FS,2000,509,1527,3,2.3,5.06
+"seconds, factory",2/9,9 test FS,2000,161,483,3,4.36,4.07
+"seconds, factory",10,10 train DS,2000,117,351,3,2.07,2.75

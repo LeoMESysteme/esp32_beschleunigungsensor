@@ -1,0 +1,43 @@
+check,units,value
+"XJTU, all bearings: scatter in a block, %",15,3.66
+"XJTU, all bearings: of it wander, which averaging keeps, %",15,2.46
+"XJTU, series of at least 100 values: scatter in a block, %",7,4.46
+"XJTU, series of at least 100 values: of it wander, which averaging keeps, %",7,1.5
+"IMS, all bearings: scatter in a block, %",12,1.35
+"IMS, all bearings: of it wander, which averaging keeps, %",12,0.73
+"IMS, series of at least 100 values: scatter in a block, %",12,1.35
+"IMS, series of at least 100 values: of it wander, which averaging keeps, %",12,0.73
+"XJTU, bearings of the finding test: scatter in a block, %",5,4.46
+"finding test, computed: scatter 2 %, x 1.0, share with a notice",400,0.0
+"finding test, computed: scatter 2 %, x 1.2, share with a notice",400,1.0
+"finding test, computed: scatter 2 %, x 1.3, share with a notice",400,1.0
+"finding test, computed: scatter 3 %, x 1.0, share with a notice",400,0.0
+"finding test, computed: scatter 3 %, x 1.2, share with a notice",400,1.0
+"finding test, computed: scatter 3 %, x 1.3, share with a notice",400,1.0
+"finding test, computed: scatter 3.5 %, x 1.0, share with a notice",400,0.0
+"finding test, computed: scatter 3.5 %, x 1.2, share with a notice",400,0.94
+"finding test, computed: scatter 3.5 %, x 1.3, share with a notice",400,1.0
+"finding test, computed: scatter 4 %, x 1.0, share with a notice",400,0.0
+"finding test, computed: scatter 4 %, x 1.2, share with a notice",400,0.69
+"finding test, computed: scatter 4 %, x 1.3, share with a notice",400,1.0
+"finding test, computed: scatter 4.5 %, x 1.0, share with a notice",400,0.0
+"finding test, computed: scatter 4.5 %, x 1.2, share with a notice",400,0.343
+"finding test, computed: scatter 4.5 %, x 1.3, share with a notice",400,0.993
+"finding test, computed: scatter 5 %, x 1.0, share with a notice",400,0.0
+"finding test, computed: scatter 5 %, x 1.2, share with a notice",400,0.155
+"finding test, computed: scatter 5 %, x 1.3, share with a notice",400,0.97
+"state bands, computed: scatter 1 %, one level x 1.2, share found",40,1.0
+"state bands, computed: scatter 2 %, one level x 1.2, share found",40,1.0
+"state bands, computed: scatter 3 %, one level x 1.2, share found",40,1.0
+"state bands, computed: scatter 4 %, one level x 1.2, share found",40,0.975
+"state bands, computed: scatter 5 %, one level x 1.2, share found",40,0.325
+"state bands, computed: scatter 1 %, one level x 1.3, share found",40,1.0
+"state bands, computed: scatter 2 %, one level x 1.3, share found",40,1.0
+"state bands, computed: scatter 3 %, one level x 1.3, share found",40,1.0
+"state bands, computed: scatter 4 %, one level x 1.3, share found",40,1.0
+"state bands, computed: scatter 5 %, one level x 1.3, share found",40,1.0
+"state bands, computed: scatter 1 %, one level x 1.5, share found",40,1.0
+"state bands, computed: scatter 2 %, one level x 1.5, share found",40,1.0
+"state bands, computed: scatter 3 %, one level x 1.5, share found",40,1.0
+"state bands, computed: scatter 4 %, one level x 1.5, share found",40,1.0
+"state bands, computed: scatter 5 %, one level x 1.5, share found",40,1.0

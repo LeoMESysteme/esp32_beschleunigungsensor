@@ -1,0 +1,98 @@
+{
+  "computed": {
+    "0.02": {
+      "1.1": {
+        "found": 1.0,
+        "healthy": 0.0
+      },
+      "1.15": {
+        "found": 1.0,
+        "healthy": 0.0
+      },
+      "1.2": {
+        "found": 0.875,
+        "healthy": 0.0
+      },
+      "1.3": {
+        "found": 0.0,
+        "healthy": 0.0
+      },
+      "1.5": {
+        "found": 0.0,
+        "healthy": 0.0
+      },
+      "2.0": {
+        "found": 0.0,
+        "healthy": 0.0
+      }
+    },
+    "0.04": {
+      "1.1": {
+        "found": 1.0,
+        "healthy": 0.0
+      },
+      "1.15": {
+        "found": 1.0,
+        "healthy": 0.0
+      },
+      "1.2": {
+        "found": 0.7937,
+        "healthy": 0.0
+      },
+      "1.3": {
+        "found": 0.0,
+        "healthy": 0.0
+      },
+      "1.5": {
+        "found": 0.0,
+        "healthy": 0.0
+      },
+      "2.0": {
+        "found": 0.0,
+        "healthy": 0.0
+      }
+    }
+  },
+  "compressor": {
+    "idle": {
+      "outside": 0.0,
+      "lowest": 0.9485,
+      "highest": 1.0538
+    },
+    "loaded": {
+      "outside": 0.0,
+      "lowest": 0.8764,
+      "highest": 1.059
+    }
+  },
+  "rigs": {
+    "1.15": {
+      "bearings": 27,
+      "early": 6,
+      "faults": 19,
+      "found": 18
+    },
+    "1.3": {
+      "bearings": 27,
+      "early": 4,
+      "faults": 19,
+      "found": 18
+    },
+    "1.5": {
+      "bearings": 27,
+      "early": 2,
+      "faults": 19,
+      "found": 18
+    },
+    "2.0": {
+      "bearings": 27,
+      "early": 1,
+      "faults": 19,
+      "found": 18
+    }
+  },
+  "passed": {
+    "4 apart": true,
+    "5 rigs": false
+  }
+}
