@@ -60,6 +60,7 @@ Pulp mill, rises only, records with the speed within ±5 %. These figures were l
 
 - **Nothing was built in.** The planned limits of 2.0 and 4.0 stay the default.
 - **Worth a decision:** a hint at a ratio of about 1.3 below the warning at 2.0. It would have shown 8 instead of 4 of the 10 damaged bearings in the pulp mill. It would also have come for 2 of 17 new and 5 of 15 other bearings labelled healthy, on 4 of 9 machines, so it could only ask someone to look and not raise an alarm. The rigs did not confirm it.
+- **Level and [bearing diagnosis](factory-bearing-data.md) complement each other.** The diagnosis named seven of the ten damaged mill bearings, all but cases 3, 5 and 10. A level of 1.3 shows these three, so both together reach all ten; with 2.0 it is eight. This was put together afterwards from the finished tables. The diagnosis used a lower envelope band than the node on six of the seven, and the price of 1.3 stays as above.
 - **The reference needs a new start** after running-in and after every bearing change. Two of the four early notices on the rigs probably came from running in.
 - **Machines with several loads** need one reference per level, with the levels kept apart.
 
@@ -68,7 +69,7 @@ Pulp mill, rises only, records with the speed within ±5 %. These figures were l
 - **No vibration recording of a machine with several operating states exists here.** The compressor stands for the levels, the pulp mill for the drift of vibration. The combination is untested.
 - **The compressor recording has now been used in three studies,** and the limit 1.3 was chosen on the pulp mill data that it is judged on.
 - **Computed machines wander by ±3 % around a steady mean.** They cannot show a slow drift of a healthy machine, so their quiet runs say little about it.
-- **RMS only.** Peak and kurtosis were not tested.
+- **RMS only.** Peak and kurtosis were [tested afterwards](health-limits.md): peak shows two more damaged mill bearings, kurtosis none beyond that.
 - **Memory and compute time on the node were not measured.**
 
 ## Rebuild

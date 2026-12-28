@@ -1,0 +1,365 @@
+{
+ "combinations": {
+  "rms_2": {
+   "new": [
+    "9 train FS"
+   ],
+   "other healthy": [
+    "2 test FS",
+    "3 test DS",
+    "8 test FS",
+    "9 test FS"
+   ],
+   "damaged": [
+    "3 test FS",
+    "7 test Upper",
+    "8 test DS",
+    "9 test DS"
+   ]
+  },
+  "rms_2_or_peak_2": {
+   "new": [
+    "9 train DS",
+    "9 train FS"
+   ],
+   "other healthy": [
+    "2 test FS",
+    "3 test DS",
+    "8 test FS",
+    "9 test FS"
+   ],
+   "damaged": [
+    "3 test FS",
+    "5 test DS",
+    "6 test FS",
+    "7 test Upper",
+    "8 test DS",
+    "9 test DS"
+   ]
+  },
+  "all_three": {
+   "new": [
+    "9 train DS",
+    "9 train FS"
+   ],
+   "other healthy": [
+    "2 test FS",
+    "3 test DS",
+    "8 test FS",
+    "9 test FS"
+   ],
+   "damaged": [
+    "3 test FS",
+    "5 test DS",
+    "6 test FS",
+    "7 test Upper",
+    "8 test DS",
+    "9 test DS"
+   ]
+  },
+  "rms_1_9": {
+   "new": [
+    "9 train DS",
+    "9 train FS"
+   ],
+   "other healthy": [
+    "2 test FS",
+    "3 test DS",
+    "8 test FS",
+    "9 test FS"
+   ],
+   "damaged": [
+    "2 test DS",
+    "3 test FS",
+    "5 test DS",
+    "6 test FS",
+    "7 test Upper",
+    "8 test DS",
+    "9 test DS"
+   ]
+  },
+  "rms_1_8": {
+   "new": [
+    "9 train DS",
+    "9 train FS"
+   ],
+   "other healthy": [
+    "2 test FS",
+    "3 test DS",
+    "8 test FS",
+    "9 test FS"
+   ],
+   "damaged": [
+    "2 test DS",
+    "3 test FS",
+    "5 test DS",
+    "6 test FS",
+    "7 test Upper",
+    "8 test DS",
+    "9 test DS"
+   ]
+  }
+ },
+ "lead_over_rms_in_share_of_life": {
+  "peak": {
+   "before": [
+    [
+     "ims_3_3",
+     0.001
+    ],
+    [
+     "xjtu_3_4",
+     0.013
+    ],
+    [
+     "ims_1_3",
+     0.534
+    ],
+    [
+     "ims_1_4",
+     0.108
+    ],
+    [
+     "xjtu_1_3",
+     0.006
+    ],
+    [
+     "xjtu_2_1",
+     0.002
+    ],
+    [
+     "xjtu_2_3",
+     0.004
+    ],
+    [
+     "xjtu_3_3",
+     0.003
+    ]
+   ],
+   "same": [
+    [
+     "ims_2_1",
+     0.0
+    ],
+    [
+     "xjtu_1_5",
+     0.0
+    ],
+    [
+     "xjtu_2_4",
+     0.0
+    ],
+    [
+     "xjtu_1_1",
+     0.0
+    ]
+   ],
+   "after": [
+    [
+     "xjtu_2_5",
+     -0.024
+    ],
+    [
+     "xjtu_3_5",
+     -0.026
+    ],
+    [
+     "xjtu_1_2",
+     -0.025
+    ],
+    [
+     "xjtu_2_2",
+     -0.006
+    ],
+    [
+     "xjtu_3_1",
+     -0.006
+    ],
+    [
+     "xjtu_3_2",
+     -0.003
+    ]
+   ]
+  },
+  "kurtosis": {
+   "before": [
+    [
+     "xjtu_3_4",
+     0.013
+    ],
+    [
+     "ims_1_3",
+     0.141
+    ],
+    [
+     "ims_1_4",
+     0.106
+    ],
+    [
+     "xjtu_2_1",
+     0.002
+    ],
+    [
+     "xjtu_3_3",
+     0.003
+    ]
+   ],
+   "same": [
+    [
+     "ims_2_1",
+     0.0
+    ]
+   ],
+   "after": [
+    [
+     "ims_3_3",
+     -0.021
+    ],
+    [
+     "xjtu_1_1",
+     -0.276
+    ],
+    [
+     "xjtu_2_3",
+     -0.006
+    ],
+    [
+     "xjtu_3_1",
+     -0.049
+    ]
+   ]
+  }
+ },
+ "kurtosis_lead_over_rms_and_peak": {
+  "before": [
+   [
+    "xjtu_3_4",
+    0.001
+   ]
+  ],
+  "same": [
+   [
+    "ims_2_1",
+    0.0
+   ],
+   [
+    "xjtu_2_1",
+    0.0
+   ],
+   [
+    "xjtu_3_3",
+    0.0
+   ]
+  ],
+  "after": [
+   [
+    "ims_3_3",
+    -0.022
+   ],
+   [
+    "ims_1_3",
+    -0.393
+   ],
+   [
+    "ims_1_4",
+    -0.001
+   ],
+   [
+    "xjtu_1_1",
+    -0.276
+   ],
+   [
+    "xjtu_2_3",
+    -0.009
+   ],
+   [
+    "xjtu_3_1",
+    -0.049
+   ]
+  ]
+ },
+ "damaged_back_below_warning_at_the_end": {
+  "rms": {
+   "shown": 22,
+   "back": []
+  },
+  "peak": {
+   "shown": 23,
+   "back": [
+    "5 test DS",
+    "6 test FS"
+   ]
+  },
+  "kurtosis": {
+   "shown": 11,
+   "back": [
+    "5 test DS",
+    "ims_1_4",
+    "xjtu_2_1",
+    "xjtu_2_3",
+    "xjtu_3_3"
+   ]
+  }
+ },
+ "kurtosis_notices_in_the_mill": {
+  "3 test DS": [
+   "other healthy",
+   2.8912
+  ],
+  "5 test DS": [
+   "damaged",
+   3.0531
+  ],
+  "8 test FS": [
+   "other healthy",
+   2.5228
+  ]
+ },
+ "kurtosis_never_warned": [
+  "xjtu_1_2",
+  "xjtu_1_3",
+  "xjtu_1_4",
+  "xjtu_1_5",
+  "xjtu_2_2",
+  "xjtu_2_4",
+  "xjtu_2_5",
+  "xjtu_3_2",
+  "xjtu_3_5"
+ ],
+ "kurtosis_median_highest": [
+  [
+   5.57,
+   "1 test DS"
+  ],
+  [
+   3.3,
+   "9 test FS"
+  ],
+  [
+   3.3,
+   "7 test Lower"
+  ],
+  [
+   3.22,
+   "6 test FS"
+  ]
+ ],
+ "ratio_peak_to_rms": {
+  "new": [
+   0.94,
+   1.26
+  ],
+  "other healthy": [
+   0.83,
+   1.64
+  ],
+  "damaged": [
+   0.81,
+   1.19
+  ],
+  "rig": [
+   0.61,
+   2.8
+  ]
+ }
+}

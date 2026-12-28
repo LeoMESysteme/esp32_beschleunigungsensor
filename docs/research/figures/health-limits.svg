@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" font-family="Inter, Segoe UI, Arial, sans-serif" role="img">
+<title>Highest lasting ratio of peak and kurtosis against that of the RMS for 69 bearing recordings, with the planned warning limits</title>
+<rect width="1120" height="640" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Peak rises together with the RMS</text>
+<text x="24.0" y="52.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">one dot per bearing; dashed lines: planned warnings; diagonal: both rise alike</text>
+<line x1="64.0" y1="518.5" x2="524.0" y2="518.5" stroke="#e4e4e4"/>
+<line x1="89.5" y1="84.0" x2="89.5" y2="544.0" stroke="#e4e4e4"/>
+<text x="54.0" y="522.5" font-size="13" fill="#666666" text-anchor="end" font-weight="400">1</text>
+<text x="89.5" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">1</text>
+<line x1="64.0" y1="439.4" x2="524.0" y2="439.4" stroke="#e4e4e4"/>
+<line x1="168.6" y1="84.0" x2="168.6" y2="544.0" stroke="#e4e4e4"/>
+<text x="54.0" y="443.4" font-size="13" fill="#666666" text-anchor="end" font-weight="400">2</text>
+<text x="168.6" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">2</text>
+<line x1="64.0" y1="360.3" x2="524.0" y2="360.3" stroke="#e4e4e4"/>
+<line x1="247.7" y1="84.0" x2="247.7" y2="544.0" stroke="#e4e4e4"/>
+<text x="54.0" y="364.3" font-size="13" fill="#666666" text-anchor="end" font-weight="400">4</text>
+<text x="247.7" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">4</text>
+<line x1="64.0" y1="281.2" x2="524.0" y2="281.2" stroke="#e4e4e4"/>
+<line x1="326.8" y1="84.0" x2="326.8" y2="544.0" stroke="#e4e4e4"/>
+<text x="54.0" y="285.2" font-size="13" fill="#666666" text-anchor="end" font-weight="400">8</text>
+<text x="326.8" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">8</text>
+<line x1="64.0" y1="202.0" x2="524.0" y2="202.0" stroke="#e4e4e4"/>
+<line x1="406.0" y1="84.0" x2="406.0" y2="544.0" stroke="#e4e4e4"/>
+<text x="54.0" y="206.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">16</text>
+<text x="406.0" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">16</text>
+<line x1="64.0" y1="122.9" x2="524.0" y2="122.9" stroke="#e4e4e4"/>
+<line x1="485.1" y1="84.0" x2="485.1" y2="544.0" stroke="#e4e4e4"/>
+<text x="54.0" y="126.9" font-size="13" fill="#666666" text-anchor="end" font-weight="400">32</text>
+<text x="485.1" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">32</text>
+<line x1="64.0" y1="544.0" x2="524.0" y2="84.0" stroke="#c4c4c4" stroke-dasharray="4 4"/>
+<line x1="168.6" y1="84.0" x2="168.6" y2="544.0" stroke="#191919" stroke-dasharray="6 4"/>
+<line x1="64.0" y1="439.4" x2="524.0" y2="439.4" stroke="#191919" stroke-dasharray="6 4"/>
+<text x="524.0" y="432.4" font-size="12" fill="#191919" text-anchor="end" font-weight="600">peak x 2.0</text>
+<text x="174.6" y="98.0" font-size="12" fill="#191919" text-anchor="start" font-weight="600">RMS x 2.0</text>
+<text x="294.0" y="586.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">RMS, highest lasting ratio to the reference</text>
+<circle cx="92.0" cy="518.2" r="4.4" fill="#00b894"><title>1 train DS, mill, new: RMS x 1.02, peak x 1.00</title></circle>
+<circle cx="107.1" cy="502.1" r="4.4" fill="#00b894"><title>1 train FS, mill, new: RMS x 1.17, peak x 1.16</title></circle>
+<circle cx="104.9" cy="498.1" r="4.4" fill="#00b894"><title>2 train DS, mill, new: RMS x 1.15, peak x 1.20</title></circle>
+<circle cx="99.9" cy="510.4" r="4.4" fill="#00b894"><title>2 train FS, mill, new: RMS x 1.10, peak x 1.07</title></circle>
+<circle cx="102.9" cy="490.8" r="4.4" fill="#00b894"><title>3 train DS, mill, new: RMS x 1.12, peak x 1.27</title></circle>
+<circle cx="116.4" cy="488.1" r="4.4" fill="#00b894"><title>3 train FS, mill, new: RMS x 1.27, peak x 1.30</title></circle>
+<circle cx="111.7" cy="500.9" r="4.4" fill="#00b894"><title>4 train FS, mill, new: RMS x 1.22, peak x 1.17</title></circle>
+<circle cx="91.3" cy="490.7" r="4.4" fill="#00b894"><title>5 train DS, mill, new: RMS x 1.02, peak x 1.28</title></circle>
+<circle cx="91.7" cy="511.6" r="4.4" fill="#00b894"><title>6 train DS, mill, new: RMS x 1.02, peak x 1.06</title></circle>
+<circle cx="94.7" cy="511.4" r="4.4" fill="#00b894"><title>6 train FS, mill, new: RMS x 1.05, peak x 1.06</title></circle>
+<circle cx="96.7" cy="511.3" r="4.4" fill="#00b894"><title>7 train Upper, mill, new: RMS x 1.06, peak x 1.06</title></circle>
+<circle cx="103.3" cy="504.0" r="4.4" fill="#00b894"><title>7 train Lower, mill, new: RMS x 1.13, peak x 1.14</title></circle>
+<circle cx="93.9" cy="512.3" r="4.4" fill="#00b894"><title>8 train DS, mill, new: RMS x 1.04, peak x 1.06</title></circle>
+<circle cx="98.5" cy="516.6" r="4.4" fill="#00b894"><title>8 train FS, mill, new: RMS x 1.08, peak x 1.02</title></circle>
+<circle cx="163.6" cy="427.1" r="4.4" fill="#00b894"><title>9 train DS, mill, new: RMS x 1.92, peak x 2.23</title></circle>
+<circle cx="177.9" cy="435.8" r="4.4" fill="#00b894"><title>9 train FS, mill, new: RMS x 2.17, peak x 2.06</title></circle>
+<circle cx="114.4" cy="500.5" r="4.4" fill="#00b894"><title>10 train DS, mill, new: RMS x 1.24, peak x 1.17</title></circle>
+<circle cx="99.7" cy="510.2" r="4.4" fill="#c4c4c4"><title>1 test FS, mill, other healthy: RMS x 1.09, peak x 1.08</title></circle>
+<circle cx="185.8" cy="443.6" r="4.4" fill="#c4c4c4"><title>2 test FS, mill, other healthy: RMS x 2.33, peak x 1.93</title></circle>
+<circle cx="450.7" cy="101.1" r="4.4" fill="#c4c4c4"><title>3 test DS, mill, other healthy: RMS x 23.68, peak x 38.74</title></circle>
+<circle cx="112.8" cy="497.4" r="4.4" fill="#c4c4c4"><title>3 test FS, mill, other healthy: RMS x 1.23, peak x 1.20</title></circle>
+<circle cx="86.9" cy="513.8" r="4.4" fill="#c4c4c4"><title>4 test FS, mill, other healthy: RMS x 0.98, peak x 1.04</title></circle>
+<circle cx="90.5" cy="515.0" r="4.4" fill="#c4c4c4"><title>5 test DS, mill, other healthy: RMS x 1.01, peak x 1.03</title></circle>
+<circle cx="92.8" cy="514.9" r="4.4" fill="#c4c4c4"><title>6 test DS, mill, other healthy: RMS x 1.03, peak x 1.03</title></circle>
+<circle cx="89.5" cy="519.1" r="4.4" fill="#c4c4c4"><title>6 test FS, mill, other healthy: RMS x 1.00, peak x 0.99</title></circle>
+<circle cx="100.1" cy="505.1" r="4.4" fill="#c4c4c4"><title>7 test Upper, mill, other healthy: RMS x 1.10, peak x 1.12</title></circle>
+<circle cx="142.4" cy="478.7" r="4.4" fill="#c4c4c4"><title>7 test Lower, mill, other healthy: RMS x 1.59, peak x 1.42</title></circle>
+<circle cx="104.3" cy="503.1" r="4.4" fill="#c4c4c4"><title>8 test DS, mill, other healthy: RMS x 1.14, peak x 1.15</title></circle>
+<circle cx="295.3" cy="287.0" r="4.4" fill="#c4c4c4"><title>8 test FS, mill, other healthy: RMS x 6.07, peak x 7.60</title></circle>
+<circle cx="181.9" cy="437.0" r="4.4" fill="#c4c4c4"><title>9 test FS, mill, other healthy: RMS x 2.25, peak x 2.04</title></circle>
+<circle cx="96.1" cy="514.7" r="4.4" fill="#c4c4c4"><title>11 test DS, mill, other healthy: RMS x 1.06, peak x 1.03</title></circle>
+<circle cx="97.3" cy="516.0" r="4.4" fill="#c4c4c4"><title>11 test FS, mill, other healthy: RMS x 1.07, peak x 1.02</title></circle>
+<circle cx="97.7" cy="515.3" r="4.4" fill="#257de0"><title>1 test DS, mill, damaged: RMS x 1.07, peak x 1.03</title></circle>
+<circle cx="166.8" cy="465.3" r="4.4" fill="#257de0"><title>2 test DS, mill, damaged: RMS x 1.97, peak x 1.59</title></circle>
+<circle cx="227.7" cy="371.4" r="4.4" fill="#257de0"><title>3 test FS, mill, damaged: RMS x 3.36, peak x 3.63</title></circle>
+<circle cx="104.8" cy="483.8" r="4.4" fill="#257de0"><title>4 test FS, mill, damaged: RMS x 1.14, peak x 1.36</title></circle>
+<circle cx="162.9" cy="427.1" r="4.4" fill="#257de0"><title>5 test DS, mill, damaged: RMS x 1.90, peak x 2.23</title></circle>
+<circle cx="162.9" cy="430.7" r="4.4" fill="#257de0"><title>6 test FS, mill, damaged: RMS x 1.90, peak x 2.16</title></circle>
+<circle cx="214.1" cy="385.7" r="4.4" fill="#257de0"><title>7 test Upper, mill, damaged: RMS x 2.98, peak x 3.20</title></circle>
+<circle cx="253.3" cy="369.6" r="4.4" fill="#257de0"><title>8 test DS, mill, damaged: RMS x 4.20, peak x 3.69</title></circle>
+<circle cx="188.9" cy="440.0" r="4.4" fill="#257de0"><title>9 test DS, mill, damaged: RMS x 2.39, peak x 1.99</title></circle>
+<circle cx="136.6" cy="476.6" r="4.4" fill="#257de0"><title>10 test DS, mill, damaged: RMS x 1.51, peak x 1.44</title></circle>
+<circle cx="285.6" cy="285.5" r="4.4" fill="#f47230"><title>ims_2_1, rig, documented fault: RMS x 5.58, peak x 7.71</title></circle>
+<circle cx="305.1" cy="263.5" r="4.4" fill="#f47230"><title>ims_3_3, rig, documented fault: RMS x 6.61, peak x 9.34</title></circle>
+<circle cx="103.4" cy="499.6" r="4.4" fill="#f47230"><title>xjtu_1_4, rig, documented fault: RMS x 1.13, peak x 1.18</title></circle>
+<circle cx="311.0" cy="328.4" r="4.4" fill="#f47230"><title>xjtu_1_5, rig, documented fault: RMS x 6.96, peak x 5.29</title></circle>
+<circle cx="340.7" cy="265.2" r="4.4" fill="#f47230"><title>xjtu_2_4, rig, documented fault: RMS x 9.03, peak x 9.20</title></circle>
+<circle cx="338.0" cy="317.9" r="4.4" fill="#f47230"><title>xjtu_2_5, rig, documented fault: RMS x 8.82, peak x 5.80</title></circle>
+<circle cx="369.4" cy="243.1" r="4.4" fill="#f47230"><title>xjtu_3_4, rig, documented fault: RMS x 11.62, peak x 11.16</title></circle>
+<circle cx="400.2" cy="241.4" r="4.4" fill="#f47230"><title>xjtu_3_5, rig, documented fault: RMS x 15.21, peak x 11.34</title></circle>
+<circle cx="218.5" cy="310.7" r="4.4" fill="#f47230"><title>ims_1_3, rig, documented fault: RMS x 3.10, peak x 6.18</title></circle>
+<circle cx="213.8" cy="276.7" r="4.4" fill="#f47230"><title>ims_1_4, rig, documented fault: RMS x 2.97, peak x 8.32</title></circle>
+<circle cx="313.7" cy="299.1" r="4.4" fill="#f47230"><title>xjtu_1_1, rig, documented fault: RMS x 7.13, peak x 6.83</title></circle>
+<circle cx="369.2" cy="283.7" r="4.4" fill="#f47230"><title>xjtu_1_2, rig, documented fault: RMS x 11.60, peak x 7.83</title></circle>
+<circle cx="401.3" cy="228.2" r="4.4" fill="#f47230"><title>xjtu_1_3, rig, documented fault: RMS x 15.36, peak x 12.72</title></circle>
+<circle cx="335.3" cy="268.6" r="4.4" fill="#f47230"><title>xjtu_2_1, rig, documented fault: RMS x 8.62, peak x 8.93</title></circle>
+<circle cx="388.4" cy="252.5" r="4.4" fill="#f47230"><title>xjtu_2_2, rig, documented fault: RMS x 13.72, peak x 10.28</title></circle>
+<circle cx="370.9" cy="210.8" r="4.4" fill="#f47230"><title>xjtu_2_3, rig, documented fault: RMS x 11.77, peak x 14.82</title></circle>
+<circle cx="392.2" cy="234.6" r="4.4" fill="#f47230"><title>xjtu_3_1, rig, documented fault: RMS x 14.18, peak x 12.03</title></circle>
+<circle cx="279.2" cy="333.9" r="4.4" fill="#f47230"><title>xjtu_3_2, rig, documented fault: RMS x 5.27, peak x 5.04</title></circle>
+<circle cx="332.6" cy="262.5" r="4.4" fill="#f47230"><title>xjtu_3_3, rig, documented fault: RMS x 8.41, peak x 9.42</title></circle>
+<circle cx="170.2" cy="441.8" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_2_2, rig, no fault documented: RMS x 2.03, peak x 1.96</title></circle>
+<circle cx="158.2" cy="505.7" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_2_3, rig, no fault documented: RMS x 1.83, peak x 1.12</title></circle>
+<circle cx="192.2" cy="419.5" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_2_4, rig, no fault documented: RMS x 2.46, peak x 2.38</title></circle>
+<circle cx="152.2" cy="483.1" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_3_1, rig, no fault documented: RMS x 1.73, peak x 1.36</title></circle>
+<circle cx="202.6" cy="433.9" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_3_2, rig, no fault documented: RMS x 2.69, peak x 2.10</title></circle>
+<circle cx="274.3" cy="350.8" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_3_4, rig, no fault documented: RMS x 5.05, peak x 4.34</title></circle>
+<circle cx="135.6" cy="474.0" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_1_1, rig, no fault documented: RMS x 1.50, peak x 1.48</title></circle>
+<circle cx="153.2" cy="442.4" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_1_2, rig, no fault documented: RMS x 1.75, peak x 1.95</title></circle>
+<text x="584.0" y="32.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Kurtosis hardly rises</text>
+<text x="584.0" y="52.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">the same bearings; many damaged ones stay below the limit</text>
+<line x1="624.0" y1="518.5" x2="1084.0" y2="518.5" stroke="#e4e4e4"/>
+<line x1="649.5" y1="84.0" x2="649.5" y2="544.0" stroke="#e4e4e4"/>
+<text x="614.0" y="522.5" font-size="13" fill="#666666" text-anchor="end" font-weight="400">1</text>
+<text x="649.5" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">1</text>
+<line x1="624.0" y1="439.4" x2="1084.0" y2="439.4" stroke="#e4e4e4"/>
+<line x1="728.6" y1="84.0" x2="728.6" y2="544.0" stroke="#e4e4e4"/>
+<text x="614.0" y="443.4" font-size="13" fill="#666666" text-anchor="end" font-weight="400">2</text>
+<text x="728.6" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">2</text>
+<line x1="624.0" y1="360.3" x2="1084.0" y2="360.3" stroke="#e4e4e4"/>
+<line x1="807.7" y1="84.0" x2="807.7" y2="544.0" stroke="#e4e4e4"/>
+<text x="614.0" y="364.3" font-size="13" fill="#666666" text-anchor="end" font-weight="400">4</text>
+<text x="807.7" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">4</text>
+<line x1="624.0" y1="281.2" x2="1084.0" y2="281.2" stroke="#e4e4e4"/>
+<line x1="886.8" y1="84.0" x2="886.8" y2="544.0" stroke="#e4e4e4"/>
+<text x="614.0" y="285.2" font-size="13" fill="#666666" text-anchor="end" font-weight="400">8</text>
+<text x="886.8" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">8</text>
+<line x1="624.0" y1="202.0" x2="1084.0" y2="202.0" stroke="#e4e4e4"/>
+<line x1="966.0" y1="84.0" x2="966.0" y2="544.0" stroke="#e4e4e4"/>
+<text x="614.0" y="206.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">16</text>
+<text x="966.0" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">16</text>
+<line x1="624.0" y1="122.9" x2="1084.0" y2="122.9" stroke="#e4e4e4"/>
+<line x1="1045.1" y1="84.0" x2="1045.1" y2="544.0" stroke="#e4e4e4"/>
+<text x="614.0" y="126.9" font-size="13" fill="#666666" text-anchor="end" font-weight="400">32</text>
+<text x="1045.1" y="564.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">32</text>
+<line x1="624.0" y1="544.0" x2="1084.0" y2="84.0" stroke="#c4c4c4" stroke-dasharray="4 4"/>
+<line x1="728.6" y1="84.0" x2="728.6" y2="544.0" stroke="#191919" stroke-dasharray="6 4"/>
+<line x1="624.0" y1="472.2" x2="1084.0" y2="472.2" stroke="#191919" stroke-dasharray="6 4"/>
+<text x="734.6" y="465.2" font-size="12" fill="#191919" text-anchor="start" font-weight="600">kurtosis x 1.5</text>
+<text x="734.6" y="98.0" font-size="12" fill="#191919" text-anchor="start" font-weight="600">RMS x 2.0</text>
+<text x="854.0" y="586.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">RMS, highest lasting ratio to the reference</text>
+<circle cx="652.0" cy="517.1" r="4.4" fill="#00b894"><title>1 train DS, mill, new: RMS x 1.02, kurtosis x 1.01</title></circle>
+<circle cx="667.1" cy="517.7" r="4.4" fill="#00b894"><title>1 train FS, mill, new: RMS x 1.17, kurtosis x 1.01</title></circle>
+<circle cx="664.9" cy="512.4" r="4.4" fill="#00b894"><title>2 train DS, mill, new: RMS x 1.15, kurtosis x 1.05</title></circle>
+<circle cx="659.9" cy="519.2" r="4.4" fill="#00b894"><title>2 train FS, mill, new: RMS x 1.10, kurtosis x 0.99</title></circle>
+<circle cx="662.9" cy="511.4" r="4.4" fill="#00b894"><title>3 train DS, mill, new: RMS x 1.12, kurtosis x 1.06</title></circle>
+<circle cx="676.4" cy="512.7" r="4.4" fill="#00b894"><title>3 train FS, mill, new: RMS x 1.27, kurtosis x 1.05</title></circle>
+<circle cx="671.7" cy="519.9" r="4.4" fill="#00b894"><title>4 train FS, mill, new: RMS x 1.22, kurtosis x 0.99</title></circle>
+<circle cx="651.3" cy="516.6" r="4.4" fill="#00b894"><title>5 train DS, mill, new: RMS x 1.02, kurtosis x 1.02</title></circle>
+<circle cx="651.7" cy="515.8" r="4.4" fill="#00b894"><title>6 train DS, mill, new: RMS x 1.02, kurtosis x 1.02</title></circle>
+<circle cx="654.7" cy="516.2" r="4.4" fill="#00b894"><title>6 train FS, mill, new: RMS x 1.05, kurtosis x 1.02</title></circle>
+<circle cx="656.7" cy="517.3" r="4.4" fill="#00b894"><title>7 train Upper, mill, new: RMS x 1.06, kurtosis x 1.01</title></circle>
+<circle cx="663.3" cy="518.0" r="4.4" fill="#00b894"><title>7 train Lower, mill, new: RMS x 1.13, kurtosis x 1.00</title></circle>
+<circle cx="653.9" cy="516.7" r="4.4" fill="#00b894"><title>8 train DS, mill, new: RMS x 1.04, kurtosis x 1.02</title></circle>
+<circle cx="658.5" cy="504.2" r="4.4" fill="#00b894"><title>8 train FS, mill, new: RMS x 1.08, kurtosis x 1.13</title></circle>
+<circle cx="723.6" cy="501.6" r="4.4" fill="#00b894"><title>9 train DS, mill, new: RMS x 1.92, kurtosis x 1.16</title></circle>
+<circle cx="737.9" cy="507.0" r="4.4" fill="#00b894"><title>9 train FS, mill, new: RMS x 2.17, kurtosis x 1.11</title></circle>
+<circle cx="674.4" cy="516.7" r="4.4" fill="#00b894"><title>10 train DS, mill, new: RMS x 1.24, kurtosis x 1.02</title></circle>
+<circle cx="659.7" cy="514.2" r="4.4" fill="#c4c4c4"><title>1 test FS, mill, other healthy: RMS x 1.09, kurtosis x 1.04</title></circle>
+<circle cx="745.8" cy="518.2" r="4.4" fill="#c4c4c4"><title>2 test FS, mill, other healthy: RMS x 2.33, kurtosis x 1.00</title></circle>
+<circle cx="1010.7" cy="433.6" r="4.4" fill="#c4c4c4"><title>3 test DS, mill, other healthy: RMS x 23.68, kurtosis x 2.10</title></circle>
+<circle cx="672.8" cy="515.2" r="4.4" fill="#c4c4c4"><title>3 test FS, mill, other healthy: RMS x 1.23, kurtosis x 1.03</title></circle>
+<circle cx="646.9" cy="514.9" r="4.4" fill="#c4c4c4"><title>4 test FS, mill, other healthy: RMS x 0.98, kurtosis x 1.03</title></circle>
+<circle cx="650.5" cy="517.7" r="4.4" fill="#c4c4c4"><title>5 test DS, mill, other healthy: RMS x 1.01, kurtosis x 1.01</title></circle>
+<circle cx="652.8" cy="510.7" r="4.4" fill="#c4c4c4"><title>6 test DS, mill, other healthy: RMS x 1.03, kurtosis x 1.07</title></circle>
+<circle cx="649.5" cy="518.9" r="4.4" fill="#c4c4c4"><title>6 test FS, mill, other healthy: RMS x 1.00, kurtosis x 1.00</title></circle>
+<circle cx="660.1" cy="516.8" r="4.4" fill="#c4c4c4"><title>7 test Upper, mill, other healthy: RMS x 1.10, kurtosis x 1.01</title></circle>
+<circle cx="702.4" cy="511.4" r="4.4" fill="#c4c4c4"><title>7 test Lower, mill, other healthy: RMS x 1.59, kurtosis x 1.06</title></circle>
+<circle cx="664.3" cy="517.5" r="4.4" fill="#c4c4c4"><title>8 test DS, mill, other healthy: RMS x 1.14, kurtosis x 1.01</title></circle>
+<circle cx="855.3" cy="456.7" r="4.4" fill="#c4c4c4"><title>8 test FS, mill, other healthy: RMS x 6.07, kurtosis x 1.72</title></circle>
+<circle cx="741.9" cy="501.1" r="4.4" fill="#c4c4c4"><title>9 test FS, mill, other healthy: RMS x 2.25, kurtosis x 1.17</title></circle>
+<circle cx="656.1" cy="514.6" r="4.4" fill="#c4c4c4"><title>11 test DS, mill, other healthy: RMS x 1.06, kurtosis x 1.03</title></circle>
+<circle cx="657.3" cy="516.3" r="4.4" fill="#c4c4c4"><title>11 test FS, mill, other healthy: RMS x 1.07, kurtosis x 1.02</title></circle>
+<circle cx="657.7" cy="523.4" r="4.4" fill="#257de0"><title>1 test DS, mill, damaged: RMS x 1.07, kurtosis x 0.96</title></circle>
+<circle cx="726.8" cy="519.1" r="4.4" fill="#257de0"><title>2 test DS, mill, damaged: RMS x 1.97, kurtosis x 0.99</title></circle>
+<circle cx="787.7" cy="503.1" r="4.4" fill="#257de0"><title>3 test FS, mill, damaged: RMS x 3.36, kurtosis x 1.15</title></circle>
+<circle cx="664.8" cy="504.2" r="4.4" fill="#257de0"><title>4 test FS, mill, damaged: RMS x 1.14, kurtosis x 1.13</title></circle>
+<circle cx="722.9" cy="446.5" r="4.4" fill="#257de0"><title>5 test DS, mill, damaged: RMS x 1.90, kurtosis x 1.88</title></circle>
+<circle cx="722.9" cy="502.3" r="4.4" fill="#257de0"><title>6 test FS, mill, damaged: RMS x 1.90, kurtosis x 1.15</title></circle>
+<circle cx="774.1" cy="503.3" r="4.4" fill="#257de0"><title>7 test Upper, mill, damaged: RMS x 2.98, kurtosis x 1.14</title></circle>
+<circle cx="813.3" cy="517.4" r="4.4" fill="#257de0"><title>8 test DS, mill, damaged: RMS x 4.20, kurtosis x 1.01</title></circle>
+<circle cx="748.9" cy="517.7" r="4.4" fill="#257de0"><title>9 test DS, mill, damaged: RMS x 2.39, kurtosis x 1.01</title></circle>
+<circle cx="696.6" cy="512.4" r="4.4" fill="#257de0"><title>10 test DS, mill, damaged: RMS x 1.51, kurtosis x 1.05</title></circle>
+<circle cx="845.6" cy="426.9" r="4.4" fill="#f47230"><title>ims_2_1, rig, documented fault: RMS x 5.58, kurtosis x 2.23</title></circle>
+<circle cx="865.1" cy="458.2" r="4.4" fill="#f47230"><title>ims_3_3, rig, documented fault: RMS x 6.61, kurtosis x 1.70</title></circle>
+<circle cx="663.4" cy="513.6" r="4.4" fill="#f47230"><title>xjtu_1_4, rig, documented fault: RMS x 1.13, kurtosis x 1.04</title></circle>
+<circle cx="871.0" cy="518.1" r="4.4" fill="#f47230"><title>xjtu_1_5, rig, documented fault: RMS x 6.96, kurtosis x 1.00</title></circle>
+<circle cx="900.7" cy="515.6" r="4.4" fill="#f47230"><title>xjtu_2_4, rig, documented fault: RMS x 9.03, kurtosis x 1.03</title></circle>
+<circle cx="898.0" cy="505.6" r="4.4" fill="#f47230"><title>xjtu_2_5, rig, documented fault: RMS x 8.82, kurtosis x 1.12</title></circle>
+<circle cx="929.4" cy="436.3" r="4.4" fill="#f47230"><title>xjtu_3_4, rig, documented fault: RMS x 11.62, kurtosis x 2.06</title></circle>
+<circle cx="960.2" cy="505.5" r="4.4" fill="#f47230"><title>xjtu_3_5, rig, documented fault: RMS x 15.21, kurtosis x 1.12</title></circle>
+<circle cx="778.5" cy="308.7" r="4.4" fill="#f47230"><title>ims_1_3, rig, documented fault: RMS x 3.10, kurtosis x 6.29</title></circle>
+<circle cx="773.8" cy="270.1" r="4.4" fill="#f47230"><title>ims_1_4, rig, documented fault: RMS x 2.97, kurtosis x 8.81</title></circle>
+<circle cx="873.7" cy="467.9" r="4.4" fill="#f47230"><title>xjtu_1_1, rig, documented fault: RMS x 7.13, kurtosis x 1.56</title></circle>
+<circle cx="929.2" cy="484.6" r="4.4" fill="#f47230"><title>xjtu_1_2, rig, documented fault: RMS x 11.60, kurtosis x 1.35</title></circle>
+<circle cx="961.3" cy="481.3" r="4.4" fill="#f47230"><title>xjtu_1_3, rig, documented fault: RMS x 15.36, kurtosis x 1.39</title></circle>
+<circle cx="895.3" cy="430.2" r="4.4" fill="#f47230"><title>xjtu_2_1, rig, documented fault: RMS x 8.62, kurtosis x 2.17</title></circle>
+<circle cx="948.4" cy="511.1" r="4.4" fill="#f47230"><title>xjtu_2_2, rig, documented fault: RMS x 13.72, kurtosis x 1.07</title></circle>
+<circle cx="930.9" cy="448.6" r="4.4" fill="#f47230"><title>xjtu_2_3, rig, documented fault: RMS x 11.77, kurtosis x 1.85</title></circle>
+<circle cx="952.2" cy="466.5" r="4.4" fill="#f47230"><title>xjtu_3_1, rig, documented fault: RMS x 14.18, kurtosis x 1.58</title></circle>
+<circle cx="839.2" cy="512.7" r="4.4" fill="#f47230"><title>xjtu_3_2, rig, documented fault: RMS x 5.27, kurtosis x 1.05</title></circle>
+<circle cx="892.6" cy="464.5" r="4.4" fill="#f47230"><title>xjtu_3_3, rig, documented fault: RMS x 8.41, kurtosis x 1.61</title></circle>
+<circle cx="730.2" cy="507.4" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_2_2, rig, no fault documented: RMS x 2.03, kurtosis x 1.10</title></circle>
+<circle cx="718.2" cy="519.8" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_2_3, rig, no fault documented: RMS x 1.83, kurtosis x 0.99</title></circle>
+<circle cx="752.2" cy="504.3" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_2_4, rig, no fault documented: RMS x 2.46, kurtosis x 1.13</title></circle>
+<circle cx="712.2" cy="495.4" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_3_1, rig, no fault documented: RMS x 1.73, kurtosis x 1.23</title></circle>
+<circle cx="762.6" cy="517.3" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_3_2, rig, no fault documented: RMS x 2.69, kurtosis x 1.01</title></circle>
+<circle cx="834.3" cy="512.7" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_3_4, rig, no fault documented: RMS x 5.05, kurtosis x 1.05</title></circle>
+<circle cx="695.6" cy="503.2" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_1_1, rig, no fault documented: RMS x 1.50, kurtosis x 1.14</title></circle>
+<circle cx="713.2" cy="491.6" r="4.4" fill="#ffffff" stroke="#f47230" stroke-width="1.6"><title>ims_1_2, rig, no fault documented: RMS x 1.75, kurtosis x 1.27</title></circle>
+<circle cx="69.0" cy="612.0" r="5" fill="#00b894"></circle>
+<text x="80.0" y="616.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">mill, new (17)</text>
+<circle cx="274.0" cy="612.0" r="5" fill="#c4c4c4"></circle>
+<text x="285.0" y="616.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">mill, other healthy (15)</text>
+<circle cx="479.0" cy="612.0" r="5" fill="#257de0"></circle>
+<text x="490.0" y="616.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">mill, damaged (10)</text>
+<circle cx="684.0" cy="612.0" r="5" fill="#f47230"></circle>
+<text x="695.0" y="616.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">rig, documented fault (19)</text>
+<circle cx="889.0" cy="612.0" r="5" fill="#ffffff" stroke="#f47230" stroke-width="1.6"></circle>
+<text x="900.0" y="616.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">rig, no fault documented (8)</text>
+</svg>

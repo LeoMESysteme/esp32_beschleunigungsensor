@@ -35,3 +35,10 @@ A limit is **supported** when 1, 3 and 4 hold, and **useful beside the RMS** whe
 ## Log
 
 - 2026-12-28: protocol written and committed. Only record lengths, rates and labels had been looked at for it.
+- 2026-12-28, first run (`limits.py`): peak **failed** criterion 1 (2 new bearings, 3 machines) and passed 2, 3 and 4. Kurtosis passed 1, 2 and 3 and **failed** criterion 4 (10 of 19).
+- `limits.py` ran a second time to add the columns below. All other columns and `summary.json` were compared with the first run and are identical.
+- Added after the run: the columns `*_lasting` (highest ratio kept for 3 checks) for the figure, and `afterwards.py` for questions that came up while reading the tables: both limits together, a lower RMS limit instead, the lead over the RMS, and whether the kurtosis falls back. None of it is part of a criterion.
+- 2026-12-28, independent review with its own code: all notices, ratios and counts were reproduced from the raw data. Corrected after it, in the text only:
+  - The page had called kurtosis without early warning. Compared with the RMS it was 14 and 11 % of the life earlier on two IMS bearings, though not earlier than the peak.
+  - The RMS fails criterion 1 as well (3 machines). The page now says so, and its recommendation changed from "RMS alone" to "RMS and peak".
+  - The verdict "useful beside the RMS" was missing, and overlapping impacts had been given as a proven cause.

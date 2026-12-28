@@ -41,12 +41,18 @@ def ratios(values):
     return centers / np.median(values[:FIRST], axis=0)
 
 
+def lasting(course):
+    """Highest ratio that one axis kept for 3 checks in a row: a lower limit would have given a notice."""
+    return float(np.lib.stride_tricks.sliding_window_view(course, rf.IN_A_ROW, axis=0).min(axis=-1).max())
+
+
 def describe(values):
     """`values`: records x axes x channels. Notices are numbers of records, "" for none."""
     course, row = ratios(values), {}
     for c, name in enumerate(CHANNELS):
         row[f"{name}_reference"] = round(float(np.median(values[:FIRST, :, c], axis=0).max()), 4)
         row[f"{name}_highest"] = round(float(course[:, :, c].max()), 3)
+        row[f"{name}_lasting"] = round(lasting(course[:, :, c]), 3)
         row[f"{name}_final"] = round(float(course[-1, :, c].max()), 3)
         for limit in LIMITS:
             at = rf.notice(course[:, :, c], limit, rises_only=True)

@@ -1,0 +1,224 @@
+{
+  "mill": {
+    "rms": {
+      "1.3": {
+        "new": 2,
+        "other healthy": 5,
+        "damaged": 8,
+        "healthy machines": 4
+      },
+      "1.5": {
+        "new": 2,
+        "other healthy": 5,
+        "damaged": 8,
+        "healthy machines": 4
+      },
+      "2.0": {
+        "new": 1,
+        "other healthy": 4,
+        "damaged": 4,
+        "healthy machines": 3
+      },
+      "2.5": {
+        "new": 0,
+        "other healthy": 2,
+        "damaged": 3,
+        "healthy machines": 2
+      },
+      "4.0": {
+        "new": 0,
+        "other healthy": 2,
+        "damaged": 1,
+        "healthy machines": 2
+      }
+    },
+    "peak": {
+      "1.3": {
+        "new": 3,
+        "other healthy": 5,
+        "damaged": 9,
+        "healthy machines": 4
+      },
+      "1.5": {
+        "new": 2,
+        "other healthy": 4,
+        "damaged": 7,
+        "healthy machines": 3
+      },
+      "2.0": {
+        "new": 2,
+        "other healthy": 3,
+        "damaged": 5,
+        "healthy machines": 3
+      },
+      "2.5": {
+        "new": 0,
+        "other healthy": 2,
+        "damaged": 3,
+        "healthy machines": 2
+      },
+      "4.0": {
+        "new": 0,
+        "other healthy": 2,
+        "damaged": 0,
+        "healthy machines": 2
+      }
+    },
+    "kurtosis": {
+      "1.3": {
+        "new": 0,
+        "other healthy": 2,
+        "damaged": 1,
+        "healthy machines": 2
+      },
+      "1.5": {
+        "new": 0,
+        "other healthy": 2,
+        "damaged": 1,
+        "healthy machines": 2
+      },
+      "2.0": {
+        "new": 0,
+        "other healthy": 1,
+        "damaged": 0,
+        "healthy machines": 1
+      },
+      "2.5": {
+        "new": 0,
+        "other healthy": 0,
+        "damaged": 0,
+        "healthy machines": 0
+      },
+      "4.0": {
+        "new": 0,
+        "other healthy": 0,
+        "damaged": 0,
+        "healthy machines": 0
+      }
+    }
+  },
+  "rigs": {
+    "rms": {
+      "1.3": {
+        "early": 4,
+        "found": 18,
+        "without_fault": 8
+      },
+      "1.5": {
+        "early": 2,
+        "found": 18,
+        "without_fault": 7
+      },
+      "2.0": {
+        "early": 1,
+        "found": 18,
+        "without_fault": 4
+      },
+      "2.5": {
+        "early": 1,
+        "found": 18,
+        "without_fault": 2
+      },
+      "4.0": {
+        "early": 1,
+        "found": 16,
+        "without_fault": 1
+      }
+    },
+    "peak": {
+      "1.3": {
+        "early": 5,
+        "found": 18,
+        "without_fault": 7
+      },
+      "1.5": {
+        "early": 4,
+        "found": 18,
+        "without_fault": 5
+      },
+      "2.0": {
+        "early": 1,
+        "found": 18,
+        "without_fault": 3
+      },
+      "2.5": {
+        "early": 1,
+        "found": 18,
+        "without_fault": 1
+      },
+      "4.0": {
+        "early": 1,
+        "found": 18,
+        "without_fault": 1
+      }
+    },
+    "kurtosis": {
+      "1.3": {
+        "early": 0,
+        "found": 12,
+        "without_fault": 0
+      },
+      "1.5": {
+        "early": 0,
+        "found": 10,
+        "without_fault": 0
+      },
+      "2.0": {
+        "early": 0,
+        "found": 5,
+        "without_fault": 0
+      },
+      "2.5": {
+        "early": 0,
+        "found": 2,
+        "without_fault": 0
+      },
+      "4.0": {
+        "early": 0,
+        "found": 2,
+        "without_fault": 0
+      }
+    }
+  },
+  "beside_rms": {
+    "peak": {
+      "new": [
+        "9 train DS"
+      ],
+      "other healthy": [],
+      "damaged": [
+        "5 test DS",
+        "6 test FS"
+      ]
+    },
+    "kurtosis": {
+      "new": [],
+      "other healthy": [],
+      "damaged": [
+        "5 test DS"
+      ]
+    }
+  },
+  "passed": {
+    "peak": {
+      "1 quiet, mill": false,
+      "2 adds, mill": true,
+      "3 quiet, rigs": true,
+      "4 finds, rigs": true
+    },
+    "kurtosis": {
+      "1 quiet, mill": true,
+      "2 adds, mill": true,
+      "3 quiet, rigs": true,
+      "4 finds, rigs": false
+    }
+  },
+  "bearings": {
+    "new": 17,
+    "other healthy": 15,
+    "damaged": 10,
+    "machines": 9,
+    "rigs": 27,
+    "rig faults": 19
+  }
+}

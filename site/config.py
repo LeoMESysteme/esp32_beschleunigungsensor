@@ -64,6 +64,7 @@ NAV = [
         ("docs/research/state-bands.md", "One band per operating state"),
         ("docs/research/value-scatter.md", "How much 1 s values scatter"),
         ("docs/research/level-reference.md", "Fixed reference per state"),
+        ("docs/research/health-limits.md", "Limits for peak and kurtosis"),
         ("docs/firmware/envelope.md", "Envelope analysis"),
         ("docs/research/band-energy-shadow.md", "Frequency-band values"),
         ("docs/research/stage-c-prototype.md", "Stage C prototype"),
