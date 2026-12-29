@@ -393,6 +393,22 @@ With the simulated node the page was also looked at with 1440 and 390 pixels wid
 
 **Status 2026-12-29: passed on the board** in the same way, with one node. Saving gave 17 settings and no device ID. A changed copy filled the plan, was written and read back; the saved file brought the earlier values back. A cut-off file and one with a value outside the limits and an unknown setting were refused as a whole. The transfer between two real nodes needs a second board (A1), and the file dialogs of the browser need a person.
 
+### Presets and the support file
+
+**Status 2026-12-29: passed on the board**, firmware `9b9faf3`, in the same way as the profile files.
+
+| Check | Result |
+| --- | --- |
+| `rail-carbody` from the list, without a capture | 14 values as one revision, read back. The shell shows `lastApplied` and `matches` `rail-carbody`. The button stayed locked until the healthy run was confirmed |
+| `rail-bogie` in the first start guide during a capture, measuring range undone | 6 values written. The node kept its ±8 g and names `rail-bogie` as applied last |
+| Start after a power cut, from the last step of the guide | Written and read back, the step asks only for the summary then |
+| `machine` during a capture | 14 values saved, all wait for the next capture. After `acquisition stop` and `start` the range was in use and the rest waited for the first window |
+| Support file | 16 KB, without the device ID, nothing left out |
+
+The first run on the board showed eleven single warnings about waiting values, some with the wrong moment. They now share one line, and it names the moment the node reports.
+
+An independent review found four faults, all fixed: the name of a preset was sent although only an own value was left of it, the shell commands of a partly undone preset could have cost the learned range, the read-back did not cover the values a preset must not change, and an old note stayed on the page. The Node tests cover the plan, the request and the read-back. The code between buttons and plan in the page itself was only tried in the browser.
+
 ### Browser check (open, manual)
 
 **Status 2026-12-18: not done.** Two automated attempts could not choose a port. One browser automation refused Firefox. An embedded browser pane has `navigator.serial`, but `requestPort()` returns `NotFoundError` at once without showing a chooser. The port chooser needs a person.
@@ -435,7 +451,7 @@ Record the browser, its version and the counters from `status` here.
 
 - F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
-- The first start guide and presets still use shell commands.
+- Starting and stopping a capture from the page. The protocol has no operation for it, so the first start guide still shows shell commands there.
 - Carry a profile file from one real node to another, with the file dialogs of the browser.
 - F4/P1: an autonomous event during an interrupted Wi-Fi link and the preview claim in the browser over Web Serial ([browser check](#browser-check-open-manual)).
 - Go through the [first start guide](../xyz-setup.md#first-start) with a board and a person who knocks: copied commands, the time left while learning, the knock test and the state after a reconnect. Only the simulated node was used so far. One point is settled on the board (2026-12-25, firmware `c2df11f`): `acquisition stop` and `acquisition start` pasted together, 10 times 0.2 to 2 s after the last start, were accepted every time and never answered `busy`.

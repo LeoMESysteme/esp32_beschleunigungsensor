@@ -426,7 +426,7 @@ export class SimulatedTransport extends Transport {
   }
 
   // The members of the reply to validate or apply.
-  change({ op, baseRev, changes }) {
+  change({ op, baseRev, preset, changes: own = {} }) {
     const { describe, read, status } = this.scenario, recording = status.acquisition.state === "recording";
     if (op === "apply" && baseRev !== read.configRev) return { error: "staleRevision", configRev: read.configRev };
     const problem = (key, value) => {
@@ -439,7 +439,12 @@ export class SimulatedTransport extends Transport {
       if (field.type === "boolean" ? typeof value !== "boolean" : typeof value !== "number") return "wrongType";
       return value < (field.min ?? -Infinity) || value > (field.max ?? Infinity) ? "outOfRange" : "";
     };
-    const problems = Object.entries(changes).map(([field, value]) => ({ field, error: problem(field, value), reason: null, allowed: null }))
+    if (preset !== undefined && !Object.hasOwn(describe.presets, preset)) {
+      return { error: "notAllowed", field: "preset", problems: [{ field: "preset", error: "notAllowed", reason: null, allowed: null }] };
+    }
+    const base = preset === undefined ? {} : describe.presets[preset].values, changes = { ...base, ...own };
+    const asked = Object.entries(changes).filter(([key, value]) => Object.hasOwn(own, key) || read.fields[key].set !== value);
+    const problems = asked.map(([field, value]) => ({ field, error: problem(field, value), reason: null, allowed: null }))
       .filter(({ error }) => error);
     if (problems.length) return { ...problems[0], problems };
     const changed = Object.keys(changes).filter((key) => read.fields[key].set !== changes[key]);
@@ -450,7 +455,7 @@ export class SimulatedTransport extends Transport {
       return { error: undefined, ok: true, configRev: read.configRev, changed, effect,
         invalidates: relearns || changed.includes("range_g") ? ["baseline"] : [] };
     }
-    if (changed.length) {
+    if (changed.length || (preset !== undefined && preset !== read.preset.lastApplied)) {
       const waits = effect === "nextCapture";
       read.configRev++;
       for (const key of changed) {
@@ -462,7 +467,12 @@ export class SimulatedTransport extends Transport {
       read.pending = [...set];
       read.activation.waiting = set.size ? "nextCapture" : null;
       read.activeRev = set.size ? null : read.configRev;
-      read.preset.matches = null;
+      const equals = (name) => Object.entries(describe.presets[name].values).every(([key, value]) => read.fields[key].set === value);
+      if (preset !== undefined) read.preset.lastApplied = preset;
+      read.preset.matches = Object.keys(describe.presets).find(equals) ?? null;
+      for (const [key, value] of Object.entries(describe.presets[read.preset.lastApplied]?.values ?? {})) {
+        if (read.fields[key].set === value) read.fields[key].origin = "preset"; else if (read.fields[key].origin === "preset") read.fields[key].origin = "custom";
+      }
       Object.assign(read.stored, { settings: true, unsavedChanges: false, savedRev: read.configRev, writes: read.stored.writes + 1 });
       if (relearns && recording && !waits) {
         Object.assign(status.learning, { phase: "learning", learnedWindows: 0, bandSource: null, bandWindows: 0,

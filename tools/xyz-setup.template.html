@@ -233,6 +233,8 @@
 .review :is(.btn.write, .confirm) { margin-top: 10px; }
 .review details { margin-top: 12px; font-size: 13px; }
 .review summary { cursor: pointer; color: var(--ink-2); }
+.plist .btn { display: block; margin-top: 5px; }
+.support pre { max-height: 300px; margin: 8px 0 0; padding: 8px 10px; overflow: auto; background: var(--hover); border: 1px solid var(--rule-soft); border-radius: 3px; font: 12px/1.5 var(--mono); }
 .profile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .profile-note { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
 .profile-note b { color: var(--ink); }
@@ -438,7 +440,7 @@ const SCENARIOS = {
 };
 
 let simulated = null; // name of the scenario
-let draft = {}, draftNode = ""; // planned values and the node they belong to. They outlive a disconnect.
+let draft = {}, planned = null, draftNode = ""; // planned values, the preset they came from and the node they belong to. They outlive a disconnect.
 const session = new NodeSession(render);
 let preview = null;
 let previewPaint = 0;
@@ -660,10 +662,11 @@ function render() {
   $("btnGuide").hidden = !node;
   if (!node) { closeCard(); glide.clear(); drawPorts(); }
   if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
-  if (profileNote && node && profileNote.device !== node.describe.deviceId) profileNote = null;
+  if (planNote && node && planNote.device !== node.describe.deviceId) planNote = null;
+  if (support && support.device !== node?.describe.deviceId) support = null;
   if (node && guide.node !== node.describe.deviceId) guide = { ...newGuide(), node: node.describe.deviceId, open: isFirstStart(node) };
   if (node && node !== shown) renderNode(node);
-  else if (node && state !== shownState) renderSettings(node); // buttons that need the connection
+  else if (node && state !== shownState) { renderGuide(node); renderSettings(node); } // buttons that need the connection
   else if (node) renderChanges(node); // a write began or ended
   shownState = state;
   if (!node) $("guide").hidden = true;
@@ -690,8 +693,9 @@ const TERMS = {
   "Trigger": "A value outside the normal range plus the margin starts an event, marked by a red ring. Each direction has its own range for RMS, peak and kurtosis. The curve is a sketch. The dots below it are the values of the last second.",
   "Record": "For each event the node sends the raw vibration, so you can see later what happened. It includes a short time before the trigger. The bars are to scale.",
   "Send": "The node has two ways out. This page uses the shell port. The measurement leaves through the data port or by Wi-Fi.",
-  "Preset": "A complete set of values for one kind of machine. The node does not remember whether a preset was changed, so the page compares the values.",
+  "Preset": "A complete set of values for one kind of machine. <b>Plan this preset</b> only fills the plan: you review and write it as usual. The node does not remember whether a preset was changed, so the page compares the values.",
   "Profile file": "The settings of this node as a file, to set up another node with the same sensor in the same way. <b>Save as file</b> takes the values in the node, not the planned ones. <b>Load file</b> only fills the plan: you review and write it as usual. The file holds no device ID, no Wi-Fi data and no learned range.",
+  "Support file": "Everything this page read last, for a question to somebody who is not at the node: firmware, sensor, settings, counters, learning state and the last event. No raw vibration, no device ID, no Wi-Fi data and no addresses. <b>Show support file</b> shows the exact content before you save it.",
   "For experts": "How the node reads and processes the sensor data. The defaults suit almost every case.",
   "Last 1 s window": "The summary of the last complete second, for each direction.",
   "RMS": "Average strength of the vibration. It rises with imbalance, loose parts or more load.",
@@ -725,13 +729,13 @@ function renderNode(node) {
   morph($("findings"), `<ul>${list.map(({ level, title, text, topic }) => `<li data-key="${esc(title)}" data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}`
     + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
 
-  renderGuide(node);
   const own = pruneDraft(node, draft);
-  if (Object.keys(own).length !== Object.keys(draft).length) { draft = own; check = null; }
+  if (Object.keys(own).length !== Object.keys(draft).length) setDraft(node, own);
   // The review and the confirmation belong to the revision they were made for. The review closes,
   // so that nobody confirms a list that has just become another one.
   const basis = reviewBasis(node);
   if (basis !== reviewed) { moved = reviewing; reviewed = basis; check = null; healthy = null; reviewing = false; }
+  renderGuide(node);
   renderSettings(node);
 }
 
@@ -743,21 +747,21 @@ function renderSettings(node) {
   morph($("flow"), Object.entries(STATIONS).filter(([name]) => group(name)).map(([name, [ico, title, unit]]) => `<section class="station" data-key="${name}" data-topic="${name}" aria-label="${title}">`
     + `${heading(title, ico, unit)}<figure class="draw"></figure><div class="vals">${cells(name)}</div></section>`).join(""));
 
-  const preset = presetView(node), rows = windowRows(node), { trigger, acquisition } = node.status;
+  const preset = presetView(node, planned), rows = windowRows(node), { trigger, acquisition } = node.status;
   const cause = trigger?.active && acquisition.state === "recording" ? `${trigger.feature} ${trigger.axis}` : "";
   const fact = ([name, value]) => `<div class="cv" data-key="${name}"><span class="k">${name}${TERMS[name] ? infoButton(name, name) : ""}</span><span class="vv">${esc(value)}</span></div>`;
   const other = group("Other settings");
   morph($("rest"), `<div data-key="preset" data-topic="Preset">${heading("Preset", "flag")}<div class="cv"><span class="vv">${esc(preset.now)}</span>`
     + `<span class="nt">${esc(preset.detail)}${preset.changed.length ? `: ${esc(preset.changed.map((r) => r.label.toLowerCase()).join(", "))}` : ""}</span></div>`
     + `${details("presets", `${preset.list.length} presets in this firmware`, `<ul class="plist">${preset.list.map((p) => `<li data-key="${esc(p.name)}"><b>${esc(p.name)}${p.mark ? `<span class="tag${p.mark === "In use" ? " good" : ""}">${p.mark}</span>` : ""}</b>`
-      + `${p.use ? `<span class="use">${esc(p.use)}.</span>` : ""}${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</li>`).join("")}</ul><p class="quiet-note">${SPEED_NOTE}</p>`)}`
+      + `${p.use ? `<span class="use">${esc(p.use)}.</span>` : ""}${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}${p.inUse ? "" : `<button type="button" class="btn" data-preset="${esc(p.name)}" aria-label="Plan the preset ${esc(p.name)}"${mayPlan() ? "" : " disabled"}>Plan this preset</button>`}</li>`).join("")}</ul><p class="quiet-note">${SPEED_NOTE}</p>`)}`
     + `<div class="profile" data-key="profile"><button type="button" class="btn" data-act="saveProfile"${session.state === "connected" && saveProfile(node) ? "" : " disabled"}>Save as file</button>`
     + `<button type="button" class="btn" data-act="loadProfile"${session.state === "connected" ? "" : " disabled"}>Load file</button>${infoButton("Profile file", "Profile file")}</div>`
-    + `<div role="status" data-key="profileNote">${profileNote ? `<p class="profile-note" data-level="${profileNote.level}"><b>${esc(profileNote.title)}</b></p>${profileNote.lines.length ? `<ul class="profile-note">${profileNote.lines.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}` : ""}</div></div>`
+    + `<div role="status" data-key="planNote">${planNote ? `<p class="profile-note" data-level="${planNote.level}"><b>${esc(planNote.title)}</b></p>${planNote.lines.length ? `<ul class="profile-note">${planNote.lines.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}` : ""}</div></div>`
     + `<div data-key="window">${heading("Last 1 s window", "wave", "m/s², kurtosis has no unit")}${rows ? `<table class="mini"><thead><tr><th></th>${["x", "y", "z"].map((a) => `<th scope="col"><span class="sw ${a}"></span>${a.toUpperCase()}</th>`).join("")}</tr></thead>`
       + `<tbody>${rows.map(([label, ...values]) => `<tr data-key="${label}"><th scope="row">${icon(WINDOW_ICONS[label])}${label}${infoButton(label, label)}</th>${values.map((value, i) => `<td class="${cause === `${label.toLowerCase()} ${"xyz"[i]}` ? "bad" : ""}">${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`
       : '<p class="quiet-note">No complete window since the node started.</p>'}</div>`
-    + `<div data-key="facts">${heading("Capture and memory", "store")}<div class="pair">${[...captureRows(node), ...storedRows(node).map(([name, value]) => [name === "Settings" ? "Saving" : name, value])].map(fact).join("")}</div></div>`
+    + `<div data-key="facts">${heading("Capture and memory", "store")}<div class="pair">${[...captureRows(node), ...storedRows(node).map(([name, value]) => [name === "Settings" ? "Saving" : name, value])].map(fact).join("")}</div>${supportHtml()}</div>`
     + `<div class="wide" data-key="expert" data-topic="Sensor bus and processing">${heading("For experts", "chip", "rarely changed")}${details("expert", "Sensor bus and processing", `<div class="vals">${cells("Sensor bus and processing")}</div>`)}`
     + `${other ? details("other", "Other settings", `<div class="vals">${cells("Other settings")}</div>`) : ""}</div>`);
 
@@ -827,13 +831,20 @@ function plan(key, value) {
   wrong.delete(key);
   if (answered(outcome())) written = null;
   const { node } = session;
-  draft = pruneDraft(node, { ...draft, [key]: value });
-  draftNode = node.describe.deviceId;
-  check = null;
+  setDraft(node, pruneDraft(node, { ...draft, [key]: value }));
   renderSettings(node);
   if (reviewing) askNode();
 }
-function dropDraft() { profileNote = null; healthy = null; moved = false; written = null; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
+// Every change of the plan goes through here. preset: only for a plan that was made from one.
+function setDraft(node, next, preset = planned) {
+  draft = next;
+  draftNode = node.describe.deviceId;
+  const before = planned;
+  planned = plannedPreset(node, draft, preset);
+  check = null;
+  if (!Object.keys(draft).length || (before && !planned)) planNote = null;
+}
+function dropDraft() { planNote = null; planned = null; healthy = null; moved = false; written = null; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
 
 const rowOf = (key) => settingGroups(session.node, draft).flatMap((g) => g.rows).find((row) => row.key === key);
 function typed(input) {
@@ -867,7 +878,7 @@ document.addEventListener("click", (e) => {
   if (undo) {
     const { [undo]: gone, ...rest } = draft;
     if (session.writing) return;
-    draft = rest; check = null;
+    setDraft(session.node, rest);
     renderSettings(session.node);
     if (reviewing) askNode();
     if (!button.isConnected) infoOf(undo)?.focus({ preventScroll: true });
@@ -877,6 +888,10 @@ document.addEventListener("click", (e) => {
   if (act === "review") { reviewing = !reviewing; moved = false; if (answered(outcome())) written = null; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
   if (act === "write") writeDraft();
+  if (button.dataset.preset) planPreset(button.dataset.preset);
+  if (act === "guidePlan") planStep();
+  if (act === "support") { support = support ? null : takeSupport(); renderSettings(session.node); }
+  if (act === "saveSupport" && support) saveFile(support.text, support.name);
   if (act === "saveProfile") downloadProfile();
   if (act === "loadProfile") $("profileFile").click();
   if (act === "closeResult") { written = null; renderChanges(session.node); }
@@ -911,7 +926,7 @@ function askNode() {
     const { transport, node } = session, asked = draft;
     const result = !transport ? { level: "warn", text: "Not checked. The node is not connected.", key: "" }
       : node.describe.operations?.validate !== true ? { level: "", text: "This firmware cannot check changes. The page checked the limits only.", key: "" }
-        : await checkDraft((message) => transport.request(message), node, asked);
+        : await checkDraft((message) => transport.request(message), node, asked, planned);
     if (asked !== draft || !session.node || reviewBasis(node) !== reviewBasis(session.node)) return;
     check = { ...result, draft: asked, basis: reviewBasis(node) };
     renderChanges(session.node);
@@ -922,21 +937,22 @@ async function writeDraft() {
   const { node } = session;
   if (!writable()) return;
   written = null;
-  const record = await session.write(splitDraft(draft).write, node.read.configRev);
+  const { write } = splitDraft(draft);
+  const record = await session.write(write, node.read.configRev, planRequest(node, write, planned));
   if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
   written = record;
-  check = healthy = profileNote = null; moved = false;
+  check = healthy = planNote = null; moved = false;
   if (!session.node) return;
   renderNode(session.node);
   if (reviewing) askNode(); // refused or not arrived: the plan can be written again
 }
 function renderChanges(node) {
-  const { changes, notes, commands, relearns } = reviewDraft(node, draft), count = changes.length, bar = $("changes");
+  const { changes, notes, commands, relearns } = reviewDraft(node, draft, planned), count = changes.length, bar = $("changes");
   if (!count) reviewing = false;
   if (!relearns) healthy = null;
   const result = session.writing ? { level: "", title: "Writing to the node", text: "Keep the cable connected." } : outcome();
   bar.toggleAttribute("data-on", count > 0 || !!result);
-  $("flow").inert = $("rest").inert = session.writing;
+  $("flow").inert = $("rest").inert = $("guide").inert = session.writing;
   const first = notes.find((n) => n.level === "bad") ?? notes.find((n) => n.level === "warn");
   const blocked = notes.some((n) => n.level === "bad") || check?.level === "bad";
   const item = ({ level, text }) => `<li data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}<span>${esc(text)}</span></li>`;
@@ -955,17 +971,31 @@ function renderChanges(node) {
   // An attribute does not reach a box that was used.
   for (const box of bar.querySelectorAll("[data-confirm]")) box.checked = isHealthy();
 }
-let profileNote = null; // what became of the last profile file: { level, title, lines }
+let planNote = null; // what became of the last profile file or preset: { device, level, title, lines }
+// A file of the page. The text is saved as it is.
+function saveFile(text, name) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  Object.assign(document.createElement("a"), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/* Support file. It is made once and shown, so that the saved file is exactly what the person saw. */
+let support = null; // { device, text, name }
+function takeSupport() {
+  const { node } = session, file = supportFile(node, { simulated: !!simulated });
+  return { device: node.describe.deviceId, text: `${JSON.stringify(file, null, 2)}\n`, name: `xyz-support-${file.readAt.slice(0, 19).replaceAll(":", "")}.json` };
+}
+const supportHtml = () => `<div class="support" data-key="support"><div class="profile"><button type="button" class="btn" data-act="support" aria-expanded="${!!support}">${support ? "Close support file" : "Show support file"}</button>`
+  + `${support ? '<button type="button" class="btn" data-key="saveSupport" data-act="saveSupport">Save as file</button>' : ""}${infoButton("Support file", "Support file")}</div>`
+  + `${support ? `<p class="quiet-note">This is the whole file. It names neither the node nor a network. It stays on this computer until you send it yourself.</p><pre tabindex="0" aria-label="Content of the support file">${esc(support.text)}</pre>` : ""}</div>`;
 function downloadProfile() {
   const profile = session.state === "connected" && saveProfile(session.node);
   if (!profile) return;
-  const url = URL.createObjectURL(new Blob([`${JSON.stringify(profile, null, 2)}\n`], { type: "application/json" }));
-  Object.assign(document.createElement("a"), { href: url, download: `xyz-profile-${profile.preset ?? "custom"}.json` }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  profileNote = { device: session.node.describe.deviceId, level: "ok", title: "Profile saved as a file", lines: Object.keys(draft).length ? ["Planned changes are not in it."] : [] };
+  saveFile(`${JSON.stringify(profile, null, 2)}\n`, `xyz-profile-${profile.preset ?? "custom"}.json`);
+  planNote = { device: session.node.describe.deviceId, level: "ok", title: "Profile saved as a file", lines: Object.keys(draft).length ? ["Planned changes are not in it."] : [] };
   renderSettings(session.node);
 }
-// Fills the plan and opens the review. Nothing reaches the node here.
+// A new plan needs the connection, and the answer to an earlier write needs the old one.
+const mayPlan = () => session.state === "connected" && !session.writing && answered(outcome());
 async function takeProfile(file) {
   const device = session.node?.describe.deviceId;
   let result;
@@ -979,19 +1009,45 @@ async function takeProfile(file) {
   } catch { result = { problems: ["The file could not be read."] }; }
   const { node } = session;
   if (!node || node.describe.deviceId !== device) return;
-  if (result.problems.length) {
-    profileNote = { device, level: "bad", title: `Nothing was taken from ${file.name}`, lines: result.problems };
+  takePlan(file.name, result);
+}
+// Fills the plan and opens the review. Nothing reaches the node here.
+function takePlan(name, { draft: values, problems, notes = [] }, preset = null) {
+  const { node } = session, device = node.describe.deviceId;
+  if (problems.length) {
+    planNote = { device, level: "bad", title: `Nothing was taken from ${name}`, lines: problems };
     renderSettings(node);
     return;
   }
-  const replaced = Object.keys(draft).length > 0, count = Object.keys(result.draft).length;
+  const replaced = Object.keys(draft).length > 0, count = Object.keys(values).length;
   dropDraft();
-  draft = result.draft; draftNode = node.describe.deviceId;
-  profileNote = { device, level: "ok", title: count ? `${file.name} is planned` : `The node already has the values of ${file.name}`,
-    lines: [...(count ? ["Review and write the changes below."] : []), ...result.notes, ...(replaced ? ["The earlier plan was replaced."] : [])] };
+  setDraft(node, values, preset);
+  planNote = { device, level: "ok", title: count ? `${name} is planned` : `The node already has the values of ${name}`,
+    lines: [...(count ? ["Review and write the changes below."] : []), ...notes, ...(replaced ? ["The earlier plan was replaced."] : [])] };
   reviewing = count > 0;
   renderSettings(node);
   if (count) askNode();
+}
+function planPreset(name) {
+  if (!mayPlan()) return;
+  // A second press does not throw away own values on top of the preset.
+  if (planned === name) openReview(); else takePlan(name, presetPlan(session.node, name), name);
+  $("changes").querySelector('[data-act="review"]')?.focus({ preventScroll: true });
+}
+function openReview() {
+  reviewing = true; moved = false;
+  if (answered(outcome())) written = null;
+  renderSettings(session.node);
+  askNode();
+}
+// The plan of the current step of the guide. A single setting joins the plan that is there.
+function planStep() {
+  const { node } = session, step = guideSteps(node, guide.choices).find((s) => s.id === guide.shown);
+  if (!mayPlan() || !step?.plan) return;
+  if (step.plan.preset) { planPreset(step.plan.preset); return; }
+  for (const [key, value] of Object.entries(step.plan.changes)) plan(key, value);
+  openReview();
+  $("changes").querySelector('[data-act="review"]')?.focus({ preventScroll: true });
 }
 $("profileFile").addEventListener("change", (e) => {
   const [file] = e.target.files;
@@ -1048,6 +1104,7 @@ function renderGuide(node) {
     + `<div class="guide-body" data-key="body"><ol class="steps">${list}</ol><div class="step" data-key="${step.id}"><h3 tabindex="-1">${step.title}</h3>${picks}<p data-key="text" role="status">${esc(step.text)}</p>`
     + `${step.progress == null ? "" : `<span class="progress" data-key="bar"><i style="transform: scaleX(${step.progress})"></i></span>`}`
     + `${step.confirm ? confirmHtml("guide", guide.choices.healthy) : ""}`
+    + `${step.plan ? `<button type="button" class="btn primary" data-key="plan" data-act="guidePlan"${mayPlan() ? "" : " disabled"}>Review the change</button><p class="hint" data-key="planHint">The review opens at the lower edge. Nothing is written before you confirm it there.</p>` : ""}`
     + `${step.summary ? `<dl class="record" data-key="record" id="record">${step.summary.map(([name, value]) => `<div data-key="${name}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}`
     + `${commands.length ? `${again}<pre id="guideCommands" data-key="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-key="copy" data-act="copyGuide"${waits ? " disabled" : ""}>Copy commands</button><p class="hint" data-key="hint">${waits ? "Confirm the healthy run first." : lead}</p>` : ""}`
     + `${step.summary ? `<button type="button" class="btn" data-key="copyRecord" data-act="copyRecord">Copy summary</button>` : ""}</div></div>`);

@@ -31,12 +31,14 @@ The guide opens by itself on a node that has never measured and has nothing save
 | Step | Done when |
 | --- | --- |
 | Check the signal | A capture runs, values arrive, and there are no errors, losses or deflections at the measuring range |
-| Choose a preset | The chosen preset is in the node and its measuring range is in use. Own changes after it are fine |
+| Choose a preset | The chosen preset is in the node and its measuring range is in use. Own changes on top of it are fine |
 | Learn normal operation | The node is armed, and you confirmed that the machine ran normally and without a known fault |
 | Test with a knock | The node reported an event after it became ready. The page cannot tell your knock from another event |
 | Hand over | The node starts by itself after a power cut and you copied the summary: node, preset, learned range, knock test, saved settings |
 
-The guide writes nothing. A step that needs a change shows the shell commands for it: copy them, disconnect, paste them into a terminal on the shell port and connect again. The guide continues with the same node until you close the page. A restart of the node and a new learning run ask for the confirmation and the knock again.
+A step that needs other settings, such as the preset or the start after a power cut, has the button **Review the change**. It fills the plan and opens the review, and you [write it there](#plan-and-write-a-change). The guide itself writes nothing.
+
+Starting and stopping a capture needs shell commands: copy them, disconnect, paste them into a terminal on the shell port and connect again. After a preset with another measuring range the guide shows the two commands for a new capture. Firmware that takes no changes from the page gets commands for everything. The guide continues with the same node until you close the page. A restart of the node and a new learning run ask for the confirmation and the knock again.
 
 ## Preview over USB
 
@@ -94,7 +96,18 @@ If something else changes the node while you review, the review closes and has t
 
 **What needs shell commands.** The program on the data port owns *data format* and *data output*. *SPI clock* and *SPI transfer* change only without a capture. The review shows the commands for these cases: copy them, select **Disconnect**, paste them into a terminal on the shell port ([shell commands](usb-schnittstellen.md#shell-commands)) and connect again. They work one by one: if one is refused, the others still apply. Firmware that cannot take changes from the page gets commands for everything.
 
-The plan stays on the page until you write it, discard it, close the page or connect another node. The page cannot show or write a preset. Apply one in the shell with `preset`.
+The plan stays on the page until you write it, discard it, close the page or connect another node.
+
+## Presets
+
+A preset is a complete set of values for one kind of machine. Open the list in the lower row under **Preset** and select **Plan this preset**, or choose one in the [first start guide](#first-start).
+
+- The plan then holds every value in which the node differs from the preset. An earlier plan is replaced. Review and [write it](#plan-and-write-a-change) as usual.
+- You can change or undo single values first. The review names them, and the node gets the preset with your values on top. It never takes a value of the preset that the review did not show.
+- As shell commands a preset is one line. After undoing one of its values the page lists single commands instead, because the shell would apply the undone value for a moment.
+- The node remembers the name of the preset. With own values the page shows *Changed after* and the name.
+- If one value cannot be changed at the moment, for example because the sensor does not answer, nothing is planned.
+- During a capture a preset with another measuring range waits as a whole for the next capture. The page says so.
 
 ## Profile files
 
@@ -123,6 +136,18 @@ The file holds no device ID, no Wi-Fi data and no learned range. Data format, da
 
 `preset` and `firmware` only tell where the file comes from; the page does not use them. The keys and units are those of the [setup protocol](xyz-setup-protocol.md#describe).
 
+## Support file
+
+For a question to somebody who is not at the node, **Show support file** under **Capture and memory** collects what the page read last. The page shows the whole file first; **Save as file** saves exactly this text. Nothing is sent anywhere.
+
+| Content | Not in it |
+| --- | --- |
+| State and findings in words, as on the page | Device ID and boot ID |
+| Firmware, sensor, all settings with limits and origin, presets | Wi-Fi names, passwords, network addresses |
+| Saving state, errors, losses, capture, learning, last event, last 1 s window | Raw vibration and the learned band |
+
+It also works after a lost connection, with the last values. `readAt` is the time of the reading by the clock of the computer (UTC). A reply of newer firmware may hold parts this page does not know: they are left out and named under `omitted`.
+
 ## Change the page
 
 `tools/xyz-setup.html` is a built file. Edit its sources, then build and test:
@@ -130,7 +155,7 @@ The file holds no device ID, no Wi-Fi data and no learned range. Data format, da
 | File | Content |
 | --- | --- |
 | `tools/xyz-setup.template.html` | Layout and page code |
-| `tools/xyz-setup-model.js` | Session, settings with help texts, slider steps and shell commands, findings, plan and number formats |
+| `tools/xyz-setup-model.js` | Session, settings with help texts, slider steps and shell commands, findings, plan, presets, files and number formats |
 | `tools/xyz-setup-drawings.js` | Picture of each station |
 | `tools/xyz-setup-transport.js` | USB connection and simulated node |
 | `tools/xyz-live.html` | Shared styles, icons and the update function between `@shared` and `@end` markers |

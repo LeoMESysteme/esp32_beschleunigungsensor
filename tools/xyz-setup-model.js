@@ -66,18 +66,19 @@ export class NodeSession {
   // Sends one apply for changes that were checked against baseRev, then reads the node again. It
   // never repeats the request: after a lost reply only the reading can tell what arrived.
   // Returns the record for writeOutcome(), or null when nothing was sent.
-  async write(changes, baseRev) {
+  // changes: every value the person reviewed. request: how they are sent, from planRequest().
+  async write(changes, baseRev, request = { changes }) {
     const { transport, node } = this;
     if (!transport || !node || this.writing) return null;
     const { deviceId, bootId } = node.describe;
-    const record = { deviceId, bootId, baseRev, changes: { ...changes }, reply: null, error: null, answeredAt: null };
+    const record = { deviceId, bootId, baseRev, changes: { ...changes }, request, reply: null, error: null, answeredAt: null };
     // The node remembers the last ID over a restart, so an ID must not come from a counter.
     const requestId = `w-${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
     clearTimeout(this.timer);
     this.writes++;
     this.change({ writing: true, busy: false });
     try {
-      record.reply = await transport.request({ op: "apply", requestId, deviceId, baseRev, changes }, { timeoutMs: WRITE_TIMEOUT_MS });
+      record.reply = await transport.request({ op: "apply", requestId, deviceId, baseRev, ...request }, { timeoutMs: WRITE_TIMEOUT_MS });
     } catch (error) { record.error = error; }
     record.answeredAt = Date.now();
     if (this.transport !== transport) return record;
@@ -329,11 +330,16 @@ function stops(field, look, set) {
   return [...new Set([...inside, min, max, set].filter((v) => typeof v === "number"))].sort((a, b) => a - b);
 }
 
+// When a waiting value comes into use. One that needs the next capture holds back all others.
+const waitsFor = ({ describe, read }, key) => (read.activation?.waiting === "nextCapture" ? "nextCapture" : describe.fields[key].effect);
+const whenText = ({ status }, when) => (when === "nextWindow" && status.acquisition.state !== "recording" ? "as soon as a capture runs" : WHEN[when] ?? "later");
+
 // draft: { key: value } planned on the page, unknown to the node.
 // [{ name, rows: [{ key, label, help, more, up, down, value, shown, set, active, origin, changed,
 //    allowed, effect, pending, planned, editable, options, stops, note }] }]
 // value, shown: what is wanted, from the draft or the node. A setting without a set value shows the active one.
-export function settingGroups({ describe, read, status }, draft = {}) {
+export function settingGroups(node, draft = {}) {
+  const { describe, read, status } = node;
   const groups = Object.entries(GROUPS).map(([name, looks]) => ({ name, looks, keys: Object.keys(looks) }));
   const known = new Set(groups.flatMap((g) => g.keys));
   groups.push({ name: OTHER, looks: {}, keys: Object.keys(describe.fields).filter((key) => !known.has(key)) });
@@ -361,7 +367,7 @@ export function settingGroups({ describe, read, status }, draft = {}) {
           : planned ? (pending ? `Set to ${set}, ${active} in use` : `Now ${set}`)
             : value.suspended === "monitoringProfile" ? "Paused while monitoring"
               : value.suspended ? `Paused: ${value.suspended}`
-                : pending ? `${active} in use until ${UNTIL[field.effect] ?? "later"}`
+                : pending ? `${active} in use until ${UNTIL[waitsFor(node, key)] ?? "later"}`
                   : active === UNKNOWN && set !== UNKNOWN && !fixed && status.acquisition.samples ? "Not confirmed by the node" : "",
       };
     }),
@@ -378,8 +384,9 @@ const PRESET_USE = {
 };
 export const SPEED_NOTE = "No preset is tied to a speed. The node learns the normal level at the speed the machine runs, so let it learn again after a lasting change of speed or load.";
 
-// { now, detail, changed: rows that differ from the preset, list: [{ name, summary, warning, mark }] }
-export function presetView(node) {
+// planned: name of the preset in the plan of the page.
+// { now, detail, changed: rows that differ from the preset, list: [{ name, summary, warning, mark, inUse }] }
+export function presetView(node, planned = null) {
   const { matches, lastApplied } = node.read.preset;
   const changed = matches ? [] : settingGroups(node).flatMap((g) => g.rows.filter((row) => row.changed && row.transferable).map((row) => ({ ...row, topic: g.name })));
   return {
@@ -388,7 +395,8 @@ export function presetView(node) {
     lastApplied, changed,
     list: Object.entries(node.describe.presets ?? {}).map(([name, { summary: text, warning }]) => ({
       name, use: PRESET_USE[name] ?? "", summary: text.replaceAll("+/-", "±"), warning: warning?.replaceAll("+/-", "±") ?? "",
-      mark: name === matches ? "In use" : name === lastApplied ? "Applied, then changed" : "",
+      inUse: name === matches,
+      mark: name === matches ? "In use" : name === planned ? "Planned" : name === lastApplied ? "Applied, then changed" : "",
     })),
   };
 }
@@ -533,10 +541,10 @@ export function findings(node) {
       `Since the node started, last reason: ${acquisition.lastError ?? "unknown"}. ${acquisition.restarting ? "The node waits to measure again. " : ""}Nothing was monitored for a while each time.`);
   }
   if (read.stored.errors) add("bad", "Saving failed", `${n(read.stored.errors)} write error${read.stored.errors === 1 ? "" : "s"}. Settings may be lost after a restart.`);
-  const groups = settingGroups(node);
-  for (const { name, rows } of groups) {
-    for (const row of rows) if (row.pending) add("warn", `${row.label} waits`, `${row.active} is in use, ${row.set} ${WHEN[describe.fields[row.key].effect] ?? "later"}.`, name);
-  }
+  // A preset can leave a dozen values waiting. They wait for the same moment, so they share a line.
+  const waiting = settingGroups(node).flatMap(({ name, rows }) => rows.filter((row) => row.pending).map((row) => ({ ...row, name, when: whenText(node, waitsFor(node, row.key)) })));
+  if (waiting.length > 2) add("warn", `${waiting.length} settings wait`, `Saved, but not in use yet: ${waiting.map((row) => row.label).join("; ")}. In use ${waiting[0].when}.`);
+  else for (const row of waiting) add("warn", `${row.label} waits`, `${row.active} is in use, ${row.set} ${row.when}.`, row.name);
   const set = (key) => read.fields[key]?.set;
   if (set("monitor.enabled") === false) add("warn", "Event triggers are off", "The node learns but reports no events.", "Trigger");
   if (set("monitor.post_s") > set("monitor.max_s")) {
@@ -657,17 +665,53 @@ export function pruneDraft({ describe, read }, draft) {
   return Object.fromEntries(Object.entries(draft).filter(([key, value]) => describe.fields[key]?.writable && !same(read.fields[key]?.set, value)));
 }
 
+/* A preset in the plan. Its values are planned like any others, so the review lists each of them.
+   The node also gets the name, or it would still name the preset before as the one applied last. */
+// All or nothing: { draft, problems }. The draft holds the values the node does not have yet.
+export function presetPlan(node, name) {
+  const values = node.describe.presets?.[name]?.values, { fields } = node.describe;
+  if (!values) return { draft: null, problems: [`This firmware does not tell the values of ${name}.`] };
+  const open = Object.keys(values).filter((key) => !same(node.read.fields[key]?.set, values[key]));
+  const problems = open.filter((key) => !fields[key]?.writable || fields[key].blocked).map((key) => `${lookOf(key).label} cannot be changed on this node now.`);
+  return { draft: problems.length ? null : Object.fromEntries(open.map((key) => [key, values[key]])), problems };
+}
+// The preset of a plan, or null once none of its values is planned any more. An own value for one of
+// its settings does not count.
+export const plannedPreset = ({ describe }, draft, preset) => (Object.entries(describe.presets?.[preset]?.values ?? {})
+  .some(([key, value]) => Object.hasOwn(draft, key) && same(draft[key], value)) ? preset : null);
+// The members of validate and apply for a plan. The node takes the preset first and the changes on
+// top, so a value of the preset that is not wanted has to be among the changes. The result is
+// always the set values with the draft, as reviewed.
+export function planRequest(node, draft, preset = null) {
+  const name = plannedPreset(node, draft, preset);
+  if (!name) return { changes: draft };
+  const { values } = node.describe.presets[name], changes = {};
+  for (const key of new Set([...Object.keys(values), ...Object.keys(draft)])) {
+    const want = Object.hasOwn(draft, key) ? draft[key] : node.read.fields[key]?.set;
+    if (!Object.hasOwn(values, key) || !same(want, values[key])) changes[key] = want;
+  }
+  return Object.keys(changes).length ? { preset: name, changes } : { preset: name };
+}
+
 // These settings start the learning anew.
 const RELEARN = ["monitor.learn_s", "monitor.mode", "monitor.impact_z"];
 // What the changes mean: { changes: [{ key, label, from, to, when, command }], notes: [{ level, text, key }], commands, relearns }
-export function reviewDraft(node, draft) {
+export function reviewDraft(node, draft, preset = null) {
   const { describe, read, status } = node, has = (key) => Object.hasOwn(draft, key);
   const want = (key) => (has(key) ? draft[key] : read.fields[key]?.set);
-  const changes = settingGroups(node, draft).flatMap((g) => g.rows).filter((row) => row.planned).map((row) => ({
+  const rows = settingGroups(node, draft).flatMap((g) => g.rows);
+  const changes = rows.filter((row) => row.planned).map((row) => ({
     key: row.key, label: row.label, from: row.set, to: row.shown, when: row.effect,
     command: lookOf(row.key).shell?.(row.value) ?? "",
   }));
   const notes = [], note = (key, level, text) => notes.push({ key, level, text });
+  const request = planRequest(node, draft, preset);
+  if (request.preset) {
+    const { values, warning } = describe.presets[request.preset], own = Object.keys(request.changes ?? {}).filter((key) => Object.hasOwn(values, key))
+      .map((key) => `${lookOf(key).label} (${valueText(describe.fields[key], lookOf(key), request.changes[key])})`);
+    note("", "", `These are the values of the preset ${request.preset}${own.length ? `, but with other values for: ${own.join("; ")}` : ""}. The other settings of the preset are in the node already.`);
+    if (warning) note("range_g", "warn", `${warning.replaceAll("+/-", "±").replace(/^./, (c) => c.toUpperCase())}.`);
+  }
   if (want("data.mode") === "gsvmulti" && want("data.output") === "tcp" && (has("data.mode") || has("data.output"))) {
     note("data.output", "bad", "GSVmulti works over USB only. Choose USB or another data format.");
   }
@@ -677,9 +721,15 @@ export function reviewDraft(node, draft) {
   if (has("sensor.spi_clock_hz") && want("sensor.spi_clock_hz") >= 1e7) note("sensor.spi_clock_hz", "warn", "10 MHz has no timing margin. Watch the data quality.");
   const relearns = RELEARN.some(has);
   if (relearns) note(RELEARN.find(has), "warn", `The node learns anew. It reports no events for ${duration(want("monitor.learn_s"))}. Let the machine run normally during this time.`);
-  if (has("range_g")) note("range_g", "", "The learned band stays in use. After a restart the node does not load a band that was saved with another range.");
+  if (has("range_g") && !relearns) note("range_g", "", "The learned band stays in use. After a restart the node does not load a band that was saved with another range.");
   if (want("monitor.rhythm_threshold") > 0 && has("monitor.rhythm_threshold")) {
     note("monitor.rhythm_threshold", "", "The impact rhythm replaces the peak and kurtosis triggers. RMS stays active. Confirm the normal rhythm with trigger accept.");
+  }
+  // The node takes a write as a whole, so the slowest value holds back the others.
+  const effects = changes.filter(({ key }) => !key.startsWith("data.")).map(({ key }) => describe.fields[key].effect);
+  const held = effects.includes("nextCapture") || read.activation?.waiting === "nextCapture";
+  if (status.acquisition.state === "recording" && held && effects.includes("nextWindow")) {
+    note("", "", "A capture runs. The node takes over waiting values together, so these wait for the next capture.");
   }
   const stops = changes.some(({ key }) => /^(data\.|sensor\.spi_)/.test(key)) && status.acquisition.state === "recording";
   const own = stops && status.acquisition.owner === "autonomous"; // the shell can stop only this one
@@ -689,7 +739,12 @@ export function reviewDraft(node, draft) {
   // GSVmulti needs USB at every moment, so the output changes first towards USB and last away from it.
   const first = want("data.output") === "usb" ? "data.output" : "data.mode", last = first === "data.mode" ? "data.output" : "data.mode";
   const order = (key) => (key === first ? -2 : key === last ? -1 : 0);
-  const commands = [...changes].sort((a, b) => order(a.key) - order(b.key)).map((c) => c.command).filter(Boolean);
+  // The shell works line by line. After "preset" it would hold an undone value for a moment, and one
+  // of the learning settings would cost the learned range. Such a plan goes without the preset.
+  const byName = request.preset && Object.keys(request.changes ?? {}).every(has), sent = byName ? request.changes ?? {} : draft;
+  const commands = rows.filter(({ key }) => Object.hasOwn(sent, key)).sort((a, b) => order(a.key) - order(b.key))
+    .map(({ key }) => lookOf(key).shell?.(sent[key])).filter(Boolean);
+  if (byName) commands.unshift(`preset ${request.preset}`);
   if (own) {
     commands.unshift("acquisition stop");
     if (want("data.mode") !== "gsvmulti") commands.push("acquisition start"); // GSVmulti refuses it
@@ -728,10 +783,10 @@ function refusal({ error, field }) {
 }
 // Asks the node whether it would take the draft. { level: ok, warn, bad or "", text, key, writable, busy }
 // writable: the node takes the part the page can write, in one piece and on the revision that was read.
-export async function checkDraft(request, node, draft) {
+export async function checkDraft(request, node, draft, preset = null) {
   const { deviceId } = node.describe, { configRev } = node.read, { write, shell } = splitDraft(draft);
   const single = canWrite(node) && Object.keys(write).length > 0;
-  const messages = single ? [{ op: "validate", deviceId, baseRev: configRev, changes: write }] : [];
+  const messages = single ? [{ op: "validate", deviceId, baseRev: configRev, ...planRequest(node, write, preset) }] : [];
   let writable = false;
   try {
     for (const message of [...messages, ...checkRequests(deviceId, single ? shell : draft)]) {
@@ -767,7 +822,8 @@ export function mayWrite({ state, writing, error, node }, { draft, check, health
    that shows every value. settled: a later reading does not change the answer. */
 const SAVE_PROBLEMS = { timeout: "the memory did not answer in time", blocked: "saving is blocked", unavailable: "the memory cannot be used" };
 export function writeOutcome(record, node) {
-  const { deviceId, bootId, baseRev, changes, reply, error } = record, keys = Object.keys(changes);
+  const { deviceId, bootId, baseRev, changes, request = {}, reply, error } = record, keys = Object.keys(changes);
+  const wanted = { ...request.changes, ...changes }; // also the values that a preset must not change
   const names = (list) => list.map((key) => lookOf(key).label).join("; ");
   const nothing = (text, level = "bad") => ({ level, title: "Nothing was written", text, settled: true });
   if (reply && !reply.ok && reply.error !== "notSaved") {
@@ -779,19 +835,19 @@ export function writeOutcome(record, node) {
     const known = reply?.ok ? "The node took the changes, but they were not read back." : `It is not known whether the changes arrived. ${error?.message ?? ""}`.trim();
     return { level: "warn", title: "Not confirmed", text: `${known} The page compares the values at the next reading.`, settled: false };
   }
-  const { read } = node, missing = keys.filter((key) => !same(read.fields[key]?.set, changes[key]));
+  const { read } = node, missing = Object.keys(wanted).filter((key) => !same(read.fields[key]?.set, wanted[key]));
+  const renamed = !!request.preset && read.preset.lastApplied !== request.preset;
   const rebooted = node.describe.bootId !== bootId;
-  if (missing.length) {
-    if (!reply && missing.length === keys.length && read.configRev === baseRev) return nothing(`The changes did not reach the node. ${error?.message ?? ""}`.trim());
-    return { level: "bad", title: "The node has other values", text: `Different from your changes: ${names(missing)}. ${rebooted ? "The node has restarted since. " : ""}Check the values and review the changes again.`, settled: true };
+  if (missing.length || renamed) {
+    if (!reply && keys.every((key) => missing.includes(key)) && read.configRev === baseRev) return nothing(`The changes did not reach the node. ${error?.message ?? ""}`.trim());
+    return { level: "bad", title: "The node has other values", text: `Different from your changes: ${[...missing.map((key) => lookOf(key).label), ...(renamed ? ["name of the preset"] : [])].join("; ")}. ${rebooted ? "The node has restarted since. " : ""}Check the values and review the changes again.`, settled: true };
   }
   const count = `${keys.length} setting${keys.length === 1 ? "" : "s"}`;
   if ((reply && !reply.ok) || read.stored.unsavedChanges) {
     const why = reply?.reason ?? read.stored.problem;
     return { level: "bad", title: "In use, but not saved", text: `The node could not save ${count}${why ? `: ${SAVE_PROBLEMS[why] ?? why}` : ""}. A restart brings the earlier values back.`, settled: true };
   }
-  const waiting = keys.filter((key) => read.pending.includes(key)), when = read.activation?.waiting;
-  const from = when === "nextWindow" && node.status.acquisition.state !== "recording" ? "as soon as a capture runs" : WHEN[when] ?? "later";
+  const waiting = keys.filter((key) => read.pending.includes(key)), from = whenText(node, read.activation?.waiting);
   const use = !waiting.length ? "" : ` Not in use yet: ${names(waiting)}. In use ${from}.`;
   return { level: "ok", title: `${count} written and read back`, text: `Saved as revision ${read.configRev}.${use}`, settled: !waiting.length };
 }
@@ -843,11 +899,46 @@ export function loadProfile(text, node) {
   return { draft: pruneDraft(node, draft), problems, notes: missing.length ? [`Not in the profile, the node keeps its value: ${labels(missing)}.`] : [] };
 }
 
-/* First start: the way from a connected node to one that watches its machine. The page writes
-   nothing, so a step that needs a change shows the shell commands for it.
+/* Support file: what the page read last, for a question to somebody who is not at the node. It never
+   names the node: only the members listed here are taken, and IDs and addresses are removed from
+   them once more. docs/xyz-setup.md describes the file. */
+export const SUPPORT_FORMAT = "xyz-setup-support", SUPPORT_VERSION = 1;
+const SUPPORT_PARTS = {
+  describe: ["firmware", "sensor", "measurement", "operations", "fields", "presets"],
+  read: ["configRev", "activeRev", "stored", "preset", "pending", "activation", "fields"],
+  status: ["uptimeUs", "sensor", "acquisition", "preview", "data", "errors", "losses", "learning", "events", "trigger", "window"],
+};
+const ENVELOPE = ["protocol", "requestId", "op", "ok", "deviceId", "bootId"]; // of every reply
+const PRIVATE_KEY = /ssid|passw|secret|token|address|host|deviceid|bootid|requestid|previewid|^(ip|mac)$/i;
+const PRIVATE_TEXT = /\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b|\besp-[0-9a-f]{12}\b|(?:[0-9a-f]{0,4}:){3,7}[0-9a-f]{1,4}\b|\b\d{1,3}(?:\.\d{1,3}){3}\b/gi;
+
+export function supportFile(node, { simulated = false } = {}) {
+  const { deviceId, bootId } = node.describe, omitted = [];
+  const ids = [deviceId, deviceId.replace(/^esp-/, ""), bootId].filter(Boolean);
+  const clean = (value) => {
+    if (typeof value === "string") return ids.reduce((text, id) => text.replaceAll(id, "(removed)"), value).replace(PRIVATE_TEXT, "(removed)");
+    if (Array.isArray(value)) return value.map(clean);
+    if (typeof value !== "object" || value === null) return value;
+    return Object.fromEntries(Object.entries(value).filter(([key]) => !PRIVATE_KEY.test(key)).map(([key, inner]) => [key, clean(inner)]));
+  };
+  const parts = Object.fromEntries(Object.entries(SUPPORT_PARTS).map(([part, keys]) => {
+    omitted.push(...Object.keys(node[part]).filter((key) => !keys.includes(key) && !ENVELOPE.includes(key)).map((key) => `${part}.${key}`));
+    return [part, clean(Object.fromEntries(keys.filter((key) => Object.hasOwn(node[part], key)).map((key) => [key, node[part][key]])))];
+  }));
+  return {
+    format: SUPPORT_FORMAT, formatVersion: SUPPORT_VERSION, readAt: new Date(node.at).toISOString(), simulated, protocol: node.describe.protocol,
+    state: summary(node).map(({ label, value, detail }) => clean(`${label}: ${value}. ${detail}`)),
+    findings: findings(node).map(({ title, text }) => clean(`${title}. ${text}`)),
+    omitted, ...parts,
+  };
+}
+
+/* First start: the way from a connected node to one that watches its machine. A step that needs
+   other settings has a plan for the review of the page: { preset } or { changes }. Starting and
+   stopping a capture needs shell commands, and so does everything on firmware without apply.
    choices: preset, healthy and copied are what the person chose, confirmed and took along. bootId
    and learned recognise a new learning run. events is the count when the knock test began.
-   [{ id, title, done, text, commands, ... }]. The first step that is not done is the current one. */
+   [{ id, title, done, text, commands, plan, ... }]. The first step that is not done is the current one. */
 export const GUIDE_START = { preset: null, healthy: false, copied: false, bootId: null, learned: 0, events: null };
 export function guideSteps(node, choices) {
   const { describe, read, status } = node, { sensor, acquisition, learning, window, events, trigger } = status;
@@ -859,6 +950,9 @@ export function guideSteps(node, choices) {
   const restart = !running || preview ? start : foreign ? [] : ["acquisition stop", ...start];
   const close = foreign ? " Another program runs this capture. Close it first, then the node can start its own."
     : preview ? " The USB preview runs this capture. Stop the preview first." : "";
+
+  // Turns a step into a plan where the page can write the values.
+  const byPage = (step, plan) => { if (canWrite(node)) Object.assign(step, { plan, commands: [], confirm: false }); };
 
   const signal = { id: "signal", title: "Check the signal", done: false, commands: [] };
   if (sensorProblem) signal.text = `${sensorProblem.title}. ${sensorProblem.text}`;
@@ -882,6 +976,11 @@ export function guideSteps(node, choices) {
     preset.text = `${chosen} is not in the node yet.${close}`;
     preset.commands = [...(running && !foreign && !preview ? ["acquisition stop"] : []), `preset ${chosen}`, ...(foreign ? [] : start)];
     preset.confirm = !values || RELEARN.some((key) => Object.hasOwn(values, key) && values[key] !== read.fields[key]?.set);
+    if (canWrite(node)) {
+      const { problems } = presetPlan(node, chosen);
+      preset.text = `${chosen} is not in the node yet. ${problems.length ? problems.join(" ") : "Review its values, then write them."}`;
+      byPage(preset, problems.length ? null : { preset: chosen });
+    }
   } else if (running && read.pending.includes("range_g")) {
     preset.text = `The preset is set. Its measuring range applies from the next capture.${close}`;
     preset.commands = restart;
@@ -894,7 +993,7 @@ export function guideSteps(node, choices) {
   const ready = running && !preview && (learning.phase === "armed" || learning.phase === "event");
   const learn = { id: "learn", title: "Learn normal operation", done: ready && choices.healthy, commands: [], confirm: true };
   if (learn.done) learn.text = "The node knows the normal range and watches for unusual windows.";
-  else if (read.fields["monitor.enabled"]?.set === false) { learn.text = "Event triggers are off, so the node would never report an event."; learn.commands = ["trigger on"]; learn.confirm = false; }
+  else if (read.fields["monitor.enabled"]?.set === false) { learn.text = "Event triggers are off, so the node would never report an event."; learn.commands = ["trigger on"]; learn.confirm = false; byPage(learn, { changes: { "monitor.enabled": true } }); }
   else if (!running || preview) { learn.text = `The node learns only while its own capture runs.${close}`; learn.commands = start; }
   else {
     learn.again = "baseline reset";
@@ -916,7 +1015,7 @@ export function guideSteps(node, choices) {
   // A step counts only after the ones before it.
   for (let i = 1; i < steps.length; ++i) steps[i].done &&= steps[i - 1].done;
   const autostart = read.fields["acquisition.autostart"]?.set, all = knock.done, { stored } = read;
-  steps.push({
+  const hand = {
     id: "hand", title: "Hand over", done: all && autostart !== false && choices.copied, commands: autostart === false ? ["acquisition autostart on"] : [],
     text: [all ? "The node is ready." : "The steps before this one are not finished. The summary shows the state now.",
       autostart === false ? "It does not start by itself after a power cut. Turn that on before you leave." : "Copy the summary for your records."].join(" "),
@@ -927,7 +1026,9 @@ export function guideSteps(node, choices) {
       ["Starts by itself", autostart === undefined ? UNKNOWN : autostart ? "Yes" : "No"],
       ["Settings", stored.unsavedChanges ? "Not saved yet" : stored.settings ? "Saved" : "Defaults"],
     ],
-  });
+  };
+  if (autostart === false) byPage(hand, { changes: { "acquisition.autostart": true } });
+  steps.push(hand);
   return steps;
 }
 

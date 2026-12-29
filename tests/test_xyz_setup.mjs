@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import {
-  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, loadProfile, mayWrite, reviewBasis, learningLeft, NodeSession, parseValue, presetView, previewRefusal, pruneDraft, reviewDraft, saveProfile, settingGroups, splitDraft, storedRows, summary,
+  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, loadProfile, mayWrite, reviewBasis, learningLeft, NodeSession, parseValue, plannedPreset, planRequest, presetPlan, presetView, previewRefusal, pruneDraft, reviewDraft, saveProfile, settingGroups, splitDraft, storedRows, summary, supportFile,
   UNKNOWN, valueError, windowRows, watching, writeOutcome,
 } from "../tools/xyz-setup-model.js";
 import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
@@ -18,6 +18,8 @@ const LEARNING = copy(scenario("describe", "read-first-start", "status-event"), 
   Object.assign(status.learning, { phase: "learning", learnedWindows: 2100, learnWindows: 3600, bandSource: null, bandWindows: 0, thresholdsHeld: false });
 });
 const QUIET = copy(MONITORING, ({ read, status }) => { read.pending = []; status.losses.blocks = 0; status.trigger.active = false; });
+// Firmware that takes no changes from the page.
+const shellOnly = (node) => copy(node, ({ describe }) => { describe.operations.apply = false; });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const rowsOf = (node) => Object.fromEntries(settingGroups(node).flatMap((g) => g.rows).map((row) => [row.key, row]));
 const cellsOf = (node) => Object.fromEntries(summary(node).map((cell) => [cell.label, cell]));
@@ -301,7 +303,7 @@ test("the guide leads from the first capture to the hand-over", () => {
   assert.deepEqual(doneOf(LEARNING, choices), ["signal"]);
   // The default values equal a preset. The step still waits for a choice.
   choices = { ...choices, preset: "rail-bogie" };
-  assert.deepEqual(stepOf(LEARNING, choices, "preset").commands, ["acquisition stop", "preset rail-bogie", "acquisition start"]);
+  assert.deepEqual(stepOf(shellOnly(LEARNING), choices, "preset").commands, ["acquisition stop", "preset rail-bogie", "acquisition start"]);
   choices = { ...choices, preset: "machine" };
   assert.deepEqual(doneOf(LEARNING, choices), ["signal", "preset"]);
   assert.equal(stepOf(LEARNING, choices, "learn").progress, 2100 / 3600);
@@ -320,7 +322,8 @@ test("the guide leads from the first capture to the hand-over", () => {
   const knocked = copy(armed, (next) => { next.status.events = 5; });
   assert.deepEqual(doneOf(knocked, choices), ["signal", "preset", "learn", "knock"]);
   const hand = stepOf(knocked, choices, "hand");
-  assert.deepEqual(hand.commands, ["acquisition autostart on"]);
+  assert.deepEqual([hand.commands, hand.plan], [[], { changes: { "acquisition.autostart": true } }]);
+  assert.deepEqual(stepOf(shellOnly(knocked), choices, "hand").commands, ["acquisition autostart on"]);
   assert.deepEqual(Object.fromEntries(hand.summary)["Knock test"], "Event reported");
   assert.match(hand.text, /^The node is ready.*power cut/);
   const started = copy(knocked, (next) => { next.read.fields["acquisition.autostart"].set = true; });
@@ -348,10 +351,11 @@ test("the guide names what stops it", () => {
   const foreign = copy(MONITORING, (next) => { next.status.acquisition.owner = "classic"; });
   assert.deepEqual([signal(foreign).commands, /Another program/.test(signal(foreign).text)], [[], true]);
   const off = copy(LEARNING, (next) => { next.read.fields["monitor.enabled"].set = false; });
-  assert.deepEqual(stepOf(off, GUIDE_START, "learn").commands, ["trigger on"]);
+  assert.deepEqual(stepOf(shellOnly(off), GUIDE_START, "learn").commands, ["trigger on"]);
+  assert.deepEqual(stepOf(off, GUIDE_START, "learn").plan, { changes: { "monitor.enabled": true } });
   const text = copy(FIRST_START, (next) => { next.read.fields["data.mode"].set = "gsvmulti"; });
   assert.deepEqual(signal(text).commands, ["mode monitor", "acquisition start"]);
-  assert.deepEqual(stepOf(text, { ...GUIDE_START, preset: "rail-bogie" }, "preset").commands, ["preset rail-bogie", "mode monitor", "acquisition start"]);
+  assert.deepEqual(stepOf(shellOnly(text), { ...GUIDE_START, preset: "rail-bogie" }, "preset").commands, ["preset rail-bogie", "mode monitor", "acquisition start"]);
 });
 
 test("lost event frames of an earlier capture do not block the guide", () => {
@@ -369,14 +373,14 @@ test("own changes after the preset do not lead back to it", () => {
 });
 
 test("a preset that starts the learning anew asks for a healthy run", () => {
-  const confirm = (node, preset) => stepOf(node, { ...GUIDE_START, preset }, "preset").confirm;
+  const confirm = (node, preset) => stepOf(shellOnly(node), { ...GUIDE_START, preset }, "preset").confirm;
   // The rail presets share the learning settings, machine has others.
   assert.deepEqual([confirm(QUIET, "rail-bogie"), confirm(QUIET, "machine"), confirm(LEARNING, "rail-bogie")], [false, true, true]);
 });
 
 test("the preview of the page is not another program", () => {
   const preview = copy(LEARNING, (next) => { next.status.acquisition.owner = "preview"; });
-  const step = stepOf(preview, { ...GUIDE_START, preset: "rail-bogie" }, "preset");
+  const step = stepOf(shellOnly(preview), { ...GUIDE_START, preset: "rail-bogie" }, "preset");
   assert.deepEqual([step.commands, /Stop the preview first/.test(step.text)], [["preset rail-bogie", "acquisition start"], true]);
   assert.deepEqual(stepOf(preview, GUIDE_START, "learn").commands, ["acquisition start"]);
   assert.equal(stepOf(preview, GUIDE_START, "learn").progress, undefined);
@@ -449,7 +453,8 @@ test("the review names consequences and the shell commands", () => {
   assert.deepEqual(review.changes[0], { key: "monitor.learn_s", label: "Learning time", from: "2 h", to: "90 min", when: "Next 1 s window", command: "trigger learn 90m" });
   assert.ok(review.notes.some(({ text }) => text.includes("reports no events for 90 min")));
   assert.ok(review.notes.some(({ text }) => text.includes("only without a capture")));
-  const levels = (draft) => reviewDraft(MONITORING, draft).notes.map(({ key, level }) => [key, level]);
+  const settled = copy(MONITORING, ({ read }) => { read.activation.waiting = null; });
+  const levels = (draft) => reviewDraft(settled, draft).notes.map(({ key, level }) => [key, level]);
   assert.deepEqual(levels({ "monitor.post_s": 60, "monitor.max_s": 30 }), [["monitor.post_s", "warn"]]);
   assert.ok(levels({ "data.mode": "gsvmulti", "data.output": "tcp" }).some(([key, level]) => key === "data.output" && level === "bad"));
   assert.deepEqual(levels({ "monitor.k": 5 }), []);
@@ -767,6 +772,183 @@ test("the simulated node follows the refusals of the protocol examples", async (
   assert.equal(MONITORING.read.configRev, 7); // the example itself stays
 });
 
+/* Presets */
+const BOGIE = MONITORING.describe.presets["rail-bogie"].values;
+// What the node holds after the request, by the rule of the firmware: the preset, then the changes.
+const resultOf = (node, { preset, changes = {} }) => ({
+  ...Object.fromEntries(Object.entries(node.read.fields).map(([key, { set }]) => [key, set])), ...(preset ? node.describe.presets[preset].values : {}), ...changes,
+});
+
+test("a preset in the plan holds exactly the values the node does not have", () => {
+  const { draft, problems } = presetPlan(MONITORING, "rail-bogie");
+  assert.deepEqual(problems, []);
+  for (const [key, value] of Object.entries(BOGIE)) assert.equal(draft[key] ?? MONITORING.read.fields[key].set, value, key);
+  assert.ok(Object.entries(draft).every(([key, value]) => MONITORING.read.fields[key].set !== value));
+  assert.deepEqual(presetPlan(FIRST_START, "machine").draft, {});
+});
+
+test("a preset that cannot be taken completely is not planned at all", () => {
+  const blocked = presetPlan(NO_SENSOR, "rail-bogie");
+  assert.equal(blocked.draft, null);
+  assert.match(blocked.problems.join(" "), /Measuring range cannot be changed/);
+  const old = copy(MONITORING, ({ describe }) => { delete describe.presets.machine.values; });
+  assert.equal(presetPlan(old, "machine").draft, null);
+});
+
+test("the request gives the node exactly the reviewed values, whatever was changed or undone", () => {
+  const { draft } = presetPlan(MONITORING, "rail-bogie"), { range_g: _, ...undone } = draft;
+  assert.deepEqual(planRequest(MONITORING, draft, "rail-bogie"), { preset: "rail-bogie" });
+  // An undone value has to be sent, or the preset would bring it in without a review.
+  assert.deepEqual(planRequest(MONITORING, undone, "rail-bogie"), { preset: "rail-bogie", changes: { range_g: 4 } });
+  const plans = [draft, undone, { ...draft, "monitor.k": 7 }, { ...undone, "acquisition.autostart": true, "monitor.pre_s": 9 }];
+  for (const plan of plans) {
+    const reviewed = { ...resultOf(MONITORING, {}), ...plan };
+    assert.deepEqual(resultOf(MONITORING, planRequest(MONITORING, plan, "rail-bogie")), reviewed);
+  }
+  // Without any value of the preset the plan has nothing to do with it any more.
+  assert.equal(plannedPreset(MONITORING, { "acquisition.autostart": true }, "rail-bogie"), null);
+  assert.deepEqual(planRequest(MONITORING, { "acquisition.autostart": true }, "rail-bogie"), { changes: { "acquisition.autostart": true } });
+  assert.deepEqual(planRequest(MONITORING, { "monitor.k": 5 }), { changes: { "monitor.k": 5 } });
+});
+
+test("own values for settings of a preset are not the preset", () => {
+  const plan = { "monitor.k": 7 };
+  assert.equal(plannedPreset(MONITORING, plan, "machine"), null);
+  assert.deepEqual(planRequest(MONITORING, plan, "machine"), { changes: plan });
+  assert.equal(plannedPreset(MONITORING, { ...plan, "monitor.pre_s": 2 }, "machine"), "machine");
+});
+
+test("shell commands never pass through a value that was undone", () => {
+  const { "monitor.learn_s": a, "monitor.impact_z": b, ...draft } = presetPlan(MONITORING, "machine").draft;
+  assert.ok(a && b);
+  const review = reviewDraft(MONITORING, draft, "machine");
+  assert.equal(review.relearns, false);
+  assert.ok(!review.commands.some((line) => /^preset|trigger (learn|impact|mode)/.test(line)));
+  assert.ok(review.notes.some(({ text }) => /Learning time \(2 h\); Recurring impacts \(Off\)/.test(text)));
+});
+
+test("a value the preset must not change, and its name, belong to the read-back", async () => {
+  const device = writableNode(), session = await connected(device);
+  const { range_g: _, ...draft } = presetPlan(session.node, "machine").draft;
+  const record = await session.write(draft, 7, planRequest(session.node, draft, "machine"));
+  assert.equal(writeOutcome(record, session.node).level, "ok");
+  const other = (change) => { const { level, text } = writeOutcome(record, copy(session.node, ({ read }) => change(read))); return [level, text]; };
+  assert.match(other((read) => { read.fields.range_g.set = 2; }).join(), /^bad,.*Measuring range/);
+  assert.match(other((read) => { read.preset.lastApplied = "rail-bogie"; }).join(), /^bad,.*name of the preset/);
+});
+
+test("a written preset is named by the node, also with own values on top", async () => {
+  for (const [own, now] of [[{}, "machine"], [{ range_g: 8 }, "Own settings"]]) {
+    const device = writableNode(), session = await connected(device);
+    const draft = { ...presetPlan(session.node, "machine").draft, ...own }, ask = (message) => session.transport.request(message);
+    const check = await checkDraft(ask, session.node, draft, "machine");
+    assert.deepEqual([check.level, check.writable], ["ok", true]);
+    const record = await session.write(draft, 7, planRequest(session.node, draft, "machine"));
+    const [apply] = device.applies(), checked = device.asked.find(({ op }) => op === "validate");
+    assert.deepEqual([apply.preset, apply.changes], ["machine", Object.keys(own).length ? own : undefined]);
+    assert.deepEqual([checked.preset, checked.changes], [apply.preset, apply.changes]); // written is what was checked
+    assert.equal(outcomeOf(session, record).level, "ok");
+    assert.deepEqual(pruneDraft(session.node, draft), {});
+    assert.deepEqual([session.node.read.preset.lastApplied, presetView(session.node).now], ["machine", now]);
+    await session.disconnect();
+  }
+});
+
+test("a preset whose values did not all arrive is not reported as success", async () => {
+  const device = writableNode({ before: ({ op }, node) => { if (op === "read" && node.read.configRev === 8) node.read.fields["monitor.post_s"].set = 7; } });
+  const session = await connected(device), { draft } = presetPlan(session.node, "machine");
+  const outcome = writeOutcome(await session.write(draft, 7, planRequest(session.node, draft, "machine")), session.node);
+  assert.deepEqual([outcome.level, /Quiet time/.test(outcome.text)], ["bad", true]);
+});
+
+test("the review of a preset names it, its limit, own values and one shell command", () => {
+  const { draft } = presetPlan(MONITORING, "rail-bogie"), review = reviewDraft(MONITORING, { ...draft, "monitor.pre_s": 9 }, "rail-bogie");
+  assert.ok(review.notes.some(({ text }) => /preset rail-bogie, but with other values for: Before the trigger \(9 s\)\./.test(text)));
+  assert.ok(review.notes.some(({ level, text }) => level === "warn" && /shocks can exceed/.test(text)));
+  assert.deepEqual(review.commands, ["preset rail-bogie", "trigger pre 9"]);
+  assert.equal(review.relearns, false); // the learning settings of both rail presets are the same
+  assert.equal(reviewDraft(MONITORING, presetPlan(MONITORING, "machine").draft, "machine").relearns, true);
+  const marks = presetView(MONITORING, "rail-bogie").list.map(({ mark, inUse }) => [mark, inUse]);
+  assert.deepEqual(marks, [["", false], ["Applied, then changed", false], ["Planned", false], ["", false]]);
+});
+
+test("many waiting settings share one finding, with the moment they all wait for", () => {
+  const node = (pending, waiting) => copy(QUIET, ({ read }) => { read.pending = pending; read.activation.waiting = waiting; });
+  const [one, ...rest] = findings(node(["range_g", "monitor.k", "monitor.pre_s"], "nextCapture"));
+  assert.deepEqual([one.title, rest.length], ["3 settings wait", 0]);
+  assert.match(one.text, /Measuring range; Margin; Before the trigger\. In use from the next capture\.$/);
+  assert.deepEqual(findings(node(["monitor.k"], "nextCapture")).map(({ title, text }) => [title, /from the next capture/.test(text)]), [["Margin waits", true]]);
+  assert.match(findings(node(["monitor.k"], "nextWindow"))[0].text, /from the next 1 s window/);
+  assert.match(rowsOf(node(["monitor.k"], "nextCapture"))["monitor.k"].note, /until the next capture/);
+});
+
+test("the review does not promise the old band when the learning starts anew", () => {
+  const band = (draft) => reviewDraft(MONITORING, draft).notes.some(({ text }) => /learned band stays/.test(text));
+  assert.deepEqual([band({ range_g: 8 }), band({ range_g: 8, "monitor.learn_s": 60 })], [true, false]);
+});
+
+test("the review says that one slow value holds back the others", () => {
+  const waits = (node, draft) => reviewDraft(node, draft).notes.some(({ text }) => /waiting values together/.test(text));
+  assert.deepEqual([waits(MONITORING, { range_g: 8, "monitor.k": 5 }), waits(MONITORING, { range_g: 8 }), waits(MONITORING, { "monitor.k": 5 }), waits(FIRST_START, { range_g: 8, "monitor.k": 5 })],
+    [true, false, true, false]); // a range waits in this example
+  assert.equal(waits(copy(QUIET, ({ read }) => { read.activation.waiting = null; }), { "monitor.k": 5 }), false);
+});
+
+test("the guide plans a preset where the page can write, and names what prevents it", () => {
+  const choices = { ...GUIDE_START, preset: "rail-bogie" }, step = stepOf(LEARNING, choices, "preset");
+  assert.deepEqual([step.plan, step.commands, step.confirm, step.done], [{ preset: "rail-bogie" }, [], false, false]);
+  const blocked = copy(LEARNING, ({ describe }) => { describe.fields.range_g.blocked = "sensorFailed"; });
+  const stuck = stepOf(blocked, choices, "preset");
+  assert.deepEqual([stuck.plan, /Measuring range cannot be changed/.test(stuck.text)], [null, true]);
+  assert.equal(stepOf(shellOnly(LEARNING), choices, "preset").plan, undefined);
+  const unchecked = copy(LEARNING, ({ describe }) => { describe.operations.validate = false; });
+  assert.equal(stepOf(unchecked, choices, "preset").plan, undefined);
+});
+
+test("the simulated node takes presets like the firmware", async () => {
+  for (const name of ["validate-preset", "validate-unknown-sensor", "validate-unknown-preset"]) {
+    const { request, reply } = EXAMPLES[name], node = [MONITORING, NO_SENSOR, FIRST_START].find((n) => n.describe.bootId === reply.bootId && (name !== "validate-unknown-sensor" || n === NO_SENSOR));
+    const got = await new SimulatedTransport(node, { delayMs: 0 }).request(request);
+    assert.deepEqual([got.ok, got.error, got.field], [reply.ok, reply.error, reply.field], name);
+  }
+});
+
+/* Support file */
+test("the support file holds the reading, but nothing that names the node or a network", () => {
+  const { describe } = MONITORING, mac = describe.deviceId.slice(4);
+  const node = copy(MONITORING, (next) => {
+    next.at = Date.UTC(2026, 11, 29, 20, 0, 0);
+    next.status.wifi = { ssid: "Factory", address: "192.0.2.7" }; // a member of some later firmware
+    next.status.data.host = "192.0.2.8";
+    next.status.acquisition.lastError = `no route to 192.0.2.9 for ${describe.deviceId} at 02:00:5e:10:00:01`;
+    next.read.preset.lastApplied = `x${mac}`;
+  });
+  Object.assign(node.status, { preview: { state: "streaming", previewId: "p-private", token: "5f3e9a01" } });
+  node.read.pending = [`at ${describe.bootId}`, "fe80::1:2:3:4 or 2001:db8:0:0:0:0:0:7"];
+  node.status.acquisition.errorStops = 1; // brings lastError into the findings
+  const file = supportFile(node), text = JSON.stringify(file);
+  for (const secret of [describe.deviceId, mac, describe.bootId, "Factory", "192.0.2", "02:00:5e", "p-private", "5f3e9a01", "fe80", "2001:db8", "requestId", "deviceId", "bootId"]) assert.ok(!text.includes(secret), secret);
+  assert.ok(file.findings.some((line) => line.includes("(removed)")));
+  assert.equal(supportFile(node, { simulated: true }).simulated, true);
+  assert.deepEqual([file.readAt, file.omitted, file.simulated], ["2026-12-29T20:00:00.000Z", ["status.wifi"], false]);
+  assert.equal(file.status.acquisition.lastError, "no route to (removed) for (removed) at (removed)");
+  // Everything else is there as it was read.
+  assert.deepEqual(file.describe.fields, describe.fields);
+  assert.deepEqual([file.read.fields, file.read.stored, file.read.configRev], [MONITORING.read.fields, MONITORING.read.stored, 7]);
+  assert.deepEqual([file.status.trigger, file.status.losses, file.describe.firmware], [MONITORING.status.trigger, MONITORING.status.losses, describe.firmware]);
+  assert.ok(file.findings.some((line) => line.startsWith("Event active.")));
+  assert.equal(node.status.data.host, "192.0.2.8"); // the reading itself stays
+});
+
+test("no part of today's replies is left out of the support file", () => {
+  for (const node of [MONITORING, FIRST_START, NO_SENSOR]) {
+    const file = supportFile({ ...node, at: 0 });
+    assert.deepEqual(file.omitted, []);
+    const { deviceId, bootId, protocol, requestId, op, ok, ...describe } = node.describe;
+    assert.deepEqual(file.describe, describe);
+  }
+});
+
 /* Profile files */
 const PLAN = { problems: [], notes: [] };
 const asText = (change = () => {}, node = MONITORING) => JSON.stringify(copy(saveProfile(node), change));
@@ -836,6 +1018,9 @@ test("the page writes only from its button, for a change the node has checked", 
   assert.match(page, /if \(act === "write"\) writeDraft\(\);/);
   assert.match(page, /const \{ node \} = session;\s+if \(!writable\(\)\) return;/);
   assert.doesNotMatch(page, /"apply"/);
+  // What is checked and what is written come from the same function and the same plan.
+  assert.match(page, /session\.write\(write, node\.read\.configRev, planRequest\(node, write, planned\)\)/);
+  assert.match(page, /checkDraft\(\(message\) => transport\.request\(message\), node, asked, planned\)/);
 });
 
 test("the built page holds the tested code and loads nothing from outside", () => {
