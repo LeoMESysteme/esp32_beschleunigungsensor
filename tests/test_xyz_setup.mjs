@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import {
-  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, mayWrite, reviewBasis, learningLeft, NodeSession, parseValue, presetView, previewRefusal, pruneDraft, reviewDraft, settingGroups, splitDraft, storedRows, summary,
+  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, loadProfile, mayWrite, reviewBasis, learningLeft, NodeSession, parseValue, presetView, previewRefusal, pruneDraft, reviewDraft, saveProfile, settingGroups, splitDraft, storedRows, summary,
   UNKNOWN, valueError, windowRows, watching, writeOutcome,
 } from "../tools/xyz-setup-model.js";
 import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
@@ -411,7 +411,7 @@ test("a draft shows the planned value and keeps the one of the node", () => {
   const draft = { "monitor.k": 6, range_g: 2, "spectrum.interval_s": 0 };
   const rows = Object.fromEntries(settingGroups(MONITORING, draft).flatMap((g) => g.rows).map((row) => [row.key, row]));
   assert.deepEqual([rows["monitor.k"].planned, rows["monitor.k"].shown, rows["monitor.k"].note], [true, "6 spreads", "Now 4 spreads"]);
-  assert.deepEqual([rows.range_g.shown, rows.range_g.note, rows["spectrum.interval_s"].shown], ["\u00b12 g", "Now \u00b18 g", "Off"]);
+  assert.deepEqual([rows.range_g.shown, rows.range_g.note, rows["spectrum.interval_s"].shown], ["\u00b12 g", "Set to \u00b14 g, \u00b18 g in use", "Off"]);
   assert.deepEqual([rows["monitor.pre_s"].planned, rows["monitor.pre_s"].shown], [false, "5 s"]);
   assert.deepEqual(pruneDraft(MONITORING, { "monitor.k": 4, "monitor.pre_s": 3, "sensor.rate_hz": 1 }), { "monitor.pre_s": 3 });
 });
@@ -765,6 +765,67 @@ test("the simulated node follows the refusals of the protocol examples", async (
   const simulator = new SimulatedTransport(MONITORING, { delayMs: 0 });
   await simulator.request({ op: "apply", deviceId: MONITORING.describe.deviceId, baseRev: 7, changes: CHANGES });
   assert.equal(MONITORING.read.configRev, 7); // the example itself stays
+});
+
+/* Profile files */
+const PLAN = { problems: [], notes: [] };
+const asText = (change = () => {}, node = MONITORING) => JSON.stringify(copy(saveProfile(node), change));
+const OTHER_NODE = copy(FIRST_START, ({ describe }) => { describe.deviceId = "esp-ffffffffffff"; });
+
+test("a profile brings the settings of one node to the plan of another", () => {
+  const { draft, problems, notes } = loadProfile(asText(), OTHER_NODE);
+  assert.deepEqual([problems, notes], [[], []]);
+  const keys = Object.keys(MONITORING.describe.fields).filter((key) => MONITORING.describe.fields[key].transferable);
+  for (const key of keys) assert.equal(draft[key] ?? OTHER_NODE.read.fields[key].set, MONITORING.read.fields[key].set, key);
+  assert.ok(Object.keys(draft).length > 5);
+  assert.deepEqual(loadProfile(asText(), MONITORING), { draft: {}, ...PLAN }); // back into the same node
+  assert.deepEqual(loadProfile(`\uFEFF${asText()}`, MONITORING), { draft: {}, ...PLAN });
+});
+
+test("a profile holds only what may go to another node", () => {
+  const profile = saveProfile(MONITORING), text = JSON.stringify(profile), { describe } = MONITORING;
+  assert.deepEqual(Object.keys(profile).sort(), ["firmware", "format", "formatVersion", "preset", "sensor", "settings"]);
+  assert.ok(!text.includes(describe.deviceId) && !text.includes(describe.bootId) && !text.includes(describe.deviceId.slice(4)));
+  assert.deepEqual(Object.keys(profile.settings).filter((key) => !describe.fields[key].transferable), []);
+  assert.doesNotMatch(text, /data\.|spi|autostart|resampler/);
+  assert.deepEqual(profile.settings.range_g, { value: 4, unit: "g" }); // set, not the ±8 g still in use
+  assert.equal(saveProfile(NO_SENSOR), null);
+});
+
+test("a profile that does not fit is refused as a whole", () => {
+  const cases = {
+    "damaged": [asText().slice(0, -20), /damaged/],
+    "empty": ["", /damaged/],
+    "list": ["[]", /no profile/],
+    "null": ["null", /no profile/],
+    "other file": ['{"format":"something"}', /no profile/],
+    "newer format": [asText((p) => { p.formatVersion = 2; }), /format version/],
+    "other sensor": [asText((p) => { p.sensor = "ADXL1002"; }), /ADXL1002, this node has IIS3DWB/],
+    "no settings": [asText((p) => { p.settings = {}; }), /no settings/],
+    "unknown setting": [asText((p) => { p.settings["monitor.new"] = { value: 1, unit: null }; }), /monitor\.new is unknown/],
+    "prototype": [asText((p) => { p.settings.constructor = { value: 1, unit: null }; }), /constructor is unknown/],
+    "setting of one node": [asText((p) => { p.settings["data.output"] = { value: "tcp", unit: null }; }), /belongs to one node/],
+    "outside the limits": [asText((p) => { p.settings["monitor.pre_s"].value = 11; }), /does not fit/],
+    "text for a number": [asText((p) => { p.settings["monitor.k"].value = "4"; }), /does not fit/],
+    "other unit": [asText((p) => { p.settings["monitor.pre_s"].unit = "ms"; }), /another unit/],
+    "no value": [asText((p) => { delete p.settings["monitor.k"].value; }), /another unit or form/],
+  };
+  for (const [name, [text, message]] of Object.entries(cases)) {
+    const { draft, problems } = loadProfile(text, OTHER_NODE);
+    assert.equal(draft, null, name);
+    assert.match(problems.join(" "), message, name);
+  }
+  const two = loadProfile(asText((p) => { p.settings["monitor.pre_s"].value = 11; p.settings["monitor.k"].value = 99; }), OTHER_NODE);
+  assert.equal(two.problems.length, 2); // every problem at once
+  assert.equal(loadProfile(asText(), NO_SENSOR).draft, null);
+  const blocked = copy(OTHER_NODE, ({ describe }) => { describe.fields.range_g.blocked = "sensorFailed"; });
+  assert.equal(loadProfile(asText(), blocked).draft, null);
+});
+
+test("a setting missing in the profile is named", () => {
+  const { draft, notes } = loadProfile(asText((p) => { delete p.settings["monitor.k"]; }), OTHER_NODE);
+  assert.ok(draft && !Object.hasOwn(draft, "monitor.k"));
+  assert.match(notes[0], /keeps its value: Margin\./);
 });
 
 /* Page */

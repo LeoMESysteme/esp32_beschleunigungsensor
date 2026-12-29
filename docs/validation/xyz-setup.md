@@ -389,6 +389,10 @@ Open the printed address, enter for example `__bridge.choose("shell", "data")` i
 
 With the simulated node the page was also looked at with 1440 and 390 pixels width. The Node tests cover what the board could not show: a lost reply after the change had arrived, a value that differs after the write, a refusal of the flash and a pulled cable. An independent review found that a reading already under way could judge a write with old values; this is fixed and tested, and the interrupted write, a range change and a new learning time were repeated on the board afterwards.
 
+### Profile files
+
+**Status 2026-12-29: passed on the board** in the same way, with one node. Saving gave 17 settings and no device ID. A changed copy filled the plan, was written and read back; the saved file brought the earlier values back. A cut-off file and one with a value outside the limits and an unknown setting were refused as a whole. The transfer between two real nodes needs a second board (A1), and the file dialogs of the browser need a person.
+
 ### Browser check (open, manual)
 
 **Status 2026-12-18: not done.** Two automated attempts could not choose a port. One browser automation refused Firefox. An embedded browser pane has `navigator.serial`, but `requestPort()` returns `NotFoundError` at once without showing a chooser. The port chooser needs a person.
@@ -431,7 +435,8 @@ Record the browser, its version and the counters from `status` here.
 
 - F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
-- The first start guide and presets still use shell commands. The page has no profile files yet.
+- The first start guide and presets still use shell commands.
+- Carry a profile file from one real node to another, with the file dialogs of the browser.
 - F4/P1: an autonomous event during an interrupted Wi-Fi link and the preview claim in the browser over Web Serial ([browser check](#browser-check-open-manual)).
 - Go through the [first start guide](../xyz-setup.md#first-start) with a board and a person who knocks: copied commands, the time left while learning, the knock test and the state after a reconnect. Only the simulated node was used so far. One point is settled on the board (2026-12-25, firmware `c2df11f`): `acquisition stop` and `acquisition start` pasted together, 10 times 0.2 to 2 s after the last start, were accepted every time and never answered `busy`.
 - Use the redesigned setup page with the board: write a plan with the real port chooser, and bring data format or output into the node with the copied commands.

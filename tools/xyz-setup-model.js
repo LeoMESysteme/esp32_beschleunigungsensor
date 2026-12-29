@@ -358,7 +358,7 @@ export function settingGroups({ describe, read, status }, draft = {}) {
         options: (field.type === "boolean" ? [true, false] : field.options)?.map((v) => ({ value: v, text: text(v) })) ?? null,
         stops: stops(field, look, value.set),
         note: field.blocked ? `Blocked: ${reason(field.blocked)}`
-          : planned ? `Now ${pending ? active : set}`
+          : planned ? (pending ? `Set to ${set}, ${active} in use` : `Now ${set}`)
             : value.suspended === "monitoringProfile" ? "Paused while monitoring"
               : value.suspended ? `Paused: ${value.suspended}`
                 : pending ? `${active} in use until ${UNTIL[field.effect] ?? "later"}`
@@ -664,7 +664,7 @@ export function reviewDraft(node, draft) {
   const { describe, read, status } = node, has = (key) => Object.hasOwn(draft, key);
   const want = (key) => (has(key) ? draft[key] : read.fields[key]?.set);
   const changes = settingGroups(node, draft).flatMap((g) => g.rows).filter((row) => row.planned).map((row) => ({
-    key: row.key, label: row.label, from: row.pending ? row.active : row.set, to: row.shown, when: row.effect,
+    key: row.key, label: row.label, from: row.set, to: row.shown, when: row.effect,
     command: lookOf(row.key).shell?.(row.value) ?? "",
   }));
   const notes = [], note = (key, level, text) => notes.push({ key, level, text });
@@ -794,6 +794,53 @@ export function writeOutcome(record, node) {
   const from = when === "nextWindow" && node.status.acquisition.state !== "recording" ? "as soon as a capture runs" : WHEN[when] ?? "later";
   const use = !waiting.length ? "" : ` Not in use yet: ${names(waiting)}. In use ${from}.`;
   return { level: "ok", title: `${count} written and read back`, text: `Saved as revision ${read.configRev}.${use}`, settled: !waiting.length };
+}
+
+/* Profile file: the transferable settings of one node as a plan for another one. It holds no device
+   ID, no network data and no learned band. docs/xyz-setup.md describes the format. */
+export const PROFILE_FORMAT = "xyz-setup-profile", PROFILE_VERSION = 1, PROFILE_BYTES = 65536;
+const transferable = ({ describe }) => Object.keys(describe.fields).filter((key) => describe.fields[key].transferable);
+const labels = (keys) => keys.map((key) => lookOf(key).label).join("; ");
+
+// The set values of the last reading, without the plan of the page. null: a value is not known.
+export function saveProfile(node) {
+  const { describe, read } = node, keys = transferable(node);
+  if (!keys.length || !describe.sensor.type || keys.some((key) => (read.fields[key]?.set ?? null) === null)) return null;
+  return {
+    format: PROFILE_FORMAT, formatVersion: PROFILE_VERSION, sensor: describe.sensor.type,
+    preset: read.preset.matches ?? null, firmware: describe.firmware.version,
+    settings: Object.fromEntries(keys.map((key) => [key, { value: read.fields[key].set, unit: describe.fields[key].unit }])),
+  };
+}
+
+// All or nothing: { draft, problems, notes }. With a problem the draft is null, so a file is never
+// taken over in part. notes name what the file leaves open.
+export function loadProfile(text, node) {
+  const refuse = (...problems) => ({ draft: null, problems, notes: [] }), { describe } = node;
+  const object = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+  let file;
+  try { file = JSON.parse(text.replace(/^\uFEFF/, "")); } catch { return refuse("The file is damaged or is no profile."); }
+  if (!object(file) || file.format !== PROFILE_FORMAT) return refuse("The file is no profile of this page.");
+  if (file.formatVersion !== PROFILE_VERSION) return refuse("The profile has another format version. Use the page that saved it.");
+  if (!object(file.settings) || !Object.keys(file.settings).length) return refuse("The profile holds no settings.");
+  if (!describe.sensor.type || file.sensor !== describe.sensor.type) {
+    return refuse(`The profile belongs to the sensor ${typeof file.sensor === "string" ? file.sensor.slice(0, 32) : "?"}, this node has ${describe.sensor.type ?? "no known sensor"}.`);
+  }
+  const problems = [], draft = {};
+  for (const [key, entry] of Object.entries(file.settings)) {
+    const field = Object.hasOwn(describe.fields, key) ? describe.fields[key] : null, name = field ? lookOf(key).label : key.slice(0, 64);
+    if (!field) problems.push(`${name} is unknown to this node.`);
+    else if (!field.transferable) problems.push(`${name} belongs to one node and cannot come from a profile.`);
+    else if (field.blocked || !field.writable) problems.push(`${name} cannot be changed on this node now.`);
+    else if (!object(entry) || !Object.hasOwn(entry, "value") || entry.unit !== field.unit) problems.push(`${name} has another unit or form.`);
+    else {
+      const error = valueError(key, field, entry.value);
+      if (error) problems.push(`${name} does not fit. ${error}.`); else draft[key] = entry.value;
+    }
+  }
+  if (problems.length) return refuse(...problems);
+  const missing = transferable(node).filter((key) => !Object.hasOwn(draft, key));
+  return { draft: pruneDraft(node, draft), problems, notes: missing.length ? [`Not in the profile, the node keeps its value: ${labels(missing)}.`] : [] };
 }
 
 /* First start: the way from a connected node to one that watches its machine. The page writes

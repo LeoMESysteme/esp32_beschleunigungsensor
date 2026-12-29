@@ -96,6 +96,33 @@ If something else changes the node while you review, the review closes and has t
 
 The plan stays on the page until you write it, discard it, close the page or connect another node. The page cannot show or write a preset. Apply one in the shell with `preset`.
 
+## Profile files
+
+A profile file carries the settings of one node to another one with the same sensor. The buttons are in the lower row under **Preset**.
+
+- **Save as file** writes the transferable settings that are set in the node. Planned values are not in it.
+- **Load file** fills the plan and opens the review. Nothing reaches the node before you [write it](#plan-and-write-a-change). An earlier plan is replaced. While a write is not confirmed, the page takes no file.
+
+The page takes a file completely or not at all. It refuses a damaged file, another format version, another sensor type, a setting the node does not know and a value or unit that does not fit, and names every problem. A setting missing in the file keeps its value in the node and is named as well.
+
+The file holds no device ID, no Wi-Fi data and no learned range. Data format, data output, start after boot, SPI and resampler belong to one node and are not in it either. The new node has to learn its own machine.
+
+```json
+{
+  "format": "xyz-setup-profile",
+  "formatVersion": 1,
+  "sensor": "IIS3DWB",
+  "preset": "machine",
+  "firmware": "v0.1-test",
+  "settings": {
+    "range_g": { "value": 2, "unit": "g" },
+    "monitor.learn_s": { "value": 3600, "unit": "s" }
+  }
+}
+```
+
+`preset` and `firmware` only tell where the file comes from; the page does not use them. The keys and units are those of the [setup protocol](xyz-setup-protocol.md#describe).
+
 ## Change the page
 
 `tools/xyz-setup.html` is a built file. Edit its sources, then build and test:

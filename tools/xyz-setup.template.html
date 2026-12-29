@@ -233,6 +233,11 @@
 .review :is(.btn.write, .confirm) { margin-top: 10px; }
 .review details { margin-top: 12px; font-size: 13px; }
 .review summary { cursor: pointer; color: var(--ink-2); }
+.profile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.profile-note { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.profile-note b { color: var(--ink); }
+.profile-note[data-level="bad"] b { color: #a81616; }
+ul.profile-note { padding-left: 18px; }
 .review .own { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule-soft); }
 .review { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-height: min(56vh, 460px); overflow: auto; background: var(--sheet); border-bottom: 1px solid var(--ink); }
 .review > div { min-width: 0; padding: 12px 14px 14px; }
@@ -396,6 +401,7 @@
   <section class="changes" id="changes" aria-label="Planned changes" hidden></section>
 </div>
 
+<input type="file" id="profileFile" accept=".json,application/json" hidden>
 <div class="pop" id="pop" role="tooltip">
   <div id="popBody"></div>
   <button type="button" class="pop-x" id="popClose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
@@ -623,7 +629,7 @@ function notice() {
 const clock = (time) => new Date(time).toLocaleTimeString("en-GB");
 const capital = (value) => value.replace(/^./, (c) => c.toUpperCase());
 
-let shown = null;
+let shown = null, shownState = "";
 
 function render() {
   paintPreview();
@@ -654,9 +660,12 @@ function render() {
   $("btnGuide").hidden = !node;
   if (!node) { closeCard(); glide.clear(); drawPorts(); }
   if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
+  if (profileNote && node && profileNote.device !== node.describe.deviceId) profileNote = null;
   if (node && guide.node !== node.describe.deviceId) guide = { ...newGuide(), node: node.describe.deviceId, open: isFirstStart(node) };
   if (node && node !== shown) renderNode(node);
-  else if (node) renderChanges(node); // the connection or a write changed
+  else if (node && state !== shownState) renderSettings(node); // buttons that need the connection
+  else if (node) renderChanges(node); // a write began or ended
+  shownState = state;
   if (!node) $("guide").hidden = true;
   shown = node;
 }
@@ -682,6 +691,7 @@ const TERMS = {
   "Record": "For each event the node sends the raw vibration, so you can see later what happened. It includes a short time before the trigger. The bars are to scale.",
   "Send": "The node has two ways out. This page uses the shell port. The measurement leaves through the data port or by Wi-Fi.",
   "Preset": "A complete set of values for one kind of machine. The node does not remember whether a preset was changed, so the page compares the values.",
+  "Profile file": "The settings of this node as a file, to set up another node with the same sensor in the same way. <b>Save as file</b> takes the values in the node, not the planned ones. <b>Load file</b> only fills the plan: you review and write it as usual. The file holds no device ID, no Wi-Fi data and no learned range.",
   "For experts": "How the node reads and processes the sensor data. The defaults suit almost every case.",
   "Last 1 s window": "The summary of the last complete second, for each direction.",
   "RMS": "Average strength of the vibration. It rises with imbalance, loose parts or more load.",
@@ -740,7 +750,10 @@ function renderSettings(node) {
   morph($("rest"), `<div data-key="preset" data-topic="Preset">${heading("Preset", "flag")}<div class="cv"><span class="vv">${esc(preset.now)}</span>`
     + `<span class="nt">${esc(preset.detail)}${preset.changed.length ? `: ${esc(preset.changed.map((r) => r.label.toLowerCase()).join(", "))}` : ""}</span></div>`
     + `${details("presets", `${preset.list.length} presets in this firmware`, `<ul class="plist">${preset.list.map((p) => `<li data-key="${esc(p.name)}"><b>${esc(p.name)}${p.mark ? `<span class="tag${p.mark === "In use" ? " good" : ""}">${p.mark}</span>` : ""}</b>`
-      + `${p.use ? `<span class="use">${esc(p.use)}.</span>` : ""}${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</li>`).join("")}</ul><p class="quiet-note">${SPEED_NOTE}</p>`)}</div>`
+      + `${p.use ? `<span class="use">${esc(p.use)}.</span>` : ""}${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</li>`).join("")}</ul><p class="quiet-note">${SPEED_NOTE}</p>`)}`
+    + `<div class="profile" data-key="profile"><button type="button" class="btn" data-act="saveProfile"${session.state === "connected" && saveProfile(node) ? "" : " disabled"}>Save as file</button>`
+    + `<button type="button" class="btn" data-act="loadProfile"${session.state === "connected" ? "" : " disabled"}>Load file</button>${infoButton("Profile file", "Profile file")}</div>`
+    + `<div role="status" data-key="profileNote">${profileNote ? `<p class="profile-note" data-level="${profileNote.level}"><b>${esc(profileNote.title)}</b></p>${profileNote.lines.length ? `<ul class="profile-note">${profileNote.lines.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}` : ""}</div></div>`
     + `<div data-key="window">${heading("Last 1 s window", "wave", "m/s², kurtosis has no unit")}${rows ? `<table class="mini"><thead><tr><th></th>${["x", "y", "z"].map((a) => `<th scope="col"><span class="sw ${a}"></span>${a.toUpperCase()}</th>`).join("")}</tr></thead>`
       + `<tbody>${rows.map(([label, ...values]) => `<tr data-key="${label}"><th scope="row">${icon(WINDOW_ICONS[label])}${label}${infoButton(label, label)}</th>${values.map((value, i) => `<td class="${cause === `${label.toLowerCase()} ${"xyz"[i]}` ? "bad" : ""}">${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`
       : '<p class="quiet-note">No complete window since the node started.</p>'}</div>`
@@ -820,7 +833,7 @@ function plan(key, value) {
   renderSettings(node);
   if (reviewing) askNode();
 }
-function dropDraft() { healthy = null; moved = false; written = null; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
+function dropDraft() { profileNote = null; healthy = null; moved = false; written = null; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
 
 const rowOf = (key) => settingGroups(session.node, draft).flatMap((g) => g.rows).find((row) => row.key === key);
 function typed(input) {
@@ -864,6 +877,8 @@ document.addEventListener("click", (e) => {
   if (act === "review") { reviewing = !reviewing; moved = false; if (answered(outcome())) written = null; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
   if (act === "write") writeDraft();
+  if (act === "saveProfile") downloadProfile();
+  if (act === "loadProfile") $("profileFile").click();
   if (act === "closeResult") { written = null; renderChanges(session.node); }
   if (act === "copyGuide") copyCommands(button, $("guideCommands"));
   if (act === "copyRecord") copyCommands(button, $("record"), [...$("record").children].map((row) => [...row.children].map((c) => c.textContent).join(": ")).join("\n")).then(() => { guide.choices = { ...guide.choices, copied: true }; if (session.node) renderGuide(session.node); });
@@ -910,7 +925,7 @@ async function writeDraft() {
   const record = await session.write(splitDraft(draft).write, node.read.configRev);
   if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
   written = record;
-  check = healthy = null; moved = false;
+  check = healthy = profileNote = null; moved = false;
   if (!session.node) return;
   renderNode(session.node);
   if (reviewing) askNode(); // refused or not arrived: the plan can be written again
@@ -940,6 +955,50 @@ function renderChanges(node) {
   // An attribute does not reach a box that was used.
   for (const box of bar.querySelectorAll("[data-confirm]")) box.checked = isHealthy();
 }
+let profileNote = null; // what became of the last profile file: { level, title, lines }
+function downloadProfile() {
+  const profile = session.state === "connected" && saveProfile(session.node);
+  if (!profile) return;
+  const url = URL.createObjectURL(new Blob([`${JSON.stringify(profile, null, 2)}\n`], { type: "application/json" }));
+  Object.assign(document.createElement("a"), { href: url, download: `xyz-profile-${profile.preset ?? "custom"}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  profileNote = { device: session.node.describe.deviceId, level: "ok", title: "Profile saved as a file", lines: Object.keys(draft).length ? ["Planned changes are not in it."] : [] };
+  renderSettings(session.node);
+}
+// Fills the plan and opens the review. Nothing reaches the node here.
+async function takeProfile(file) {
+  const device = session.node?.describe.deviceId;
+  let result;
+  try {
+    result = file.size > PROFILE_BYTES ? { problems: ["The file is too large for a profile."] } : null;
+    const text = result ? "" : await file.text();
+    if (session.state !== "connected" || session.writing || session.node.describe.deviceId !== device) return;
+    // Its answer needs the plan and the record of that write.
+    if (!answered(outcome())) result = { problems: ["The last write is not confirmed yet. Wait for the next reading, then load the file again."] };
+    result ??= loadProfile(text, session.node);
+  } catch { result = { problems: ["The file could not be read."] }; }
+  const { node } = session;
+  if (!node || node.describe.deviceId !== device) return;
+  if (result.problems.length) {
+    profileNote = { device, level: "bad", title: `Nothing was taken from ${file.name}`, lines: result.problems };
+    renderSettings(node);
+    return;
+  }
+  const replaced = Object.keys(draft).length > 0, count = Object.keys(result.draft).length;
+  dropDraft();
+  draft = result.draft; draftNode = node.describe.deviceId;
+  profileNote = { device, level: "ok", title: count ? `${file.name} is planned` : `The node already has the values of ${file.name}`,
+    lines: [...(count ? ["Review and write the changes below."] : []), ...result.notes, ...(replaced ? ["The earlier plan was replaced."] : [])] };
+  reviewing = count > 0;
+  renderSettings(node);
+  if (count) askNode();
+}
+$("profileFile").addEventListener("change", (e) => {
+  const [file] = e.target.files;
+  e.target.value = ""; // the same file can be chosen again
+  if (file) takeProfile(file);
+});
+
 // The second column of the review for a node that takes changes from the page.
 function writeHtml(node, { item, blocked, relearns, commands }) {
   const { write, shell } = splitDraft(draft), count = Object.keys(write).length, own = Object.keys(shell).length > 0;
