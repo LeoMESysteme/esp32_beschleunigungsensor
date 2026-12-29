@@ -4,7 +4,7 @@
 
 `tools/xyz-setup.html` shows how a node is set, what it is doing and what another value would change. Open the file in a current Chrome, Edge or Firefox on a computer. It works offline.
 
-Connecting only reads the node. Select **Start preview** to request measuring data. You can plan settings on the page and apply them with [shell commands](#plan-a-change).
+Connecting only reads the node. Select **Start preview** to request measuring data. You can plan settings on the page, let the node check them and [write them](#plan-and-write-a-change) after a review.
 
 ## Connect
 
@@ -22,7 +22,7 @@ The browser shows two XIAO ports with similar names. The page needs the [shell p
 | The node did not answer | The page tries again every 5 s. If it stays, disconnect and connect again |
 | The USB connection was lost | Check the cable. The page keeps the last values and shows them in gray |
 
-**Simulate** shows the examples of the protocol without a node. The example *Learning* is one of them with a changed state. They are labelled as simulated.
+**Simulate** shows the examples of the protocol without a node. The example *Learning* is one of them with a changed state. They are labelled as simulated. The simulated node also takes changes, so you can try the whole way without risk. Choosing an example starts it from the beginning.
 
 ## First start
 
@@ -36,7 +36,7 @@ The guide opens by itself on a node that has never measured and has nothing save
 | Test with a knock | The node reported an event after it became ready. The page cannot tell your knock from another event |
 | Hand over | The node starts by itself after a power cut and you copied the summary: node, preset, learned range, knock test, saved settings |
 
-The page writes nothing. A step that needs a change shows the shell commands for it: copy them, disconnect, paste them into a terminal on the shell port and connect again. The guide continues with the same node until you close the page. A restart of the node and a new learning run ask for the confirmation and the knock again.
+The guide writes nothing. A step that needs a change shows the shell commands for it: copy them, disconnect, paste them into a terminal on the shell port and connect again. The guide continues with the same node until you close the page. A restart of the node and a new learning run ask for the confirmation and the knock again.
 
 ## Preview over USB
 
@@ -72,17 +72,29 @@ Learn and Trigger are sketches because the node does not report the learned band
 
 The page reads the values again every 5 s. Names and units of the settings are explained in the [USB interfaces](usb-schnittstellen.md#shell-commands).
 
-## Plan a change
+<a id="plan-a-change"></a>
 
-1. Move a slider, select a value or type one, for example `2 h`, `99.5 %` or `3,5`. The picture follows, a dotted blue line marks the trigger now in the node. Planned values are blue.
-2. Select **Review changes** at the lower edge. It lists every change, when it applies and what follows from it, such as a new learning time. A connected node also [checks the values](xyz-setup-protocol.md#validate). The simulated node cannot do that.
-3. A change of learning time, learning mode or recurring impacts starts the learning anew. Confirm that the machine runs normally first. Then select **Copy commands** and **Disconnect**. Only one program can use the shell port.
-4. Paste the commands into a terminal on the shell port ([shell commands](usb-schnittstellen.md#shell-commands)). Each one answers with `ok` or the reason why not. They work one by one: if one is refused, the others still apply.
-5. Close the terminal and connect again. Values that arrived are no longer marked as planned. What is still blue did not reach the node.
+## Plan and write a change
 
-The plan stays on the page until you discard it, close the page or connect another node. Data format, data output and SPI settings change only while no capture runs.
+1. Move a slider, select a value or type one, for example `2 h`, `99.5 %` or `3,5`. The picture follows, a dotted blue line marks the trigger now in the node. Planned values are blue. Nothing has reached the node yet.
+2. Select **Review changes** at the lower edge. It lists every change, when it applies and what follows from it, such as a new learning time. The node [checks the values](xyz-setup-protocol.md#validate) without taking them.
+3. A change of learning time, learning mode or recurring impacts starts the learning anew. Confirm that the machine runs normally first.
+4. Select the yellow button **Write ... to the node**. Yellow stands only for this. The page sends all changes [as one](xyz-setup-protocol.md#apply): the node takes all of them or none.
+5. The page reads the node again and compares every value. Only then it reports success.
 
-The page cannot show a preset before it is applied, because the node does not report the values of its presets.
+| Result | Meaning |
+| --- | --- |
+| Written and read back | The node has every value and saved it. A value that waits for the next window or capture is named |
+| Nothing was written | The node refused the change, or the request did not arrive. The text gives the reason. The plan stays on the page |
+| Not confirmed | The connection ended before the answer. Connect again: the page compares the values and then says what arrived. It never sends a change twice by itself |
+| In use, but not saved | The memory of the node refused the change. A restart brings the earlier values back |
+| The node has other values | The reading shows something else, for example because another program changed the node as well. Check the values |
+
+If something else changes the node while you review, the review closes and has to be opened again. A write always names the revision it was reviewed on, so the node refuses an outdated one.
+
+**What needs shell commands.** The program on the data port owns *data format* and *data output*. *SPI clock* and *SPI transfer* change only without a capture. The review shows the commands for these cases: copy them, select **Disconnect**, paste them into a terminal on the shell port ([shell commands](usb-schnittstellen.md#shell-commands)) and connect again. They work one by one: if one is refused, the others still apply. Firmware that cannot take changes from the page gets commands for everything.
+
+The plan stays on the page until you write it, discard it, close the page or connect another node. The page cannot show or write a preset. Apply one in the shell with `preset`.
 
 ## Change the page
 

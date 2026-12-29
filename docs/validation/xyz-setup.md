@@ -372,6 +372,23 @@ In the first runs the preview counted gaps. The node had lost nothing: Windows k
 
 Open the printed address, enter for example `__bridge.choose("shell", "data")` in the console of the browser and use the page as usual: each entry answers one port chooser. Loading a page closes both ports, so use one page at a time. A script must not press **Start** blindly after connecting: the node starts by itself after 350 ms, and the button is **Stop** from then on.
 
+### Writing settings from the page
+
+**Status 2026-12-29: passed on the board**, firmware `9b9faf3`, through `scripts/serial_bridge.py`. The Web Serial interface of the browser and a person at the port chooser are not covered.
+
+| Check | Result |
+| --- | --- |
+| 10 changes at once, among them a new learning time | Check and write went as frames of 320 and 333 bytes. One new revision, all values read back, 0.2 s. The button stayed locked until the healthy run was confirmed |
+| `trigger k` from another client between check and write | "Nothing was written", the plan stayed. The node kept the value of the other client |
+| The same change after a new review | Written and read back |
+| `trigger k` from another client while the review was open | The review closed and asked for a new one |
+| Range and pre-trigger during a monitoring capture | Saved, named as waiting for the next capture. After `acquisition stop` and `start` the note was gone |
+| SPI clock during a capture | Write button locked, reason and commands shown |
+| Port closed right after the click | "Not confirmed". After connecting again "Nothing was written". The shell confirmed the old value and revision. The plan could then be reviewed again and written |
+| `preset machine` afterwards | All 23 settings as before the test |
+
+With the simulated node the page was also looked at with 1440 and 390 pixels width. The Node tests cover what the board could not show: a lost reply after the change had arrived, a value that differs after the write, a refusal of the flash and a pulled cable. An independent review found that a reading already under way could judge a write with old values; this is fixed and tested, and the interrupted write, a range change and a new learning time were repeated on the board afterwards.
+
 ### Browser check (open, manual)
 
 **Status 2026-12-18: not done.** Two automated attempts could not choose a port. One browser automation refused Firefox. An embedded browser pane has `navigator.serial`, but `requestPort()` returns `NotFoundError` at once without showing a chooser. The port chooser needs a person.
@@ -414,10 +431,10 @@ Record the browser, its version and the counters from `status` here.
 
 - F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
-- The setup page does not use long request frames or apply changes itself. The simulated node does not apply settings.
+- The first start guide and presets still use shell commands. The page has no profile files yet.
 - F4/P1: an autonomous event during an interrupted Wi-Fi link and the preview claim in the browser over Web Serial ([browser check](#browser-check-open-manual)).
 - Go through the [first start guide](../xyz-setup.md#first-start) with a board and a person who knocks: copied commands, the time left while learning, the knock test and the state after a reconnect. Only the simulated node was used so far. One point is settled on the board (2026-12-25, firmware `c2df11f`): `acquisition stop` and `acquisition start` pasted together, 10 times 0.2 to 2 s after the last start, were accepted every time and never answered `busy`.
-- Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
+- Use the redesigned setup page with the board: write a plan with the real port chooser, and bring data format or output into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
 - The Wi-Fi resource test of T2 (TLS on a separate port), before the Wi-Fi path is fixed.

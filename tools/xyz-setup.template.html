@@ -18,7 +18,8 @@
 /* Setup page. The sheet grows with its content, the window scrolls. Text is darker than in the
    plots, as in the left column of XYZ Live. */
 [hidden] { display: none !important; }
-.sheet, .pop { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #c6cac4; --plan: #1459a8; }
+.sheet, .pop { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #c6cac4; --plan: #1459a8;
+  --write: #f7cf46; /* writes to the node, as in GSVmulti. Provisional, the owner decides */ }
 .sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 .sheet > header { grid-row: 1; }
 #notice { grid-row: 2; }
@@ -220,6 +221,19 @@
 .changes .line b { margin-right: 8px; font-size: 14px; font-weight: 650; color: var(--ink); }
 .changes .line a { color: var(--ink); text-underline-offset: 3px; }
 .changes[data-on] .line b { color: var(--plan); }
+.changes .line[data-level] b { color: var(--ink); }
+.changes .line .ico { flex: none; margin-right: -6px; }
+.changes .line[data-level="ok"] .ico { color: var(--good); }
+.changes .line[data-level="warn"] :is(.ico, b) { color: #7d4600; }
+.changes .line[data-level="bad"] :is(.ico, b) { color: #a81616; }
+.btn.write { background: var(--write); border-color: var(--ink); color: var(--ink); font-weight: 650; }
+.btn.write:hover { background: #ecc02c; }
+.btn.write:active { background: #dbae17; }
+.btn.write:disabled { background: var(--write); }
+.review :is(.btn.write, .confirm) { margin-top: 10px; }
+.review details { margin-top: 12px; font-size: 13px; }
+.review summary { cursor: pointer; color: var(--ink-2); }
+.review .own { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule-soft); }
 .review { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-height: min(56vh, 460px); overflow: auto; background: var(--sheet); border-bottom: 1px solid var(--ink); }
 .review > div { min-width: 0; padding: 12px 14px 14px; }
 .review > div + div { border-left: 1px solid var(--rule-soft); }
@@ -642,6 +656,7 @@ function render() {
   if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
   if (node && guide.node !== node.describe.deviceId) guide = { ...newGuide(), node: node.describe.deviceId, open: isFirstStart(node) };
   if (node && node !== shown) renderNode(node);
+  else if (node) renderChanges(node); // the connection or a write changed
   if (!node) $("guide").hidden = true;
   shown = node;
 }
@@ -703,6 +718,10 @@ function renderNode(node) {
   renderGuide(node);
   const own = pruneDraft(node, draft);
   if (Object.keys(own).length !== Object.keys(draft).length) { draft = own; check = null; }
+  // The review and the confirmation belong to the revision they were made for. The review closes,
+  // so that nobody confirms a list that has just become another one.
+  const basis = reviewBasis(node);
+  if (basis !== reviewed) { moved = reviewing; reviewed = basis; check = null; healthy = null; reviewing = false; }
   renderSettings(node);
 }
 
@@ -791,7 +810,9 @@ function drawAll(node) {
 
 /* Plan: values of the page that the node does not have yet. */
 function plan(key, value) {
+  if (session.writing) return;
   wrong.delete(key);
+  if (answered(outcome())) written = null;
   const { node } = session;
   draft = pruneDraft(node, { ...draft, [key]: value });
   draftNode = node.describe.deviceId;
@@ -799,7 +820,7 @@ function plan(key, value) {
   renderSettings(node);
   if (reviewing) askNode();
 }
-function dropDraft() { healthyRun = false; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
+function dropDraft() { healthy = null; moved = false; written = null; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
 
 const rowOf = (key) => settingGroups(session.node, draft).flatMap((g) => g.rows).find((row) => row.key === key);
 function typed(input) {
@@ -832,6 +853,7 @@ document.addEventListener("click", (e) => {
   if (key) plan(key, rowOf(key).options[Number(button.dataset.i)].value);
   if (undo) {
     const { [undo]: gone, ...rest } = draft;
+    if (session.writing) return;
     draft = rest; check = null;
     renderSettings(session.node);
     if (reviewing) askNode();
@@ -839,8 +861,10 @@ document.addEventListener("click", (e) => {
   }
   if (open) showStation(open);
   if (act === "discard") { dropDraft(); renderSettings(session.node); $("flow").querySelector("button, input").focus({ preventScroll: true }); }
-  if (act === "review") { reviewing = !reviewing; renderChanges(session.node); if (reviewing) askNode(); }
+  if (act === "review") { reviewing = !reviewing; moved = false; if (answered(outcome())) written = null; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
+  if (act === "write") writeDraft();
+  if (act === "closeResult") { written = null; renderChanges(session.node); }
   if (act === "copyGuide") copyCommands(button, $("guideCommands"));
   if (act === "copyRecord") copyCommands(button, $("record"), [...$("record").children].map((row) => [...row.children].map((c) => c.textContent).join(": ")).join("\n")).then(() => { guide.choices = { ...guide.choices, copied: true }; if (session.node) renderGuide(session.node); });
   if (act === "closeGuide") { guide.open = false; renderGuide(session.node); $("btnGuide").focus({ preventScroll: true }); }
@@ -856,7 +880,12 @@ function showStation(name) {
 
 /* Bar at the lower edge: what is planned, what it means, how it gets into the node. */
 let reviewing = false, check = null, checkTimer = 0;
-let healthyRun = false; // confirmed for the planned change that starts the learning anew
+let reviewed = "";      // node, boot and revision of the planned change
+let moved = false;      // that changed while the review was open
+let written = null;     // the last write, until it is closed or the next change is planned
+const outcome = () => written && writeOutcome(written, session.node);
+let healthy = null;     // the basis for which a healthy run was confirmed, for a change that starts the learning anew
+const isHealthy = () => healthy !== null && !!session.node && healthy === reviewBasis(session.node);
 const HEALTHY = "The machine runs normally and has no known fault.";
 const HEALTHY_WHY = "Whatever the machine does while the node learns becomes normal. A fault that is present then is not reported later.";
 const confirmHtml = (id, on) => `<label class="confirm" data-key="${id}"><input type="checkbox" data-confirm="${id}"${on ? " checked" : ""}><span><b>${HEALTHY}</b>${HEALTHY_WHY}</span></label>`;
@@ -866,30 +895,63 @@ function askNode() {
   checkTimer = setTimeout(async () => {
     const { transport, node } = session, asked = draft;
     const result = !transport ? { level: "warn", text: "Not checked. The node is not connected.", key: "" }
-      : simulated || node.describe.operations?.validate !== true ? { level: "", text: `${simulated ? "The simulated node" : "This firmware"} cannot check changes. The page checked the limits only.`, key: "" }
+      : node.describe.operations?.validate !== true ? { level: "", text: "This firmware cannot check changes. The page checked the limits only.", key: "" }
         : await checkDraft((message) => transport.request(message), node, asked);
-    if (asked !== draft || !session.node) return;
-    check = result;
+    if (asked !== draft || !session.node || reviewBasis(node) !== reviewBasis(session.node)) return;
+    check = { ...result, draft: asked, basis: reviewBasis(node) };
     renderChanges(session.node);
   }, 250);
+}
+const writable = () => mayWrite(session, { draft, check, healthy, outcome: outcome() });
+async function writeDraft() {
+  const { node } = session;
+  if (!writable()) return;
+  written = null;
+  const record = await session.write(splitDraft(draft).write, node.read.configRev);
+  if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
+  written = record;
+  check = healthy = null; moved = false;
+  if (!session.node) return;
+  renderNode(session.node);
+  if (reviewing) askNode(); // refused or not arrived: the plan can be written again
 }
 function renderChanges(node) {
   const { changes, notes, commands, relearns } = reviewDraft(node, draft), count = changes.length, bar = $("changes");
   if (!count) reviewing = false;
-  if (!relearns) healthyRun = false;
-  bar.toggleAttribute("data-on", count > 0);
+  if (!relearns) healthy = null;
+  const result = session.writing ? { level: "", title: "Writing to the node", text: "Keep the cable connected." } : outcome();
+  bar.toggleAttribute("data-on", count > 0 || !!result);
+  $("flow").inert = $("rest").inert = session.writing;
   const first = notes.find((n) => n.level === "bad") ?? notes.find((n) => n.level === "warn");
   const blocked = notes.some((n) => n.level === "bad") || check?.level === "bad";
   const item = ({ level, text }) => `<li data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}<span>${esc(text)}</span></li>`;
   const review = !reviewing ? "" : `<div class="review" data-key="review" id="review"><div><h3>What changes</h3><table><tbody>${changes.map((c) => `<tr data-key="${esc(c.key)}"><td>${esc(c.label)}</td><td><i>${esc(c.from)} to</i>${esc(c.to)}</td>`
     + `<td>${esc(c.when)}</td><td><button type="button" class="undo" data-undo="${esc(c.key)}" aria-label="Undo ${esc(c.label)}">Undo</button></td></tr>`).join("")}</tbody></table>`
     + `<ul>${[...notes, check ?? { level: "", text: "Asking the node." }].map(item).join("")}</ul></div>`
-    + `<div><h3>Bring it into the node</h3><p>This firmware takes changes as shell commands. Copy them, select <b>Disconnect</b>, then paste them into a terminal on the shell port. Connect again to see the result: values that arrived are no longer blue. Each command works on its own, so a refused one does not stop the others.</p>`
-    + `<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre>${relearns ? confirmHtml("plan", healthyRun) : ""}<button type="button" class="btn" data-act="copy"${blocked || (relearns && !healthyRun) ? " disabled" : ""}>Copy commands</button></div></div>`;
-  morph(bar, `${review}<div class="line" data-key="line">${count
-    ? `<p role="status"><b>${count} change${count === 1 ? "" : "s"} planned</b>${esc(first && !reviewing ? first.text : "Not in the node yet.")}</p><button type="button" class="btn quiet" data-act="discard">Discard</button>`
+    + `${canWrite(node) ? writeHtml(node, { item, blocked, relearns, commands }) : `<div><h3>Bring it into the node</h3><p>This firmware takes changes as shell commands. Copy them, select <b>Disconnect</b>, then paste them into a terminal on the shell port. Connect again to see the result: values that arrived are no longer blue. Each command works on its own, so a refused one does not stop the others.</p>`
+    + `<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre>${relearns ? confirmHtml("plan", isHealthy()) : ""}<button type="button" class="btn" data-act="copy"${blocked || (relearns && !isHealthy()) ? " disabled" : ""}>Copy commands</button></div>`}</div>`;
+  morph(bar, `${review}<div class="line" data-key="line"${result ? ` data-level="${result.level}"` : ""}>${result
+    ? `${result.level ? icon(result.level === "ok" ? "check" : "alert") : ""}<p role="status"><b>${esc(result.title)}</b>${esc(result.text)}</p>`
+      + `${count && !session.writing ? `<button type="button" class="btn" data-act="review" aria-expanded="${reviewing}">${reviewing ? "Close" : "Review changes"}</button>` : ""}`
+      + `${result.level && answered(result) ? '<button type="button" class="btn quiet" data-act="closeResult">OK</button>' : ""}`
+    : count ? `<p role="status"><b>${count} change${count === 1 ? "" : "s"} planned</b>${esc(moved ? "The settings of the node have changed. Review the changes again." : first && !reviewing ? first.text : "Not in the node yet.")}</p><button type="button" class="btn quiet" data-act="discard">Discard</button>`
       + `<button type="button" class="btn primary" data-act="review" aria-expanded="${reviewing}">${reviewing ? "Close" : "Review changes"}</button>`
-    : '<p role="status"><b>Try it out</b>Move a control and watch its picture. Nothing reaches the node this way. <a href="xyz-live.html">XYZ Live</a> shows the signal, connecting there starts a measurement.</p>'}</div>`);
+    : `<p role="status"><b>Try it out</b>Move a control and watch its picture. The node keeps its values until you ${canWrite(node) ? "review and write the change" : "enter the commands"}. <a href="xyz-live.html">XYZ Live</a> shows the signal, connecting there starts a measurement.</p>`}</div>`);
+  // An attribute does not reach a box that was used.
+  for (const box of bar.querySelectorAll("[data-confirm]")) box.checked = isHealthy();
+}
+// The second column of the review for a node that takes changes from the page.
+function writeHtml(node, { item, blocked, relearns, commands }) {
+  const { write, shell } = splitDraft(draft), count = Object.keys(write).length, own = Object.keys(shell).length > 0;
+  const stopped = count > 0 && !!check?.busy && !check.writable; // SPI settings during a capture
+  const list = (text, lines) => `${text}<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(lines.join("\n"))}</pre><button type="button" class="btn" data-act="copy"${blocked || (relearns && !isHealthy()) ? " disabled" : ""}>Copy commands</button>`;
+  const how = "Copy them, select <b>Disconnect</b>, paste them into a terminal on the shell port, then connect again.";
+  const button = !count ? "" : `<div data-key="write"><h3>Write to the node</h3><p>${count === 1 ? "This change goes" : `These ${count} changes go`} to <b>${esc(node.describe.deviceId)}</b>${simulated ? ", a simulated node," : ""} ${count === 1 ? "and is saved there" : "together and are saved there"}. Nothing is written before you press the button.</p>`
+    + `${relearns ? confirmHtml("plan", isHealthy()) : ""}<button type="button" class="btn write" data-act="write"${writable() ? "" : " disabled"}>Write ${count} change${count === 1 ? "" : "s"} to the node</button></div>`;
+  const rest = stopped ? list(`<p>The node takes these changes only without a capture. The shell commands do all steps in the right order. ${how}</p>`, commands)
+    : own ? list(`${count ? "" : "<h3>Bring it into the node</h3>"}<p>Data format and data output cannot be written from this page, because the program on the data port uses them. They need shell commands. ${how}</p>`, reviewDraft(node, shell).commands)
+      : `<details data-more="commands"${openDetails.has("commands") ? " open" : ""}><summary>Use shell commands instead</summary>${list(`<p>${how} Each command works on its own.</p>`, commands)}</details>`;
+  return `<div>${button}<div data-key="rest"${count && (own || stopped) ? ' class="own"' : ""}>${rest}</div></div>`;
 }
 async function copyCommands(button, source = $("commands"), text = source.textContent) {
   const label = button.dataset.label ??= button.textContent;
@@ -951,7 +1013,7 @@ $("guide").addEventListener("change", (e) => {
 });
 $("changes").addEventListener("change", (e) => {
   if (e.target.dataset.confirm !== "plan") return;
-  healthyRun = e.target.checked;
+  healthy = e.target.checked ? reviewBasis(session.node) : null;
   renderChanges(session.node);
 });
 

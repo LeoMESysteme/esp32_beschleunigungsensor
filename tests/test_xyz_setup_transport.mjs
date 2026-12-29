@@ -1,7 +1,7 @@
 // node --test tests/test_xyz_setup_transport.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
+import { crc32, SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
 import { EXAMPLES, FakePort, firmware, MONITORING, NO_SENSOR } from "./xyz_setup_fake_port.mjs";
 
 const usb = async (port, options) => UsbTransport.open(port, { timeoutMs: 150, ...options });
@@ -145,10 +145,46 @@ test("a pulled cable ends the session once", async () => {
   assert.deepEqual(lost, ["lost"]);
 });
 
-test("a request that does not fit the shell line is not sent", async () => {
+test("a request longer than a shell line goes in one frame", async () => {
+  const seen = [];
+  const port = new FakePort({ answer: (line) => { seen.push(line); return firmware()(line); } });
+  const device = await usb(port);
+  const deviceId = MONITORING.describe.deviceId;
+  const message = { op: "read", requestId: "long.1", deviceId, note: "µ".repeat(60) };
+  assert.equal((await device.request(message)).requestId, "long.1");
+  assert.deepEqual(port.lines.map((line) => line.replace(/ [0-9a-f]{8}$/, " crc")), [`setup frame ${port.frames[0].length} crc`]);
+  assert.deepEqual(JSON.parse(port.frames[0]), message);
+  // The shell is a normal terminal again, and the longest line is still a line.
+  await device.request({ op: "status", deviceId });
+  assert.equal(port.lines.at(-1), `setup {"op":"status","requestId":"q1","deviceId":"${deviceId}"}`);
+  await device.close();
+});
+
+test("the frame checksum is the one of zlib", () => {
+  assert.equal(crc32("123456789"), "cbf43926");
+  assert.equal(crc32(""), "00000000");
+});
+
+test("a frame that arrived damaged fails its own request at once", async () => {
+  const damaged = '{"protocol":1,"requestId":null,"op":null,"ok":false,"error":"badChecksum"}\r\n';
+  const device = await usb(new FakePort({ answer: () => damaged }));
+  assert.equal((await device.request({ op: "apply", note: "x".repeat(300) })).error, "badChecksum");
+  await device.close();
+});
+
+test("a request can wait longer than the others", async () => {
+  const port = new FakePort({ answer: () => null });
+  const device = await usb(port, { timeoutMs: 40 });
+  const start = performance.now();
+  await assert.rejects(device.request({ op: "apply" }, { timeoutMs: 160 }), code("timeout"));
+  assert.ok(performance.now() - start >= 150);
+  await device.close();
+});
+
+test("a request that does not fit a frame is not sent", async () => {
   const port = new FakePort({ answer: firmware() });
   const device = await usb(port);
-  await assert.rejects(device.request({ op: "validate", changes: { note: "x".repeat(200) } }), code("tooLong"));
+  await assert.rejects(device.request({ op: "validate", changes: { note: "x".repeat(2048) } }), code("tooLong"));
   await device.request({ op: "read", note: "µ\r" });
   assert.deepEqual(port.lines, ['setup {"op":"read","requestId":"q2","note":"\\u00b5\\r"}']);
   await device.close();

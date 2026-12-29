@@ -214,7 +214,8 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
 /* Setup page. The sheet grows with its content, the window scrolls. Text is darker than in the
    plots, as in the left column of XYZ Live. */
 [hidden] { display: none !important; }
-.sheet, .pop { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #c6cac4; --plan: #1459a8; }
+.sheet, .pop { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #c6cac4; --plan: #1459a8;
+  --write: #f7cf46; /* writes to the node, as in GSVmulti. Provisional, the owner decides */ }
 .sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 .sheet > header { grid-row: 1; }
 #notice { grid-row: 2; }
@@ -416,6 +417,19 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
 .changes .line b { margin-right: 8px; font-size: 14px; font-weight: 650; color: var(--ink); }
 .changes .line a { color: var(--ink); text-underline-offset: 3px; }
 .changes[data-on] .line b { color: var(--plan); }
+.changes .line[data-level] b { color: var(--ink); }
+.changes .line .ico { flex: none; margin-right: -6px; }
+.changes .line[data-level="ok"] .ico { color: var(--good); }
+.changes .line[data-level="warn"] :is(.ico, b) { color: #7d4600; }
+.changes .line[data-level="bad"] :is(.ico, b) { color: #a81616; }
+.btn.write { background: var(--write); border-color: var(--ink); color: var(--ink); font-weight: 650; }
+.btn.write:hover { background: #ecc02c; }
+.btn.write:active { background: #dbae17; }
+.btn.write:disabled { background: var(--write); }
+.review :is(.btn.write, .confirm) { margin-top: 10px; }
+.review details { margin-top: 12px; font-size: 13px; }
+.review summary { cursor: pointer; color: var(--ink-2); }
+.review .own { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule-soft); }
 .review { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-height: min(56vh, 460px); overflow: auto; background: var(--sheet); border-bottom: 1px solid var(--ink); }
 .review > div { min-width: 0; padding: 12px 14px 14px; }
 .review > div + div { border-left: 1px solid var(--rule-soft); }
@@ -629,8 +643,9 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
 // Connection between the setup page and a node: docs/xyz-setup-protocol.md.
 //
 // A transport has three members for the page:
-//   request(message) -> Promise<reply>   one request at a time, in order. A reply with ok: false
-//                                        is a reply. The promise only fails with TransportError.
+//   request(message, { timeoutMs })      one request at a time, in order. Returns a promise of the
+//                                        reply. A reply with ok: false is a reply. The promise only
+//                                        fails with TransportError.
 //   onLost(error)                        called once if the connection ends by itself
 //   close()                              ends the session and fails everything still waiting
 // startPreview and stopPreview own a setup reservation and its data port. onFrame receives
@@ -640,6 +655,7 @@ export const PROTOCOL = 1;
 
 const PROMPT = "iis3dwb> ";
 const LINE_LIMIT = 224; // line buffer of the shell
+const FRAME_LIMIT = 2048; // longest request in a frame
 const DATA_PREFIX = 0xaa; // first byte of every frame on the data port
 
 export class TransportError extends Error {
@@ -721,12 +737,12 @@ class Transport {
     }
   }
 
-  request(message) {
+  request(message, options = {}) {
     const { op, requestId = `q${++this.counter}`, ...rest } = message;
     const full = { op, requestId, ...rest };
     const job = this.queue.then(async () => {
       if (this.ended) throw this.ended;
-      const reply = await this.exchange(full);
+      const reply = await this.exchange(full, options);
       if (reply.protocol !== PROTOCOL) {
         throw new TransportError("unsupportedProtocol",
           `The node speaks setup protocol ${reply.protocol}, this page protocol ${PROTOCOL}. Use the page that belongs to the firmware.`);
@@ -740,6 +756,16 @@ class Transport {
 
 const stripAnsi = (s) => s.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "");
 const toAscii = (s) => s.replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+
+// CRC-32 of zlib over the characters of an ASCII text, as eight hex digits.
+export function crc32(text) {
+  let crc = ~0;
+  for (let i = 0; i < text.length; i++) {
+    crc ^= text.charCodeAt(i);
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  return (~crc >>> 0).toString(16).padStart(8, "0");
+}
 
 // The shell port (MI_02) through Web Serial.
 export class UsbTransport extends Transport {
@@ -903,7 +929,7 @@ export class UsbTransport extends Transport {
     const job = this.current;
     if (!job) return;
     if (!text.startsWith("{")) {
-      if (text.includes(`"requestId":"${job.message.requestId}"`)) job.echoed = true;
+      if (text.includes(job.echo)) job.echoed = true;
       else if (job.echoed && text) job.other = text;
       return;
     }
@@ -932,17 +958,20 @@ export class UsbTransport extends Transport {
     if (error) job.reject(error); else job.resolve(reply);
   }
 
-  exchange(message) {
-    const line = `setup ${toAscii(JSON.stringify(message))}`;
-    if (line.length > LINE_LIMIT) {
-      throw new TransportError("tooLong", `The request has ${line.length} characters, the shell accepts ${LINE_LIMIT}.`);
+  // A request that does not fit a line goes in a frame. The shell echoes only the header of it.
+  exchange(message, { timeoutMs = this.timeoutMs } = {}) {
+    const json = toAscii(JSON.stringify(message)), line = `setup ${json}`, long = line.length > LINE_LIMIT;
+    if (json.length > FRAME_LIMIT) {
+      throw new TransportError("tooLong", `The request has ${json.length} characters, the node accepts ${FRAME_LIMIT}.`);
     }
+    const header = `setup frame ${json.length} ${crc32(json)}`;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => this.settle(new TransportError("timeout",
-        `The node did not answer within ${this.timeoutMs / 1000} s.`)), this.timeoutMs);
-      this.current = { message, resolve, reject, timer, echoed: false, reply: null, other: "" };
+        `The node did not answer within ${timeoutMs / 1000} s.`)), timeoutMs);
+      const echo = long ? header : `"requestId":"${message.requestId}"`;
+      this.current = { message, echo, resolve, reject, timer, echoed: false, reply: null, other: "" };
       // A failed write also ends the read loop, which reports the loss.
-      this.writer.write(new TextEncoder().encode(`${line}\r`)).catch(() => {});
+      this.writer.write(new TextEncoder().encode(long ? `${header}\r${json}` : `${line}\r`)).catch(() => {});
     });
   }
 
@@ -983,11 +1012,12 @@ export class UsbTransport extends Transport {
 }
 
 // Answers with the examples of the protocol, so the page works without a node. A scenario holds
-// one reply for describe, read and status.
+// one reply for describe, read and status. validate and apply follow the main rules of the firmware
+// on a copy of them, so a change can be tried out. A new page or example starts from the beginning.
 export class SimulatedTransport extends Transport {
   constructor(scenario, { delayMs = 60, previewFrames = null } = {}) {
     super();
-    this.scenario = scenario;
+    this.scenario = structuredClone(scenario);
     this.delayMs = delayMs;
     this.previewFrames = previewFrames;
     this.previewStream = null;
@@ -1032,8 +1062,57 @@ export class SimulatedTransport extends Transport {
     if (op === "status" && this.previewStream) {
       return { ...structuredClone(this.scenario.status), ...this.previewStream, requestId };
     }
+    if (node.operations[op] && (op === "validate" || op === "apply")) return { ...refuse(null), ...this.change(message) };
     if (Object.hasOwn(this.scenario, op)) return { ...structuredClone(this.scenario[op]), requestId };
     return refuse(Object.hasOwn(node.operations, op) ? "notSupported" : "unknownOperation");
+  }
+
+  // The members of the reply to validate or apply.
+  change({ op, baseRev, changes }) {
+    const { describe, read, status } = this.scenario, recording = status.acquisition.state === "recording";
+    if (op === "apply" && baseRev !== read.configRev) return { error: "staleRevision", configRev: read.configRev };
+    const problem = (key, value) => {
+      const field = describe.fields[key];
+      if (!field) return "unknownField";
+      if (field.blocked) return "blocked";
+      if (!field.writable || (op === "apply" && key.startsWith("data."))) return "readOnly";
+      if (recording && /^(data\.|sensor\.spi_)/.test(key)) return "busy";
+      if (field.options) return field.options.includes(value) ? "" : "notAllowed";
+      if (field.type === "boolean" ? typeof value !== "boolean" : typeof value !== "number") return "wrongType";
+      return value < (field.min ?? -Infinity) || value > (field.max ?? Infinity) ? "outOfRange" : "";
+    };
+    const problems = Object.entries(changes).map(([field, value]) => ({ field, error: problem(field, value), reason: null, allowed: null }))
+      .filter(({ error }) => error);
+    if (problems.length) return { ...problems[0], problems };
+    const changed = Object.keys(changes).filter((key) => read.fields[key].set !== changes[key]);
+    const effects = ["now", "nextWindow", "nextCapture"], at = changed.map((key) => effects.indexOf(describe.fields[key].effect));
+    const effect = changed.length ? (recording ? effects[Math.max(...at)] : "now") : null;
+    const relearns = changed.some((key) => ["monitor.learn_s", "monitor.mode", "monitor.impact_z"].includes(key));
+    if (op === "validate") {
+      return { error: undefined, ok: true, configRev: read.configRev, changed, effect,
+        invalidates: relearns || changed.includes("range_g") ? ["baseline"] : [] };
+    }
+    if (changed.length) {
+      const waits = effect === "nextCapture";
+      read.configRev++;
+      for (const key of changed) {
+        Object.assign(read.fields[key], { set: changes[key], origin: "custom" });
+        if (!waits) read.fields[key].active = changes[key];
+      }
+      const set = new Set(read.pending);
+      for (const key of changed) if (waits) set.add(key); else set.delete(key);
+      read.pending = [...set];
+      read.activation.waiting = set.size ? "nextCapture" : null;
+      read.activeRev = set.size ? null : read.configRev;
+      read.preset.matches = null;
+      Object.assign(read.stored, { settings: true, unsavedChanges: false, savedRev: read.configRev, writes: read.stored.writes + 1 });
+      if (relearns && recording && !waits) {
+        Object.assign(status.learning, { phase: "learning", learnedWindows: 0, bandSource: null, bandWindows: 0,
+          learnWindows: read.fields["monitor.learn_s"].set });
+        if (status.trigger) status.trigger.active = false;
+      }
+    }
+    return { error: undefined, ok: true, configRev: read.configRev, activeRev: read.activeRev, effect };
   }
 
   async close() {
@@ -1263,6 +1342,8 @@ export class NodeSession {
     this.node = null; // { describe, read, status, at }
     this.error = null;
     this.busy = false;
+    this.writing = false;
+    this.writes = 0;
     this.attempt = 0;
   }
 
@@ -1280,7 +1361,7 @@ export class NodeSession {
         if (this.transport !== transport) return;
         clearTimeout(this.timer);
         this.transport = null;
-        this.change({ state: this.node ? "lost" : "idle", busy: false, error });
+        this.change({ state: this.node ? "lost" : "idle", busy: false, writing: false, error });
       };
       const node = await readNode(transport);
       if (this.transport !== transport) return;
@@ -1298,16 +1379,46 @@ export class NodeSession {
   // A failed reading keeps the last values. The next one may succeed.
   async refresh() {
     const { transport } = this;
-    if (!transport || !this.node || this.busy) return;
+    if (!transport || !this.node || this.busy || this.writing) return;
     clearTimeout(this.timer);
     this.change({ busy: true });
+    const { writes } = this;
     let next;
     try {
       next = { node: await readNode(transport, this.node.describe.deviceId), error: null };
     } catch (error) { next = { error }; }
-    if (this.transport !== transport) return;
+    // A write began meanwhile: this reading may hold values from before it.
+    if (this.transport !== transport || this.writes !== writes) return;
     this.change({ busy: false, ...next });
     this.schedule();
+  }
+
+  // Sends one apply for changes that were checked against baseRev, then reads the node again. It
+  // never repeats the request: after a lost reply only the reading can tell what arrived.
+  // Returns the record for writeOutcome(), or null when nothing was sent.
+  async write(changes, baseRev) {
+    const { transport, node } = this;
+    if (!transport || !node || this.writing) return null;
+    const { deviceId, bootId } = node.describe;
+    const record = { deviceId, bootId, baseRev, changes: { ...changes }, reply: null, error: null, answeredAt: null };
+    // The node remembers the last ID over a restart, so an ID must not come from a counter.
+    const requestId = `w-${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+    clearTimeout(this.timer);
+    this.writes++;
+    this.change({ writing: true, busy: false });
+    try {
+      record.reply = await transport.request({ op: "apply", requestId, deviceId, baseRev, changes }, { timeoutMs: WRITE_TIMEOUT_MS });
+    } catch (error) { record.error = error; }
+    record.answeredAt = Date.now();
+    if (this.transport !== transport) return record;
+    let next;
+    try {
+      next = { node: await readNode(transport, deviceId), error: null };
+    } catch (error) { next = { error }; }
+    if (this.transport !== transport) return record;
+    this.change({ writing: false, ...next });
+    this.schedule();
+    return record;
   }
 
   schedule() {
@@ -1320,7 +1431,7 @@ export class NodeSession {
     this.attempt++;
     clearTimeout(this.timer);
     this.transport = null;
-    this.change({ state: "idle", node: null, error: null, busy: false });
+    this.change({ state: "idle", node: null, error: null, busy: false, writing: false });
     await transport?.close();
   }
 
@@ -1329,6 +1440,9 @@ export class NodeSession {
     this.onChange();
   }
 }
+
+// The node replies when the change is saved, and gives up after 3 s.
+const WRITE_TIMEOUT_MS = 8000;
 
 // The three replies belong together: same node, no restart in between.
 async function readNode(transport, deviceId, retry = true) {
@@ -1865,9 +1979,12 @@ export function valueError(key, field, value) {
   return field.type === "integer" && !Number.isInteger(value) ? "Use a whole number" : "";
 }
 
+// The node keeps numbers in single precision and sends seven digits.
+const same = (a, b) => a === b || (typeof a === "number" && typeof b === "number" && Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b)));
+
 // Without the values the node already has. The rest belongs to this node only.
 export function pruneDraft({ describe, read }, draft) {
-  return Object.fromEntries(Object.entries(draft).filter(([key, value]) => describe.fields[key]?.writable && read.fields[key]?.set !== value));
+  return Object.fromEntries(Object.entries(draft).filter(([key, value]) => describe.fields[key]?.writable && !same(read.fields[key]?.set, value)));
 }
 
 // These settings start the learning anew.
@@ -1910,6 +2027,14 @@ export function reviewDraft(node, draft) {
   return { changes, notes, commands, relearns, available: describe.operations?.validate === true };
 }
 
+// The program on the data port owns data format and output, so apply refuses them. The rest of a
+// draft can be written by the page.
+export function splitDraft(draft) {
+  const part = (own) => Object.fromEntries(Object.entries(draft).filter(([key]) => key.startsWith("data.") !== own));
+  return { write: part(true), shell: part(false) };
+}
+export const canWrite = ({ describe }) => describe.operations?.apply === true && describe.operations?.validate === true;
+
 // One request line holds 224 characters. Data format and output depend on each other and stay together.
 export function checkRequests(deviceId, draft, limit = 224) {
   const message = (changes) => ({ op: "validate", deviceId, changes });
@@ -1926,19 +2051,79 @@ export function checkRequests(deviceId, draft, limit = 224) {
 const CHECK_ERRORS = {
   busy: "cannot change while a capture runs", blocked: "needs a working sensor", conflict: "does not fit another setting",
   readOnly: "cannot be changed", unknownField: "is unknown to this firmware", wrongType: "has the wrong form", outOfRange: "is outside the limits", notAllowed: "is not an allowed value",
+  badChecksum: "did not arrive complete", incomplete: "did not arrive complete",
 };
-// Asks the node whether it would take the draft. { level: ok, warn, bad or "", text, key }
+function refusal({ error, field }) {
+  return `${lookOf(field ?? "").label || "The change"} ${CHECK_ERRORS[error] ?? `was refused: ${error}`}.`;
+}
+// Asks the node whether it would take the draft. { level: ok, warn, bad or "", text, key, writable, busy }
+// writable: the node takes the part the page can write, in one piece and on the revision that was read.
 export async function checkDraft(request, node, draft) {
+  const { deviceId } = node.describe, { configRev } = node.read, { write, shell } = splitDraft(draft);
+  const single = canWrite(node) && Object.keys(write).length > 0;
+  const messages = single ? [{ op: "validate", deviceId, baseRev: configRev, changes: write }] : [];
+  let writable = false;
   try {
-    for (const message of checkRequests(node.describe.deviceId, draft)) {
+    for (const message of [...messages, ...checkRequests(deviceId, single ? shell : draft)]) {
       const reply = await request(message);
+      if (reply.ok && message === messages[0]) {
+        if (reply.configRev !== configRev) return { level: "warn", text: "The settings of the node have changed. Read the node again.", key: "" };
+        writable = true;
+      }
       if (reply.ok) continue;
       if (reply.error === "notSupported" || reply.error === "unknownOperation") return { level: "", text: "This node cannot check changes. The page checked the limits only.", key: "" };
-      const key = reply.field ?? "", text = `${lookOf(key).label || "The change"} ${CHECK_ERRORS[reply.error] ?? `was refused: ${reply.error}`}.`;
-      return { level: reply.error === "busy" ? "warn" : "bad", text, key };
+      const busy = reply.error === "busy";
+      return { level: busy ? "warn" : "bad", text: refusal(reply), key: reply.field ?? "", ...(writable && { writable }), ...(busy && { busy }) };
     }
-    return { level: "ok", text: "The node accepts these values.", key: "" };
+    return { level: "ok", text: "The node accepts these values.", key: "", ...(writable && { writable }) };
   } catch (error) { return { level: "warn", text: `Not checked. ${error.message}`, key: "" }; }
+}
+
+// A review, its check and the confirmation of a healthy machine belong to one node, boot and revision.
+export const reviewBasis = ({ describe, read }) => `${describe.deviceId} ${describe.bootId} ${read.configRev}`;
+// Whether an earlier write leaves the way free. An open answer has to be settled by a reading first.
+export const answered = (outcome) => !outcome || outcome.settled || outcome.level === "ok";
+// The write button. check: from checkDraft() with the draft and the basis it was made for. healthy:
+// the basis for which the person confirmed that the machine runs normally.
+export function mayWrite({ state, writing, error, node }, { draft, check, healthy, outcome }) {
+  if (state !== "connected" || writing || error || !node || !answered(outcome)) return false;
+  const basis = reviewBasis(node), { write } = splitDraft(draft);
+  if (!Object.keys(write).length || !check?.writable || check.draft !== draft || check.basis !== basis) return false;
+  return healthy === basis || !reviewDraft(node, write).relearns;
+}
+
+/* What became of a write. record: from NodeSession.write(). node: the last reading.
+   { level: ok, warn or bad, title, text, settled }. Success needs a reading made after the reply
+   that shows every value. settled: a later reading does not change the answer. */
+const SAVE_PROBLEMS = { timeout: "the memory did not answer in time", blocked: "saving is blocked", unavailable: "the memory cannot be used" };
+export function writeOutcome(record, node) {
+  const { deviceId, bootId, baseRev, changes, reply, error } = record, keys = Object.keys(changes);
+  const names = (list) => list.map((key) => lookOf(key).label).join("; ");
+  const nothing = (text, level = "bad") => ({ level, title: "Nothing was written", text, settled: true });
+  if (reply && !reply.ok && reply.error !== "notSaved") {
+    if (reply.error === "staleRevision") return nothing("The settings of the node were changed by something else in the meantime. Review the changes again.", "warn");
+    if (reply.error === "wrongDevice") return nothing("Another node answered. Disconnect, then connect again.");
+    return nothing((reply.problems ?? [reply]).map(refusal).join(" "));
+  }
+  if (!node || node.describe.deviceId !== deviceId || node.at < record.answeredAt) {
+    const known = reply?.ok ? "The node took the changes, but they were not read back." : `It is not known whether the changes arrived. ${error?.message ?? ""}`.trim();
+    return { level: "warn", title: "Not confirmed", text: `${known} The page compares the values at the next reading.`, settled: false };
+  }
+  const { read } = node, missing = keys.filter((key) => !same(read.fields[key]?.set, changes[key]));
+  const rebooted = node.describe.bootId !== bootId;
+  if (missing.length) {
+    if (!reply && missing.length === keys.length && read.configRev === baseRev) return nothing(`The changes did not reach the node. ${error?.message ?? ""}`.trim());
+    return { level: "bad", title: "The node has other values", text: `Different from your changes: ${names(missing)}. ${rebooted ? "The node has restarted since. " : ""}Check the values and review the changes again.`, settled: true };
+  }
+  const count = `${keys.length} setting${keys.length === 1 ? "" : "s"}`;
+  if ((reply && !reply.ok) || read.stored.unsavedChanges) {
+    const why = reply?.reason ?? read.stored.problem;
+    return { level: "bad", title: "In use, but not saved", text: `The node could not save ${count}${why ? `: ${SAVE_PROBLEMS[why] ?? why}` : ""}. A restart brings the earlier values back.`, settled: true };
+  }
+  const waiting = keys.filter((key) => read.pending.includes(key)), when = read.activation?.waiting;
+  const from = when === "nextWindow" && node.status.acquisition.state !== "recording" ? "as soon as a capture runs" : WHEN[when] ?? "later";
+  const use = !waiting.length ? "" : ` Not in use yet: ${names(waiting)}. In use ${from}.`;
+  return { level: "ok", title: `${count} written and read back`, text: `Saved as revision ${read.configRev}.${use}`, settled: !waiting.length };
 }
 
 /* First start: the way from a connected node to one that watches its machine. The page writes
@@ -2592,6 +2777,7 @@ function render() {
   if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
   if (node && guide.node !== node.describe.deviceId) guide = { ...newGuide(), node: node.describe.deviceId, open: isFirstStart(node) };
   if (node && node !== shown) renderNode(node);
+  else if (node) renderChanges(node); // the connection or a write changed
   if (!node) $("guide").hidden = true;
   shown = node;
 }
@@ -2653,6 +2839,10 @@ function renderNode(node) {
   renderGuide(node);
   const own = pruneDraft(node, draft);
   if (Object.keys(own).length !== Object.keys(draft).length) { draft = own; check = null; }
+  // The review and the confirmation belong to the revision they were made for. The review closes,
+  // so that nobody confirms a list that has just become another one.
+  const basis = reviewBasis(node);
+  if (basis !== reviewed) { moved = reviewing; reviewed = basis; check = null; healthy = null; reviewing = false; }
   renderSettings(node);
 }
 
@@ -2741,7 +2931,9 @@ function drawAll(node) {
 
 /* Plan: values of the page that the node does not have yet. */
 function plan(key, value) {
+  if (session.writing) return;
   wrong.delete(key);
+  if (answered(outcome())) written = null;
   const { node } = session;
   draft = pruneDraft(node, { ...draft, [key]: value });
   draftNode = node.describe.deviceId;
@@ -2749,7 +2941,7 @@ function plan(key, value) {
   renderSettings(node);
   if (reviewing) askNode();
 }
-function dropDraft() { healthyRun = false; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
+function dropDraft() { healthy = null; moved = false; written = null; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
 
 const rowOf = (key) => settingGroups(session.node, draft).flatMap((g) => g.rows).find((row) => row.key === key);
 function typed(input) {
@@ -2782,6 +2974,7 @@ document.addEventListener("click", (e) => {
   if (key) plan(key, rowOf(key).options[Number(button.dataset.i)].value);
   if (undo) {
     const { [undo]: gone, ...rest } = draft;
+    if (session.writing) return;
     draft = rest; check = null;
     renderSettings(session.node);
     if (reviewing) askNode();
@@ -2789,8 +2982,10 @@ document.addEventListener("click", (e) => {
   }
   if (open) showStation(open);
   if (act === "discard") { dropDraft(); renderSettings(session.node); $("flow").querySelector("button, input").focus({ preventScroll: true }); }
-  if (act === "review") { reviewing = !reviewing; renderChanges(session.node); if (reviewing) askNode(); }
+  if (act === "review") { reviewing = !reviewing; moved = false; if (answered(outcome())) written = null; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
+  if (act === "write") writeDraft();
+  if (act === "closeResult") { written = null; renderChanges(session.node); }
   if (act === "copyGuide") copyCommands(button, $("guideCommands"));
   if (act === "copyRecord") copyCommands(button, $("record"), [...$("record").children].map((row) => [...row.children].map((c) => c.textContent).join(": ")).join("\n")).then(() => { guide.choices = { ...guide.choices, copied: true }; if (session.node) renderGuide(session.node); });
   if (act === "closeGuide") { guide.open = false; renderGuide(session.node); $("btnGuide").focus({ preventScroll: true }); }
@@ -2806,7 +3001,12 @@ function showStation(name) {
 
 /* Bar at the lower edge: what is planned, what it means, how it gets into the node. */
 let reviewing = false, check = null, checkTimer = 0;
-let healthyRun = false; // confirmed for the planned change that starts the learning anew
+let reviewed = "";      // node, boot and revision of the planned change
+let moved = false;      // that changed while the review was open
+let written = null;     // the last write, until it is closed or the next change is planned
+const outcome = () => written && writeOutcome(written, session.node);
+let healthy = null;     // the basis for which a healthy run was confirmed, for a change that starts the learning anew
+const isHealthy = () => healthy !== null && !!session.node && healthy === reviewBasis(session.node);
 const HEALTHY = "The machine runs normally and has no known fault.";
 const HEALTHY_WHY = "Whatever the machine does while the node learns becomes normal. A fault that is present then is not reported later.";
 const confirmHtml = (id, on) => `<label class="confirm" data-key="${id}"><input type="checkbox" data-confirm="${id}"${on ? " checked" : ""}><span><b>${HEALTHY}</b>${HEALTHY_WHY}</span></label>`;
@@ -2816,30 +3016,63 @@ function askNode() {
   checkTimer = setTimeout(async () => {
     const { transport, node } = session, asked = draft;
     const result = !transport ? { level: "warn", text: "Not checked. The node is not connected.", key: "" }
-      : simulated || node.describe.operations?.validate !== true ? { level: "", text: `${simulated ? "The simulated node" : "This firmware"} cannot check changes. The page checked the limits only.`, key: "" }
+      : node.describe.operations?.validate !== true ? { level: "", text: "This firmware cannot check changes. The page checked the limits only.", key: "" }
         : await checkDraft((message) => transport.request(message), node, asked);
-    if (asked !== draft || !session.node) return;
-    check = result;
+    if (asked !== draft || !session.node || reviewBasis(node) !== reviewBasis(session.node)) return;
+    check = { ...result, draft: asked, basis: reviewBasis(node) };
     renderChanges(session.node);
   }, 250);
+}
+const writable = () => mayWrite(session, { draft, check, healthy, outcome: outcome() });
+async function writeDraft() {
+  const { node } = session;
+  if (!writable()) return;
+  written = null;
+  const record = await session.write(splitDraft(draft).write, node.read.configRev);
+  if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
+  written = record;
+  check = healthy = null; moved = false;
+  if (!session.node) return;
+  renderNode(session.node);
+  if (reviewing) askNode(); // refused or not arrived: the plan can be written again
 }
 function renderChanges(node) {
   const { changes, notes, commands, relearns } = reviewDraft(node, draft), count = changes.length, bar = $("changes");
   if (!count) reviewing = false;
-  if (!relearns) healthyRun = false;
-  bar.toggleAttribute("data-on", count > 0);
+  if (!relearns) healthy = null;
+  const result = session.writing ? { level: "", title: "Writing to the node", text: "Keep the cable connected." } : outcome();
+  bar.toggleAttribute("data-on", count > 0 || !!result);
+  $("flow").inert = $("rest").inert = session.writing;
   const first = notes.find((n) => n.level === "bad") ?? notes.find((n) => n.level === "warn");
   const blocked = notes.some((n) => n.level === "bad") || check?.level === "bad";
   const item = ({ level, text }) => `<li data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}<span>${esc(text)}</span></li>`;
   const review = !reviewing ? "" : `<div class="review" data-key="review" id="review"><div><h3>What changes</h3><table><tbody>${changes.map((c) => `<tr data-key="${esc(c.key)}"><td>${esc(c.label)}</td><td><i>${esc(c.from)} to</i>${esc(c.to)}</td>`
     + `<td>${esc(c.when)}</td><td><button type="button" class="undo" data-undo="${esc(c.key)}" aria-label="Undo ${esc(c.label)}">Undo</button></td></tr>`).join("")}</tbody></table>`
     + `<ul>${[...notes, check ?? { level: "", text: "Asking the node." }].map(item).join("")}</ul></div>`
-    + `<div><h3>Bring it into the node</h3><p>This firmware takes changes as shell commands. Copy them, select <b>Disconnect</b>, then paste them into a terminal on the shell port. Connect again to see the result: values that arrived are no longer blue. Each command works on its own, so a refused one does not stop the others.</p>`
-    + `<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre>${relearns ? confirmHtml("plan", healthyRun) : ""}<button type="button" class="btn" data-act="copy"${blocked || (relearns && !healthyRun) ? " disabled" : ""}>Copy commands</button></div></div>`;
-  morph(bar, `${review}<div class="line" data-key="line">${count
-    ? `<p role="status"><b>${count} change${count === 1 ? "" : "s"} planned</b>${esc(first && !reviewing ? first.text : "Not in the node yet.")}</p><button type="button" class="btn quiet" data-act="discard">Discard</button>`
+    + `${canWrite(node) ? writeHtml(node, { item, blocked, relearns, commands }) : `<div><h3>Bring it into the node</h3><p>This firmware takes changes as shell commands. Copy them, select <b>Disconnect</b>, then paste them into a terminal on the shell port. Connect again to see the result: values that arrived are no longer blue. Each command works on its own, so a refused one does not stop the others.</p>`
+    + `<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre>${relearns ? confirmHtml("plan", isHealthy()) : ""}<button type="button" class="btn" data-act="copy"${blocked || (relearns && !isHealthy()) ? " disabled" : ""}>Copy commands</button></div>`}</div>`;
+  morph(bar, `${review}<div class="line" data-key="line"${result ? ` data-level="${result.level}"` : ""}>${result
+    ? `${result.level ? icon(result.level === "ok" ? "check" : "alert") : ""}<p role="status"><b>${esc(result.title)}</b>${esc(result.text)}</p>`
+      + `${count && !session.writing ? `<button type="button" class="btn" data-act="review" aria-expanded="${reviewing}">${reviewing ? "Close" : "Review changes"}</button>` : ""}`
+      + `${result.level && answered(result) ? '<button type="button" class="btn quiet" data-act="closeResult">OK</button>' : ""}`
+    : count ? `<p role="status"><b>${count} change${count === 1 ? "" : "s"} planned</b>${esc(moved ? "The settings of the node have changed. Review the changes again." : first && !reviewing ? first.text : "Not in the node yet.")}</p><button type="button" class="btn quiet" data-act="discard">Discard</button>`
       + `<button type="button" class="btn primary" data-act="review" aria-expanded="${reviewing}">${reviewing ? "Close" : "Review changes"}</button>`
-    : '<p role="status"><b>Try it out</b>Move a control and watch its picture. Nothing reaches the node this way. <a href="xyz-live.html">XYZ Live</a> shows the signal, connecting there starts a measurement.</p>'}</div>`);
+    : `<p role="status"><b>Try it out</b>Move a control and watch its picture. The node keeps its values until you ${canWrite(node) ? "review and write the change" : "enter the commands"}. <a href="xyz-live.html">XYZ Live</a> shows the signal, connecting there starts a measurement.</p>`}</div>`);
+  // An attribute does not reach a box that was used.
+  for (const box of bar.querySelectorAll("[data-confirm]")) box.checked = isHealthy();
+}
+// The second column of the review for a node that takes changes from the page.
+function writeHtml(node, { item, blocked, relearns, commands }) {
+  const { write, shell } = splitDraft(draft), count = Object.keys(write).length, own = Object.keys(shell).length > 0;
+  const stopped = count > 0 && !!check?.busy && !check.writable; // SPI settings during a capture
+  const list = (text, lines) => `${text}<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(lines.join("\n"))}</pre><button type="button" class="btn" data-act="copy"${blocked || (relearns && !isHealthy()) ? " disabled" : ""}>Copy commands</button>`;
+  const how = "Copy them, select <b>Disconnect</b>, paste them into a terminal on the shell port, then connect again.";
+  const button = !count ? "" : `<div data-key="write"><h3>Write to the node</h3><p>${count === 1 ? "This change goes" : `These ${count} changes go`} to <b>${esc(node.describe.deviceId)}</b>${simulated ? ", a simulated node," : ""} ${count === 1 ? "and is saved there" : "together and are saved there"}. Nothing is written before you press the button.</p>`
+    + `${relearns ? confirmHtml("plan", isHealthy()) : ""}<button type="button" class="btn write" data-act="write"${writable() ? "" : " disabled"}>Write ${count} change${count === 1 ? "" : "s"} to the node</button></div>`;
+  const rest = stopped ? list(`<p>The node takes these changes only without a capture. The shell commands do all steps in the right order. ${how}</p>`, commands)
+    : own ? list(`${count ? "" : "<h3>Bring it into the node</h3>"}<p>Data format and data output cannot be written from this page, because the program on the data port uses them. They need shell commands. ${how}</p>`, reviewDraft(node, shell).commands)
+      : `<details data-more="commands"${openDetails.has("commands") ? " open" : ""}><summary>Use shell commands instead</summary>${list(`<p>${how} Each command works on its own.</p>`, commands)}</details>`;
+  return `<div>${button}<div data-key="rest"${count && (own || stopped) ? ' class="own"' : ""}>${rest}</div></div>`;
 }
 async function copyCommands(button, source = $("commands"), text = source.textContent) {
   const label = button.dataset.label ??= button.textContent;
@@ -2901,7 +3134,7 @@ $("guide").addEventListener("change", (e) => {
 });
 $("changes").addEventListener("change", (e) => {
   if (e.target.dataset.confirm !== "plan") return;
-  healthyRun = e.target.checked;
+  healthy = e.target.checked ? reviewBasis(session.node) : null;
   renderChanges(session.node);
 });
 

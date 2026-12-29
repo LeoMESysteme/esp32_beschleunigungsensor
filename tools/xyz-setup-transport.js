@@ -1,8 +1,9 @@
 // Connection between the setup page and a node: docs/xyz-setup-protocol.md.
 //
 // A transport has three members for the page:
-//   request(message) -> Promise<reply>   one request at a time, in order. A reply with ok: false
-//                                        is a reply. The promise only fails with TransportError.
+//   request(message, { timeoutMs })      one request at a time, in order. Returns a promise of the
+//                                        reply. A reply with ok: false is a reply. The promise only
+//                                        fails with TransportError.
 //   onLost(error)                        called once if the connection ends by itself
 //   close()                              ends the session and fails everything still waiting
 // startPreview and stopPreview own a setup reservation and its data port. onFrame receives
@@ -12,6 +13,7 @@ export const PROTOCOL = 1;
 
 const PROMPT = "iis3dwb> ";
 const LINE_LIMIT = 224; // line buffer of the shell
+const FRAME_LIMIT = 2048; // longest request in a frame
 const DATA_PREFIX = 0xaa; // first byte of every frame on the data port
 
 export class TransportError extends Error {
@@ -93,12 +95,12 @@ class Transport {
     }
   }
 
-  request(message) {
+  request(message, options = {}) {
     const { op, requestId = `q${++this.counter}`, ...rest } = message;
     const full = { op, requestId, ...rest };
     const job = this.queue.then(async () => {
       if (this.ended) throw this.ended;
-      const reply = await this.exchange(full);
+      const reply = await this.exchange(full, options);
       if (reply.protocol !== PROTOCOL) {
         throw new TransportError("unsupportedProtocol",
           `The node speaks setup protocol ${reply.protocol}, this page protocol ${PROTOCOL}. Use the page that belongs to the firmware.`);
@@ -112,6 +114,16 @@ class Transport {
 
 const stripAnsi = (s) => s.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "");
 const toAscii = (s) => s.replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+
+// CRC-32 of zlib over the characters of an ASCII text, as eight hex digits.
+export function crc32(text) {
+  let crc = ~0;
+  for (let i = 0; i < text.length; i++) {
+    crc ^= text.charCodeAt(i);
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  return (~crc >>> 0).toString(16).padStart(8, "0");
+}
 
 // The shell port (MI_02) through Web Serial.
 export class UsbTransport extends Transport {
@@ -275,7 +287,7 @@ export class UsbTransport extends Transport {
     const job = this.current;
     if (!job) return;
     if (!text.startsWith("{")) {
-      if (text.includes(`"requestId":"${job.message.requestId}"`)) job.echoed = true;
+      if (text.includes(job.echo)) job.echoed = true;
       else if (job.echoed && text) job.other = text;
       return;
     }
@@ -304,17 +316,20 @@ export class UsbTransport extends Transport {
     if (error) job.reject(error); else job.resolve(reply);
   }
 
-  exchange(message) {
-    const line = `setup ${toAscii(JSON.stringify(message))}`;
-    if (line.length > LINE_LIMIT) {
-      throw new TransportError("tooLong", `The request has ${line.length} characters, the shell accepts ${LINE_LIMIT}.`);
+  // A request that does not fit a line goes in a frame. The shell echoes only the header of it.
+  exchange(message, { timeoutMs = this.timeoutMs } = {}) {
+    const json = toAscii(JSON.stringify(message)), line = `setup ${json}`, long = line.length > LINE_LIMIT;
+    if (json.length > FRAME_LIMIT) {
+      throw new TransportError("tooLong", `The request has ${json.length} characters, the node accepts ${FRAME_LIMIT}.`);
     }
+    const header = `setup frame ${json.length} ${crc32(json)}`;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => this.settle(new TransportError("timeout",
-        `The node did not answer within ${this.timeoutMs / 1000} s.`)), this.timeoutMs);
-      this.current = { message, resolve, reject, timer, echoed: false, reply: null, other: "" };
+        `The node did not answer within ${timeoutMs / 1000} s.`)), timeoutMs);
+      const echo = long ? header : `"requestId":"${message.requestId}"`;
+      this.current = { message, echo, resolve, reject, timer, echoed: false, reply: null, other: "" };
       // A failed write also ends the read loop, which reports the loss.
-      this.writer.write(new TextEncoder().encode(`${line}\r`)).catch(() => {});
+      this.writer.write(new TextEncoder().encode(long ? `${header}\r${json}` : `${line}\r`)).catch(() => {});
     });
   }
 
@@ -355,11 +370,12 @@ export class UsbTransport extends Transport {
 }
 
 // Answers with the examples of the protocol, so the page works without a node. A scenario holds
-// one reply for describe, read and status.
+// one reply for describe, read and status. validate and apply follow the main rules of the firmware
+// on a copy of them, so a change can be tried out. A new page or example starts from the beginning.
 export class SimulatedTransport extends Transport {
   constructor(scenario, { delayMs = 60, previewFrames = null } = {}) {
     super();
-    this.scenario = scenario;
+    this.scenario = structuredClone(scenario);
     this.delayMs = delayMs;
     this.previewFrames = previewFrames;
     this.previewStream = null;
@@ -404,8 +420,57 @@ export class SimulatedTransport extends Transport {
     if (op === "status" && this.previewStream) {
       return { ...structuredClone(this.scenario.status), ...this.previewStream, requestId };
     }
+    if (node.operations[op] && (op === "validate" || op === "apply")) return { ...refuse(null), ...this.change(message) };
     if (Object.hasOwn(this.scenario, op)) return { ...structuredClone(this.scenario[op]), requestId };
     return refuse(Object.hasOwn(node.operations, op) ? "notSupported" : "unknownOperation");
+  }
+
+  // The members of the reply to validate or apply.
+  change({ op, baseRev, changes }) {
+    const { describe, read, status } = this.scenario, recording = status.acquisition.state === "recording";
+    if (op === "apply" && baseRev !== read.configRev) return { error: "staleRevision", configRev: read.configRev };
+    const problem = (key, value) => {
+      const field = describe.fields[key];
+      if (!field) return "unknownField";
+      if (field.blocked) return "blocked";
+      if (!field.writable || (op === "apply" && key.startsWith("data."))) return "readOnly";
+      if (recording && /^(data\.|sensor\.spi_)/.test(key)) return "busy";
+      if (field.options) return field.options.includes(value) ? "" : "notAllowed";
+      if (field.type === "boolean" ? typeof value !== "boolean" : typeof value !== "number") return "wrongType";
+      return value < (field.min ?? -Infinity) || value > (field.max ?? Infinity) ? "outOfRange" : "";
+    };
+    const problems = Object.entries(changes).map(([field, value]) => ({ field, error: problem(field, value), reason: null, allowed: null }))
+      .filter(({ error }) => error);
+    if (problems.length) return { ...problems[0], problems };
+    const changed = Object.keys(changes).filter((key) => read.fields[key].set !== changes[key]);
+    const effects = ["now", "nextWindow", "nextCapture"], at = changed.map((key) => effects.indexOf(describe.fields[key].effect));
+    const effect = changed.length ? (recording ? effects[Math.max(...at)] : "now") : null;
+    const relearns = changed.some((key) => ["monitor.learn_s", "monitor.mode", "monitor.impact_z"].includes(key));
+    if (op === "validate") {
+      return { error: undefined, ok: true, configRev: read.configRev, changed, effect,
+        invalidates: relearns || changed.includes("range_g") ? ["baseline"] : [] };
+    }
+    if (changed.length) {
+      const waits = effect === "nextCapture";
+      read.configRev++;
+      for (const key of changed) {
+        Object.assign(read.fields[key], { set: changes[key], origin: "custom" });
+        if (!waits) read.fields[key].active = changes[key];
+      }
+      const set = new Set(read.pending);
+      for (const key of changed) if (waits) set.add(key); else set.delete(key);
+      read.pending = [...set];
+      read.activation.waiting = set.size ? "nextCapture" : null;
+      read.activeRev = set.size ? null : read.configRev;
+      read.preset.matches = null;
+      Object.assign(read.stored, { settings: true, unsavedChanges: false, savedRev: read.configRev, writes: read.stored.writes + 1 });
+      if (relearns && recording && !waits) {
+        Object.assign(status.learning, { phase: "learning", learnedWindows: 0, bandSource: null, bandWindows: 0,
+          learnWindows: read.fields["monitor.learn_s"].set });
+        if (status.trigger) status.trigger.active = false;
+      }
+    }
+    return { error: undefined, ok: true, configRev: read.configRev, activeRev: read.activeRev, effect };
   }
 
   async close() {

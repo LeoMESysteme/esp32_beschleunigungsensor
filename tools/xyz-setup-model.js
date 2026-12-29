@@ -12,6 +12,8 @@ export class NodeSession {
     this.node = null; // { describe, read, status, at }
     this.error = null;
     this.busy = false;
+    this.writing = false;
+    this.writes = 0;
     this.attempt = 0;
   }
 
@@ -29,7 +31,7 @@ export class NodeSession {
         if (this.transport !== transport) return;
         clearTimeout(this.timer);
         this.transport = null;
-        this.change({ state: this.node ? "lost" : "idle", busy: false, error });
+        this.change({ state: this.node ? "lost" : "idle", busy: false, writing: false, error });
       };
       const node = await readNode(transport);
       if (this.transport !== transport) return;
@@ -47,16 +49,46 @@ export class NodeSession {
   // A failed reading keeps the last values. The next one may succeed.
   async refresh() {
     const { transport } = this;
-    if (!transport || !this.node || this.busy) return;
+    if (!transport || !this.node || this.busy || this.writing) return;
     clearTimeout(this.timer);
     this.change({ busy: true });
+    const { writes } = this;
     let next;
     try {
       next = { node: await readNode(transport, this.node.describe.deviceId), error: null };
     } catch (error) { next = { error }; }
-    if (this.transport !== transport) return;
+    // A write began meanwhile: this reading may hold values from before it.
+    if (this.transport !== transport || this.writes !== writes) return;
     this.change({ busy: false, ...next });
     this.schedule();
+  }
+
+  // Sends one apply for changes that were checked against baseRev, then reads the node again. It
+  // never repeats the request: after a lost reply only the reading can tell what arrived.
+  // Returns the record for writeOutcome(), or null when nothing was sent.
+  async write(changes, baseRev) {
+    const { transport, node } = this;
+    if (!transport || !node || this.writing) return null;
+    const { deviceId, bootId } = node.describe;
+    const record = { deviceId, bootId, baseRev, changes: { ...changes }, reply: null, error: null, answeredAt: null };
+    // The node remembers the last ID over a restart, so an ID must not come from a counter.
+    const requestId = `w-${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+    clearTimeout(this.timer);
+    this.writes++;
+    this.change({ writing: true, busy: false });
+    try {
+      record.reply = await transport.request({ op: "apply", requestId, deviceId, baseRev, changes }, { timeoutMs: WRITE_TIMEOUT_MS });
+    } catch (error) { record.error = error; }
+    record.answeredAt = Date.now();
+    if (this.transport !== transport) return record;
+    let next;
+    try {
+      next = { node: await readNode(transport, deviceId), error: null };
+    } catch (error) { next = { error }; }
+    if (this.transport !== transport) return record;
+    this.change({ writing: false, ...next });
+    this.schedule();
+    return record;
   }
 
   schedule() {
@@ -69,7 +101,7 @@ export class NodeSession {
     this.attempt++;
     clearTimeout(this.timer);
     this.transport = null;
-    this.change({ state: "idle", node: null, error: null, busy: false });
+    this.change({ state: "idle", node: null, error: null, busy: false, writing: false });
     await transport?.close();
   }
 
@@ -78,6 +110,9 @@ export class NodeSession {
     this.onChange();
   }
 }
+
+// The node replies when the change is saved, and gives up after 3 s.
+const WRITE_TIMEOUT_MS = 8000;
 
 // The three replies belong together: same node, no restart in between.
 async function readNode(transport, deviceId, retry = true) {
@@ -614,9 +649,12 @@ export function valueError(key, field, value) {
   return field.type === "integer" && !Number.isInteger(value) ? "Use a whole number" : "";
 }
 
+// The node keeps numbers in single precision and sends seven digits.
+const same = (a, b) => a === b || (typeof a === "number" && typeof b === "number" && Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b)));
+
 // Without the values the node already has. The rest belongs to this node only.
 export function pruneDraft({ describe, read }, draft) {
-  return Object.fromEntries(Object.entries(draft).filter(([key, value]) => describe.fields[key]?.writable && read.fields[key]?.set !== value));
+  return Object.fromEntries(Object.entries(draft).filter(([key, value]) => describe.fields[key]?.writable && !same(read.fields[key]?.set, value)));
 }
 
 // These settings start the learning anew.
@@ -659,6 +697,14 @@ export function reviewDraft(node, draft) {
   return { changes, notes, commands, relearns, available: describe.operations?.validate === true };
 }
 
+// The program on the data port owns data format and output, so apply refuses them. The rest of a
+// draft can be written by the page.
+export function splitDraft(draft) {
+  const part = (own) => Object.fromEntries(Object.entries(draft).filter(([key]) => key.startsWith("data.") !== own));
+  return { write: part(true), shell: part(false) };
+}
+export const canWrite = ({ describe }) => describe.operations?.apply === true && describe.operations?.validate === true;
+
 // One request line holds 224 characters. Data format and output depend on each other and stay together.
 export function checkRequests(deviceId, draft, limit = 224) {
   const message = (changes) => ({ op: "validate", deviceId, changes });
@@ -675,19 +721,79 @@ export function checkRequests(deviceId, draft, limit = 224) {
 const CHECK_ERRORS = {
   busy: "cannot change while a capture runs", blocked: "needs a working sensor", conflict: "does not fit another setting",
   readOnly: "cannot be changed", unknownField: "is unknown to this firmware", wrongType: "has the wrong form", outOfRange: "is outside the limits", notAllowed: "is not an allowed value",
+  badChecksum: "did not arrive complete", incomplete: "did not arrive complete",
 };
-// Asks the node whether it would take the draft. { level: ok, warn, bad or "", text, key }
+function refusal({ error, field }) {
+  return `${lookOf(field ?? "").label || "The change"} ${CHECK_ERRORS[error] ?? `was refused: ${error}`}.`;
+}
+// Asks the node whether it would take the draft. { level: ok, warn, bad or "", text, key, writable, busy }
+// writable: the node takes the part the page can write, in one piece and on the revision that was read.
 export async function checkDraft(request, node, draft) {
+  const { deviceId } = node.describe, { configRev } = node.read, { write, shell } = splitDraft(draft);
+  const single = canWrite(node) && Object.keys(write).length > 0;
+  const messages = single ? [{ op: "validate", deviceId, baseRev: configRev, changes: write }] : [];
+  let writable = false;
   try {
-    for (const message of checkRequests(node.describe.deviceId, draft)) {
+    for (const message of [...messages, ...checkRequests(deviceId, single ? shell : draft)]) {
       const reply = await request(message);
+      if (reply.ok && message === messages[0]) {
+        if (reply.configRev !== configRev) return { level: "warn", text: "The settings of the node have changed. Read the node again.", key: "" };
+        writable = true;
+      }
       if (reply.ok) continue;
       if (reply.error === "notSupported" || reply.error === "unknownOperation") return { level: "", text: "This node cannot check changes. The page checked the limits only.", key: "" };
-      const key = reply.field ?? "", text = `${lookOf(key).label || "The change"} ${CHECK_ERRORS[reply.error] ?? `was refused: ${reply.error}`}.`;
-      return { level: reply.error === "busy" ? "warn" : "bad", text, key };
+      const busy = reply.error === "busy";
+      return { level: busy ? "warn" : "bad", text: refusal(reply), key: reply.field ?? "", ...(writable && { writable }), ...(busy && { busy }) };
     }
-    return { level: "ok", text: "The node accepts these values.", key: "" };
+    return { level: "ok", text: "The node accepts these values.", key: "", ...(writable && { writable }) };
   } catch (error) { return { level: "warn", text: `Not checked. ${error.message}`, key: "" }; }
+}
+
+// A review, its check and the confirmation of a healthy machine belong to one node, boot and revision.
+export const reviewBasis = ({ describe, read }) => `${describe.deviceId} ${describe.bootId} ${read.configRev}`;
+// Whether an earlier write leaves the way free. An open answer has to be settled by a reading first.
+export const answered = (outcome) => !outcome || outcome.settled || outcome.level === "ok";
+// The write button. check: from checkDraft() with the draft and the basis it was made for. healthy:
+// the basis for which the person confirmed that the machine runs normally.
+export function mayWrite({ state, writing, error, node }, { draft, check, healthy, outcome }) {
+  if (state !== "connected" || writing || error || !node || !answered(outcome)) return false;
+  const basis = reviewBasis(node), { write } = splitDraft(draft);
+  if (!Object.keys(write).length || !check?.writable || check.draft !== draft || check.basis !== basis) return false;
+  return healthy === basis || !reviewDraft(node, write).relearns;
+}
+
+/* What became of a write. record: from NodeSession.write(). node: the last reading.
+   { level: ok, warn or bad, title, text, settled }. Success needs a reading made after the reply
+   that shows every value. settled: a later reading does not change the answer. */
+const SAVE_PROBLEMS = { timeout: "the memory did not answer in time", blocked: "saving is blocked", unavailable: "the memory cannot be used" };
+export function writeOutcome(record, node) {
+  const { deviceId, bootId, baseRev, changes, reply, error } = record, keys = Object.keys(changes);
+  const names = (list) => list.map((key) => lookOf(key).label).join("; ");
+  const nothing = (text, level = "bad") => ({ level, title: "Nothing was written", text, settled: true });
+  if (reply && !reply.ok && reply.error !== "notSaved") {
+    if (reply.error === "staleRevision") return nothing("The settings of the node were changed by something else in the meantime. Review the changes again.", "warn");
+    if (reply.error === "wrongDevice") return nothing("Another node answered. Disconnect, then connect again.");
+    return nothing((reply.problems ?? [reply]).map(refusal).join(" "));
+  }
+  if (!node || node.describe.deviceId !== deviceId || node.at < record.answeredAt) {
+    const known = reply?.ok ? "The node took the changes, but they were not read back." : `It is not known whether the changes arrived. ${error?.message ?? ""}`.trim();
+    return { level: "warn", title: "Not confirmed", text: `${known} The page compares the values at the next reading.`, settled: false };
+  }
+  const { read } = node, missing = keys.filter((key) => !same(read.fields[key]?.set, changes[key]));
+  const rebooted = node.describe.bootId !== bootId;
+  if (missing.length) {
+    if (!reply && missing.length === keys.length && read.configRev === baseRev) return nothing(`The changes did not reach the node. ${error?.message ?? ""}`.trim());
+    return { level: "bad", title: "The node has other values", text: `Different from your changes: ${names(missing)}. ${rebooted ? "The node has restarted since. " : ""}Check the values and review the changes again.`, settled: true };
+  }
+  const count = `${keys.length} setting${keys.length === 1 ? "" : "s"}`;
+  if ((reply && !reply.ok) || read.stored.unsavedChanges) {
+    const why = reply?.reason ?? read.stored.problem;
+    return { level: "bad", title: "In use, but not saved", text: `The node could not save ${count}${why ? `: ${SAVE_PROBLEMS[why] ?? why}` : ""}. A restart brings the earlier values back.`, settled: true };
+  }
+  const waiting = keys.filter((key) => read.pending.includes(key)), when = read.activation?.waiting;
+  const from = when === "nextWindow" && node.status.acquisition.state !== "recording" ? "as soon as a capture runs" : WHEN[when] ?? "later";
+  const use = !waiting.length ? "" : ` Not in use yet: ${names(waiting)}. In use ${from}.`;
+  return { level: "ok", title: `${count} written and read back`, text: `Saved as revision ${read.configRev}.${use}`, settled: !waiting.length };
 }
 
 /* First start: the way from a connected node to one that watches its machine. The page writes

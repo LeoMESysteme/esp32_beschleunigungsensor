@@ -1,10 +1,10 @@
 // node --test tests/test_xyz_setup.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
 import {
-  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, learningLeft, NodeSession, parseValue, presetView, previewRefusal, pruneDraft, reviewDraft, settingGroups, storedRows, summary,
-  UNKNOWN, valueError, windowRows, watching,
+  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, mayWrite, reviewBasis, learningLeft, NodeSession, parseValue, presetView, previewRefusal, pruneDraft, reviewDraft, settingGroups, splitDraft, storedRows, summary,
+  UNKNOWN, valueError, windowRows, watching, writeOutcome,
 } from "../tools/xyz-setup-model.js";
 import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
 import { EXAMPLES, FakePort, firmware, MONITORING, NO_SENSOR, scenario } from "./xyz_setup_fake_port.mjs";
@@ -478,24 +478,305 @@ test("the node checks a draft in lines that fit the shell", async () => {
   assert.ok(requests.length > 1);
   assert.deepEqual(Object.assign({}, ...requests.map((r) => r.changes)), draft);
   assert.deepEqual(Object.keys(requests[0].changes).slice(0, 2).sort(), ["data.mode", "data.output"]);
+  // Firmware without apply has no frames either.
+  const old = copy(MONITORING, ({ describe }) => { describe.operations.apply = false; });
   const port = new FakePort({ answer: (line) => {
     const message = JSON.parse(line.replace(/^setup /, ""));
     return `${JSON.stringify({ ...EXAMPLES[message.changes["monitor.pre_s"] === 11 ? "validate-out-of-range" : "validate"].reply, requestId: message.requestId })}\r\n`;
   } });
   const transport = await UsbTransport.open(port);
   const ask = (message) => transport.request(message);
-  assert.equal((await checkDraft(ask, MONITORING, draft)).level, "ok");
+  assert.equal((await checkDraft(ask, old, draft)).level, "ok");
+  assert.equal((await checkDraft(ask, old, draft)).writable, undefined);
   assert.ok(port.lines.length > 1 && port.lines.every((line) => line.length <= 224 && line.includes('"op":"validate"')));
-  assert.deepEqual(await checkDraft(ask, MONITORING, { "monitor.pre_s": 11 }), { level: "bad", text: "Before the trigger is outside the limits.", key: "monitor.pre_s" });
+  assert.deepEqual(await checkDraft(ask, old, { "monitor.pre_s": 11 }), { level: "bad", text: "Before the trigger is outside the limits.", key: "monitor.pre_s" });
   await transport.close();
-  assert.equal((await checkDraft(ask, MONITORING, draft)).level, "warn");
+  assert.equal((await checkDraft(ask, old, draft)).level, "warn");
   const reply = (name) => checkDraft(async () => EXAMPLES[name].reply, MONITORING, { "sensor.spi_burst": "poll" });
   // This firmware supports every operation; an older one refuses validate as notSupported.
   const unsupported = await checkDraft(async () => ({ ...EXAMPLES["unknown-operation"].reply, op: "validate", error: "notSupported" }), MONITORING, { "sensor.spi_burst": "poll" });
   assert.deepEqual([(await reply("validate-busy")).level, (await reply("validate-conflict")).level, unsupported.level], ["warn", "bad", ""]);
 });
 
+/* Writing */
+const CHANGES = { "monitor.k": 5, "monitor.pre_s": 3 };
+// A node behind a shell port that takes changes. before(message, node) may change the node or
+// return a reply of its own: text, or null for silence.
+function writableNode({ before = () => undefined, start = MONITORING } = {}) {
+  const simulator = new SimulatedTransport(start, { delayMs: 0 }), node = simulator.scenario, asked = [];
+  const answer = (line) => {
+    const message = JSON.parse(line.slice(6)), { op, requestId } = message;
+    asked.push(message);
+    const own = before(message, node, simulator);
+    if (own !== undefined) return own;
+    const { protocol, deviceId, bootId } = node.describe;
+    const reply = op === "validate" || op === "apply" ? { protocol, op, ok: false, deviceId, bootId, ...simulator.change(message) } : node[op];
+    return `${JSON.stringify({ ...reply, requestId })}\r\n`;
+  };
+  const port = new FakePort({ answer });
+  return { node, asked, port, applies: () => asked.filter(({ op }) => op === "apply") };
+}
+// A failed assertion must not leave a session open, or the run would never end.
+const open = [];
+afterEach(async () => { for (const session of open.splice(0)) await session.disconnect(); });
+async function connected(device, options = { timeoutMs: 150 }) {
+  const session = new NodeSession(() => {}, IDLE);
+  open.push(session);
+  await session.connect(() => UsbTransport.open(device.port, options));
+  assert.equal(session.state, "connected");
+  return session;
+}
+const outcomeOf = (session, record) => { const { level, title, settled } = writeOutcome(record, session.node); return { level, title, settled }; };
+const NOTHING = "Nothing was written";
+
+test("a write is one request on the revision that was read, and only the reading confirms it", async () => {
+  const device = writableNode(), session = await connected(device);
+  assert.deepEqual(device.applies(), []);
+  const record = await session.write(CHANGES, session.node.read.configRev);
+  const [apply] = device.applies();
+  assert.equal(device.applies().length, 1);
+  assert.deepEqual([apply.baseRev, apply.deviceId, apply.changes], [7, MONITORING.describe.deviceId, CHANGES]);
+  assert.match(apply.requestId, /^w-[0-9a-f]{16}$/);
+  assert.deepEqual(device.asked.slice(-3).map(({ op }) => op), ["describe", "read", "status"]);
+  assert.deepEqual(outcomeOf(session, record), { level: "ok", title: "2 settings written and read back", settled: true });
+  assert.equal(session.writing, false);
+  assert.deepEqual(pruneDraft(session.node, CHANGES), {});
+  // The same reply without the reading is not a success.
+  const before = { ...session.node, at: record.answeredAt - 1 };
+  assert.deepEqual([writeOutcome(record, before).level, writeOutcome(record, null).level], ["warn", "warn"]);
+  await session.disconnect();
+});
+
+test("two writes never share an ID, also after the page was loaded again", async () => {
+  const device = writableNode(), session = await connected(device);
+  await session.write({ "monitor.k": 5 }, 7);
+  await session.write({ "monitor.k": 6 }, 8);
+  assert.equal(new Set(device.applies().map((a) => a.requestId)).size, 2);
+  await session.disconnect();
+});
+
+test("a value changed by something else between check and write stops the write", async () => {
+  const device = writableNode({ before: ({ op }, node, simulator) => {
+    if (op === "apply" && node.read.configRev === 7) simulator.change({ op, baseRev: 7, changes: { "monitor.k": 9 } });
+  } });
+  const session = await connected(device);
+  const record = await session.write(CHANGES, 7);
+  assert.equal(record.reply.error, "staleRevision");
+  assert.deepEqual(outcomeOf(session, record), { level: "warn", title: NOTHING, settled: true });
+  assert.equal(device.applies().length, 1);
+  assert.equal(session.node.read.fields["monitor.pre_s"].set, 5);
+  assert.equal(session.node.read.configRev, 8); // the review can start again from here
+  await session.disconnect();
+});
+
+test("a refused write names every setting and changes nothing", async () => {
+  const device = writableNode(), session = await connected(device);
+  const record = await session.write({ "monitor.k": 99, "monitor.pre_s": 11 }, 7), outcome = writeOutcome(record, session.node);
+  assert.deepEqual([outcome.level, outcome.title], ["bad", NOTHING]);
+  assert.equal(outcome.text.match(/is outside the limits/g).length, 2);
+  assert.equal(session.node.read.configRev, 7);
+  await session.disconnect();
+});
+
+for (const [name, arrives] of [["arrived", true], ["did not arrive", false]]) {
+  test(`a lost reply: the reading tells that the change ${name}`, async () => {
+    const device = writableNode({ before: (message, _, simulator) => {
+      if (message.op !== "apply") return undefined;
+      if (arrives) simulator.change(message);
+      return '{"protocol":1,"req\r\n'; // cut off
+    } });
+    const session = await connected(device), record = await session.write(CHANGES, 7);
+    assert.equal(record.error.code, "badReply");
+    assert.deepEqual(outcomeOf(session, record), arrives
+      ? { level: "ok", title: "2 settings written and read back", settled: true } : { level: "bad", title: NOTHING, settled: true });
+    assert.equal(device.applies().length, 1); // no blind repetition
+    await session.disconnect();
+  });
+}
+
+test("a cable pulled during the write leaves the answer open until the node is read again", async () => {
+  const device = writableNode({ before: (message, _, simulator) => {
+    if (message.op !== "apply") return undefined;
+    simulator.change(message);
+    setTimeout(() => device.port.unplug(), 5);
+    return null;
+  } });
+  const session = await connected(device), record = await session.write(CHANGES, 7);
+  assert.deepEqual([session.state, session.writing], ["lost", false]);
+  assert.deepEqual(outcomeOf(session, record), { level: "warn", title: "Not confirmed", settled: false });
+  assert.equal(await session.write(CHANGES, 7), null); // nothing to write to
+  const again = await connected(writableNode({ start: device.node }));
+  assert.equal(outcomeOf(again, record).level, "ok");
+  const other = await connected(writableNode());
+  assert.deepEqual(outcomeOf(other, record), { level: "bad", title: NOTHING, settled: true });
+  // Another board with the very same values proves nothing.
+  const stranger = copy(again.node, ({ describe }) => { describe.deviceId = "esp-ffffffffffff"; });
+  assert.equal(writeOutcome(record, stranger).level, "warn");
+  await again.disconnect();
+  await other.disconnect();
+});
+
+test("values that differ after the write are not reported as success", async () => {
+  const device = writableNode({ before: ({ op }, node) => {
+    if (op === "read" && node.read.configRev === 8) node.read.fields["monitor.pre_s"].set = 4;
+  } });
+  const session = await connected(device), record = await session.write(CHANGES, 7), outcome = writeOutcome(record, session.node);
+  assert.equal(record.reply.ok, true);
+  assert.deepEqual([outcome.level, outcome.settled], ["bad", true]);
+  assert.match(outcome.text, /Before the trigger/);
+  await session.disconnect();
+});
+
+test("a change that the flash refused is in use but not a success", async () => {
+  const device = writableNode({ before: (message, node, simulator) => {
+    if (message.op !== "apply") return undefined;
+    simulator.change(message);
+    node.read.stored.unsavedChanges = true;
+    const { protocol, deviceId, bootId } = node.describe;
+    return `${JSON.stringify({ protocol, requestId: message.requestId, op: "apply", ok: false, error: "notSaved", deviceId, bootId, configRev: 8, reason: "writeFailed" })}\r\n`;
+  } });
+  const session = await connected(device), record = await session.write(CHANGES, 7);
+  assert.deepEqual(outcomeOf(session, record), { level: "bad", title: "In use, but not saved", settled: true });
+  await session.disconnect();
+});
+
+test("a refused save counts by itself, from the reply or from the reading", async () => {
+  const device = writableNode(), session = await connected(device), record = await session.write(CHANGES, 7);
+  const reply = { ...record.reply, ok: false, error: "notSaved", reason: "timeout" };
+  assert.equal(writeOutcome({ ...record, reply }, session.node).title, "In use, but not saved");
+  const unsaved = copy(session.node, ({ read }) => { read.stored.unsavedChanges = true; });
+  assert.equal(writeOutcome({ ...record, reply: null }, unsaved).title, "In use, but not saved");
+  await session.disconnect();
+});
+
+test("a lost reply on a node that has moved on is not called unwritten", async () => {
+  const device = writableNode({ before: (message, _, simulator) => {
+    if (message.op !== "apply") return undefined;
+    simulator.change(message);
+    simulator.change({ op: "apply", baseRev: 8, changes: { "monitor.k": 9, "monitor.pre_s": 1 } });
+    return "\r\n";
+  } });
+  const session = await connected(device), record = await session.write(CHANGES, 7);
+  assert.deepEqual(outcomeOf(session, record), { level: "bad", title: "The node has other values", settled: true });
+  await session.disconnect();
+});
+
+test("a reading that began before the write never judges it", async () => {
+  let silent = false;
+  const device = writableNode({ before: ({ op }) => { if (op === "apply") silent = true; else if (silent && op === "describe") return null; } });
+  const session = await connected(device, { timeoutMs: 60 });
+  const reading = session.refresh(), record = await session.write(CHANGES, 7); // its own reading gets no answer
+  await reading;
+  assert.equal(record.reply.ok, true);
+  assert.deepEqual(outcomeOf(session, record), { level: "warn", title: "Not confirmed", settled: false });
+  assert.deepEqual([session.busy, session.writing], [false, false]);
+  silent = false;
+  await session.disconnect();
+});
+
+test("the write button needs this check, this revision and a confirmed healthy run", () => {
+  const draft = { "monitor.k": 5 }, basis = reviewBasis(MONITORING), other = copy(MONITORING, ({ read }) => { read.configRev = 8; });
+  const session = { state: "connected", writing: false, error: null, node: MONITORING };
+  const plan = { draft, check: { writable: true, draft, basis }, healthy: null, outcome: null };
+  assert.equal(mayWrite(session, plan), true);
+  for (const change of [{ state: "lost" }, { writing: true }, { error: new Error("x") }, { node: null }, { node: other }]) {
+    assert.equal(mayWrite({ ...session, ...change }, plan), false, Object.keys(change)[0]);
+  }
+  for (const change of [{ check: null }, { check: { ...plan.check, writable: undefined } }, { draft: { ...draft } }, { outcome: { level: "warn", settled: false } }]) {
+    assert.equal(mayWrite(session, { ...plan, ...change }), false, JSON.stringify(change));
+  }
+  // A finished write, also one that waits for the next capture, leaves the way free.
+  assert.equal(mayWrite(session, { ...plan, outcome: { level: "ok", settled: false } }), true);
+  assert.equal(mayWrite(session, { ...plan, outcome: { level: "bad", settled: true } }), true);
+  const relearn = { "monitor.learn_s": 600 }, again = { ...plan, draft: relearn, check: { ...plan.check, draft: relearn } };
+  assert.equal(mayWrite(session, again), false);
+  assert.equal(mayWrite(session, { ...again, healthy: basis }), true);
+  // The confirmation does not outlive the revision it was given for.
+  assert.equal(mayWrite({ ...session, node: other }, { ...again, healthy: basis, check: { ...again.check, basis: reviewBasis(other) } }), false);
+  const port = { "data.output": "tcp" };
+  assert.equal(mayWrite(session, { ...plan, draft: port, check: { ...plan.check, draft: port } }), false);
+});
+
+test("a change that waits says so until it is in use", async () => {
+  const device = writableNode(), session = await connected(device);
+  const record = await session.write({ range_g: 16 }, 7), outcome = writeOutcome(record, session.node);
+  assert.deepEqual([outcome.level, outcome.settled], ["ok", false]);
+  assert.match(outcome.text, /Not in use yet: Measuring range. In use from the next capture/);
+  await session.disconnect();
+});
+
+test("without a capture a waiting change names the capture, not the next window", async () => {
+  const device = writableNode(), session = await connected(device), record = await session.write(CHANGES, 7);
+  const text = (state) => writeOutcome(record, copy(session.node, ({ read, status }) => {
+    read.pending = ["monitor.k"];
+    read.activation.waiting = "nextWindow";
+    status.acquisition.state = state;
+  })).text;
+  assert.match(text("recording"), /In use from the next 1 s window\./);
+  assert.match(text("idle"), /In use as soon as a capture runs\./);
+  await session.disconnect();
+});
+
+test("one write at a time, and no reading in between", async () => {
+  const device = writableNode(), session = await connected(device), count = device.asked.length;
+  const first = session.write(CHANGES, 7);
+  assert.equal(session.writing, true);
+  assert.equal(await session.write(CHANGES, 7), null);
+  await session.refresh();
+  await first;
+  assert.equal(device.applies().length, 1);
+  assert.equal(device.asked.length, count + 4);
+  await session.disconnect();
+});
+
+test("numbers in single precision count as the same value", () => {
+  const node = copy(MONITORING, ({ read }) => { read.fields["monitor.floor_rms"].set = 0.1234568; });
+  assert.deepEqual(pruneDraft(node, { "monitor.floor_rms": 0.123456789 }), {});
+  assert.deepEqual(pruneDraft(node, { "monitor.floor_rms": 0.12346 }), { "monitor.floor_rms": 0.12346 });
+});
+
+test("the check covers the whole write and leaves the data port to the shell", async () => {
+  const draft = { range_g: 8, "monitor.pre_s": 3, "monitor.post_s": 10, "monitor.max_s": 120, "monitor.floor_rms": 0.75, "monitor.floor_kurtosis": 12, "monitor.learn_s": 604800, "monitor.horizon_s": 43200 };
+  assert.deepEqual(splitDraft({ ...draft, "data.output": "tcp" }), { write: draft, shell: { "data.output": "tcp" } });
+  const device = writableNode(), session = await connected(device), ask = (message) => session.transport.request(message);
+  assert.deepEqual(await checkDraft(ask, session.node, draft), { level: "ok", text: "The node accepts these values.", key: "", writable: true });
+  const checks = () => device.asked.filter(({ op }) => op === "validate");
+  assert.deepEqual([checks().length, checks()[0].changes, checks()[0].baseRev], [1, draft, 7]);
+  // A capture runs: the output has to wait, the rest does not.
+  const both = await checkDraft(ask, session.node, { ...draft, "data.output": "tcp" });
+  assert.deepEqual([both.level, both.writable, both.key], ["warn", true, "data.output"]);
+  const spi = await checkDraft(ask, session.node, { ...draft, "sensor.spi_burst": "poll" });
+  assert.deepEqual([spi.level, spi.writable, spi.busy], ["warn", undefined, true]);
+  assert.equal((await checkDraft(ask, session.node, { "monitor.pre_s": 11 })).writable, undefined);
+  // The node has moved on since the reading.
+  device.node.read.configRev = 8;
+  const late = await checkDraft(ask, session.node, draft);
+  assert.deepEqual([late.level, late.writable], ["warn", undefined]);
+  assert.equal(device.applies().length, 0);
+  await session.disconnect();
+});
+
+test("the simulated node follows the refusals of the protocol examples", async () => {
+  for (const name of ["validate-out-of-range", "validate-not-allowed", "validate-wrong-type", "validate-unknown-field", "validate-read-only", "validate-busy", "apply-stale", "apply-during-capture"]) {
+    const { request, reply } = EXAMPLES[name], simulator = new SimulatedTransport(MONITORING, { delayMs: 0 });
+    const got = await simulator.request(request);
+    assert.deepEqual([got.ok, got.error, got.field, got.configRev, got.effect], [reply.ok, reply.error, reply.field, reply.configRev, reply.effect], name);
+  }
+  const simulator = new SimulatedTransport(MONITORING, { delayMs: 0 });
+  await simulator.request({ op: "apply", deviceId: MONITORING.describe.deviceId, baseRev: 7, changes: CHANGES });
+  assert.equal(MONITORING.read.configRev, 7); // the example itself stays
+});
+
 /* Page */
+test("the page writes only from its button, for a change the node has checked", () => {
+  const page = readFileSync(new URL("../tools/xyz-setup.template.html", import.meta.url), "utf8");
+  assert.equal(page.match(/session\.write\(/g).length, 1);
+  assert.equal(page.match(/writeDraft\(\)/g).length, 2); // the function and the button
+  assert.match(page, /if \(act === "write"\) writeDraft\(\);/);
+  assert.match(page, /const \{ node \} = session;\s+if \(!writable\(\)\) return;/);
+  assert.doesNotMatch(page, /"apply"/);
+});
+
 test("the built page holds the tested code and loads nothing from outside", () => {
   const page = readFileSync(new URL("../tools/xyz-setup.html", import.meta.url), "utf8");
   for (const file of ["xyz-setup-transport.js", "xyz-setup-model.js", "xyz-setup-drawings.js"]) {

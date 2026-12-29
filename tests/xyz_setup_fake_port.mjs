@@ -1,6 +1,7 @@
 // A Web Serial port with the behaviour of the XIAO: the shell port as in main/shell.cpp, or the
 // data port, which starts a recording 350 ms after it was opened.
 import { readFileSync } from "node:fs";
+import { crc32 } from "node:zlib";
 
 export const PROMPT = "iis3dwb> ";
 export const EXAMPLES = Object.fromEntries(JSON.parse(readFileSync(
@@ -20,6 +21,7 @@ export class FakePort {
   constructor({ role = "shell", answer = () => "error unknown command, type help\r\n", greeting = GREETING, chunk = 7, busy = false } = {}) {
     Object.assign(this, { role, answer, greeting, chunk, busy });
     this.lines = []; // complete lines the node received
+    this.frames = []; // requests that came in a frame
     this.recordings = 0;
     this.opens = this.closes = 0;
     this.readable = this.writable = null;
@@ -28,14 +30,27 @@ export class FakePort {
   async open() {
     if (this.busy) throw new DOMException("Failed to open serial port.", "NetworkError");
     this.opens++;
-    let typed = "";
+    let typed = "", frame = null;
     this.readable = new ReadableStream({ start: (c) => { this.out = c; }, cancel: () => { this.out = null; } });
     this.writable = new WritableStream({
       write: (bytes) => {
         for (const ch of new TextDecoder().decode(bytes)) {
+          if (frame) { // machine mode: no echo until all bytes are there
+            frame.text += ch;
+            if (frame.text.length < frame.length) continue;
+            const { text, sum } = frame;
+            frame = null;
+            this.frames.push(text);
+            const reply = crc32(Buffer.from(text)).toString(16).padStart(8, "0") === sum ? this.answer(`setup ${text}`)
+              : '{"protocol":1,"requestId":null,"op":null,"ok":false,"error":"badChecksum"}\r\n';
+            if (reply !== null) this.send(reply + PROMPT);
+            continue;
+          }
           if (ch !== "\r") { typed += ch; this.send(ch); continue; }
           this.send("\r\n");
           this.lines.push(typed);
+          const header = /^setup frame (\d+) ([0-9a-f]{8})$/.exec(typed);
+          if (header) { frame = { text: "", length: Number(header[1]), sum: header[2] }; typed = ""; continue; }
           const reply = this.answer(typed);
           typed = "";
           if (reply !== null) this.send(reply + PROMPT);
