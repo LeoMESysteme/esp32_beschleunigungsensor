@@ -411,7 +411,7 @@ An independent review found four faults, all fixed: the name of a preset was sen
 
 ### Starting and stopping the capture
 
-**Status 2026-12-30: passed on the board**, firmware `20b64c7`, over the shell port and with a second program on the data port. An independent review afterwards found faults in the page, among them a double click that stopped the capture without the question. A second review the same evening read these corrections and found three more: a restart beside a preview or another program ended without a clear word, an open review kept an outdated answer when a capture began, and the buttons did nothing while a preview was opening. All are fixed and covered by the [tests of the page](#automatic-tests-of-the-page), not repeated on the board. The firmware is the same.
+**Status 2026-12-30: passed on the board**, firmware `20b64c7`, over the shell port and with a second program on the data port. An independent review afterwards found faults in the page, among them a double click that stopped the capture without the question. A second review the same evening read these corrections and found three more: a restart beside a preview or another program ended without a clear word, an open review kept an outdated answer when a capture began, and the buttons did nothing while a preview was opening. All are fixed and covered by the [tests of the page](#automatic-tests-of-the-page). The last rows of the table show them on the board.
 
 | Check | Result |
 | --- | --- |
@@ -427,6 +427,10 @@ An independent review found four faults, all fixed: the name of a preset was sen
 | `acquisition start` and `stop` in the shell | As before |
 | Setup page through `scripts/serial_bridge.py` | Started from the guide and from the lower row, stopped after the second click. The capture went on without the page and was found again after connecting |
 | All settings afterwards | As before the test |
+| An SPI change is under review, then the capture starts (evening) | The page asked the node again: the write button went off, with the reason |
+| Preview of the page beside the capture of the node | Capture buttons locked while it opened. Then only **Start a new capture** was locked, with a hint, until the preview stopped |
+| **Start a new capture** while a program reads the data port | *No new capture started*, with the reason. **Start capture** worked once the program had closed the port |
+| All settings after these three | As before, compared one by one |
 
 Firmware before this change answered `unknownOperation`, and the page then shows the shell commands.
 

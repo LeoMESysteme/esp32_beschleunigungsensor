@@ -636,8 +636,8 @@ export function captureOutcome(record, node) {
   if (owner === null) return { level: "ok", title: "The capture has ended", text: "The node watches nothing until the next start." };
   if (owner === "autonomous") return { level: "warn", title: "The capture has not ended yet", text: "Read the node again in a moment." };
   // A restart ends here, because a new capture could not start beside the other program.
-  if (steps.includes("start")) return { level: "bad", title: "No new capture started", text: `${owner === "preview" ? "The USB preview" : "Another program"} shares the earlier capture and ends it now. Then the node measures nothing. Close ${owner === "preview" ? "the preview" : "that program"} and start the capture again.` };
-  return { level: "warn", title: "The capture goes on", text: owner === "preview" ? "The USB preview shares it and ends it now." : "Another program shares it and ends it now." };
+  if (steps.includes("start")) return { level: "bad", title: "No new capture started", text: `${owner === "preview" ? "The USB preview" : "Another program"} shares the earlier capture and goes on with it until it closes. After that the node measures nothing. Close ${owner === "preview" ? "the preview" : "that program"}, then start the capture again.` };
+  return { level: "warn", title: "The capture goes on", text: owner === "preview" ? "The USB preview shares it. It ends with the preview." : "Another program shares it. It ends when that program closes." };
 }
 
 export const watching = ({ read, status }) => status.acquisition.state === "recording" && status.learning.phase === "armed"

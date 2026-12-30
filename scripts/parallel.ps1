@@ -46,11 +46,24 @@ function Invoke-Parallel([object[]]$Commands, [string]$Directory, [int]$TimeoutS
                     & taskkill.exe /T /F /PID $job.Process.Id *> $null
                 }
             }
-            $done = @($running | Where-Object { $_.Process.HasExited })
+            # The output ends when the last process that inherited it ends. One that a finished
+            # command left behind gets 10 s, then the command counts as failed. Without this the
+            # script would wait for that process, however long it runs.
+            foreach ($job in $running) {
+                if (-not $job.Process.HasExited -or ($job.Out.IsCompleted -and $job.Err.IsCompleted)) { continue }
+                if (-not $job.Grace) { $job.Grace = (Get-Date).AddSeconds(10) }
+                if ((Get-Date) -lt $job.Grace) { continue }
+                $job.Orphan = $true
+            }
+            $done = @($running | Where-Object { $_.Process.HasExited -and ($_.Orphan -or ($_.Out.IsCompleted -and $_.Err.IsCompleted)) })
             foreach ($job in $done) {
-                $job.Process.WaitForExit()
-                $text = @(($job.Out.Result + $job.Err.Result) -split "`r?`n" | Where-Object { $_ })
+                $streams = @($job.Out, $job.Err) | Where-Object { $_.Wait(500) }
+                $text = @(($streams | ForEach-Object { $_.Result }) -join "`n" -split "`r?`n" | Where-Object { $_ })
                 $exitCode = $job.Process.ExitCode
+                if ($job.Orphan) {
+                    $text += 'left a process running behind it'
+                    $exitCode = -1
+                }
                 if ($job.Late) {
                     $text += "stopped after $TimeoutSeconds s"
                     $exitCode = -1

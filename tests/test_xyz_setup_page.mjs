@@ -680,7 +680,7 @@ test("a new capture that another program prevents is named, and none is asked fo
   node.simulated.joined = "classic";
   await page.click("Start a new capture");
   await page.shows("No new capture started", "#rest");
-  await page.shows("Close that program and start the capture again.", "#rest");
+  await page.shows("Close that program, then start the capture again.", "#rest");
   assert.deepEqual(node.captures, ["stop"]);
   await page.disconnect();
   // The preview of the page itself, with a simulated node.

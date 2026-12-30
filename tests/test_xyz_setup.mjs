@@ -327,7 +327,7 @@ test("start, stop and a new capture are single requests, judged after a reading"
   const shared = await connect(MONITORING, async (message, answer) => ({ ...await answer(), acquisition: { owner: "classic", epoch: 1 } }));
   record = await shared.control(["stop", "start"]);
   assert.deepEqual([sent.splice(0).length, captureOutcome(record, shared.node).title], [1, "No new capture started"]);
-  assert.match(captureOutcome(record, shared.node).text, /^Another program shares the earlier capture and ends it now\. Then the node measures nothing\./);
+  assert.match(captureOutcome(record, shared.node).text, /^Another program shares the earlier capture and goes on with it until it closes\. After that the node measures nothing\./);
   record = await shared.control(["stop"]);
   assert.deepEqual([sent.splice(0).length, captureOutcome(record, shared.node).title], [1, "The capture goes on"]);
 

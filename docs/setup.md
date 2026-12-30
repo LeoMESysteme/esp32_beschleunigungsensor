@@ -109,7 +109,8 @@ python -m venv .venv
 
 | Part | Needs | Without it |
 | --- | --- | --- |
-| Tests of the web pages (`tests/test_*.mjs`) and the website (`site/build.ps1`) | Node.js 22 or later | `NOT RUN` |
+| Tests of the web pages (`tests/test_*.mjs`) | Node.js 22 or later | `NOT RUN` |
+| Website (`site/build.ps1`) | Node.js 22 or later and the Python of KiCad 10 with Pillow, unless all pictures are already converted | `NOT RUN` |
 | Operating the setup page (`tests/test_xyz_setup_page.mjs`) | Chrome or Edge, or a browser named in `XYZ_BROWSER` | `NOT RUN` |
 | Python tests (`tests/test_*.py`) | `.venv` of this or the main checkout with `numpy`, `scipy` and `pyserial`, or a Python named in `XYZ_PYTHON` | `NOT RUN` |
 

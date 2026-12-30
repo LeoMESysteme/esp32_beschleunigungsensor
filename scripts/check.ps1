@@ -110,8 +110,8 @@ function Sync-Worktree([string]$Repo, [string]$Sha) {
     if (Test-Path (Join-Path $worktree '.git')) {
         git -C $worktree checkout -q --force --detach $Sha | Out-Null
         if ($LASTEXITCODE -ne 0) { Stop-Check "Checkout of $Sha in $worktree failed." }
-        # Keep build output and sdkconfig so the build stays incremental.
-        git -C $worktree clean -q -fdx -e /build/ -e /sdkconfig -e /managed_components/ | Out-Null
+        # Keep build output, sdkconfig and the pictures of the website, so that only changes are built.
+        git -C $worktree clean -q -fdx -e /build/ -e /sdkconfig -e /managed_components/ -e /site/cache/ | Out-Null
         # Checkout skips files whose content is unchanged, so after a .gitattributes change a
         # file can keep its old line endings. Check out only those files again, so the
         # build stays incremental.

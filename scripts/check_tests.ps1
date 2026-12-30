@@ -46,13 +46,17 @@ function Find-TestPython {
 function Get-Count([string]$Kind, [string[]]$Output) {
     $text = $Output -join "`n"
     if ($Kind -eq 'node') {
-        $reasons = @([regex]::Matches($text, '(?m)^ok .* # SKIP ?(.*)$') | ForEach-Object { $_.Groups[1].Value } |
+        $reasons = @([regex]::Matches($text, '(?m)^\s*ok .* # SKIP ?(.*)$') | ForEach-Object { $_.Groups[1].Value } |
             Where-Object { $_ -ne 'in another shard' })
         $passed = if ($text -match '(?m)^# pass (\d+)$') { [int]$Matches[1] } else { 0 }
+        # A file without a test is reported as one passed test with the name of the file.
+        if ($passed -eq 1 -and $text -match '(?m)^ok 1 - \S+\.mjs$') { $passed = 0 }
     } else {
         $reasons = @([regex]::Matches($text, "(?m)\bskipped ['`"](.*)['`"]\s*$") | ForEach-Object { $_.Groups[1].Value })
         $ran = if ($text -match '(?m)^Ran (\d+) tests? in') { [int]$Matches[1] } else { 0 }
-        $passed = $ran - $reasons.Count
+        # A class or module that skips itself has a line, but its tests are not in the sum.
+        $whole = [regex]::Matches($text, "(?m)^setUp(Class|Module) .*\bskipped ['`"]").Count
+        $passed = $ran - ($reasons.Count - $whole)
     }
     return @{ Passed = $passed; Reasons = $reasons }
 }
@@ -79,6 +83,12 @@ try {
     $pythonTests = @(Get-ChildItem (Join-Path $root 'tests') -Filter 'test_*.py' | Sort-Object Name)
 
     $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    $nodeProblem = 'Node.js not found'
+    if ($node) {
+        # The browser tests use the WebSocket of Node.js 22.
+        $major = [int]("$(& $node.Source --version)" -replace '^v(\d+).*$', '$1')
+        if ($major -lt 22) { $nodeProblem = "Node.js $major found, 22 or later needed"; $node = $null }
+    }
     if ($node) {
         # The longest jobs first, so that none of them starts last.
         $jobs += foreach ($file in $nodeTests | Sort-Object { -[int]$shards[$_.Name] }, Name) {
@@ -94,7 +104,7 @@ try {
                     Arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $site) }) + $jobs
         }
     } else {
-        $notRun += "$($nodeTests.Count) test files of the web pages and the website check: Node.js not found"
+        $notRun += "$($nodeTests.Count) test files of the web pages and the website check: $nodeProblem"
     }
 
     $python = Find-TestPython
@@ -112,6 +122,10 @@ try {
         $result = $results[$job.Name]
         # A missing result is a failure, never a pass.
         if (-not $result) { $result = @{ ExitCode = -1; Output = @('no result') } }
+        if ($job.Kind -eq 'site' -and $result.ExitCode -ne 0 -and ($result.Output -match 'No Python with Pillow found')) {
+            $notRun += 'website: no Python with Pillow (KiCad 10) for the pictures'
+            continue
+        }
         if ($result.ExitCode -ne 0) {
             Get-Failure $job.Kind $result.Output | ForEach-Object { Write-Host "        $_" }
             Write-Host "FAILED  $($job.Name)" -ForegroundColor Red
