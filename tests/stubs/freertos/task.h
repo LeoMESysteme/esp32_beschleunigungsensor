@@ -19,7 +19,8 @@ struct Waits {};
 inline TaskFunction_t function = nullptr;
 inline bool notified = false;
 inline std::function<void()> on_wait;
-inline thread_local bool in_task = false;  // other threads wait for real
+inline thread_local bool in_task = false;    // other threads wait for real
+inline thread_local TickType_t delayed = 0;  // ticks another thread asked to wait
 
 [[noreturn]] inline void stop()
 {
@@ -81,11 +82,12 @@ inline TaskHandle_t xTaskGetCurrentTaskHandle()
     return &host_task::function;
 }
 
-inline void vTaskDelay(TickType_t)
+inline void vTaskDelay(TickType_t ticks)
 {
     if (host_task::in_task) {
         host_task::on_wait();
     } else {
+        host_task::delayed += ticks;
         std::this_thread::yield();
     }
 }

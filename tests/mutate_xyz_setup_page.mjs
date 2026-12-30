@@ -77,10 +77,14 @@ const FAULTS = [ // what goes wrong, the code, the faulty code, part of the name
   // The node's own capture
   ["stop asks nothing", 'if (act === "captureStop" || act === "captureKeep") {', 'if (act === "captureStop") runCapture(["stop"]); else if (act === "captureKeep") {', "the page starts"],
   ["start button stops", 'if (act === "captureStart") runCapture(["start"]);', 'if (act === "captureStart") runCapture(["stop"]);', "the page starts"],
-  ["question about the stop outlives the capture", 'if (captureControl(node).action !== "stop") stopping = false;', "", "the page starts"],
+  ["question about the stop outlives the capture", 'if (stopping !== captureKey(node)) stopping = "";', "", "the page starts"],
+  ["question about the stop reaches another node", "const captureKey = ({ describe, status: { acquisition } }) => `${describe.deviceId} ", "const captureKey = ({ describe, status: { acquisition } }) => `", "the question about"],
+  ["double click stops the capture", 'act === "captureStopNow" && e.detail < 2', 'act === "captureStopNow"', "the page starts"],
+  ["capture request during an unconfirmed write", "!session.error && answered(outcome()) && ![", "![", "no capture request"],
+  ["guide lets the node learn without a healthy run", "mayCapture() && !(step.confirm && !guide.choices.healthy)", "mayCapture()", "learning starts from"],
   ["result of a capture request outlives the capture", "if (state && state !== captured.state) captured = null; return;", "return;", "the page starts"],
   ["result of a capture request stays at another node", "if (captured && node && captured.record.deviceId !== node.describe.deviceId) captured = null;", "", "a lost answer"],
-  ["capture request on an old reading", '!session.writing && !session.error && answered(outcome());', "!session.writing && answered(outcome());", "a lost answer"],
+  ["capture request on an old reading", '!session.writing && !session.error && answered(outcome()) &&', "!session.writing && answered(outcome()) &&", "a lost answer"],
   ["guide starts instead of a new capture", "if (capture) runCapture(capture);", 'if (capture) runCapture(["start"]);', "the guide starts"],
   // First start
   ["guide plans no preset", "if (step.plan.preset) { planPreset(step.plan.preset); return; }", "if (step.plan.preset) return;", "the first start"],
@@ -96,12 +100,17 @@ for (const [name, code] of FAULTS) {
 if (!findBrowser()) { console.error("No Chrome or Edge found, set XYZ_BROWSER."); process.exit(1); }
 
 const folder = mkdtempSync(join(tmpdir(), "xyz-setup-faults-"));
-const run = (path, only) => new Promise((resolve) => {
-  const child = spawn(process.execPath, ["--test", "--test-reporter=tap", ...(only ? [`--test-name-pattern=${only}`] : []), here("test_xyz_setup_page.mjs")], { env: { ...process.env, XYZ_SETUP_PAGE: path, XYZ_BAIL: "1" }, stdio: ["ignore", "pipe", "inherit"] });
+const start = (path, only, shard) => new Promise((resolve) => {
+  const child = spawn(process.execPath, ["--test", "--test-reporter=tap", ...(only ? [`--test-name-pattern=${only}`] : []), here("test_xyz_setup_page.mjs")], { env: { ...process.env, XYZ_SETUP_PAGE: path, XYZ_BAIL: "1", XYZ_SHARD: shard }, stdio: ["ignore", "pipe", "inherit"] });
   let text = "";
   child.stdout.on("data", (data) => { text += data; });
   child.on("close", (code) => resolve({ code, failed: [...text.matchAll(/^not ok \d+ - (.*)$/gm)].map((match) => match[1]), text }));
 });
+// All tests in three parts side by side, or only one test.
+const run = async (path, only) => {
+  const results = await Promise.all((only ? ["1/1"] : ["1/3", "2/3", "3/3"]).map((shard) => start(path, only, shard)));
+  return { code: Math.max(...results.map(({ code }) => code)), failed: results.flatMap(({ failed }) => failed), text: results.map(({ text }) => text).join("") };
+};
 const missed = [];
 try {
   const good = join(folder, "good.html");

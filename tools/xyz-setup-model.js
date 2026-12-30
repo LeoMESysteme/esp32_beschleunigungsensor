@@ -92,7 +92,7 @@ export class NodeSession {
   async control(steps) {
     const { transport, node } = this;
     if (!transport || !node || this.writing) return null;
-    const { deviceId } = node.describe, record = { deviceId, step: "", reply: null, error: null, answeredAt: null };
+    const { deviceId } = node.describe, record = { deviceId, step: "", stopped: false, reply: null, error: null, answeredAt: null };
     clearTimeout(this.timer);
     this.writes++;
     this.change({ writing: true, capturing: true, busy: false });
@@ -102,6 +102,7 @@ export class NodeSession {
         record.reply = await transport.request({ op: `acquisition.${step}`, deviceId }, { timeoutMs: WRITE_TIMEOUT_MS });
         // After a stop another program may go on with the capture. Then nothing starts.
         if (!record.reply.ok || (step === "stop" && record.reply.acquisition.owner !== null)) break;
+        record.stopped = step === "stop";
       }
     } catch (error) { record.error = error; }
     record.answeredAt = Date.now();
@@ -614,6 +615,7 @@ export function captureControl(node) {
   const { describe, status: { acquisition, data } } = node, { owner } = acquisition;
   if (!canCapture(node)) return { action: "", text: "" };
   if (owner === "autonomous") return { action: "stop", text: "" };
+  if (!owner && acquisition.restarting) return { action: "stop", text: "The last capture ended with an error. The node waits to start the next one." };
   if (owner === "preview") return { action: "", text: "The USB preview runs this capture. It ends with the preview." };
   if (owner) return { action: "", text: "Another program runs this capture. Close it to end the capture." };
   if (!describe.measurement.available) return { action: "", text: PREVIEW_REFUSED[describe.measurement.reason] ?? "The node cannot measure now." };
@@ -622,12 +624,13 @@ export function captureControl(node) {
 }
 // What became of a record of NodeSession.control(), judged by the last reading of the node.
 export function captureOutcome(record, node) {
-  const { deviceId, step, reply, error, answeredAt } = record;
+  const { deviceId, step, stopped, reply, error, answeredAt } = record;
   const known = !!node && node.describe.deviceId === deviceId && node.at >= answeredAt;
   const measures = known && !!node.status.acquisition.owner;
-  const now = known ? `The node ${measures ? "measures" : "does not measure"} now.` : "The page shows the state at the next reading.";
-  if (!reply) return { level: "warn", title: "No answer", text: `${error?.message ?? ""} The request is not repeated. ${now}`.trim() };
-  if (!reply.ok) return { level: "bad", title: step === "start" ? "The capture did not start" : "The capture did not stop", text: `${previewRefusal(reply, "the request")} ${now}` };
+  const now = known ? `The node ${measures ? "measures" : "does not measure"} now.` : "The next reading shows whether the node measures. Connect again if the connection is lost.";
+  const before = stopped && step === "start" ? "The earlier capture was stopped." : "";
+  if (!reply) return { level: "warn", title: "No answer", text: [error?.message, before, "The request is not repeated.", now].filter(Boolean).join(" ") };
+  if (!reply.ok) return { level: "bad", title: step === "start" ? "The capture did not start" : "The capture did not stop", text: [previewRefusal(reply, "the request"), before, now].filter(Boolean).join(" ") };
   const { owner } = reply.acquisition;
   if (step === "start") return known && !measures ? { level: "bad", title: "The capture ended again", text: "Read the node again and look at the data quality." } : { level: "ok", title: "The node measures", text: "It goes on when you disconnect." };
   if (owner === null) return { level: "ok", title: "The capture has ended", text: "The node watches nothing until the next start." };

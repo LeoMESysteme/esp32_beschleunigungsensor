@@ -1463,7 +1463,7 @@ export class NodeSession {
   async control(steps) {
     const { transport, node } = this;
     if (!transport || !node || this.writing) return null;
-    const { deviceId } = node.describe, record = { deviceId, step: "", reply: null, error: null, answeredAt: null };
+    const { deviceId } = node.describe, record = { deviceId, step: "", stopped: false, reply: null, error: null, answeredAt: null };
     clearTimeout(this.timer);
     this.writes++;
     this.change({ writing: true, capturing: true, busy: false });
@@ -1473,6 +1473,7 @@ export class NodeSession {
         record.reply = await transport.request({ op: `acquisition.${step}`, deviceId }, { timeoutMs: WRITE_TIMEOUT_MS });
         // After a stop another program may go on with the capture. Then nothing starts.
         if (!record.reply.ok || (step === "stop" && record.reply.acquisition.owner !== null)) break;
+        record.stopped = step === "stop";
       }
     } catch (error) { record.error = error; }
     record.answeredAt = Date.now();
@@ -1985,6 +1986,7 @@ export function captureControl(node) {
   const { describe, status: { acquisition, data } } = node, { owner } = acquisition;
   if (!canCapture(node)) return { action: "", text: "" };
   if (owner === "autonomous") return { action: "stop", text: "" };
+  if (!owner && acquisition.restarting) return { action: "stop", text: "The last capture ended with an error. The node waits to start the next one." };
   if (owner === "preview") return { action: "", text: "The USB preview runs this capture. It ends with the preview." };
   if (owner) return { action: "", text: "Another program runs this capture. Close it to end the capture." };
   if (!describe.measurement.available) return { action: "", text: PREVIEW_REFUSED[describe.measurement.reason] ?? "The node cannot measure now." };
@@ -1993,12 +1995,13 @@ export function captureControl(node) {
 }
 // What became of a record of NodeSession.control(), judged by the last reading of the node.
 export function captureOutcome(record, node) {
-  const { deviceId, step, reply, error, answeredAt } = record;
+  const { deviceId, step, stopped, reply, error, answeredAt } = record;
   const known = !!node && node.describe.deviceId === deviceId && node.at >= answeredAt;
   const measures = known && !!node.status.acquisition.owner;
-  const now = known ? `The node ${measures ? "measures" : "does not measure"} now.` : "The page shows the state at the next reading.";
-  if (!reply) return { level: "warn", title: "No answer", text: `${error?.message ?? ""} The request is not repeated. ${now}`.trim() };
-  if (!reply.ok) return { level: "bad", title: step === "start" ? "The capture did not start" : "The capture did not stop", text: `${previewRefusal(reply, "the request")} ${now}` };
+  const now = known ? `The node ${measures ? "measures" : "does not measure"} now.` : "The next reading shows whether the node measures. Connect again if the connection is lost.";
+  const before = stopped && step === "start" ? "The earlier capture was stopped." : "";
+  if (!reply) return { level: "warn", title: "No answer", text: [error?.message, before, "The request is not repeated.", now].filter(Boolean).join(" ") };
+  if (!reply.ok) return { level: "bad", title: step === "start" ? "The capture did not start" : "The capture did not stop", text: [previewRefusal(reply, "the request"), before, now].filter(Boolean).join(" ") };
   const { owner } = reply.acquisition;
   if (step === "start") return known && !measures ? { level: "bad", title: "The capture ended again", text: "Read the node again and look at the data quality." } : { level: "ok", title: "The node measures", text: "It goes on when you disconnect." };
   if (owner === null) return { level: "ok", title: "The capture has ended", text: "The node watches nothing until the next start." };
@@ -3100,7 +3103,7 @@ function renderNode(node) {
     + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
 
   judgeCapture();
-  if (captureControl(node).action !== "stop") stopping = false;
+  if (stopping !== captureKey(node)) stopping = "";
   const own = pruneDraft(node, draft);
   if (Object.keys(own).length !== Object.keys(draft).length) setDraft(node, own);
   // The review and the confirmation belong to the revision they were made for. The review closes,
@@ -3262,9 +3265,9 @@ document.addEventListener("click", (e) => {
   if (act === "copy") copyCommands(button);
   if (act === "write") writeDraft();
   if (act === "captureStart") runCapture(["start"]);
-  if (act === "captureStopNow") runCapture(["stop"]);
+  if (act === "captureStopNow" && e.detail < 2) runCapture(["stop"]); // a double click is no answer to the question
   if (act === "captureStop" || act === "captureKeep") {
-    stopping = act === "captureStop";
+    stopping = act === "captureStop" ? captureKey(session.node) : "";
     renderSettings(session.node);
     $("rest").querySelector(`[data-act="${stopping ? "captureKeep" : "captureStop"}"]`)?.focus({ preventScroll: true });
   }
@@ -3365,17 +3368,19 @@ function saveFile(text, name) {
 }
 /* The node's own capture: started and stopped by one request, then judged by the next reading. */
 let captured = null;  // { record, note, state } of the last request. state: the capture it was judged on
-let stopping = false; // the person was asked whether to stop
-const mayCapture = () => session.state === "connected" && !session.writing && !session.error && answered(outcome());
+let stopping = "";    // the capture for which the person was asked whether to stop
+const captureKey = ({ describe, status: { acquisition } }) => `${describe.deviceId} ${describe.bootId} ${acquisition.owner} ${acquisition.epoch}`;
+// Not while the preview of this page opens: it has reserved the capture.
+const mayCapture = () => session.state === "connected" && !session.writing && !session.error && answered(outcome()) && !["starting", "confirming"].includes(preview?.state);
 function judgeCapture() {
   if (!captured) return;
-  const { node } = session, { record } = captured, state = node && `${node.status.acquisition.owner} ${node.status.acquisition.epoch}`;
+  const { node } = session, { record } = captured, state = node && captureKey(node);
   if (captured.state) { if (state && state !== captured.state) captured = null; return; } // another capture by now
   captured = { record, note: captureOutcome(record, node), state: node && node.at >= record.answeredAt ? state : "" };
 }
 async function runCapture(steps) {
   if (!mayCapture()) return;
-  captured = null; stopping = false;
+  captured = null; stopping = "";
   const record = await session.control(steps);
   if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
   captured = { record, note: null, state: "" };
@@ -3387,8 +3392,8 @@ function captureHtml(node) {
   const { action, text } = captureControl(node), off = mayCapture() ? "" : " disabled";
   const button = (act, label) => `<button type="button" class="btn" data-key="${act}" data-act="${act}"${off}>${label}</button>`;
   const body = action === "start" ? `<div class="profile" data-key="start">${button("captureStart", "Start capture")}</div>`
-    : action === "stop" && stopping ? `<p class="quiet-note" data-key="ask">The node then watches nothing until the next start.</p><div class="profile" data-key="stop">${button("captureStopNow", "Stop now")}${button("captureKeep", "Keep running")}</div>`
-      : action === "stop" ? `<div class="profile" data-key="start">${button("captureStop", "Stop capture")}</div>` : text ? `<p class="quiet-note" data-key="why">${esc(text)}</p>` : "";
+    : action === "stop" && stopping ? `<p class="quiet-note" data-key="ask">The node then watches nothing until the next start.</p><div class="profile" data-key="stop">${button("captureKeep", "Keep running")}${button("captureStopNow", "Stop now")}</div>`
+      : action === "stop" ? `${text ? `<p class="quiet-note" data-key="why">${esc(text)}</p>` : ""}<div class="profile" data-key="start">${button("captureStop", "Stop capture")}</div>` : text ? `<p class="quiet-note" data-key="why">${esc(text)}</p>` : "";
   return `<div class="capture" data-key="capture">${body}<div role="status" data-key="captureNote">${captureNote()}</div></div>`;
 }
 /* Support file. It is made once and shown, so that the saved file is exactly what the person saw. */
@@ -3519,7 +3524,7 @@ function renderGuide(node) {
     + `${step.confirm ? confirmHtml("guide", guide.choices.healthy) : ""}`
     + `${step.plan ? `<button type="button" class="btn primary" data-key="plan" data-act="guidePlan"${mayPlan() ? "" : " disabled"}>Review the change</button><p class="hint" data-key="planHint">The review opens at the lower edge. Nothing is written before you confirm it there.</p>` : ""}`
     + `${step.capture ? `<button type="button" class="btn primary" data-key="capture" data-act="guideCapture"${mayCapture() && !(step.confirm && !guide.choices.healthy) ? "" : " disabled"}>${step.capture.length > 1 ? "Start a new capture" : "Start capture"}</button>` : ""}`
-    + `<div role="status" data-key="captureNote">${step.capture || step.id === "signal" ? captureNote() : ""}</div>`
+    + `<div data-key="captureNote">${step.capture || step.id === "signal" ? captureNote() : ""}</div>`
     + `${step.summary ? `<dl class="record" data-key="record" id="record">${step.summary.map(([name, value]) => `<div data-key="${name}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}`
     + `${commands.length ? `${again}<pre id="guideCommands" data-key="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-key="copy" data-act="copyGuide"${waits ? " disabled" : ""}>Copy commands</button><p class="hint" data-key="hint">${waits ? "Confirm the healthy run first." : lead}</p>` : ""}`
     + `${step.summary ? `<button type="button" class="btn" data-key="copyRecord" data-act="copyRecord">Copy summary</button>` : ""}</div></div>`);

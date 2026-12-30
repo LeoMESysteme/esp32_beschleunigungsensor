@@ -135,8 +135,8 @@ class Page {
   }
 
   // A real mouse click in the middle of the control. A control that is missing, disabled or covered
-  // cannot be clicked.
-  async click(what) {
+  // cannot be clicked. clickCount 2 is the second half of a double click.
+  async click(what, clickCount = 1) {
     let state;
     for (const end = Date.now() + WAIT_MS; Date.now() < end; await pause(20)) {
       state = await this.run(`(() => {
@@ -155,7 +155,7 @@ class Page {
     }
     if (typeof state !== "object") throw new Error(`"${what}" is ${state}`);
     for (const type of ["mousePressed", "mouseReleased"]) {
-      await this.send("Input.dispatchMouseEvent", { type, ...state, button: "left", clickCount: 1 });
+      await this.send("Input.dispatchMouseEvent", { type, ...state, button: "left", clickCount });
     }
   }
 

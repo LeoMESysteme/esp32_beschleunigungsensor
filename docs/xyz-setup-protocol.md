@@ -289,21 +289,25 @@ They start and stop the capture of the node itself (owner `autonomous`), like `a
 
 | Situation | `acquisition.start` | `acquisition.stop` |
 | --- | --- | --- |
-| No capture | Starts one | Nothing to stop, `ok`. Also ends the waiting for a restart after a capture error |
+| No capture | Starts one, if the sensor can measure and the data mode is not GSVmulti | Nothing to stop, `ok` |
+| No capture, but a preview is reserved | Starts one for a reserved `monitoring` preview, which then shares it. `busy` for `full` | Nothing to stop, `ok`. The reservation stays |
 | The node's own capture runs | Goes on, `ok` with the same `epoch` | Ends |
-| A program or the preview shares the node's capture | Goes on, `ok` | Handed to that client, which now ends it. The capture itself goes on |
+| A program or the preview shares the node's capture | Goes on, `ok` | Handed to that client, which now ends it. The capture itself goes on. A preview that is only reserved ends it unless it is claimed in time |
 | A monitoring capture of a program or the preview runs | The node takes it over without a break. The client keeps its stream | Not touched, `ok` |
-| A full-rate capture or a GSVmulti stream runs | `busy` | Not touched, `ok` |
+| A full-rate capture of a program or the preview runs | `busy` | Not touched, `ok` |
+| The data mode is GSVmulti, with or without a stream | `unavailable`, `reason` `gsvmulti` | Not touched, `ok` |
+
+After a capture error the node waits and then starts its capture again (`restarting` in `status`). Every `acquisition.stop` ends this waiting, also when it finds nothing else to stop.
 
 A taken request answers with `acquisition`: `owner` and `epoch`, as in `status`. After a stop the node waits up to 1 s for the end of the capture. `owner` `null` then means that nothing measures. Another owner still has the capture; `autonomous` means that it has not ended yet, and `status` tells when it has.
 
-Neither request changes a setting: `acquisition.autostart` decides about the next boot. Starting begins a new `epoch`. Settings that waited for the next capture come into use with it.
+Neither request changes a setting: `acquisition.autostart` decides about the next boot. A capture that really starts has a new `epoch`, and settings that waited for the next capture come into use with it. A repeated start and a take-over continue the running capture and do neither.
 
 Both may be repeated. After a lost reply, read `status` first: it names the owner, and a person can then decide whether to ask again. The page does not repeat a request by itself, because a program may have joined or started a capture in the meantime.
 
 | `error` | Reason and added members |
 | --- | --- |
-| `busy` | `acquisition.start` only: `owner` holds a capture that the node cannot take over, or the one before still ends. `next`: `wait`. `owner` `null` with `reason` `queueFull` as for the preview, for both requests |
+| `busy` | `acquisition.start` only: `owner` holds a capture that the node cannot take over, or `preview` has reserved one at full rate, or the capture before still ends. `next`: `wait`. `owner` `null` with `reason` `queueFull` as for the preview, for both requests |
 | `unavailable` | `reason`: `restoring` for both requests; a `sensor.state` such as `sensorNotDetected`, `sensorNotReady` or `gsvmulti` for `acquisition.start` |
 
 ### Autonomous start after boot

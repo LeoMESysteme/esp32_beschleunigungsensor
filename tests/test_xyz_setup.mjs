@@ -342,6 +342,51 @@ test("start, stop and a new capture are single requests, judged after a reading"
   for (const s of [session, shared, lost, busy]) await s.disconnect();
 });
 
+test("a capture request is judged only by a complete answer and a later reading", async () => {
+  const record = { deviceId: MONITORING.describe.deviceId, step: "start", stopped: false, answeredAt: 1000, error: null, reply: { ok: true, acquisition: { owner: "autonomous", epoch: 2 } } };
+  const at = (node, time) => ({ ...node, at: time }), idle = copy(MONITORING, ({ status }) => { Object.assign(status.acquisition, { owner: null, state: "idle" }); });
+  assert.equal(captureOutcome(record, at(idle, 1001)).title, "The capture ended again");
+  // An older reading, or the one of another node, says nothing about it.
+  assert.equal(captureOutcome(record, at(idle, 999)).title, "The node measures");
+  assert.equal(captureOutcome({ ...record, deviceId: "esp-00000000beef" }, at(idle, 1001)).title, "The node measures");
+  const stop = { ...record, step: "stop", reply: { ok: true, acquisition: { owner: "autonomous", epoch: 2 } } };
+  assert.equal(captureOutcome(stop, at(MONITORING, 1001)).title, "The capture has not ended yet");
+  // Lost between stop and start: the person must know that the first part was done.
+  const lost = { ...record, stopped: true, reply: null, error: new Error("The USB connection was lost.") };
+  assert.match(captureOutcome(lost, at(MONITORING, 999)).text, /^The USB connection was lost\. The earlier capture was stopped\. .*Connect again/);
+  assert.match(captureOutcome({ ...lost, error: null, reply: EXAMPLES["acquisition-start-busy"].reply }, at(idle, 1001)).text, /The earlier capture was stopped\. The node does not measure now\.$/);
+  // Waiting after an error: a stop ends the waiting.
+  const waiting = copy(idle, ({ status }) => { status.acquisition.restarting = true; });
+  assert.deepEqual([captureControl(waiting).action, /waits to start/.test(captureControl(waiting).text)], ["stop", true]);
+});
+
+test("one capture request at a time, and no older reading after it", async () => {
+  const transport = new SimulatedTransport(FIRST_START, { delayMs: 0 }), { exchange } = transport, sent = [];
+  let hold = null;
+  transport.exchange = async (message) => {
+    sent.push(message.op);
+    const reply = await exchange.call(transport, message);
+    if (message.op === hold?.op) { const { until } = hold; hold = null; await until; }
+    return reply;
+  };
+  const session = new NodeSession(() => {}, IDLE);
+  await session.connect(async () => transport);
+  // This reading has its values already when the capture starts.
+  let go;
+  hold = { op: "status", until: new Promise((resolve) => { go = resolve; }) };
+  const reading = session.refresh();
+  await pause(20);
+  const first = session.control(["start"]);
+  assert.deepEqual([await session.control(["stop"]), await session.write({ range_g: 4 }, 0), session.capturing], [null, null, true]);
+  const owners = [];
+  session.onChange = () => { if (session.node) owners.push([session.writing, session.node.status.acquisition.owner]); };
+  go();
+  await Promise.all([reading, first]);
+  assert.deepEqual(sent.filter((op) => /^(acq|apply)/.test(op)), ["acquisition.start"]);
+  assert.deepEqual(owners, [[false, "autonomous"]]);
+  await session.disconnect();
+});
+
 /* First start */
 const doneOf = (node, choices) => guideSteps(node, choices).filter((step) => step.done).map((step) => step.id);
 const stepOf = (node, choices, id) => guideSteps(node, choices).find((step) => step.id === id);

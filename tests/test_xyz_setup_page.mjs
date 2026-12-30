@@ -15,7 +15,10 @@ const skip = path ? false : "no Chrome or Edge found, set XYZ_BROWSER";
 // XYZ_BAIL: one failure is enough for mutate_xyz_setup_page.mjs, the tests after it are skipped.
 let failed = false;
 const done = () => failed && !!process.env.XYZ_BAIL;
-const test = (name, options, body) => nodeTest(name, options, async (t) => {
+// XYZ_SHARD=1/3 runs the first of three parts that do not depend on each other.
+const [part, parts] = (process.env.XYZ_SHARD ?? "1/1").split("/").map(Number);
+let count = 0;
+const test = (name, options, body) => nodeTest(name, count++ % parts === part - 1 ? options : { skip: "in another shard" }, async (t) => {
   if (done()) { t.skip("a test before failed"); return; }
   try { await body(t); } catch (error) { failed = true; throw error; }
 });
@@ -533,10 +536,15 @@ test("the page starts a capture, and stops it only after a second click", { skip
   await page.refresh();
   await page.until(`document.querySelector('[data-act="captureStop"]')`);
   assert.equal(await page.text('#rest [data-key="captureNote"]'), "");
+  // The second half of a double click is no answer, even when it lands on the new button.
+  await page.click('[data-act="captureStop"]');
+  await page.click('[data-act="captureStopNow"]', 2);
+  await page.refresh();
+  assert.deepEqual(node.captures, ["start", "stop"]);
+  await page.click('[data-act="captureKeep"]');
   // The question belongs to this capture.
   await page.click('[data-act="captureStop"]');
   node.simulated.control("acquisition.stop");
-  await page.refresh();
   node.simulated.control("acquisition.start");
   await page.refresh();
   assert.equal(await page.has('[data-act="captureStopNow"]'), false);
@@ -559,6 +567,62 @@ test("a lost answer to a capture request is not repeated", { skip }, async () =>
   other.simulated.control("acquisition.start"); // the same state as the first node
   await page.connect(other);
   assert.equal(await page.text('#rest [data-key="captureNote"]'), "");
+  // Neither does a result that no reading has judged yet.
+  other.garbled = "acquisition.stop";
+  await page.click('[data-act="captureStop"]');
+  await page.until(`document.querySelector('[data-act="captureStopNow"]')`);
+  other.readable = false;
+  await page.click('[data-act="captureStopNow"]');
+  await page.shows("Connect again if the connection is lost.", "#rest");
+  await page.disconnect();
+  await page.connect(new FakeNode(FIRST_START));
+  assert.equal(await page.text('#rest [data-key="captureNote"]'), "");
+});
+
+test("the question about a stop does not reach another node", { skip }, async () => {
+  const nodes = [new FakeNode(FIRST_START), new FakeNode(FIRST_START, OTHER_NODE)];
+  for (const node of nodes) node.simulated.control("acquisition.start");
+  await page.connect(nodes[0]);
+  await page.click('[data-act="captureStop"]');
+  await page.until(`document.querySelector('[data-act="captureStopNow"]')`);
+  await page.disconnect();
+  await page.connect(nodes[1]);
+  assert.equal(await page.has('[data-act="captureStopNow"]'), false);
+  assert.equal(await page.enabled('[data-act="captureStop"]'), true);
+});
+
+test("no capture request while another request is open", { skip }, async () => {
+  const node = new FakeNode(FIRST_START);
+  node.slow = "acquisition.start";
+  await page.connect(node);
+  await page.click('[data-act="captureStart"]');
+  await page.holds();
+  await page.shows("Waiting for the node", "#changes");
+  assert.equal(await page.run(`document.querySelector('[data-act="captureStart"]').disabled || document.querySelector("#rest").inert`), true);
+  await page.run(`document.querySelector('[data-act="captureStart"]').click()`); // even past the lock
+  node.slow = "";
+  page.release();
+  await page.shows("The node measures.", "#rest");
+  assert.deepEqual(node.captures, ["start"]);
+  // A write that is not confirmed has to be settled first.
+  await page.click('[data-key="monitor.k"] .slide');
+  await page.click('[data-act="review"]');
+  await page.shows(CHECKED, "#review");
+  node.readable = false;
+  await page.click('[data-act="write"]');
+  await page.shows("Not confirmed", "#changes");
+  assert.equal(await page.enabled('[data-act="captureStop"]'), false);
+});
+
+test("learning starts from the guide only with a healthy machine", { skip }, async () => {
+  const node = new FakeNode(FIRST_START);
+  await page.connect(node);
+  await page.click('[data-step="learn"]');
+  assert.equal(await page.enabled('[data-act="guideCapture"]'), false);
+  await page.click('#guide [data-confirm="guide"]');
+  await page.click('[data-act="guideCapture"]');
+  await page.shows("The node measures.", "#rest");
+  assert.deepEqual(node.captures, ["start"]);
 });
 
 test("the guide starts a capture, and a new one for a range that waits", { skip }, async () => {

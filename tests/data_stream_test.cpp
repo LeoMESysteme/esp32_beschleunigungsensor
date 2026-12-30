@@ -184,10 +184,15 @@ Step autonomous(bool on, Result expected, std::string_view reason = {})
         });
 }
 
-Step ended(Owner owner)
+Step ended(Owner owner, uint32_t waited_ms)
 {
     return ask<acquisition::Snapshot>(
-        data_stream::autonomous_ended,
+        [waited_ms] {
+            const TickType_t before = host_task::delayed;
+            const acquisition::Snapshot state = data_stream::autonomous_ended();
+            assert(host_task::delayed - before == pdMS_TO_TICKS(waited_ms));
+            return state;
+        },
         [owner](const acquisition::Snapshot &state) { assert(state.owner == owner); });
 }
 
@@ -359,10 +364,10 @@ void a_running_capture_keeps_mode_and_output()
         control(Command::tcp, "busy close data connection and wait for capture to stop"),
         autonomous(false, Result::ok),
         // The reply comes before the end of the capture. The time stands still during a request,
-        // so the capture does not end here, and the wait for it gives up.
-        ended(Owner::autonomous),
+        // so the capture does not end here, and the wait for it gives up after 1 s.
+        ended(Owner::autonomous, 1000),
         wait(500'000),
-        ended(Owner::none),
+        ended(Owner::none, 0),
         control(Command::tcp, "ok output tcp"),
         control(Command::gsvmulti, "error conflict data.mode, select USB for GSVmulti"),
         control(Command::usb, "ok output usb"),

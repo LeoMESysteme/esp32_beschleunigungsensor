@@ -47,7 +47,8 @@ A step that needs a measurement has the button **Start capture**, or **Start a n
 - **Stop capture** asks once more, because the node then watches nothing until the next start.
 - A capture of another program or of the USB preview has no button. Close that program or stop the preview.
 - A program that shares the capture of the node keeps it after a stop. The page says so, and a new capture does not start then.
-- If the answer of the node gets lost, the page does not repeat the request. It reads the node and says whether it measures.
+- If the answer of the node gets lost, the page does not repeat the request. It reads the node and says whether it measures. If the connection is lost as well, connect again to see it.
+- After a capture error the node waits to start again by itself. **Stop capture** ends this waiting too.
 - The buttons change no setting. Whether the node starts by itself after a power cut is the setting *Start monitoring after boot*.
 
 ## Preview over USB
@@ -176,6 +177,6 @@ node --test tests/test_xyz_setup.mjs tests/test_xyz_setup_transport.mjs tests/te
 python -B -m unittest discover -s tests -p test_build_xyz_setup.py
 ```
 
-`tests/test_xyz_setup_page.mjs` opens the built page in an installed Chrome or Edge without a window and operates it with mouse and keys, from the button to the request at a simulated shell port. Without a browser these tests are skipped; `XYZ_BROWSER` names another one. After a change of the page code, `node tests/mutate_xyz_setup_page.mjs` builds one fault after the other into a copy of the page and shows which ones no test notices. It takes about a minute.
+`tests/test_xyz_setup_page.mjs` opens the built page in an installed Chrome or Edge without a window and operates it with mouse and keys, from the button to the request at a simulated shell port. Without a browser these tests are skipped; `XYZ_BROWSER` names another one. `XYZ_SHARD=1/3` runs one of three independent parts, to run them side by side. After a change of the page code, `node tests/mutate_xyz_setup_page.mjs` builds one fault after the other into a copy of the page and shows which ones no test notices. It takes one to two minutes.
 
 Build the page again after a change of the shared styles or of `tests/fixtures/xyz_setup_v1.json`. A new setting of the firmware appears without a change of the page, under **Other settings** with its key as the name and without a shell command.
