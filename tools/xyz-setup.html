@@ -2146,10 +2146,10 @@ export async function checkDraft(request, node, draft, preset = null) {
       if (reply.ok) continue;
       if (reply.error === "notSupported" || reply.error === "unknownOperation") return { level: "", text: "This node cannot check changes. The page checked the limits only.", key: "" };
       const busy = reply.error === "busy";
-      return { level: busy ? "warn" : "bad", text: refusal(reply), key: reply.field ?? "", ...(writable && { writable }), ...(busy && { busy }) };
+      return { level: busy ? "warn" : "bad", text: refusal(reply), key: reply.field ?? "", ...(writable && { writable }), ...(busy && { busy, open: true }) };
     }
     return { level: "ok", text: "The node accepts these values.", key: "", ...(writable && { writable }) };
-  } catch (error) { return { level: "warn", text: `Not checked. ${error.message}`, key: "" }; }
+  } catch (error) { return { level: "warn", text: `Not checked. ${error.message}`, key: "", open: true }; }
 }
 
 // A review, its check and the confirmation of a healthy machine belong to one node, boot and revision.
@@ -2947,6 +2947,7 @@ function render() {
   if (node && node !== shown) renderNode(node);
   else if (node && state !== shownState) { renderGuide(node); renderSettings(node); } // buttons that need the connection
   else if (node) renderChanges(node); // a write began or ended
+  if (node && reviewing && state === "connected" && shownState !== "connected") { check = null; renderChanges(node); askNode(); } // an earlier check may have missed the node
   shownState = state;
   if (!node) $("guide").hidden = true;
   shown = node;
@@ -3014,6 +3015,7 @@ function renderNode(node) {
   // so that nobody confirms a list that has just become another one.
   const basis = reviewBasis(node);
   if (basis !== reviewed) { moved = reviewing; reviewed = basis; check = null; healthy = null; reviewing = false; }
+  if (reviewing && check?.open) askNode(); // the node did not answer or was busy then
   renderGuide(node);
   renderSettings(node);
 }
@@ -3203,6 +3205,7 @@ function askNode() {
   if (!Object.keys(draft).length) return;
   checkTimer = setTimeout(async () => {
     const { transport, node } = session, asked = draft;
+    if (!node) return; // connecting: render() asks when the node is there
     const result = !transport ? { level: "warn", text: "Not checked. The node is not connected.", key: "" }
       : node.describe.operations?.validate !== true ? { level: "", text: "This firmware cannot check changes. The page checked the limits only.", key: "" }
         : await checkDraft((message) => transport.request(message), node, asked, planned);

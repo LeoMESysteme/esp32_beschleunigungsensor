@@ -407,7 +407,17 @@ With the simulated node the page was also looked at with 1440 and 390 pixels wid
 
 The first run on the board showed eleven single warnings about waiting values, some with the wrong moment. They now share one line, and it names the moment the node reports.
 
-An independent review found four faults, all fixed: the name of a preset was sent although only an own value was left of it, the shell commands of a partly undone preset could have cost the learned range, the read-back did not cover the values a preset must not change, and an old note stayed on the page. The Node tests cover the plan, the request and the read-back. The code between buttons and plan in the page itself was only tried in the browser.
+An independent review found four faults, all fixed: the name of a preset was sent although only an own value was left of it, the shell commands of a partly undone preset could have cost the learned range, the read-back did not cover the values a preset must not change, and an old note stayed on the page. The Node tests cover the plan, the request and the read-back. The code between buttons and plan in the page itself was only tried in the browser then; since 2026-12-30 it has [tests of its own](#automatic-tests-of-the-page).
+
+### Automatic tests of the page
+
+**Status 2026-12-30: passed**, without the board. `tests/test_xyz_setup_page.mjs` operates the built page in a browser without a window. Only the port chooser is replaced; USB code, frames and checks are those of the page, and the simulated node follows the main rules of the firmware.
+
+- Covered: presets, undo and discard, own values on top of a preset, an unconfirmed, a refused and a repeated write, a change by another program, single settings, a lost cable, another node, the support file, profile files and the first start guide.
+- `tests/mutate_xyz_setup_page.mjs` builds 57 deliberate faults into the page code, one at a time. The tests notice all of them. 40 were chosen with the tests; an independent review added 28 of its own, of which the tests first missed 18 real ones. The most important of these are now in the list.
+- The tests found a fault in the page. After a lost cable the open review kept saying that the plan was not checked, and the write button stayed locked until the review was opened again. A check that came due while the page was still connecting ended with a script error. The page now asks the node again after a reconnect, and also with the next reading when the node gave no answer or was busy. Until then an earlier check no longer unlocks the write button.
+
+Not covered: the port chooser and the file dialogs, which need a person, the USB preview, the look of the page, and Firefox. The simulated example nodes are only touched once. Among the faults of the review that no test covers are a check of an older revision that arrives late, and the name of the support file.
 
 ### Browser check (open, manual)
 
@@ -466,7 +476,7 @@ Record the browser, its version and the counters from `status` here.
 
 ```powershell
 .venv\Scripts\python -B -m unittest discover -s tests
-node --test tests/test_xyz_live_events.mjs tests/test_xyz_setup.mjs tests/test_xyz_setup_transport.mjs
+node --test tests/test_xyz_live_events.mjs tests/test_xyz_setup.mjs tests/test_xyz_setup_transport.mjs tests/test_xyz_setup_page.mjs
 powershell -ExecutionPolicy Bypass -File scripts\check_setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ```

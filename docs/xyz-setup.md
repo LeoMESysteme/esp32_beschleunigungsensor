@@ -162,8 +162,10 @@ It also works after a lost connection, with the last values. `readAt` is the tim
 
 ```powershell
 python scripts/build_xyz_setup.py
-node --test tests/test_xyz_setup.mjs tests/test_xyz_setup_transport.mjs
+node --test tests/test_xyz_setup.mjs tests/test_xyz_setup_transport.mjs tests/test_xyz_setup_page.mjs
 python -B -m unittest discover -s tests -p test_build_xyz_setup.py
 ```
+
+`tests/test_xyz_setup_page.mjs` opens the built page in an installed Chrome or Edge without a window and operates it with mouse and keys, from the button to the request at a simulated shell port. Without a browser these tests are skipped; `XYZ_BROWSER` names another one. After a change of the page code, `node tests/mutate_xyz_setup_page.mjs` builds one fault after the other into a copy of the page and shows which ones no test notices. It takes about a minute.
 
 Build the page again after a change of the shared styles or of `tests/fixtures/xyz_setup_v1.json`. A new setting of the firmware appears without a change of the page, under **Other settings** with its key as the name and without a shell command.

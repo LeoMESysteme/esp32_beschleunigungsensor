@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- [Automatic tests of the setup page](docs/validation/xyz-setup.md#automatic-tests-of-the-page) operate the built page in a browser without a window, from the button to the request at the node. A second script builds deliberate faults into the page and shows that the tests notice them. No new package is needed.
 - The setup page writes [presets](docs/xyz-setup.md#presets), also from the first start guide, in the same way as single settings: every value is reviewed, own values stay on top, and the node keeps the name of the preset. Tested [on the board](docs/validation/xyz-setup.md#presets-and-the-support-file).
 - A [support file](docs/xyz-setup.md#support-file) of the setup page collects settings, counters and state for a question to somebody who is not at the node. It holds no device ID, no Wi-Fi data and no addresses, and is shown completely before it is saved.
 - [Profile files](docs/xyz-setup.md#profile-files) on the setup page carry the settings of one node to another. Loading only fills the plan, and a file that does not fit is refused as a whole. Tested with one board.
@@ -198,6 +199,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- Setup page: when the cable was lost before the node had checked a plan, the open review kept saying "Not checked" after a reconnect and the plan could not be written until the review was opened again. The page now asks the node again, and an earlier check no longer unlocks the write button after a reconnect.
 - The autonomous detection stayed off after a single capture error, such as a FIFO overrun, until somebody started it again. It now starts by itself after 1 s, after repeated errors at intervals of up to 60 s, and the shell, the setup protocol and the setup page count these errors and name the last reason ([details](docs/firmware/einsatzprofile.md#3-saved-settings-and-band)).
 - A program that reopened the data port right after a restart could keep the node from its saved `mode` and `output`, and the node then saved the defaults instead. The saved values are now restored in any case.
 - After a restart, switching the monitoring off and on forgot the longest learned run of impact rule B, so normal impacts could start a sustained-rise event.

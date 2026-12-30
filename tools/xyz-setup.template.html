@@ -668,6 +668,7 @@ function render() {
   if (node && node !== shown) renderNode(node);
   else if (node && state !== shownState) { renderGuide(node); renderSettings(node); } // buttons that need the connection
   else if (node) renderChanges(node); // a write began or ended
+  if (node && reviewing && state === "connected" && shownState !== "connected") { check = null; renderChanges(node); askNode(); } // an earlier check may have missed the node
   shownState = state;
   if (!node) $("guide").hidden = true;
   shown = node;
@@ -735,6 +736,7 @@ function renderNode(node) {
   // so that nobody confirms a list that has just become another one.
   const basis = reviewBasis(node);
   if (basis !== reviewed) { moved = reviewing; reviewed = basis; check = null; healthy = null; reviewing = false; }
+  if (reviewing && check?.open) askNode(); // the node did not answer or was busy then
   renderGuide(node);
   renderSettings(node);
 }
@@ -924,6 +926,7 @@ function askNode() {
   if (!Object.keys(draft).length) return;
   checkTimer = setTimeout(async () => {
     const { transport, node } = session, asked = draft;
+    if (!node) return; // connecting: render() asks when the node is there
     const result = !transport ? { level: "warn", text: "Not checked. The node is not connected.", key: "" }
       : node.describe.operations?.validate !== true ? { level: "", text: "This firmware cannot check changes. The page checked the limits only.", key: "" }
         : await checkDraft((message) => transport.request(message), node, asked, planned);

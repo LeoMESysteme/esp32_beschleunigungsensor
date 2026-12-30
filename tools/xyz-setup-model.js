@@ -798,10 +798,10 @@ export async function checkDraft(request, node, draft, preset = null) {
       if (reply.ok) continue;
       if (reply.error === "notSupported" || reply.error === "unknownOperation") return { level: "", text: "This node cannot check changes. The page checked the limits only.", key: "" };
       const busy = reply.error === "busy";
-      return { level: busy ? "warn" : "bad", text: refusal(reply), key: reply.field ?? "", ...(writable && { writable }), ...(busy && { busy }) };
+      return { level: busy ? "warn" : "bad", text: refusal(reply), key: reply.field ?? "", ...(writable && { writable }), ...(busy && { busy, open: true }) };
     }
     return { level: "ok", text: "The node accepts these values.", key: "", ...(writable && { writable }) };
-  } catch (error) { return { level: "warn", text: `Not checked. ${error.message}`, key: "" }; }
+  } catch (error) { return { level: "warn", text: `Not checked. ${error.message}`, key: "", open: true }; }
 }
 
 // A review, its check and the confirmation of a healthy machine belong to one node, boot and revision.
