@@ -46,7 +46,7 @@ A step that needs a measurement has the button **Start capture**, or **Start a n
 
 - **Stop capture** asks once more, because the node then watches nothing until the next start.
 - A capture of another program or of the USB preview has no button. Close that program or stop the preview.
-- A program that shares the capture of the node keeps it after a stop. The page says so, and a new capture does not start then.
+- A program that shares the capture of the node keeps it after a stop. The page says so. **Start a new capture** then ends with *No new capture started*: close the program, then select **Start capture**. While the USB preview of the page itself is open, the button for a new capture is locked.
 - If the answer of the node gets lost, the page does not repeat the request. It reads the node and says whether it measures. If the connection is lost as well, connect again to see it.
 - After a capture error the node waits to start again by itself. **Stop capture** ends this waiting too.
 - The buttons change no setting. Whether the node starts by itself after a power cut is the setting *Start monitoring after boot*.
@@ -103,7 +103,7 @@ The page reads the values again every 5 s. Names and units of the settings are e
 | In use, but not saved | The memory of the node refused the change. A restart brings the earlier values back |
 | The node has other values | The reading shows something else, for example because another program changed the node as well. Check the values |
 
-If something else changes the node while you review, the review closes and has to be opened again. A write always names the revision it was reviewed on, so the node refuses an outdated one.
+If something else changes the node while you review, the review closes and has to be opened again. A write always names the revision it was reviewed on, so the node refuses an outdated one. If a capture begins or ends during the review, the page asks the node again, because *SPI clock* and *SPI transfer* depend on it.
 
 **What needs shell commands.** The program on the data port owns *data format* and *data output*. *SPI clock* and *SPI transfer* change only without a capture. The review shows the commands for these cases: copy them, select **Disconnect**, paste them into a terminal on the shell port ([shell commands](usb-schnittstellen.md#shell-commands)) and connect again. They work one by one: if one is refused, the others still apply. Firmware that cannot take changes from the page gets commands for everything.
 

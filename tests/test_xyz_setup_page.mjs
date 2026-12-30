@@ -33,6 +33,8 @@ afterEach(async () => {
   assert.deepEqual(errors, [], "errors in the page");
 });
 
+// The button of the guide has the same text.
+const EXAMPLE_FIRST_START = "#scenarios button:nth-child(2)";
 const planPreset = async (name) => {
   if (!await page.has('[data-more="presets"][open]')) await page.click('[data-more="presets"] > summary');
   await page.click(`Plan the preset ${name}`);
@@ -223,6 +225,29 @@ test("a change by another program closes the review and takes the confirmation b
   await planPreset("rail-bogie");
   await page.shows(CHECKED, "#review");
   assert.ok(!(await page.text("#changes")).includes("Review the changes again."));
+});
+
+test("an answer about an older revision does not count", { skip }, async () => {
+  const node = new FakeNode(FIRST_START);
+  await page.connect(node);
+  node.set({ "monitor.max_s": 45 });
+  node.slow = "status";
+  await page.click("#btnRefresh");
+  await page.holds();
+  await planPreset("rail-bogie"); // its check waits behind the reading and still names the old revision
+  await page.until(`document.querySelector("#review")`);
+  await page.passes(400);
+  node.slow = "";
+  page.release();
+  await page.arrives("validate", 1);
+  await page.shows("The settings of the node have changed. Review the changes again.", "#changes");
+  await page.refresh();
+  node.slow = "validate";
+  await page.click('[data-act="review"]');
+  await page.holds();
+  await page.shows("Asking the node.", "#review");
+  page.release();
+  await page.shows(CHECKED, "#review");
 });
 
 test("a write on an old revision is refused, and the same plan can be written after a new check", { skip }, async () => {
@@ -451,7 +476,8 @@ test("the support file is saved exactly as it was shown and closes at another no
   assert.equal(await page.text('[data-key="support"] pre'), shown);
   const file = await page.download(() => page.click('[data-act="saveSupport"]'));
   assert.equal(file.text, shown);
-  assert.match(file.name, /^xyz-support-.+\.json$/);
+  const [day, time] = JSON.parse(shown).readAt.split("T"); // the name says when the node was read
+  assert.equal(file.name, `xyz-support-${day}T${time.slice(0, 8).replaceAll(":", "")}.json`);
   await page.disconnect();
   await page.connect(new FakeNode(MONITORING, OTHER_NODE));
   assert.equal(await page.has('[data-key="support"] pre'), false);
@@ -642,6 +668,75 @@ test("the guide starts a capture, and a new one for a range that waits", { skip 
   assert.deepEqual([node.captures, node.read.pending, node.status.acquisition.epoch], [["start", "stop", "start"], [], 2]);
 });
 
+test("a new capture that another program prevents is named, and none is asked for beside a preview", { skip }, async () => {
+  const waits = structuredClone(MONITORING); // a new range waits for the next capture
+  waits.read.pending = ["range_g"];
+  const node = new FakeNode(waits), hint = "Stop the USB preview first.";
+  await page.connect(node);
+  await page.click("#btnGuide");
+  await page.click('[data-step="preset"]');
+  await page.click('[data-pick="rail-carbody"]');
+  await page.until(`document.querySelector('[data-act="guideCapture"]')`);
+  node.simulated.joined = "classic";
+  await page.click("Start a new capture");
+  await page.shows("No new capture started", "#rest");
+  await page.shows("Close that program and start the capture again.", "#rest");
+  assert.deepEqual(node.captures, ["stop"]);
+  await page.disconnect();
+  // The preview of the page itself, with a simulated node.
+  await page.click("#btnSim");
+  await page.click(EXAMPLE_FIRST_START);
+  await page.click('[data-act="captureStart"]');
+  await page.shows("The node measures.", "#rest");
+  await page.click('[data-step="preset"]');
+  await page.click('[data-pick="rail-bogie"]');
+  await planPreset("rail-bogie");
+  await write({ confirm: true });
+  await page.shows("written and read back", "#changes");
+  await page.click('[data-step="preset"]');
+  await page.until(`document.querySelector('[data-act="guideCapture"]')?.disabled === false`);
+  assert.ok(!(await page.text("#guide")).includes(hint));
+  await page.click("#previewStart");
+  await page.shows(hint, "#guide");
+  assert.equal(await page.enabled('[data-act="guideCapture"]'), false);
+  assert.equal(await page.enabled('[data-act="captureStop"]'), true); // the capture itself can end
+  await page.click("#previewStop");
+  await page.until(`document.querySelector('[data-act="guideCapture"]')?.disabled === false`);
+  assert.ok(!(await page.text("#guide")).includes(hint));
+});
+
+test("the buttons of the capture are locked while the preview opens", { skip }, async () => {
+  const node = new FakeNode(MONITORING);
+  await page.connect(node);
+  assert.equal(await page.enabled('[data-act="captureStop"]'), true);
+  await page.run(`navigator.serial.requestPort = () => new Promise((resolve, reject) => { window.__cancelPort = () => reject(new DOMException("", "NotFoundError")); }), 0`);
+  await page.click("#previewStart");
+  // At once, not only with the next reading.
+  await page.until(`document.querySelector("#previewStart").disabled`);
+  assert.equal(await page.enabled('[data-act="captureStop"]'), false);
+  await page.run("__cancelPort()");
+  await page.shows("No data port selected.", "#previewState");
+  assert.equal(await page.enabled('[data-act="captureStop"]'), true);
+});
+
+test("a capture that begins during the review makes the page ask again", { skip }, async () => {
+  const node = new FakeNode(FIRST_START);
+  await page.connect(node);
+  await page.click('[data-more="expert"] > summary');
+  await page.click('[data-key="sensor.spi_burst"] [data-set][data-i="0"]');
+  await page.click('[data-act="review"]');
+  await page.shows(CHECKED, "#review");
+  await page.until(`!document.querySelector('[data-act="write"]')?.disabled`);
+  await page.click('[data-act="captureStart"]');
+  await page.shows("The node measures.", "#rest");
+  await page.shows("cannot change while a capture runs", "#review");
+  assert.ok(!(await page.text("#review")).includes(CHECKED));
+  assert.equal(await page.enabled('[data-act="write"]'), false);
+  await page.click('[data-act="captureStop"]');
+  await page.click('[data-act="captureStopNow"]');
+  await page.shows(CHECKED, "#review");
+});
+
 test("the page leaves the capture of another program alone, and old firmware gets commands", { skip }, async () => {
   const foreign = structuredClone(MONITORING);
   foreign.status.acquisition.owner = "classic";
@@ -658,11 +753,28 @@ test("the page leaves the capture of another program alone, and old firmware get
 });
 
 /* Simulated node */
+test("nothing of one example stays for the next one", { skip }, async () => {
+  await page.click("#btnSim");
+  await page.shows("Example values from the protocol", "#notice");
+  await page.click(EXAMPLE_FIRST_START);
+  await planPreset("rail-bogie");
+  await page.shows("rail-bogie is planned", '[data-key="planNote"]');
+  await page.click('[data-step="preset"]');
+  await page.click('[data-pick="rail-bogie"]');
+  await page.click('#scenarios button:nth-child(1)');
+  await page.shows("Try it out", "#changes");
+  assert.equal(await page.text('[data-key="planNote"]'), "");
+  await page.click(EXAMPLE_FIRST_START);
+  await page.until(`document.querySelector("[data-step]")`);
+  await page.click('[data-step="preset"]');
+  assert.equal(await page.has('[data-pick]:checked'), false);
+});
+
 test("a plan for a simulated node never reaches a real one", { skip }, async () => {
   const node = new FakeNode(FIRST_START);
   await page.click("#btnSim");
   await page.shows("Example values from the protocol", "#notice");
-  await page.click("First start");
+  await page.click(EXAMPLE_FIRST_START);
   await page.shows("preset", "#rest");
   await page.click('[data-key="range_g"] [data-set][data-i="3"]');
   await page.shows("1 change planned", "#changes");

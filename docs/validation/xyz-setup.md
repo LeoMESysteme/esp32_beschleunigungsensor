@@ -411,7 +411,7 @@ An independent review found four faults, all fixed: the name of a preset was sen
 
 ### Starting and stopping the capture
 
-**Status 2026-12-30: passed on the board**, firmware `20b64c7`, over the shell port and with a second program on the data port. An independent review afterwards found faults in the page, among them a double click that stopped the capture without the question. They are fixed and covered by the [tests of the page](#automatic-tests-of-the-page), not repeated on the board. The firmware is the same.
+**Status 2026-12-30: passed on the board**, firmware `20b64c7`, over the shell port and with a second program on the data port. An independent review afterwards found faults in the page, among them a double click that stopped the capture without the question. A second review the same evening read these corrections and found three more: a restart beside a preview or another program ended without a clear word, an open review kept an outdated answer when a capture began, and the buttons did nothing while a preview was opening. All are fixed and covered by the [tests of the page](#automatic-tests-of-the-page), not repeated on the board. The firmware is the same.
 
 | Check | Result |
 | --- | --- |
@@ -435,10 +435,10 @@ Firmware before this change answered `unknownOperation`, and the page then shows
 **Status 2026-12-30: passed**, without the board. `tests/test_xyz_setup_page.mjs` operates the built page in a browser without a window. Only the port chooser is replaced; USB code, frames and checks are those of the page, and the simulated node follows the main rules of the firmware.
 
 - Covered: presets, undo and discard, own values on top of a preset, an unconfirmed, a refused and a repeated write, a change by another program, single settings, a lost cable, another node, the support file, profile files and the first start guide.
-- `tests/mutate_xyz_setup_page.mjs` builds 68 deliberate faults into the page code, one at a time. The tests notice all of them. 40 were chosen with the tests; an independent review added 28 of its own, of which the tests first missed 18 real ones. The most important of these are now in the list.
+- `tests/mutate_xyz_setup_page.mjs` builds 77 deliberate faults into the page code, one at a time. The tests notice all of them. 40 were chosen with the tests; an independent review added 28 of its own, of which the tests first missed 18 real ones. The most important of these are now in the list.
 - The tests found a fault in the page. After a lost cable the open review kept saying that the plan was not checked, and the write button stayed locked until the review was opened again. A check that came due while the page was still connecting ended with a script error. The page now asks the node again after a reconnect, and also with the next reading when the node gave no answer or was busy. Until then an earlier check no longer unlocks the write button.
 
-Not covered: the port chooser and the file dialogs, which need a person, the USB preview, the look of the page, and Firefox. The simulated example nodes are only touched once. Among the faults of the review that no test covers are a check of an older revision that arrives late, and the name of the support file.
+Not covered: the port chooser and the file dialogs, which need a person, the USB preview, the look of the page, and Firefox. The simulated example nodes are only touched in three tests.
 
 ### Browser check (open, manual)
 

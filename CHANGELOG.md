@@ -201,6 +201,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- Setup page, three faults around the capture. **Start a new capture** beside a preview or another program ended the capture without saying that no new one had started; it now says so, and is locked while the preview of the page is open. An open review kept its answer when a capture began, so the button for an SPI change stayed on although the node would refuse it. The capture buttons looked usable while the preview was opening but did nothing.
 - Setup page: when the cable was lost before the node had checked a plan, the open review kept saying "Not checked" after a reconnect and the plan could not be written until the review was opened again. The page now asks the node again, and an earlier check no longer unlocks the write button after a reconnect.
 - The autonomous detection stayed off after a single capture error, such as a FIFO overrun, until somebody started it again. It now starts by itself after 1 s, after repeated errors at intervals of up to 60 s, and the shell, the setup protocol and the setup page count these errors and name the last reason ([details](docs/firmware/einsatzprofile.md#3-saved-settings-and-band)).
 - A program that reopened the data port right after a restart could keep the node from its saved `mode` and `output`, and the node then saved the defaults instead. The saved values are now restored in any case.

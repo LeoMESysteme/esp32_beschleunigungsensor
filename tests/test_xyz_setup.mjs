@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import {
-  captureControl, captureOutcome, captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, loadProfile, mayWrite, reviewBasis, learningLeft, NodeSession, parseValue, plannedPreset, planRequest, presetPlan, presetView, previewRefusal, pruneDraft, reviewDraft, saveProfile, settingGroups, splitDraft, storedRows, summary, supportFile,
+  captureControl, captureOutcome, captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, loadProfile, mayWrite, checkBasis, reviewBasis, learningLeft, NodeSession, parseValue, plannedPreset, planRequest, presetPlan, presetView, previewRefusal, pruneDraft, reviewDraft, saveProfile, settingGroups, splitDraft, storedRows, summary, supportFile,
   UNKNOWN, valueError, windowRows, watching, writeOutcome,
 } from "../tools/xyz-setup-model.js";
 import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
@@ -326,6 +326,9 @@ test("start, stop and a new capture are single requests, judged after a reading"
   // A program that shared the capture goes on with it. Then no new one starts.
   const shared = await connect(MONITORING, async (message, answer) => ({ ...await answer(), acquisition: { owner: "classic", epoch: 1 } }));
   record = await shared.control(["stop", "start"]);
+  assert.deepEqual([sent.splice(0).length, captureOutcome(record, shared.node).title], [1, "No new capture started"]);
+  assert.match(captureOutcome(record, shared.node).text, /^Another program shares the earlier capture and ends it now\. Then the node measures nothing\./);
+  record = await shared.control(["stop"]);
   assert.deepEqual([sent.splice(0).length, captureOutcome(record, shared.node).title], [1, "The capture goes on"]);
 
   // A lost reply: nothing is repeated, the reading says what the node does.
@@ -785,7 +788,7 @@ test("a reading that began before the write never judges it", async () => {
 test("the write button needs this check, this revision and a confirmed healthy run", () => {
   const draft = { "monitor.k": 5 }, basis = reviewBasis(MONITORING), other = copy(MONITORING, ({ read }) => { read.configRev = 8; });
   const session = { state: "connected", writing: false, error: null, node: MONITORING };
-  const plan = { draft, check: { writable: true, draft, basis }, healthy: null, outcome: null };
+  const plan = { draft, check: { writable: true, draft, basis: checkBasis(MONITORING) }, healthy: null, outcome: null };
   assert.equal(mayWrite(session, plan), true);
   for (const change of [{ state: "lost" }, { writing: true }, { error: new Error("x") }, { node: null }, { node: other }]) {
     assert.equal(mayWrite({ ...session, ...change }, plan), false, Object.keys(change)[0]);
@@ -800,7 +803,10 @@ test("the write button needs this check, this revision and a confirmed healthy r
   assert.equal(mayWrite(session, again), false);
   assert.equal(mayWrite(session, { ...again, healthy: basis }), true);
   // The confirmation does not outlive the revision it was given for.
-  assert.equal(mayWrite({ ...session, node: other }, { ...again, healthy: basis, check: { ...again.check, basis: reviewBasis(other) } }), false);
+  assert.equal(mayWrite({ ...session, node: other }, { ...again, healthy: basis, check: { ...again.check, basis: checkBasis(other) } }), false);
+  // A capture that began or ended since the check can change the answer of the node.
+  const idle = copy(MONITORING, ({ status }) => { Object.assign(status.acquisition, { owner: null, state: "idle" }); });
+  assert.equal(mayWrite({ ...session, node: idle }, plan), false);
   const port = { "data.output": "tcp" };
   assert.equal(mayWrite(session, { ...plan, draft: port, check: { ...plan.check, draft: port } }), false);
 });

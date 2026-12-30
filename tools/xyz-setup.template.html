@@ -444,6 +444,7 @@ let draft = {}, planned = null, draftNode = ""; // planned values, the preset th
 const session = new NodeSession(render);
 let preview = null;
 let previewPaint = 0;
+let previewPhase = ""; // "opening" while the preview of this page reserves the capture, "open" while it uses it
 
 function previewAvailable() {
   const { node, transport, state } = session;
@@ -464,7 +465,12 @@ function paintPreview() {
       preview = null;
     }
   }
-  const busy = preview && ["starting", "confirming", "live", "stopping"].includes(preview.state);
+  const phase = { starting: "opening", confirming: "opening", live: "open", stopping: "open" }[preview?.state] ?? "";
+  if (phase !== previewPhase) {
+    previewPhase = phase;
+    if (session.node) { renderGuide(session.node); renderSettings(session.node); } // the buttons of the capture
+  }
+  const busy = phase !== "";
   $("previewStart").disabled = !!busy || !previewAvailable();
   $("previewStop").disabled = !["confirming", "live"].includes(preview?.state);
   $("previewProfile").disabled = !!busy;
@@ -741,6 +747,7 @@ function renderNode(node) {
   // so that nobody confirms a list that has just become another one.
   const basis = reviewBasis(node);
   if (basis !== reviewed) { moved = reviewing; reviewed = basis; check = null; healthy = null; reviewing = false; }
+  if (reviewing && check && check.basis !== checkBasis(node)) { check = null; askNode(); } // a capture began or ended
   if (reviewing && check?.open) askNode(); // the node did not answer or was busy then
   renderGuide(node);
   renderSettings(node);
@@ -946,8 +953,9 @@ function askNode() {
     const result = !transport ? { level: "warn", text: "Not checked. The node is not connected.", key: "" }
       : node.describe.operations?.validate !== true ? { level: "", text: "This firmware cannot check changes. The page checked the limits only.", key: "" }
         : await checkDraft((message) => transport.request(message), node, asked, planned);
-    if (asked !== draft || !session.node || reviewBasis(node) !== reviewBasis(session.node)) return;
-    check = { ...result, draft: asked, basis: reviewBasis(node) };
+    if (asked !== draft || !session.node) return;
+    if (checkBasis(node) !== checkBasis(session.node)) { if (reviewing) askNode(); return; }
+    check = { ...result, draft: asked, basis: checkBasis(node) };
     renderChanges(session.node);
   }, 250);
 }
@@ -1001,8 +1009,9 @@ function saveFile(text, name) {
 let captured = null;  // { record, note, state } of the last request. state: the capture it was judged on
 let stopping = "";    // the capture for which the person was asked whether to stop
 const captureKey = ({ describe, status: { acquisition } }) => `${describe.deviceId} ${describe.bootId} ${acquisition.owner} ${acquisition.epoch}`;
-// Not while the preview of this page opens: it has reserved the capture.
-const mayCapture = () => session.state === "connected" && !session.writing && !session.error && answered(outcome()) && !["starting", "confirming"].includes(preview?.state);
+// Not while the preview of this page opens: it has reserved the capture. An open preview would take
+// over the capture that a restart stops, and no new one could start.
+const mayCapture = (steps = []) => session.state === "connected" && !session.writing && !session.error && answered(outcome()) && previewPhase !== "opening" && !(steps.length > 1 && previewPhase === "open");
 function judgeCapture() {
   if (!captured) return;
   const { node } = session, { record } = captured, state = node && captureKey(node);
@@ -1010,7 +1019,7 @@ function judgeCapture() {
   captured = { record, note: captureOutcome(record, node), state: node && node.at >= record.answeredAt ? state : "" };
 }
 async function runCapture(steps) {
-  if (!mayCapture()) return;
+  if (!mayCapture(steps)) return;
   captured = null; stopping = "";
   const record = await session.control(steps);
   if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
@@ -1154,7 +1163,8 @@ function renderGuide(node) {
     + `${step.progress == null ? "" : `<span class="progress" data-key="bar"><i style="transform: scaleX(${step.progress})"></i></span>`}`
     + `${step.confirm ? confirmHtml("guide", guide.choices.healthy) : ""}`
     + `${step.plan ? `<button type="button" class="btn primary" data-key="plan" data-act="guidePlan"${mayPlan() ? "" : " disabled"}>Review the change</button><p class="hint" data-key="planHint">The review opens at the lower edge. Nothing is written before you confirm it there.</p>` : ""}`
-    + `${step.capture ? `<button type="button" class="btn primary" data-key="capture" data-act="guideCapture"${mayCapture() && !(step.confirm && !guide.choices.healthy) ? "" : " disabled"}>${step.capture.length > 1 ? "Start a new capture" : "Start capture"}</button>` : ""}`
+    + `${step.capture ? `<button type="button" class="btn primary" data-key="capture" data-act="guideCapture"${mayCapture(step.capture) && !(step.confirm && !guide.choices.healthy) ? "" : " disabled"}>${step.capture.length > 1 ? "Start a new capture" : "Start capture"}</button>` : ""}`
+    + `${step.capture?.length > 1 && previewPhase === "open" ? '<p class="hint" data-key="captureHint">Stop the USB preview first. It shares this capture, so a new one could not start.</p>' : ""}`
     + `<div data-key="captureNote">${step.capture || step.id === "signal" ? captureNote() : ""}</div>`
     + `${step.summary ? `<dl class="record" data-key="record" id="record">${step.summary.map(([name, value]) => `<div data-key="${name}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}`
     + `${commands.length ? `${again}<pre id="guideCommands" data-key="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-key="copy" data-act="copyGuide"${waits ? " disabled" : ""}>Copy commands</button><p class="hint" data-key="hint">${waits ? "Confirm the healthy run first." : lead}</p>` : ""}`

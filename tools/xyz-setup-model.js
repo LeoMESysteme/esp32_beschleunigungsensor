@@ -92,7 +92,7 @@ export class NodeSession {
   async control(steps) {
     const { transport, node } = this;
     if (!transport || !node || this.writing) return null;
-    const { deviceId } = node.describe, record = { deviceId, step: "", stopped: false, reply: null, error: null, answeredAt: null };
+    const { deviceId } = node.describe, record = { deviceId, steps, step: "", stopped: false, reply: null, error: null, answeredAt: null };
     clearTimeout(this.timer);
     this.writes++;
     this.change({ writing: true, capturing: true, busy: false });
@@ -624,7 +624,7 @@ export function captureControl(node) {
 }
 // What became of a record of NodeSession.control(), judged by the last reading of the node.
 export function captureOutcome(record, node) {
-  const { deviceId, step, stopped, reply, error, answeredAt } = record;
+  const { deviceId, steps = [], step, stopped, reply, error, answeredAt } = record;
   const known = !!node && node.describe.deviceId === deviceId && node.at >= answeredAt;
   const measures = known && !!node.status.acquisition.owner;
   const now = known ? `The node ${measures ? "measures" : "does not measure"} now.` : "The next reading shows whether the node measures. Connect again if the connection is lost.";
@@ -635,6 +635,8 @@ export function captureOutcome(record, node) {
   if (step === "start") return known && !measures ? { level: "bad", title: "The capture ended again", text: "Read the node again and look at the data quality." } : { level: "ok", title: "The node measures", text: "It goes on when you disconnect." };
   if (owner === null) return { level: "ok", title: "The capture has ended", text: "The node watches nothing until the next start." };
   if (owner === "autonomous") return { level: "warn", title: "The capture has not ended yet", text: "Read the node again in a moment." };
+  // A restart ends here, because a new capture could not start beside the other program.
+  if (steps.includes("start")) return { level: "bad", title: "No new capture started", text: `${owner === "preview" ? "The USB preview" : "Another program"} shares the earlier capture and ends it now. Then the node measures nothing. Close ${owner === "preview" ? "the preview" : "that program"} and start the capture again.` };
   return { level: "warn", title: "The capture goes on", text: owner === "preview" ? "The USB preview shares it and ends it now." : "Another program shares it and ends it now." };
 }
 
@@ -866,14 +868,16 @@ export async function checkDraft(request, node, draft, preset = null) {
 
 // A review, its check and the confirmation of a healthy machine belong to one node, boot and revision.
 export const reviewBasis = ({ describe, read }) => `${describe.deviceId} ${describe.bootId} ${read.configRev}`;
+// The answer of the node to a check also depends on whether a capture runs.
+export const checkBasis = (node) => `${reviewBasis(node)} ${node.status.acquisition.owner} ${node.status.acquisition.state}`;
 // Whether an earlier write leaves the way free. An open answer has to be settled by a reading first.
 export const answered = (outcome) => !outcome || outcome.settled || outcome.level === "ok";
-// The write button. check: from checkDraft() with the draft and the basis it was made for. healthy:
+// The write button. check: from checkDraft() with the draft and the checkBasis() it was made for. healthy:
 // the basis for which the person confirmed that the machine runs normally.
 export function mayWrite({ state, writing, error, node }, { draft, check, healthy, outcome }) {
   if (state !== "connected" || writing || error || !node || !answered(outcome)) return false;
   const basis = reviewBasis(node), { write } = splitDraft(draft);
-  if (!Object.keys(write).length || !check?.writable || check.draft !== draft || check.basis !== basis) return false;
+  if (!Object.keys(write).length || !check?.writable || check.draft !== draft || check.basis !== checkBasis(node)) return false;
   return healthy === basis || !reviewDraft(node, write).relearns;
 }
 

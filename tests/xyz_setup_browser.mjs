@@ -190,6 +190,9 @@ class Page {
     this.node.held = null;
   }
 
+  // Lets time pass in which the page may do something by itself.
+  passes(ms) { return pause(ms); }
+
   // Waits until the node has got so many requests of this operation.
   async arrives(op, count) {
     for (const end = Date.now() + WAIT_MS; Date.now() < end; await pause(10)) if (this.node.count(op) >= count) return;

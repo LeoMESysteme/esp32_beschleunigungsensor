@@ -392,7 +392,11 @@ export class SimulatedTransport extends Transport {
     this.onFrame?.(this.previewFrames(profile, this.scenario.describe, acquisition));
   }
 
-  async closePreviewData() { this.previewStream = null; }
+  async closePreviewData() {
+    this.previewStream = null;
+    const { acquisition } = this.scenario.status;
+    if (acquisition.owner === "preview") Object.assign(acquisition, { state: "idle", owner: null }); // it was handed over
+  }
 
   async exchange(message) {
     await new Promise((resolve) => setTimeout(resolve, this.delayMs));
@@ -440,7 +444,11 @@ export class SimulatedTransport extends Transport {
       Object.assign(read, { pending: [], activeRev: read.configRev });
       read.activation.waiting = null;
     }
-    if (!start && acquisition.owner === "autonomous") Object.assign(acquisition, { state: "idle", owner: null });
+    if (!start && acquisition.owner === "autonomous") {
+      // Like the firmware: a preview or program that shares the capture goes on with it.
+      const heir = this.previewStream ? "preview" : this.joined ?? null;
+      Object.assign(acquisition, { state: heir ? acquisition.state : "idle", owner: heir });
+    }
     return { error: undefined, ok: true, acquisition: { owner: acquisition.owner, epoch: acquisition.epoch } };
   }
 
