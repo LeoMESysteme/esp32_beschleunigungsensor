@@ -24,6 +24,7 @@
 param([switch]$UpdateFixtures, [switch]$Keep)
 
 $root = Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'parallel.ps1')
 
 # Test file and the firmware sources it links. tests\stubs replaces ESP-IDF headers.
 $tests = [ordered]@{
@@ -110,50 +111,6 @@ if ($Keep) {
 }
 New-Item -ItemType Directory -Force $out | Out-Null
 
-# Runs a list of commands side by side and returns exit code and output per name. Every push
-# waits for this script, and one after another the compiler runs take several minutes. At
-# most half of the processors work at the same time.
-function Invoke-Parallel([object[]]$Commands) {
-    $limit = [Math]::Max(1, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2)))
-    $results = @{}
-    $running = @()
-    $next = 0
-    try {
-        while ($next -lt $Commands.Count -or $running.Count -gt 0) {
-            while ($next -lt $Commands.Count -and $running.Count -lt $limit) {
-                $command = $Commands[$next++]
-                $start = New-Object Diagnostics.ProcessStartInfo
-                $start.FileName = $command.File
-                $start.Arguments = ($command.Arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
-                $start.WorkingDirectory = $root
-                $start.UseShellExecute = $false
-                $start.RedirectStandardOutput = $true
-                $start.RedirectStandardError = $true
-                try {
-                    $process = [Diagnostics.Process]::Start($start)
-                } catch {
-                    $results[$command.Name] = @{ ExitCode = -1; Output = @("did not start: $($_.Exception.GetBaseException().Message)") }
-                    continue
-                }
-                # Read both streams all the time, so that a full pipe never blocks a program.
-                $running += @{ Name = $command.Name; Process = $process
-                    Out = $process.StandardOutput.ReadToEndAsync(); Err = $process.StandardError.ReadToEndAsync() }
-            }
-            $done = @($running | Where-Object { $_.Process.HasExited })
-            foreach ($job in $done) {
-                $job.Process.WaitForExit()
-                $text = ($job.Out.Result + $job.Err.Result) -split "`r?`n" | Where-Object { $_ }
-                $results[$job.Name] = @{ ExitCode = $job.Process.ExitCode; Output = @($text) }
-            }
-            $running = @($running | Where-Object { $done -notcontains $_ })
-            if ($done.Count -eq 0) { Start-Sleep -Milliseconds 50 }
-        }
-    } finally {
-        foreach ($job in $running) { if (-not $job.Process.HasExited) { $job.Process.Kill() } }
-    }
-    return $results
-}
-
 function Get-Build([string]$Name, [string]$Exe, [string[]]$Sources) {
     $paths = @($Sources | ForEach-Object { Join-Path $root $_ })
     return @{ Name = $Name; File = $clang; Arguments = @($flags + $paths + @('-o', (Join-Path $out $Exe))) }
@@ -184,7 +141,7 @@ try {
     $builds += Get-Build 'bearing_replay.cpp' 'bearing_replay.exe' @('tools\bearing_replay.cpp', 'main\bearing.cpp', 'main\bearing_rules.cpp')
     $builds += Get-Build 'signal_check_replay.cpp' 'signal_check_replay.exe' @('tools\signal_check_replay.cpp', 'main\signal_check.cpp')
     $builds += Get-Build 'xyz_replay.cpp' 'xyz_replay.exe' $replaySources
-    $built = Invoke-Parallel $builds
+    $built = Invoke-Parallel $builds $root
     foreach ($build in $builds) { Write-Result '' $build.Name $built[$build.Name] }
 
     $runs = @(foreach ($test in $tests.Keys) {
@@ -200,7 +157,7 @@ try {
                 Arguments = @(Join-Path $root $golden.Clip) + $golden.Options + @($mode, (Join-Path $root $golden.Expected), '--quiet') }
         })
     }
-    $ran = Invoke-Parallel $runs
+    $ran = Invoke-Parallel $runs $root
     foreach ($run in $runs) { Write-Result $run.Label $run.Name $ran[$run.Name] }
 } catch {
     # Without this, an error inside try would continue at the message that all tests passed.

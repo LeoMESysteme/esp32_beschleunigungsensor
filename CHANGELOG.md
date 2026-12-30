@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- `scripts/check_tests.ps1` runs the tests of the web pages, the Python scripts and the website side by side, about 30 s for almost 500 tests. The [pre-push check](docs/setup.md#tests-before-every-push) starts it after the host tests. A missing tool is reported as `NOT RUN` and never looks like a pass. A new test finds links between pages that lead nowhere.
 - The setup page [starts and stops the capture](docs/xyz-setup.md#start-and-stop-the-capture) of the node, also in the first start guide. The setup protocol has the new requests [`acquisition.start` and `acquisition.stop`](docs/xyz-setup-protocol.md#acquisitionstart-and-acquisitionstop), which do the same as the shell commands. Captures of other programs are left alone, and older firmware still gets shell commands.
 - [Automatic tests of the setup page](docs/validation/xyz-setup.md#automatic-tests-of-the-page) operate the built page in a browser without a window, from the button to the request at the node. A second script builds deliberate faults into the page and shows that the tests notice them. No new package is needed.
 - The setup page writes [presets](docs/xyz-setup.md#presets), also from the first start guide, in the same way as single settings: every value is reviewed, own values stay on top, and the node keeps the name of the preset. Tested [on the board](docs/validation/xyz-setup.md#presets-and-the-support-file).

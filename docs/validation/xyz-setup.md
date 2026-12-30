@@ -37,7 +37,7 @@ This page records the state before the XYZ setup work starts (step M0 of the pla
 | C++ host tests | 3 of 3 passed with `scripts/check_setup.ps1`, added in this step |
 | `scripts/check.ps1` (format and firmware build) | Passed. App 929,504 bytes, 70 % of the app slot free |
 
-**Defect found in the baseline.** The 12 browser tests of XYZ Live had failed since `67153cd` (2026-12-14). Neither the pre-push hook nor the CI runs them.
+**Defect found in the baseline.** The 12 browser tests of XYZ Live had failed since `67153cd` (2026-12-14). Neither the pre-push hook nor the CI ran them. Since 2026-12-30 the [pre-push hook](../setup.md#tests-before-every-push) does.
 
 - All 12 stopped at `frameWaiters is not defined`. The page was correct; the test harness did not know a new variable of the port code.
 - One test still expected the old rule that a band group needs a statistics window. Since `67153cd` the page publishes every complete group on purpose. The test now checks that rule and that an incomplete group is dropped.

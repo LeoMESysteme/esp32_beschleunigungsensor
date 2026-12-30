@@ -25,4 +25,4 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host 'setup: the hook is enabled, but the check failed. See the message above.' -ForegroundColor Yellow
     exit 1
 }
-Write-Host 'setup: done. Every git push now checks formatting and the firmware build.' -ForegroundColor Green
+Write-Host 'setup: done. Every git push now checks formatting, the firmware build and the tests.' -ForegroundColor Green

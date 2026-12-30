@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Check formatting, build the firmware the same way the Forgejo CI does, and run the
-    host tests and golden replays (scripts/check_setup.ps1, not yet in CI).
+    host tests and golden replays (scripts/check_setup.ps1) and the tests of the web pages,
+    Python scripts and website (scripts/check_tests.ps1). The CI does not run the tests yet.
 
 .DESCRIPTION
     Manual use (checks the current working tree, incl. uncommitted changes):
@@ -208,6 +209,7 @@ $chkRepo = (git -C $PSScriptRoot rev-parse --show-toplevel).Trim()
 $chkShas = @($Commit -split '[,\s]+' | Where-Object { $_ } | Select-Object -Unique)
 
 $chkLock = $null
+$chkIncomplete = $false
 
 try {
     if ($chkShas.Count -eq 0) {
@@ -256,6 +258,16 @@ try {
             & powershell -NoProfile -ExecutionPolicy Bypass -File $chkHostTests
             if ($LASTEXITCODE -ne 0) { Stop-Check 'Host tests failed (scripts\check_setup.ps1).' }
         }
+        # Tests of the web pages, scripts and website. Older commits have no runner.
+        $chkPageTests = Join-Path $chkTarget.Root 'scripts\check_tests.ps1'
+        if (Test-Path $chkPageTests) {
+            Write-Step "Running page, script and website tests ($($chkTarget.Label))"
+            $global:LASTEXITCODE = $null
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $chkPageTests
+            # 3: a tool is missing on this PC, so some tests did not run.
+            if ($LASTEXITCODE -eq 3) { $chkIncomplete = $true }
+            elseif ($LASTEXITCODE -ne 0) { Stop-Check 'Page, script or website tests failed (scripts\check_tests.ps1).' }
+        }
     }
 } catch {
     # Without this, an error inside try skips the rest of the checks and continues at "check: OK".
@@ -264,5 +276,9 @@ try {
     if ($chkLock) { $chkLock.Dispose() }
 }
 
-Write-Host 'check: OK' -ForegroundColor Green
+if ($chkIncomplete) {
+    Write-Host 'check: OK, but some tests did NOT RUN (see above)' -ForegroundColor Yellow
+} else {
+    Write-Host 'check: OK' -ForegroundColor Green
+}
 exit 0

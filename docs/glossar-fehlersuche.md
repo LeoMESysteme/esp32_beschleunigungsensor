@@ -62,6 +62,8 @@ The firmware never skips samples silently. Any of the four counters **ends the r
 | Old behaviour after an update | An old local `sdkconfig` overrides the new defaults | [Delete `sdkconfig`](config.md#the-local-sdkconfig-trap) and build again |
 | You do not know which firmware runs on the board | The recording does not name it | `status` on the shell shows the commit in the line `Version`. Firmware before 2026-12-24 has no such line: flash the state you want to use |
 | `git push` is rejected with `check: Build failed` | The pushed commit does not build | Read the log that the message names, or run `scripts\check.ps1` |
+| `git push` is rejected with `check: Page, script or website tests failed` | A test of a page, a Python script or the website fails | Read the lines above `FAILED`. Repeat only this part with `scripts\check_tests.ps1` |
+| The check ends with `some tests did NOT RUN` | Node.js, the browser or `.venv` is missing | The lines `NOT RUN` name the tool. See [tests before every push](setup.md#tests-before-every-push) |
 | `Waiting for another check that uses …` | Another push of this clone is being checked | Wait. After 15 min the script gives up with a message |
 | `ModuleNotFoundError: No module named 'tests.test_capture_xyz'` | The Python of ESP-IDF contains another package named `tests` | Use the project environment. See [checking the setup](setup.md#check-that-it-works) |
 

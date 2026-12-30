@@ -63,7 +63,7 @@ flowchart LR
    powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
    ```
 
-   **Expected result:** `setup: pre-push check enabled …`, then `check: OK` and at the end `setup: done. Every git push now checks formatting and the firmware build.` The first run builds the firmware and takes about 2 to 3 minutes. The script finds ESP-IDF by itself, so a normal PowerShell window is enough.
+   **Expected result:** `setup: pre-push check enabled …`, then `check: OK` and at the end `setup: done. Every git push now checks formatting, the firmware build and the tests.` The first run builds the firmware and takes about 2 to 3 minutes. The script finds ESP-IDF by itself, so a normal PowerShell window is enough.
 
 ## Open an ESP-IDF shell
 
@@ -87,7 +87,8 @@ Set-ExecutionPolicy -Scope Process Bypass
 | Check | Command | Expected result |
 | --- | --- | --- |
 | ESP-IDF version | `idf.py --version` | `ESP-IDF v6.0.2` |
-| Formatting and build | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` | Ends with `check: OK` |
+| Formatting, build and all tests | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` | Ends with `check: OK` |
+| Only the tests of pages, scripts and website | `powershell -ExecutionPolicy Bypass -File scripts\check_tests.ps1` | Ends with `check_tests: … tests passed` after about 30 s |
 | Recorder | `python -B -m unittest discover -s tests -p "test_capture_xyz.py"` | `Ran 40 tests` and `OK` (2026-12-22) |
 
 Run the commands in an ESP-IDF shell in the project folder.
@@ -100,7 +101,21 @@ python -m venv .venv
 .venv\Scripts\python -B -m unittest discover -s tests
 ```
 
-**Expected result:** `OK` at the end, after more than 100 tests. Later test runs need only the last line. You need this environment only to change the recorder or to work with the reference models.
+**Expected result:** `OK` at the end, after more than 100 tests. Later test runs need only the last line. You need this environment to change the recorder, to work with the reference models, and for the full check below.
+
+### Tests before every push
+
+`git push` checks the formatting, builds the firmware and runs the C++ host tests. Then `scripts/check_tests.ps1` runs, side by side:
+
+| Part | Needs | Without it |
+| --- | --- | --- |
+| Tests of the web pages (`tests/test_*.mjs`) and the website (`site/build.ps1`) | Node.js 22 or later | `NOT RUN` |
+| Operating the setup page (`tests/test_xyz_setup_page.mjs`) | Chrome or Edge, or a browser named in `XYZ_BROWSER` | `NOT RUN` |
+| Python tests (`tests/test_*.py`) | `.venv` of this or the main checkout with `numpy`, `scipy` and `pyserial`, or a Python named in `XYZ_PYTHON` | `NOT RUN` |
+
+- A failed test stops the push.
+- A missing tool does not stop it, but the check then ends with `check: OK, but some tests did NOT RUN` and names them.
+- Commits from before 2026-12-30 have no `check_tests.ps1`. They are checked as before.
 
 ## Common problems
 

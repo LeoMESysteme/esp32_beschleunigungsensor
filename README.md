@@ -177,14 +177,14 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | `tools/diagnosis-demo.html` | Bearing diagnosis demo with a 3D bearing for `bearing/1` cycle results. See [Diagnosis demo](docs/diagnosis-demo.md) |
 | `tools/research/` | Python prototypes behind the order analysis, impact threshold and interval energy studies |
 | [`hardware/v1/`](hardware/v1/README.md) | Rev A carrier and earlier vibration daughterboard, KiCad projects, renders, enclosure fit and generator scripts |
-| `tests/` | Unit tests for the recorder and the reference models ([how to run them](docs/setup.md#check-that-it-works)). Browser tools: `node --test "tests/*.mjs"` (Node 21 or newer) |
+| `tests/` | Unit tests for the recorder and the reference models ([how to run them](docs/setup.md#check-that-it-works)). Browser tools: `node --test "tests/*.mjs"` (Node 22 or newer). All together: `scripts/check_tests.ps1` |
 | `tools/energy-calculator.html` | Battery life for your own settings. See [Battery life explained](docs/firmware/interval-energy-explained.md) |
 | `PRODUCT.md`, `DESIGN.md` | Design context for the live view |
 | `sdkconfig.defaults` | Shared target, FreeRTOS and USB settings |
 | `.clang-format` | C/C++ formatting rules checked by CI |
 | `.forgejo/workflows/` | Forgejo Actions workflow for formatting and the firmware build |
 | `.githooks/pre-push` | Runs `scripts/check.ps1` for the pushed commits |
-| `scripts/check.ps1`, `scripts/setup.ps1` | Local formatting and build check, one-time setup per clone |
+| `scripts/check.ps1`, `scripts/setup.ps1` | Local check of formatting, firmware build and [all tests](docs/setup.md#tests-before-every-push), one-time setup per clone |
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes to the firmware and documentation |
 | [`docs/hardware/`](docs/hardware/anschlussbilder.md) | Complete wiring diagram, pad diagrams and electrical checks |
 | [`docs/`](docs/setup.md) | Setup, quickstart, USB interfaces, configuration, live view and troubleshooting |
