@@ -103,8 +103,15 @@ struct Operation {
 };
 
 constexpr Operation OPERATIONS[] = {
-    {"describe", true}, {"read", true},          {"status", true},       {"validate", true},
-    {"apply", true},    {"preview.start", true}, {"preview.stop", true},
+    {"describe", true},
+    {"read", true},
+    {"status", true},
+    {"validate", true},
+    {"apply", true},
+    {"preview.start", true},
+    {"preview.stop", true},
+    {"acquisition.start", true},
+    {"acquisition.stop", true},
 };
 
 const Operation *find_operation(std::string_view name)
@@ -665,14 +672,21 @@ public:
     void previewed(const char *token)
     {
         preview(token);
+        capture_owner();
+    }
+
+    // After every taken preview or acquisition request: who has the capture now.
+    void capture_owner()
+    {
         out_.open("acquisition");
         out_.put("owner", acquisition::name(state_.acquisition.owner));
         out_.put("epoch", double(state_.acquisition.epoch));
         out_.close();
     }
 
-    // After a refused preview request: who holds what it needs and what is allowed now.
-    void preview_refused(const acquisition::Reply &reply)
+    // After a refused preview or acquisition request: who holds what it needs and what is allowed
+    // now.
+    void capture_refused(const acquisition::Reply &reply)
     {
         if (reply.result == acquisition::Result::unavailable) {
             out_.put("reason", reply.reason);
@@ -1149,11 +1163,14 @@ const char *check(std::string_view json, Request &request)
     const bool read = Parser(json).parse(request);
     const bool empty = request.preset.empty() && !request.has_changes;
     const bool changing = request.operation == "validate" || request.operation == "apply";
-    // apply names the node and the revision it was prepared for.
+    const bool capturing = request.operation.starts_with("acquisition.");
+    // apply names the node and the revision it was prepared for. The acquisition requests change
+    // what a node does without a client, so they name it as well.
     // preview.stop names the preview it ends. A profile is full or monitoring.
     const bool incomplete =
         (request.operation == "apply" && (request.device.empty() || request.base_revision < 0 ||
                                           request.base_revision > UINT32_MAX)) ||
+        (capturing && request.device.empty()) ||
         (request.operation == "preview.stop" && request.preview.empty()) ||
         (!request.profile.empty() && request.profile != "full" && request.profile != "monitoring");
     if (!read || (changing && empty) || incomplete) {
@@ -1280,10 +1297,21 @@ const char *Service::preview()
     if (!request_.profile.empty()) {
         wish = request_.profile == "full" ? capture::Profile::full : capture::Profile::monitoring;
     }
-    previewed_ = start
-                     ? data_stream::preview(data_stream::Command::preview_start, request_.id, wish)
-                     : data_stream::preview(data_stream::Command::preview_stop, request_.preview);
-    return acquisition::name(previewed_.result);
+    capture_reply_ =
+        start ? data_stream::preview(data_stream::Command::preview_start, request_.id, wish)
+              : data_stream::preview(data_stream::Command::preview_stop, request_.preview);
+    return acquisition::name(capture_reply_.result);
+}
+
+// The autonomous capture, as "acquisition start" and "acquisition stop" of the shell.
+const char *Service::autonomous()
+{
+    const bool start = request_.operation == "acquisition.start";
+    capture_reply_ = data_stream::autonomous(start);
+    if (!start && capture_reply_.result == acquisition::Result::ok) {
+        data_stream::autonomous_ended();  // the reply names the owner after the stop
+    }
+    return acquisition::name(capture_reply_.result);
 }
 
 std::string_view Service::request(std::string_view json, std::string_view end,
@@ -1295,14 +1323,18 @@ std::string_view Service::request(std::string_view json, std::string_view end,
     const bool validating = error == nullptr && request_.operation == "validate";
     const bool applying = error == nullptr && request_.operation == "apply";
     const bool previewing = error == nullptr && request_.operation.starts_with("preview.");
+    const bool capturing = error == nullptr && request_.operation.starts_with("acquisition.");
     if (applying) {
         error = apply();
     }
     if (previewing) {
         error = preview();
     }
+    if (capturing) {
+        error = autonomous();
+    }
     if (error == nullptr || applying) {
-        collect();  // after an apply or a preview request: the state it left
+        collect();  // after a request that changed something: the state it left
     }
     if (validating) {
         problem_count_ = validate(fields);
@@ -1321,12 +1353,12 @@ std::string_view Service::request(std::string_view json, std::string_view end,
         renderer.revision(state_.revision, nullptr);
     } else if (applying && save_problem_ != nullptr) {
         renderer.revision(applied_.revision, save_problem_);
+    } else if ((previewing || capturing) && error != nullptr) {
+        renderer.capture_refused(capture_reply_);
+    } else if (capturing) {
+        renderer.capture_owner();
     } else if (previewing) {
-        if (error == nullptr) {
-            renderer.previewed(previewed_.token.data());
-        } else {
-            renderer.preview_refused(previewed_);
-        }
+        renderer.previewed(capture_reply_.token.data());
     } else if (error == nullptr) {
         renderer.operation(request_.operation);
     }

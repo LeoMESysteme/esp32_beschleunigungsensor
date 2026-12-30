@@ -12,7 +12,8 @@ export class NodeSession {
     this.node = null; // { describe, read, status, at }
     this.error = null;
     this.busy = false;
-    this.writing = false;
+    this.writing = false; // while a request changes the node
+    this.capturing = false; // that request starts or stops a capture
     this.writes = 0;
     this.attempt = 0;
   }
@@ -76,20 +77,48 @@ export class NodeSession {
     const requestId = `w-${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
     clearTimeout(this.timer);
     this.writes++;
-    this.change({ writing: true, busy: false });
+    this.change({ writing: true, capturing: false, busy: false });
     try {
       record.reply = await transport.request({ op: "apply", requestId, deviceId, baseRev, ...request }, { timeoutMs: WRITE_TIMEOUT_MS });
     } catch (error) { record.error = error; }
     record.answeredAt = Date.now();
-    if (this.transport !== transport) return record;
+    await this.readBack(transport, deviceId);
+    return record;
+  }
+
+  // Starts or stops the node's own capture, steps: ["start"], ["stop"] or both for a new capture.
+  // Then reads the node again. A lost reply is not repeated: a program may have joined meanwhile.
+  // Returns the record for captureOutcome(), or null when nothing was sent.
+  async control(steps) {
+    const { transport, node } = this;
+    if (!transport || !node || this.writing) return null;
+    const { deviceId } = node.describe, record = { deviceId, step: "", reply: null, error: null, answeredAt: null };
+    clearTimeout(this.timer);
+    this.writes++;
+    this.change({ writing: true, capturing: true, busy: false });
+    try {
+      for (const step of steps) {
+        Object.assign(record, { step, reply: null });
+        record.reply = await transport.request({ op: `acquisition.${step}`, deviceId }, { timeoutMs: WRITE_TIMEOUT_MS });
+        // After a stop another program may go on with the capture. Then nothing starts.
+        if (!record.reply.ok || (step === "stop" && record.reply.acquisition.owner !== null)) break;
+      }
+    } catch (error) { record.error = error; }
+    record.answeredAt = Date.now();
+    await this.readBack(transport, deviceId);
+    return record;
+  }
+
+  // The end of a request that changed the node.
+  async readBack(transport, deviceId) {
+    if (this.transport !== transport) return;
     let next;
     try {
       next = { node: await readNode(transport, deviceId), error: null };
     } catch (error) { next = { error }; }
-    if (this.transport !== transport) return record;
+    if (this.transport !== transport) return;
     this.change({ writing: false, ...next });
     this.schedule();
-    return record;
   }
 
   schedule() {
@@ -568,14 +597,42 @@ const PREVIEW_REFUSED = {
   tcpOutput: "The data goes out by Wi-Fi. Disconnect the Wi-Fi receiver, then enter acquisition stop and output usb on the shell.", restoring: "The node is still loading its settings. Try again in a moment.",
 };
 const PROFILE_NAMES = { monitoring: "Monitoring", full: "Full rate" };
-// Reply of preview.start with ok false: what stands in the way and what to do.
-export function previewRefusal({ error, reason, owner, next, profile }) {
+// Reply of preview.start or an acquisition request with ok false: what stands in the way and what to do.
+export function previewRefusal({ error, reason, owner, next, profile }, what = "the preview") {
   if (error === "busy" && next === "preview.start" && PROFILE_NAMES[profile]) {
     return `The node is already measuring with the profile ${PROFILE_NAMES[profile]}. Choose ${PROFILE_NAMES[profile]} to see that measurement.`;
   }
   if (error === "busy" && owner === "preview") return "Another preview is open. Close it, or wait a few seconds.";
   if (error === "busy" && owner === "classic") return "Another program uses the data port of the node. Close it, then start again.";
-  return PREVIEW_REFUSED[reason] ?? (error === "busy" ? "The node is busy. Try again in a moment." : `The node refused the preview: ${reason ?? error}.`);
+  return PREVIEW_REFUSED[reason] ?? (error === "busy" ? "The node is busy. Try again in a moment." : `The node refused ${what}: ${reason ?? error}.`);
+}
+
+/* The node's own capture. Firmware without the two requests needs shell commands. */
+export const canCapture = ({ describe }) => describe.operations?.["acquisition.start"] === true && describe.operations?.["acquisition.stop"] === true;
+// What the page can do with the capture now: "start", "stop" or "", and why not.
+export function captureControl(node) {
+  const { describe, status: { acquisition, data } } = node, { owner } = acquisition;
+  if (!canCapture(node)) return { action: "", text: "" };
+  if (owner === "autonomous") return { action: "stop", text: "" };
+  if (owner === "preview") return { action: "", text: "The USB preview runs this capture. It ends with the preview." };
+  if (owner) return { action: "", text: "Another program runs this capture. Close it to end the capture." };
+  if (!describe.measurement.available) return { action: "", text: PREVIEW_REFUSED[describe.measurement.reason] ?? "The node cannot measure now." };
+  if (data.mode === "gsvmulti") return { action: "", text: "The data port sends text for GSVmulti. Choose another data format first." };
+  return { action: "start", text: "" };
+}
+// What became of a record of NodeSession.control(), judged by the last reading of the node.
+export function captureOutcome(record, node) {
+  const { deviceId, step, reply, error, answeredAt } = record;
+  const known = !!node && node.describe.deviceId === deviceId && node.at >= answeredAt;
+  const measures = known && !!node.status.acquisition.owner;
+  const now = known ? `The node ${measures ? "measures" : "does not measure"} now.` : "The page shows the state at the next reading.";
+  if (!reply) return { level: "warn", title: "No answer", text: `${error?.message ?? ""} The request is not repeated. ${now}`.trim() };
+  if (!reply.ok) return { level: "bad", title: step === "start" ? "The capture did not start" : "The capture did not stop", text: `${previewRefusal(reply, "the request")} ${now}` };
+  const { owner } = reply.acquisition;
+  if (step === "start") return known && !measures ? { level: "bad", title: "The capture ended again", text: "Read the node again and look at the data quality." } : { level: "ok", title: "The node measures", text: "It goes on when you disconnect." };
+  if (owner === null) return { level: "ok", title: "The capture has ended", text: "The node watches nothing until the next start." };
+  if (owner === "autonomous") return { level: "warn", title: "The capture has not ended yet", text: "Read the node again in a moment." };
+  return { level: "warn", title: "The capture goes on", text: owner === "preview" ? "The USB preview shares it and ends it now." : "Another program shares it and ends it now." };
 }
 
 export const watching = ({ read, status }) => status.acquisition.state === "recording" && status.learning.phase === "armed"
@@ -934,11 +991,12 @@ export function supportFile(node, { simulated = false } = {}) {
 }
 
 /* First start: the way from a connected node to one that watches its machine. A step that needs
-   other settings has a plan for the review of the page: { preset } or { changes }. Starting and
-   stopping a capture needs shell commands, and so does everything on firmware without apply.
+   other settings has a plan for the review of the page: { preset } or { changes }. A step that
+   needs a capture has the steps for NodeSession.control(). Firmware without these requests gets
+   shell commands.
    choices: preset, healthy and copied are what the person chose, confirmed and took along. bootId
    and learned recognise a new learning run. events is the count when the knock test began.
-   [{ id, title, done, text, commands, plan, ... }]. The first step that is not done is the current one. */
+   [{ id, title, done, text, commands, plan, capture, ... }]. The first step that is not done is the current one. */
 export const GUIDE_START = { preset: null, healthy: false, copied: false, bootId: null, learned: 0, events: null };
 export function guideSteps(node, choices) {
   const { describe, read, status } = node, { sensor, acquisition, learning, window, events, trigger } = status;
@@ -954,13 +1012,19 @@ export function guideSteps(node, choices) {
   // Turns a step into a plan where the page can write the values.
   const byPage = (step, plan) => { if (canWrite(node)) Object.assign(step, { plan, commands: [], confirm: false }); };
 
+  // Commands that only start or renew the capture. The page has buttons for the same.
+  const capture = (step, commands) => {
+    if (!canCapture(node) || commands[0] === "mode monitor" || !commands.length) step.commands = commands;
+    else if (!preview) step.capture = running ? ["stop", "start"] : ["start"];
+  };
+
   const signal = { id: "signal", title: "Check the signal", done: false, commands: [] };
   if (sensorProblem) signal.text = `${sensorProblem.title}. ${sensorProblem.text}`;
-  else if (!running) { signal.text = "Start a measurement in the node, so that values arrive."; signal.commands = start; }
+  else if (!running) { signal.text = "Start a measurement in the node, so that values arrive."; capture(signal, start); }
   else if (!window) signal.text = "The capture has started. The first values arrive within a few seconds.";
   else if (problems.length) {
     signal.text = `${problems.join(", ")} in this capture. Check cable, wiring and power, then start a new capture.${close}`;
-    signal.commands = restart;
+    capture(signal, restart);
   } else if (limit) signal.text = `${limit.axes} reached ±${n(limit.range)} g in the last second. Choose a larger measuring range or a preset for stronger vibration.`;
   else {
     signal.done = true;
@@ -983,7 +1047,7 @@ export function guideSteps(node, choices) {
     }
   } else if (running && read.pending.includes("range_g")) {
     preset.text = `The preset is set. Its measuring range applies from the next capture.${close}`;
-    preset.commands = restart;
+    capture(preset, restart);
   } else {
     const own = matches === chosen ? [] : presetView(node).changed.map((row) => row.label.toLowerCase());
     preset.done = true;
@@ -994,7 +1058,7 @@ export function guideSteps(node, choices) {
   const learn = { id: "learn", title: "Learn normal operation", done: ready && choices.healthy, commands: [], confirm: true };
   if (learn.done) learn.text = "The node knows the normal range and watches for unusual windows.";
   else if (read.fields["monitor.enabled"]?.set === false) { learn.text = "Event triggers are off, so the node would never report an event."; learn.commands = ["trigger on"]; learn.confirm = false; byPage(learn, { changes: { "monitor.enabled": true } }); }
-  else if (!running || preview) { learn.text = `The node learns only while its own capture runs.${close}`; learn.commands = start; }
+  else if (!running || preview) { learn.text = `The node learns only while its own capture runs.${close}`; capture(learn, start); }
   else {
     learn.again = "baseline reset";
     if (ready) learn.text = `The node already has a normal range${learning.bandSource === "restored" ? " from before the last restart" : ""}. Confirm it, or let the node learn again.`;

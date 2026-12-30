@@ -19,7 +19,7 @@ ERRORS = {"badRequest", "wrongDevice", "unknownOperation", "notSupported", "repl
 FRAME_ERRORS = {"incomplete", "tooLong", "badChecksum"}
 LINE_LIMIT = 224  # line buffer of the shell
 FRAME_LIMIT = 2048  # longest request in a frame
-# Errors of preview.start and preview.stop. busy and notOwner name the owner and the next action,
+# Errors of the preview and acquisition requests. busy and notOwner name the owner and the next action,
 # unavailable the reason.
 PREVIEW_ERRORS = {"busy", "unavailable", "notOwner"}
 OWNERS = {"classic", "autonomous", "preview", "gsvmulti"}
@@ -35,9 +35,14 @@ def is_preview(entry):
     return entry["request"].get("op", "").startswith("preview.")
 
 
+def is_capture(entry):
+    """A request that starts or stops a capture."""
+    return is_preview(entry) or entry["request"].get("op", "").startswith("acquisition.")
+
+
 def setting_error(entry):
     """An error of one setting: it names the field and what it allows."""
-    return entry["reply"].get("error") in FIELD_ERRORS and not is_preview(entry)
+    return entry["reply"].get("error") in FIELD_ERRORS and not is_capture(entry)
 
 
 def replies(operation):
@@ -62,7 +67,8 @@ class XyzSetupContract(unittest.TestCase):
     def test_every_operation_has_examples(self):
         for operation in ("describe", "read", "status", "validate", "preview.start"):
             self.assertGreaterEqual(len(replies(operation)), 2, operation)
-        self.assertGreaterEqual(len(replies("preview.stop")), 1)
+        for operation in ("preview.stop", "acquisition.start", "acquisition.stop"):
+            self.assertGreaterEqual(len(replies(operation)), 1, operation)
         self.assertEqual({entry["reply"]["error"] for entry in EXAMPLES.values()
                           if not entry["reply"]["ok"]},
                          # A parsed request cannot show a duplicate member. A failed save and
@@ -88,9 +94,9 @@ class XyzSetupContract(unittest.TestCase):
                 if not reply["ok"]:
                     self.assertIn(reply["error"], ERRORS | FIELD_ERRORS | PREVIEW_ERRORS)
                     members = {"protocol", "requestId", "op", "ok", "error", "deviceId", "bootId"}
-                    if is_preview(entry) and reply["error"] == "unavailable":
+                    if is_capture(entry) and reply["error"] == "unavailable":
                         members |= {"reason"}
-                    elif is_preview(entry) and reply["error"] in PREVIEW_ERRORS:
+                    elif is_capture(entry) and reply["error"] in PREVIEW_ERRORS:
                         members |= {"owner", "next"} | ({"profile"} & set(reply))
                     elif reply["error"] in FIELD_ERRORS:
                         members |= {"field", "reason", "allowed", "problems"}
@@ -332,6 +338,25 @@ class XyzSetupContract(unittest.TestCase):
         for entry in replies("describe"):
             operations = entry["reply"]["operations"]
             self.assertTrue(operations["preview.start"] and operations["preview.stop"])
+
+    def test_acquisition_requests_name_node_and_owner(self):
+        for entry in EXAMPLES.values():
+            if not is_capture(entry) or is_preview(entry):
+                continue
+            with self.subTest(entry["name"]):
+                reply = entry["reply"]
+                self.assertIn("deviceId", entry["request"])
+                if reply["ok"]:
+                    self.assertEqual(list(reply)[-1], "acquisition")
+                    self.assertEqual(list(reply["acquisition"]), ["owner", "epoch"])
+                elif reply["error"] == "busy":
+                    self.assertIn(reply["owner"], OWNERS)
+                    self.assertEqual(reply["next"], "wait")
+                else:
+                    self.assertIsInstance(reply["reason"], str)
+        for entry in replies("describe"):
+            operations = entry["reply"]["operations"]
+            self.assertTrue(operations["acquisition.start"] and operations["acquisition.stop"])
 
     def test_no_access_data(self):
         self.assertIsNone(re.search(r"ssid|password|passwd|secret|wifi|ipv4|hostname", TEXT, re.I))

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import {
-  captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, loadProfile, mayWrite, reviewBasis, learningLeft, NodeSession, parseValue, plannedPreset, planRequest, presetPlan, presetView, previewRefusal, pruneDraft, reviewDraft, saveProfile, settingGroups, splitDraft, storedRows, summary, supportFile,
+  captureControl, captureOutcome, captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, followNode, GUIDE_START, guideSteps, isFirstStart, loadProfile, mayWrite, reviewBasis, learningLeft, NodeSession, parseValue, plannedPreset, planRequest, presetPlan, presetView, previewRefusal, pruneDraft, reviewDraft, saveProfile, settingGroups, splitDraft, storedRows, summary, supportFile,
   UNKNOWN, valueError, windowRows, watching, writeOutcome,
 } from "../tools/xyz-setup-model.js";
 import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
@@ -20,6 +20,8 @@ const LEARNING = copy(scenario("describe", "read-first-start", "status-event"), 
 const QUIET = copy(MONITORING, ({ read, status }) => { read.pending = []; status.losses.blocks = 0; status.trigger.active = false; });
 // Firmware that takes no changes from the page.
 const shellOnly = (node) => copy(node, ({ describe }) => { describe.operations.apply = false; });
+// Firmware that starts and stops captures only by shell command.
+const shellCapture = (node) => copy(node, ({ describe }) => { delete describe.operations["acquisition.start"]; delete describe.operations["acquisition.stop"]; });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const rowsOf = (node) => Object.fromEntries(settingGroups(node).flatMap((g) => g.rows).map((row) => [row.key, row]));
 const cellsOf = (node) => Object.fromEntries(summary(node).map((cell) => [cell.label, cell]));
@@ -288,6 +290,58 @@ test("every preset of the firmware names its use", () => {
   assert.equal(presetView(other).list.at(-1).use, "");
 });
 
+/* The node's own capture */
+test("the page starts and stops only a capture of the node itself", () => {
+  const does = (node) => captureControl(node).action;
+  assert.deepEqual([FIRST_START, MONITORING, shellCapture(MONITORING), NO_SENSOR].map(does), ["start", "stop", "", ""]);
+  assert.match(captureControl(NO_SENSOR).text, /sensor/);
+  for (const [owner, text] of [["classic", /Another program/], ["preview", /USB preview/], ["gsvmulti", /Another program/]]) {
+    const control = captureControl(copy(MONITORING, (next) => { next.status.acquisition.owner = owner; }));
+    assert.equal(control.action, "", owner);
+    assert.match(control.text, text);
+  }
+  assert.equal(does(copy(FIRST_START, (next) => { next.status.data.mode = "gsvmulti"; })), "");
+});
+
+test("start, stop and a new capture are single requests, judged after a reading", async () => {
+  const sent = [], connect = async (node, answer = null) => {
+    const session = new NodeSession(() => {}, IDLE), transport = new SimulatedTransport(node, { delayMs: 0 }), { exchange } = transport;
+    transport.exchange = async (message) => {
+      if (/^acquisition/.test(message.op)) { sent.push([message.op, message.deviceId]); if (answer) return answer(message, () => exchange.call(transport, message)); }
+      return exchange.call(transport, message);
+    };
+    await session.connect(async () => transport);
+    return session;
+  };
+  const { deviceId } = FIRST_START.describe;
+  const session = await connect(FIRST_START);
+  let record = await session.control(["start"]);
+  assert.deepEqual([captureOutcome(record, session.node).level, session.node.status.acquisition.owner, session.writing], ["ok", "autonomous", false]);
+  record = await session.control(["stop", "start"]);
+  assert.deepEqual([captureOutcome(record, session.node).title, session.node.status.acquisition.epoch], ["The node measures", 2]);
+  record = await session.control(["stop"]);
+  assert.deepEqual([captureOutcome(record, session.node).title, session.node.status.acquisition.owner], ["The capture has ended", null]);
+  assert.deepEqual(sent.splice(0), ["start", "stop", "start", "stop"].map((step) => [`acquisition.${step}`, deviceId]));
+
+  // A program that shared the capture goes on with it. Then no new one starts.
+  const shared = await connect(MONITORING, async (message, answer) => ({ ...await answer(), acquisition: { owner: "classic", epoch: 1 } }));
+  record = await shared.control(["stop", "start"]);
+  assert.deepEqual([sent.splice(0).length, captureOutcome(record, shared.node).title], [1, "The capture goes on"]);
+
+  // A lost reply: nothing is repeated, the reading says what the node does.
+  const lost = await connect(FIRST_START, async (message, answer) => { await answer(); throw new Error("The node did not answer within 8 s."); });
+  record = await lost.control(["start"]);
+  const outcome = captureOutcome(record, lost.node);
+  assert.deepEqual([sent.splice(0).length, outcome.level, /not repeated\. The node measures now/.test(outcome.text)], [1, "warn", true]);
+  assert.match(captureOutcome(record, null).text, /next reading/);
+
+  const busy = await connect(FIRST_START, async ({ requestId }) => ({ ...EXAMPLES["acquisition-start-busy"].reply, requestId }));
+  record = await busy.control(["start"]);
+  assert.deepEqual([captureOutcome(record, busy.node).title, captureOutcome(record, busy.node).text],
+    ["The capture did not start", "Another preview is open. Close it, or wait a few seconds. The node does not measure now."]);
+  for (const s of [session, shared, lost, busy]) await s.disconnect();
+});
+
 /* First start */
 const doneOf = (node, choices) => guideSteps(node, choices).filter((step) => step.done).map((step) => step.id);
 const stepOf = (node, choices, id) => guideSteps(node, choices).find((step) => step.id === id);
@@ -299,7 +353,8 @@ test("the guide opens by itself only on a node that never measured", () => {
 test("the guide leads from the first capture to the hand-over", () => {
   let choices = GUIDE_START;
   assert.deepEqual(doneOf(FIRST_START, choices), []);
-  assert.deepEqual(stepOf(FIRST_START, choices, "signal").commands, ["acquisition start"]);
+  assert.deepEqual([stepOf(FIRST_START, choices, "signal").capture, stepOf(FIRST_START, choices, "signal").commands], [["start"], []]);
+  assert.deepEqual(stepOf(shellCapture(FIRST_START), choices, "signal").commands, ["acquisition start"]);
   assert.deepEqual(doneOf(LEARNING, choices), ["signal"]);
   // The default values equal a preset. The step still waits for a choice.
   choices = { ...choices, preset: "rail-bogie" };
@@ -346,10 +401,11 @@ test("the guide names what stops it", () => {
   assert.match(signal(NO_SENSOR).text, /^Sensor not detected|^Unsupported sensor/);
   assert.deepEqual(signal(NO_SENSOR).commands, []);
   assert.match(signal(MONITORING).text, /3 lost blocks/);
-  assert.deepEqual(signal(MONITORING).commands, ["acquisition stop", "acquisition start"]);
+  assert.deepEqual([signal(MONITORING).capture, signal(MONITORING).commands], [["stop", "start"], []]);
+  assert.deepEqual(signal(shellCapture(MONITORING)).commands, ["acquisition stop", "acquisition start"]);
   // The shell cannot restart the capture of another program.
   const foreign = copy(MONITORING, (next) => { next.status.acquisition.owner = "classic"; });
-  assert.deepEqual([signal(foreign).commands, /Another program/.test(signal(foreign).text)], [[], true]);
+  assert.deepEqual([signal(foreign).commands, signal(foreign).capture, /Another program/.test(signal(foreign).text)], [[], undefined, true]);
   const off = copy(LEARNING, (next) => { next.read.fields["monitor.enabled"].set = false; });
   assert.deepEqual(stepOf(shellOnly(off), GUIDE_START, "learn").commands, ["trigger on"]);
   assert.deepEqual(stepOf(off, GUIDE_START, "learn").plan, { changes: { "monitor.enabled": true } });
@@ -382,7 +438,9 @@ test("the preview of the page is not another program", () => {
   const preview = copy(LEARNING, (next) => { next.status.acquisition.owner = "preview"; });
   const step = stepOf(shellOnly(preview), { ...GUIDE_START, preset: "rail-bogie" }, "preset");
   assert.deepEqual([step.commands, /Stop the preview first/.test(step.text)], [["preset rail-bogie", "acquisition start"], true]);
-  assert.deepEqual(stepOf(preview, GUIDE_START, "learn").commands, ["acquisition start"]);
+  // The page asks to stop the preview first. Only the shell takes its capture over.
+  assert.deepEqual([stepOf(preview, GUIDE_START, "learn").commands, stepOf(preview, GUIDE_START, "learn").capture], [[], undefined]);
+  assert.deepEqual(stepOf(shellCapture(preview), GUIDE_START, "learn").commands, ["acquisition start"]);
   assert.equal(stepOf(preview, GUIDE_START, "learn").progress, undefined);
 });
 

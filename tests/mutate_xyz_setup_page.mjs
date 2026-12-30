@@ -2,7 +2,7 @@
 // Checks the checks: builds one fault at a time into a copy of the setup page and runs
 // test_xyz_setup_page.mjs against it. Every fault must make a test fail. The test that found a
 // fault before runs first and alone; only when it passes do all tests decide. Each run ends at its
-// first failure, and up to eight run side by side.
+// first failure, and up to six run side by side.
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -67,13 +67,21 @@ const FAULTS = [ // what goes wrong, the code, the faulty code, part of the name
   ["Escape keeps the wrong value", 'if (e.key === "Escape") { wrong.delete(e.target.dataset.set);', 'if (e.key === "Escape") {', "segment, slider and"],
   // Another node
   ["plan reaches another node", "if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();", "", "a plan outlives"],
-  ["plan of the simulation reaches a real node", "  if (simulated) dropDraft();\n", "", "a plan for"],
+  ["plan of the simulation reaches a real node", "  if (simulated) { dropDraft(); captured = null; }\n", "", "a plan for"],
   ["support file stays at another node", "if (support && support.device !== node?.describe.deviceId) support = null;", "", "the support file"],
   // Files
   ["support file is made again when it is saved", "saveFile(support.text, support.name)", "saveFile(takeSupport().text, support.name)", "the support file"],
   ["support file follows the newest reading", "${esc(support.text)}</pre>", "${esc(takeSupport().text)}</pre>", "the support file"],
   ["support file does not close", "support = support ? null : takeSupport();", "support = takeSupport();", "the support file"],
   ["damaged profile clears the plan", "  if (problems.length) {\n    planNote = { device", "  if (problems.length) {\n    draft = {};\n    planNote = { device", "no new plan"],
+  // The node's own capture
+  ["stop asks nothing", 'if (act === "captureStop" || act === "captureKeep") {', 'if (act === "captureStop") runCapture(["stop"]); else if (act === "captureKeep") {', "the page starts"],
+  ["start button stops", 'if (act === "captureStart") runCapture(["start"]);', 'if (act === "captureStart") runCapture(["stop"]);', "the page starts"],
+  ["question about the stop outlives the capture", 'if (captureControl(node).action !== "stop") stopping = false;', "", "the page starts"],
+  ["result of a capture request outlives the capture", "if (state && state !== captured.state) captured = null; return;", "return;", "the page starts"],
+  ["result of a capture request stays at another node", "if (captured && node && captured.record.deviceId !== node.describe.deviceId) captured = null;", "", "a lost answer"],
+  ["capture request on an old reading", '!session.writing && !session.error && answered(outcome());', "!session.writing && answered(outcome());", "a lost answer"],
+  ["guide starts instead of a new capture", "if (capture) runCapture(capture);", 'if (capture) runCapture(["start"]);', "the guide starts"],
   // First start
   ["guide plans no preset", "if (step.plan.preset) { planPreset(step.plan.preset); return; }", "if (step.plan.preset) return;", "the first start"],
   ["guide replaces the plan by its setting", "for (const [key, value] of Object.entries(step.plan.changes)) plan(key, value);", "draft = {}; for (const [key, value] of Object.entries(step.plan.changes)) plan(key, value);", "the first start"],
@@ -92,14 +100,14 @@ const run = (path, only) => new Promise((resolve) => {
   const child = spawn(process.execPath, ["--test", "--test-reporter=tap", ...(only ? [`--test-name-pattern=${only}`] : []), here("test_xyz_setup_page.mjs")], { env: { ...process.env, XYZ_SETUP_PAGE: path, XYZ_BAIL: "1" }, stdio: ["ignore", "pipe", "inherit"] });
   let text = "";
   child.stdout.on("data", (data) => { text += data; });
-  child.on("close", (code) => resolve({ code, failed: [...text.matchAll(/^not ok \d+ - (.*)$/gm)].map((match) => match[1]) }));
+  child.on("close", (code) => resolve({ code, failed: [...text.matchAll(/^not ok \d+ - (.*)$/gm)].map((match) => match[1]), text }));
 });
 const missed = [];
 try {
   const good = join(folder, "good.html");
   writeFileSync(good, page);
   const queue = wanted.map((fault, i) => [i, ...fault]);
-  const workers = Array.from({ length: Math.max(1, Math.min(8, Math.floor(availableParallelism() / 2))) }, async () => {
+  const workers = Array.from({ length: Math.max(1, Math.min(6, Math.floor(availableParallelism() / 3))) }, async () => {
     for (let next; (next = queue.shift());) {
       const [i, name, code, faulty, first] = next, path = join(folder, `${i}.html`);
       writeFileSync(path, page.replace(code, () => faulty));
@@ -110,8 +118,8 @@ try {
     }
   });
   // The page without a fault runs beside them. If it fails, the results above mean nothing.
-  const [{ failed, code }] = await Promise.all([run(good), ...workers]);
-  if (failed.length || code) { console.error(`The page without a fault fails: ${failed.join("; ")}`); process.exitCode = 1; } else {
+  const [{ failed, code, text }] = await Promise.all([run(good), ...workers]);
+  if (failed.length || code) { console.error(`The page without a fault fails: ${failed.join("; ")}\n${text}`); process.exitCode = 1; } else {
     console.log(`${wanted.length - missed.length} of ${wanted.length} faults found`);
     if (missed.length) process.exitCode = 1;
   }

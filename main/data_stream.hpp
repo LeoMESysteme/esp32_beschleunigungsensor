@@ -36,6 +36,9 @@ acquisition::Reply preview(Command command, std::string_view id,
                            std::optional<capture::Profile> wish = std::nullopt);
 // Starts or stops the autonomous detection.
 acquisition::Reply autonomous(bool on);
+// The state once a taken autonomous(false) has ended or handed over the capture, which happens a
+// moment after its reply. Waits up to 1 s. Any task but the data stream task.
+acquisition::Snapshot autonomous_ended();
 // Owner, epoch and preview as the data task saw them last. Any task.
 acquisition::Snapshot acquisition_state();
 // Task entry. `port` is the default USB data port.

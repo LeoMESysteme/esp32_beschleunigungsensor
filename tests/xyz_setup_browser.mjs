@@ -13,7 +13,7 @@ import { SimulatedTransport } from "../tools/xyz-setup-transport.js";
 import { FakePort, PROMPT } from "./xyz_setup_fake_port.mjs";
 
 const PAGE = process.env.XYZ_SETUP_PAGE ?? fileURLToPath(new URL("../tools/xyz-setup.html", import.meta.url));
-const WAIT_MS = 4000;
+const WAIT_MS = process.env.XYZ_BAIL ? 6000 : 12000; // on an idle PC everything arrives long before
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function findBrowser() {
@@ -45,6 +45,8 @@ export class FakeNode {
   get read() { return this.simulated.scenario.read; }
   get status() { return this.simulated.scenario.status; }
   count(op) { return this.requests.filter((request) => request.op === op).length; }
+  // The steps of the capture requests, in order.
+  get captures() { return this.requests.filter(({ op }) => op.startsWith("acquisition.")).map(({ op }) => op.slice(12)); }
   get applies() { return this.requests.filter(({ op }) => op === "apply"); }
 
   // What another program changes in the node.
@@ -62,6 +64,7 @@ export class FakeNode {
     let reply = { ...head, ok: false, error: "unknownOperation" };
     if (deviceId !== undefined && deviceId !== describe.deviceId) reply.error = "wrongDevice";
     else if (known) reply = { ...this.simulated.scenario[op], requestId };
+    else if (describe.operations[op] && op.startsWith("acquisition.")) reply = { ...head, ok: false, ...this.simulated.control(op) };
     else if (describe.operations[op] && (op === "validate" || op === "apply")) reply = { ...head, ok: false, ...this.simulated.change(request) };
     if (op === this.slow) { this.held = `${JSON.stringify(reply)}\r\n`; return null; }
     return op === this.garbled ? "error damaged\r\n" : `${JSON.stringify(reply)}\r\n`;

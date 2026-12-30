@@ -646,13 +646,9 @@ std::string_view Session::autonomous(bool on)
     if (on) {
         return result("ok acquisition autonomous, monitoring profile");
     }
-    // The capture ends a moment after the request. Wait for it, so that a pasted "mode",
-    // "output" or "acquisition start" on the next line does not find it busy.
-    acquisition::Owner owner = data_stream::acquisition_state().owner;
-    for (int i = 0; i < 100 && owner == acquisition::Owner::autonomous; ++i) {
-        vTaskDelay(pdMS_TO_TICKS(10));
-        owner = data_stream::acquisition_state().owner;
-    }
+    // Wait for the end, so that a pasted "mode", "output" or "acquisition start" on the next line
+    // does not find the capture busy.
+    const acquisition::Owner owner = data_stream::autonomous_ended().owner;
     return owner == acquisition::Owner::none || owner == acquisition::Owner::autonomous
                ? result("ok acquisition stopped")
                : result("ok acquisition handed to the program that joined it");

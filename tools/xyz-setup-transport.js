@@ -420,9 +420,28 @@ export class SimulatedTransport extends Transport {
     if (op === "status" && this.previewStream) {
       return { ...structuredClone(this.scenario.status), ...this.previewStream, requestId };
     }
+    if (node.operations[op] && op.startsWith("acquisition.")) return { ...refuse(null), ...this.control(op) };
     if (node.operations[op] && (op === "validate" || op === "apply")) return { ...refuse(null), ...this.change(message) };
     if (Object.hasOwn(this.scenario, op)) return { ...structuredClone(this.scenario[op]), requestId };
     return refuse(Object.hasOwn(node.operations, op) ? "notSupported" : "unknownOperation");
+  }
+
+  // The members of the reply to acquisition.start or acquisition.stop.
+  control(op) {
+    const { read, status } = this.scenario, { acquisition } = status, start = op === "acquisition.start";
+    if (start && status.sensor.state !== "ok") return { error: "unavailable", reason: "sensorNotDetected" };
+    if (start && acquisition.owner && acquisition.owner !== "autonomous") return { error: "busy", owner: acquisition.owner, next: "wait" };
+    if (start && !acquisition.owner) {
+      Object.assign(acquisition, { state: "recording", owner: "autonomous", profile: "monitoring", epoch: acquisition.epoch + 1, samples: 0 });
+      Object.assign(status.errors, { fifoOverruns: 0, spi: 0, tag: 0 });
+      Object.assign(status.losses, { blocks: 0 });
+      if (status.learning.phase === null) Object.assign(status.learning, { phase: "learning", learnWindows: read.fields["monitor.learn_s"].set });
+      for (const field of Object.values(read.fields)) if (Object.hasOwn(field, "set")) field.active = field.set;
+      Object.assign(read, { pending: [], activeRev: read.configRev });
+      read.activation.waiting = null;
+    }
+    if (!start && acquisition.owner === "autonomous") Object.assign(acquisition, { state: "idle", owner: null });
+    return { error: undefined, ok: true, acquisition: { owner: acquisition.owner, epoch: acquisition.epoch } };
   }
 
   // The members of the reply to validate or apply.

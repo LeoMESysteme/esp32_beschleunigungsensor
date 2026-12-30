@@ -607,12 +607,12 @@ ul.profile-note { padding-left: 18px; }
 
 <script type="application/json" id="examples">
 {"protocol":1,"examples":[
-{"name":"describe","request":{"op":"describe","requestId":"q1"},"reply":{"protocol":1,"requestId":"q1","op":"describe","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","firmware":{"version":"v0.1-test","idf":"v6.0.2","settingsFormat":5},"sensor":{"state":"ok","type":"IIS3DWB","id":123},"measurement":{"available":true,"reason":null},"operations":{"describe":true,"read":true,"status":true,"validate":true,"apply":true,"preview.start":true,"preview.stop":true},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":true,"transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.impact_z":{"type":"number","unit":"sigma","min":0,"max":8,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"acquisition.autostart":{"type":"boolean","unit":null,"writable":true,"transferable":false,"effect":"now"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":true,"transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null,"values":{"range_g":2,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,"monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":3,"monitor.impact_z":4,"monitor.floor_rms":0.1,"monitor.floor_peak":0.5,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null,"values":{"range_g":8,"spectrum.interval_s":10,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.impact_z":0,"monitor.floor_rms":0.3,"monitor.floor_peak":2,"monitor.floor_kurtosis":8,"monitor.drop":false,"monitor.pre_s":5,"monitor.post_s":5,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip","values":{"range_g":16,"spectrum.interval_s":5,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.impact_z":0,"monitor.floor_rms":1,"monitor.floor_peak":10,"monitor.floor_kurtosis":10,"monitor.drop":false,"monitor.pre_s":3,"monitor.post_s":3,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor","values":{"range_g":16,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.999,"monitor.k":5,"monitor.impact_z":0,"monitor.floor_rms":3,"monitor.floor_peak":50,"monitor.floor_kurtosis":12,"monitor.drop":false,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}}}}},
+{"name":"describe","request":{"op":"describe","requestId":"q1"},"reply":{"protocol":1,"requestId":"q1","op":"describe","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","firmware":{"version":"v0.1-test","idf":"v6.0.2","settingsFormat":5},"sensor":{"state":"ok","type":"IIS3DWB","id":123},"measurement":{"available":true,"reason":null},"operations":{"describe":true,"read":true,"status":true,"validate":true,"apply":true,"preview.start":true,"preview.stop":true,"acquisition.start":true,"acquisition.stop":true},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":true,"transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.impact_z":{"type":"number","unit":"sigma","min":0,"max":8,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"acquisition.autostart":{"type":"boolean","unit":null,"writable":true,"transferable":false,"effect":"now"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":true,"transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null,"values":{"range_g":2,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,"monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":3,"monitor.impact_z":4,"monitor.floor_rms":0.1,"monitor.floor_peak":0.5,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null,"values":{"range_g":8,"spectrum.interval_s":10,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.impact_z":0,"monitor.floor_rms":0.3,"monitor.floor_peak":2,"monitor.floor_kurtosis":8,"monitor.drop":false,"monitor.pre_s":5,"monitor.post_s":5,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip","values":{"range_g":16,"spectrum.interval_s":5,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.impact_z":0,"monitor.floor_rms":1,"monitor.floor_peak":10,"monitor.floor_kurtosis":10,"monitor.drop":false,"monitor.pre_s":3,"monitor.post_s":3,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor","values":{"range_g":16,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.999,"monitor.k":5,"monitor.impact_z":0,"monitor.floor_rms":3,"monitor.floor_peak":50,"monitor.floor_kurtosis":12,"monitor.drop":false,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}}}}},
 {"name":"read-first-start","request":{"op":"read","requestId":"q2"},"reply":{"protocol":1,"requestId":"q2","op":"read","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":0,"activeRev":null,"stored":{"settings":false,"unsavedChanges":false,"loadedAtBoot":false,"writes":0,"band":false,"bandWrites":0,"errors":0,"savedRev":null,"boot":"none","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":null,"matches":"machine"},"pending":[],"activation":{"waiting":null,"problem":null},"fields":{"range_g":{"set":2,"active":2,"origin":"default"},"spectrum.interval_s":{"set":1,"active":null,"origin":"default"},"monitor.enabled":{"set":true,"active":null,"origin":"default"},"monitor.mode":{"set":"continuous","active":null,"origin":"default"},"monitor.learn_s":{"set":3600,"active":null,"origin":"default"},"monitor.horizon_s":{"set":3600,"active":null,"origin":"default"},"monitor.quantile":{"set":0.99,"active":null,"origin":"default"},"monitor.k":{"set":3,"active":null,"origin":"default"},"monitor.impact_z":{"set":4,"active":null,"origin":"default"},"monitor.floor_rms":{"set":0.1,"active":null,"origin":"default"},"monitor.floor_peak":{"set":0.5,"active":null,"origin":"default"},"monitor.floor_kurtosis":{"set":6,"active":null,"origin":"default"},"monitor.drop":{"set":true,"active":null,"origin":"default"},"monitor.pre_s":{"set":2,"active":null,"origin":"default"},"monitor.post_s":{"set":2,"active":null,"origin":"default"},"monitor.max_s":{"set":30,"active":null,"origin":"default"},"monitor.rhythm_threshold":{"set":0,"active":null,"origin":"default"},"acquisition.autostart":{"set":false,"active":false,"origin":"default"},"data.mode":{"set":"raw","active":"raw","origin":"default"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":5000000,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":null,"origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":26667,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
 {"name":"status-first-start","request":{"op":"status","requestId":"q3"},"reply":{"protocol":1,"requestId":"q3","op":"status","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","uptimeUs":100000000,"sensor":{"state":"ok","type":"IIS3DWB","id":123},"acquisition":{"state":"idle","profile":null,"owner":null,"epoch":0,"samples":0,"rateHz":26667,"errorStops":0,"lastError":null,"restarting":false},"preview":null,"data":{"mode":"raw","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":0,"windows":null,"eventFrames":0,"preview":0,"previewStalls":0},"learning":{"phase":null,"learnedWindows":0,"learnWindows":3600,"bandSource":null,"bandWindows":0,"thresholdsHeld":false,"rhythm":"off","measuredAtUs":null},"events":0,"trigger":null,"window":null}},
 {"name":"read-monitoring","request":{"op":"read","requestId":"q4","deviceId":"esp-0123456789ab"},"reply":{"protocol":1,"requestId":"q4","op":"read","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":7,"activeRev":null,"stored":{"settings":true,"unsavedChanges":false,"loadedAtBoot":true,"writes":12,"band":true,"bandWrites":3,"errors":0,"savedRev":7,"boot":"slots","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":"rail-carbody","matches":null},"pending":["range_g"],"activation":{"waiting":"nextCapture","problem":null},"fields":{"range_g":{"set":4,"active":8,"origin":"custom"},"spectrum.interval_s":{"set":10,"active":0,"origin":"preset","suspended":"monitoringProfile"},"monitor.enabled":{"set":true,"active":true,"origin":"preset"},"monitor.mode":{"set":"continuous","active":"continuous","origin":"preset"},"monitor.learn_s":{"set":7200,"active":7200,"origin":"preset"},"monitor.horizon_s":{"set":86400,"active":86400,"origin":"preset"},"monitor.quantile":{"set":0.995,"active":0.995,"origin":"preset"},"monitor.k":{"set":4,"active":4,"origin":"preset"},"monitor.impact_z":{"set":0,"active":0,"origin":"preset"},"monitor.floor_rms":{"set":0.3,"active":0.3,"origin":"preset"},"monitor.floor_peak":{"set":2,"active":2,"origin":"preset"},"monitor.floor_kurtosis":{"set":8,"active":8,"origin":"preset"},"monitor.drop":{"set":false,"active":false,"origin":"preset"},"monitor.pre_s":{"set":5,"active":5,"origin":"preset"},"monitor.post_s":{"set":5,"active":5,"origin":"preset"},"monitor.max_s":{"set":60,"active":60,"origin":"preset"},"monitor.rhythm_threshold":{"set":0,"active":0,"origin":"preset"},"acquisition.autostart":{"set":false,"active":false,"origin":"default"},"data.mode":{"set":"monitor","active":"monitor","origin":"custom"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":5000000,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":"dma","origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":26667,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
 {"name":"status-event","request":{"op":"status","requestId":"q5"},"reply":{"protocol":1,"requestId":"q5","op":"status","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","uptimeUs":100000000,"sensor":{"state":"ok","type":"IIS3DWB","id":123},"acquisition":{"state":"recording","profile":"monitoring","owner":"autonomous","epoch":1,"samples":2133333,"rateHz":26627,"errorStops":0,"lastError":null,"restarting":false},"preview":null,"data":{"mode":"monitor","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":3,"windows":0,"eventFrames":0,"preview":0,"previewStalls":0},"learning":{"phase":"event","learnedWindows":71,"learnWindows":7200,"bandSource":"restored","bandWindows":7200,"thresholdsHeld":true,"rhythm":"off","measuredAtUs":99500000},"events":1,"trigger":{"id":1,"reason":"above","axis":"z","feature":"peak","value":5.25,"threshold":3.5,"active":true,"measuredAtUs":98700000},"window":{"measuredAtUs":99500000,"rms":[0.25,0.5,0.75],"peak":[1.125,1.5,5.25],"kurtosis":[3,3.5,20]}}},
-{"name":"describe-unknown-sensor","request":{"op":"describe","requestId":"q6"},"reply":{"protocol":1,"requestId":"q6","op":"describe","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","firmware":{"version":"v0.2-test","idf":"v6.0.2","settingsFormat":5},"sensor":{"state":"unknown","type":null,"id":107},"measurement":{"available":false,"reason":"sensorUnknown"},"operations":{"describe":true,"read":true,"status":true,"validate":true,"apply":true,"preview.start":true,"preview.stop":true},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":false,"blocked":"sensorUnknown","transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.impact_z":{"type":"number","unit":"sigma","min":0,"max":8,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"acquisition.autostart":{"type":"boolean","unit":null,"writable":true,"transferable":false,"effect":"now"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null,"values":{"range_g":2,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,"monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":3,"monitor.impact_z":4,"monitor.floor_rms":0.1,"monitor.floor_peak":0.5,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null,"values":{"range_g":8,"spectrum.interval_s":10,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.impact_z":0,"monitor.floor_rms":0.3,"monitor.floor_peak":2,"monitor.floor_kurtosis":8,"monitor.drop":false,"monitor.pre_s":5,"monitor.post_s":5,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip","values":{"range_g":16,"spectrum.interval_s":5,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.impact_z":0,"monitor.floor_rms":1,"monitor.floor_peak":10,"monitor.floor_kurtosis":10,"monitor.drop":false,"monitor.pre_s":3,"monitor.post_s":3,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor","values":{"range_g":16,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.999,"monitor.k":5,"monitor.impact_z":0,"monitor.floor_rms":3,"monitor.floor_peak":50,"monitor.floor_kurtosis":12,"monitor.drop":false,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}}}}},
+{"name":"describe-unknown-sensor","request":{"op":"describe","requestId":"q6"},"reply":{"protocol":1,"requestId":"q6","op":"describe","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","firmware":{"version":"v0.2-test","idf":"v6.0.2","settingsFormat":5},"sensor":{"state":"unknown","type":null,"id":107},"measurement":{"available":false,"reason":"sensorUnknown"},"operations":{"describe":true,"read":true,"status":true,"validate":true,"apply":true,"preview.start":true,"preview.stop":true,"acquisition.start":true,"acquisition.stop":true},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":false,"blocked":"sensorUnknown","transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.impact_z":{"type":"number","unit":"sigma","min":0,"max":8,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"acquisition.autostart":{"type":"boolean","unit":null,"writable":true,"transferable":false,"effect":"now"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null,"values":{"range_g":2,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,"monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":3,"monitor.impact_z":4,"monitor.floor_rms":0.1,"monitor.floor_peak":0.5,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null,"values":{"range_g":8,"spectrum.interval_s":10,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.impact_z":0,"monitor.floor_rms":0.3,"monitor.floor_peak":2,"monitor.floor_kurtosis":8,"monitor.drop":false,"monitor.pre_s":5,"monitor.post_s":5,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip","values":{"range_g":16,"spectrum.interval_s":5,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.impact_z":0,"monitor.floor_rms":1,"monitor.floor_peak":10,"monitor.floor_kurtosis":10,"monitor.drop":false,"monitor.pre_s":3,"monitor.post_s":3,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor","values":{"range_g":16,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.999,"monitor.k":5,"monitor.impact_z":0,"monitor.floor_rms":3,"monitor.floor_peak":50,"monitor.floor_kurtosis":12,"monitor.drop":false,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}}}}},
 {"name":"read-unknown-sensor","request":{"op":"read","requestId":"q7"},"reply":{"protocol":1,"requestId":"q7","op":"read","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","configRev":0,"activeRev":null,"stored":{"settings":false,"unsavedChanges":false,"loadedAtBoot":false,"writes":0,"band":false,"bandWrites":0,"errors":0,"savedRev":null,"boot":"none","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":null,"matches":"machine"},"pending":[],"activation":{"waiting":null,"problem":null},"fields":{"range_g":{"set":2,"active":null,"origin":"default"},"spectrum.interval_s":{"set":1,"active":null,"origin":"default"},"monitor.enabled":{"set":true,"active":null,"origin":"default"},"monitor.mode":{"set":"continuous","active":null,"origin":"default"},"monitor.learn_s":{"set":3600,"active":null,"origin":"default"},"monitor.horizon_s":{"set":3600,"active":null,"origin":"default"},"monitor.quantile":{"set":0.99,"active":null,"origin":"default"},"monitor.k":{"set":3,"active":null,"origin":"default"},"monitor.impact_z":{"set":4,"active":null,"origin":"default"},"monitor.floor_rms":{"set":0.1,"active":null,"origin":"default"},"monitor.floor_peak":{"set":0.5,"active":null,"origin":"default"},"monitor.floor_kurtosis":{"set":6,"active":null,"origin":"default"},"monitor.drop":{"set":true,"active":null,"origin":"default"},"monitor.pre_s":{"set":2,"active":null,"origin":"default"},"monitor.post_s":{"set":2,"active":null,"origin":"default"},"monitor.max_s":{"set":30,"active":null,"origin":"default"},"monitor.rhythm_threshold":{"set":0,"active":null,"origin":"default"},"acquisition.autostart":{"set":false,"active":false,"origin":"default"},"data.mode":{"set":"raw","active":"raw","origin":"default"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":null,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":null,"origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":null,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
 {"name":"status-no-sensor","request":{"op":"status","requestId":"q8"},"reply":{"protocol":1,"requestId":"q8","op":"status","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","uptimeUs":100000000,"sensor":{"state":"notDetected","type":null,"id":null},"acquisition":{"state":"unavailable","profile":null,"owner":null,"epoch":0,"samples":0,"rateHz":null,"errorStops":0,"lastError":null,"restarting":false},"preview":null,"data":{"mode":"raw","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":0,"windows":null,"eventFrames":0,"preview":0,"previewStalls":0},"learning":{"phase":null,"learnedWindows":0,"learnWindows":3600,"bandSource":null,"bandWindows":0,"thresholdsHeld":false,"rhythm":"off","measuredAtUs":null},"events":0,"trigger":null,"window":null}},
 {"name":"wrong-device","request":{"op":"read","requestId":"q9","deviceId":"esp-ffffffffffff"},"reply":{"protocol":1,"requestId":"q9","op":"read","ok":false,"error":"wrongDevice","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d"}},
@@ -643,6 +643,10 @@ ul.profile-note { padding-left: 18px; }
 {"name":"preview-unavailable","request":{"op":"preview.start","requestId":"q33"},"reply":{"protocol":1,"requestId":"q33","op":"preview.start","ok":false,"error":"unavailable","deviceId":"esp-ba9876543210","bootId":"ffffffff","reason":"sensorNotDetected"}},
 {"name":"preview-stop","request":{"op":"preview.stop","requestId":"q34","previewId":"q10"},"reply":{"protocol":1,"requestId":"q34","op":"preview.stop","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","preview":null,"acquisition":{"owner":null,"epoch":0}}},
 {"name":"preview-stop-not-owner","request":{"op":"preview.stop","requestId":"q35","previewId":"q9"},"reply":{"protocol":1,"requestId":"q35","op":"preview.stop","ok":false,"error":"notOwner","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","owner":"preview","next":"wait"}},
+{"name":"acquisition-start","request":{"op":"acquisition.start","requestId":"q36","deviceId":"esp-0123456789ab"},"reply":{"protocol":1,"requestId":"q36","op":"acquisition.start","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","acquisition":{"owner":"autonomous","epoch":1}}},
+{"name":"acquisition-start-unavailable","request":{"op":"acquisition.start","requestId":"q37","deviceId":"esp-ba9876543210"},"reply":{"protocol":1,"requestId":"q37","op":"acquisition.start","ok":false,"error":"unavailable","deviceId":"esp-ba9876543210","bootId":"ffffffff","reason":"sensorNotDetected"}},
+{"name":"acquisition-start-busy","request":{"op":"acquisition.start","requestId":"q38","deviceId":"esp-0123456789ab"},"reply":{"protocol":1,"requestId":"q38","op":"acquisition.start","ok":false,"error":"busy","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","owner":"preview","next":"wait"}},
+{"name":"acquisition-stop","request":{"op":"acquisition.stop","requestId":"q39","deviceId":"esp-0123456789ab"},"reply":{"protocol":1,"requestId":"q39","op":"acquisition.stop","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","acquisition":{"owner":null,"epoch":1}}},
 {"name":"unknown-operation","request":{"op":"format","requestId":"q11"},"reply":{"protocol":1,"requestId":"q11","op":"format","ok":false,"error":"unknownOperation","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d"}},
 {"name":"missing-request-id","request":{"op":"read"},"reply":{"protocol":1,"requestId":null,"op":null,"ok":false,"error":"badRequest","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d"}}
 ]}
@@ -1070,9 +1074,28 @@ export class SimulatedTransport extends Transport {
     if (op === "status" && this.previewStream) {
       return { ...structuredClone(this.scenario.status), ...this.previewStream, requestId };
     }
+    if (node.operations[op] && op.startsWith("acquisition.")) return { ...refuse(null), ...this.control(op) };
     if (node.operations[op] && (op === "validate" || op === "apply")) return { ...refuse(null), ...this.change(message) };
     if (Object.hasOwn(this.scenario, op)) return { ...structuredClone(this.scenario[op]), requestId };
     return refuse(Object.hasOwn(node.operations, op) ? "notSupported" : "unknownOperation");
+  }
+
+  // The members of the reply to acquisition.start or acquisition.stop.
+  control(op) {
+    const { read, status } = this.scenario, { acquisition } = status, start = op === "acquisition.start";
+    if (start && status.sensor.state !== "ok") return { error: "unavailable", reason: "sensorNotDetected" };
+    if (start && acquisition.owner && acquisition.owner !== "autonomous") return { error: "busy", owner: acquisition.owner, next: "wait" };
+    if (start && !acquisition.owner) {
+      Object.assign(acquisition, { state: "recording", owner: "autonomous", profile: "monitoring", epoch: acquisition.epoch + 1, samples: 0 });
+      Object.assign(status.errors, { fifoOverruns: 0, spi: 0, tag: 0 });
+      Object.assign(status.losses, { blocks: 0 });
+      if (status.learning.phase === null) Object.assign(status.learning, { phase: "learning", learnWindows: read.fields["monitor.learn_s"].set });
+      for (const field of Object.values(read.fields)) if (Object.hasOwn(field, "set")) field.active = field.set;
+      Object.assign(read, { pending: [], activeRev: read.configRev });
+      read.activation.waiting = null;
+    }
+    if (!start && acquisition.owner === "autonomous") Object.assign(acquisition, { state: "idle", owner: null });
+    return { error: undefined, ok: true, acquisition: { owner: acquisition.owner, epoch: acquisition.epoch } };
   }
 
   // The members of the reply to validate or apply.
@@ -1360,7 +1383,8 @@ export class NodeSession {
     this.node = null; // { describe, read, status, at }
     this.error = null;
     this.busy = false;
-    this.writing = false;
+    this.writing = false; // while a request changes the node
+    this.capturing = false; // that request starts or stops a capture
     this.writes = 0;
     this.attempt = 0;
   }
@@ -1424,20 +1448,48 @@ export class NodeSession {
     const requestId = `w-${[...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
     clearTimeout(this.timer);
     this.writes++;
-    this.change({ writing: true, busy: false });
+    this.change({ writing: true, capturing: false, busy: false });
     try {
       record.reply = await transport.request({ op: "apply", requestId, deviceId, baseRev, ...request }, { timeoutMs: WRITE_TIMEOUT_MS });
     } catch (error) { record.error = error; }
     record.answeredAt = Date.now();
-    if (this.transport !== transport) return record;
+    await this.readBack(transport, deviceId);
+    return record;
+  }
+
+  // Starts or stops the node's own capture, steps: ["start"], ["stop"] or both for a new capture.
+  // Then reads the node again. A lost reply is not repeated: a program may have joined meanwhile.
+  // Returns the record for captureOutcome(), or null when nothing was sent.
+  async control(steps) {
+    const { transport, node } = this;
+    if (!transport || !node || this.writing) return null;
+    const { deviceId } = node.describe, record = { deviceId, step: "", reply: null, error: null, answeredAt: null };
+    clearTimeout(this.timer);
+    this.writes++;
+    this.change({ writing: true, capturing: true, busy: false });
+    try {
+      for (const step of steps) {
+        Object.assign(record, { step, reply: null });
+        record.reply = await transport.request({ op: `acquisition.${step}`, deviceId }, { timeoutMs: WRITE_TIMEOUT_MS });
+        // After a stop another program may go on with the capture. Then nothing starts.
+        if (!record.reply.ok || (step === "stop" && record.reply.acquisition.owner !== null)) break;
+      }
+    } catch (error) { record.error = error; }
+    record.answeredAt = Date.now();
+    await this.readBack(transport, deviceId);
+    return record;
+  }
+
+  // The end of a request that changed the node.
+  async readBack(transport, deviceId) {
+    if (this.transport !== transport) return;
     let next;
     try {
       next = { node: await readNode(transport, deviceId), error: null };
     } catch (error) { next = { error }; }
-    if (this.transport !== transport) return record;
+    if (this.transport !== transport) return;
     this.change({ writing: false, ...next });
     this.schedule();
-    return record;
   }
 
   schedule() {
@@ -1916,14 +1968,42 @@ const PREVIEW_REFUSED = {
   tcpOutput: "The data goes out by Wi-Fi. Disconnect the Wi-Fi receiver, then enter acquisition stop and output usb on the shell.", restoring: "The node is still loading its settings. Try again in a moment.",
 };
 const PROFILE_NAMES = { monitoring: "Monitoring", full: "Full rate" };
-// Reply of preview.start with ok false: what stands in the way and what to do.
-export function previewRefusal({ error, reason, owner, next, profile }) {
+// Reply of preview.start or an acquisition request with ok false: what stands in the way and what to do.
+export function previewRefusal({ error, reason, owner, next, profile }, what = "the preview") {
   if (error === "busy" && next === "preview.start" && PROFILE_NAMES[profile]) {
     return `The node is already measuring with the profile ${PROFILE_NAMES[profile]}. Choose ${PROFILE_NAMES[profile]} to see that measurement.`;
   }
   if (error === "busy" && owner === "preview") return "Another preview is open. Close it, or wait a few seconds.";
   if (error === "busy" && owner === "classic") return "Another program uses the data port of the node. Close it, then start again.";
-  return PREVIEW_REFUSED[reason] ?? (error === "busy" ? "The node is busy. Try again in a moment." : `The node refused the preview: ${reason ?? error}.`);
+  return PREVIEW_REFUSED[reason] ?? (error === "busy" ? "The node is busy. Try again in a moment." : `The node refused ${what}: ${reason ?? error}.`);
+}
+
+/* The node's own capture. Firmware without the two requests needs shell commands. */
+export const canCapture = ({ describe }) => describe.operations?.["acquisition.start"] === true && describe.operations?.["acquisition.stop"] === true;
+// What the page can do with the capture now: "start", "stop" or "", and why not.
+export function captureControl(node) {
+  const { describe, status: { acquisition, data } } = node, { owner } = acquisition;
+  if (!canCapture(node)) return { action: "", text: "" };
+  if (owner === "autonomous") return { action: "stop", text: "" };
+  if (owner === "preview") return { action: "", text: "The USB preview runs this capture. It ends with the preview." };
+  if (owner) return { action: "", text: "Another program runs this capture. Close it to end the capture." };
+  if (!describe.measurement.available) return { action: "", text: PREVIEW_REFUSED[describe.measurement.reason] ?? "The node cannot measure now." };
+  if (data.mode === "gsvmulti") return { action: "", text: "The data port sends text for GSVmulti. Choose another data format first." };
+  return { action: "start", text: "" };
+}
+// What became of a record of NodeSession.control(), judged by the last reading of the node.
+export function captureOutcome(record, node) {
+  const { deviceId, step, reply, error, answeredAt } = record;
+  const known = !!node && node.describe.deviceId === deviceId && node.at >= answeredAt;
+  const measures = known && !!node.status.acquisition.owner;
+  const now = known ? `The node ${measures ? "measures" : "does not measure"} now.` : "The page shows the state at the next reading.";
+  if (!reply) return { level: "warn", title: "No answer", text: `${error?.message ?? ""} The request is not repeated. ${now}`.trim() };
+  if (!reply.ok) return { level: "bad", title: step === "start" ? "The capture did not start" : "The capture did not stop", text: `${previewRefusal(reply, "the request")} ${now}` };
+  const { owner } = reply.acquisition;
+  if (step === "start") return known && !measures ? { level: "bad", title: "The capture ended again", text: "Read the node again and look at the data quality." } : { level: "ok", title: "The node measures", text: "It goes on when you disconnect." };
+  if (owner === null) return { level: "ok", title: "The capture has ended", text: "The node watches nothing until the next start." };
+  if (owner === "autonomous") return { level: "warn", title: "The capture has not ended yet", text: "Read the node again in a moment." };
+  return { level: "warn", title: "The capture goes on", text: owner === "preview" ? "The USB preview shares it and ends it now." : "Another program shares it and ends it now." };
 }
 
 export const watching = ({ read, status }) => status.acquisition.state === "recording" && status.learning.phase === "armed"
@@ -2282,11 +2362,12 @@ export function supportFile(node, { simulated = false } = {}) {
 }
 
 /* First start: the way from a connected node to one that watches its machine. A step that needs
-   other settings has a plan for the review of the page: { preset } or { changes }. Starting and
-   stopping a capture needs shell commands, and so does everything on firmware without apply.
+   other settings has a plan for the review of the page: { preset } or { changes }. A step that
+   needs a capture has the steps for NodeSession.control(). Firmware without these requests gets
+   shell commands.
    choices: preset, healthy and copied are what the person chose, confirmed and took along. bootId
    and learned recognise a new learning run. events is the count when the knock test began.
-   [{ id, title, done, text, commands, plan, ... }]. The first step that is not done is the current one. */
+   [{ id, title, done, text, commands, plan, capture, ... }]. The first step that is not done is the current one. */
 export const GUIDE_START = { preset: null, healthy: false, copied: false, bootId: null, learned: 0, events: null };
 export function guideSteps(node, choices) {
   const { describe, read, status } = node, { sensor, acquisition, learning, window, events, trigger } = status;
@@ -2302,13 +2383,19 @@ export function guideSteps(node, choices) {
   // Turns a step into a plan where the page can write the values.
   const byPage = (step, plan) => { if (canWrite(node)) Object.assign(step, { plan, commands: [], confirm: false }); };
 
+  // Commands that only start or renew the capture. The page has buttons for the same.
+  const capture = (step, commands) => {
+    if (!canCapture(node) || commands[0] === "mode monitor" || !commands.length) step.commands = commands;
+    else if (!preview) step.capture = running ? ["stop", "start"] : ["start"];
+  };
+
   const signal = { id: "signal", title: "Check the signal", done: false, commands: [] };
   if (sensorProblem) signal.text = `${sensorProblem.title}. ${sensorProblem.text}`;
-  else if (!running) { signal.text = "Start a measurement in the node, so that values arrive."; signal.commands = start; }
+  else if (!running) { signal.text = "Start a measurement in the node, so that values arrive."; capture(signal, start); }
   else if (!window) signal.text = "The capture has started. The first values arrive within a few seconds.";
   else if (problems.length) {
     signal.text = `${problems.join(", ")} in this capture. Check cable, wiring and power, then start a new capture.${close}`;
-    signal.commands = restart;
+    capture(signal, restart);
   } else if (limit) signal.text = `${limit.axes} reached ±${n(limit.range)} g in the last second. Choose a larger measuring range or a preset for stronger vibration.`;
   else {
     signal.done = true;
@@ -2331,7 +2418,7 @@ export function guideSteps(node, choices) {
     }
   } else if (running && read.pending.includes("range_g")) {
     preset.text = `The preset is set. Its measuring range applies from the next capture.${close}`;
-    preset.commands = restart;
+    capture(preset, restart);
   } else {
     const own = matches === chosen ? [] : presetView(node).changed.map((row) => row.label.toLowerCase());
     preset.done = true;
@@ -2342,7 +2429,7 @@ export function guideSteps(node, choices) {
   const learn = { id: "learn", title: "Learn normal operation", done: ready && choices.healthy, commands: [], confirm: true };
   if (learn.done) learn.text = "The node knows the normal range and watches for unusual windows.";
   else if (read.fields["monitor.enabled"]?.set === false) { learn.text = "Event triggers are off, so the node would never report an event."; learn.commands = ["trigger on"]; learn.confirm = false; byPage(learn, { changes: { "monitor.enabled": true } }); }
-  else if (!running || preview) { learn.text = `The node learns only while its own capture runs.${close}`; learn.commands = start; }
+  else if (!running || preview) { learn.text = `The node learns only while its own capture runs.${close}`; capture(learn, start); }
   else {
     learn.again = "baseline reset";
     if (ready) learn.text = `The node already has a normal range${learning.bandSource === "restored" ? " from before the last restart" : ""}. Confirm it, or let the node learn again.`;
@@ -2867,6 +2954,7 @@ $("previewStop").addEventListener("click", () => { if (preview) void stopPreview
 function simulate(name) {
   simulated = name;
   dropDraft();
+  captured = null;
   guide = newGuide(); // the examples share one node name
   const [describe, read, status] = SCENARIOS[name].slice(0, 3).map((key) => structuredClone(examples[key]));
   SCENARIOS[name][3]?.(status);
@@ -2876,7 +2964,7 @@ function simulate(name) {
 }
 
 function connectUsb() {
-  if (simulated) dropDraft();
+  if (simulated) { dropDraft(); captured = null; }
   simulated = null;
   session.connect(async () => {
     if (!("serial" in navigator)) {
@@ -2910,7 +2998,7 @@ function notice() {
 const clock = (time) => new Date(time).toLocaleTimeString("en-GB");
 const capital = (value) => value.replace(/^./, (c) => c.toUpperCase());
 
-let shown = null, shownState = "";
+let shown = null, shownState = "", shownError = false;
 
 function render() {
   paintPreview();
@@ -2942,13 +3030,15 @@ function render() {
   if (!node) { closeCard(); glide.clear(); drawPorts(); }
   if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
   if (planNote && node && planNote.device !== node.describe.deviceId) planNote = null;
+  if (captured && node && captured.record.deviceId !== node.describe.deviceId) captured = null;
   if (support && support.device !== node?.describe.deviceId) support = null;
   if (node && guide.node !== node.describe.deviceId) guide = { ...newGuide(), node: node.describe.deviceId, open: isFirstStart(node) };
   if (node && node !== shown) renderNode(node);
-  else if (node && state !== shownState) { renderGuide(node); renderSettings(node); } // buttons that need the connection
+  else if (node && (state !== shownState || !!session.error !== shownError)) { renderGuide(node); renderSettings(node); } // buttons that need the connection
   else if (node) renderChanges(node); // a write began or ended
   if (node && reviewing && state === "connected" && shownState !== "connected") { check = null; renderChanges(node); askNode(); } // an earlier check may have missed the node
   shownState = state;
+  shownError = !!session.error;
   if (!node) $("guide").hidden = true;
   shown = node;
 }
@@ -3009,6 +3099,8 @@ function renderNode(node) {
   morph($("findings"), `<ul>${list.map(({ level, title, text, topic }) => `<li data-key="${esc(title)}" data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}`
     + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
 
+  judgeCapture();
+  if (captureControl(node).action !== "stop") stopping = false;
   const own = pruneDraft(node, draft);
   if (Object.keys(own).length !== Object.keys(draft).length) setDraft(node, own);
   // The review and the confirmation belong to the revision they were made for. The review closes,
@@ -3042,7 +3134,7 @@ function renderSettings(node) {
     + `<div data-key="window">${heading("Last 1 s window", "wave", "m/s², kurtosis has no unit")}${rows ? `<table class="mini"><thead><tr><th></th>${["x", "y", "z"].map((a) => `<th scope="col"><span class="sw ${a}"></span>${a.toUpperCase()}</th>`).join("")}</tr></thead>`
       + `<tbody>${rows.map(([label, ...values]) => `<tr data-key="${label}"><th scope="row">${icon(WINDOW_ICONS[label])}${label}${infoButton(label, label)}</th>${values.map((value, i) => `<td class="${cause === `${label.toLowerCase()} ${"xyz"[i]}` ? "bad" : ""}">${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`
       : '<p class="quiet-note">No complete window since the node started.</p>'}</div>`
-    + `<div data-key="facts">${heading("Capture and memory", "store")}<div class="pair">${[...captureRows(node), ...storedRows(node).map(([name, value]) => [name === "Settings" ? "Saving" : name, value])].map(fact).join("")}</div>${supportHtml()}</div>`
+    + `<div data-key="facts">${heading("Capture and memory", "store")}<div class="pair">${[...captureRows(node), ...storedRows(node).map(([name, value]) => [name === "Settings" ? "Saving" : name, value])].map(fact).join("")}</div>${captureHtml(node)}${supportHtml()}</div>`
     + `<div class="wide" data-key="expert" data-topic="Sensor bus and processing">${heading("For experts", "chip", "rarely changed")}${details("expert", "Sensor bus and processing", `<div class="vals">${cells("Sensor bus and processing")}</div>`)}`
     + `${other ? details("other", "Other settings", `<div class="vals">${cells("Other settings")}</div>`) : ""}</div>`);
 
@@ -3169,6 +3261,17 @@ document.addEventListener("click", (e) => {
   if (act === "review") { reviewing = !reviewing; moved = false; if (answered(outcome())) written = null; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
   if (act === "write") writeDraft();
+  if (act === "captureStart") runCapture(["start"]);
+  if (act === "captureStopNow") runCapture(["stop"]);
+  if (act === "captureStop" || act === "captureKeep") {
+    stopping = act === "captureStop";
+    renderSettings(session.node);
+    $("rest").querySelector(`[data-act="${stopping ? "captureKeep" : "captureStop"}"]`)?.focus({ preventScroll: true });
+  }
+  if (act === "guideCapture") {
+    const { capture } = guideSteps(session.node, guide.choices).find((s) => s.id === guide.shown) ?? {};
+    if (capture) runCapture(capture);
+  }
   if (button.dataset.preset) planPreset(button.dataset.preset);
   if (act === "guidePlan") planStep();
   if (act === "support") { support = support ? null : takeSupport(); renderSettings(session.node); }
@@ -3232,7 +3335,7 @@ function renderChanges(node) {
   const { changes, notes, commands, relearns } = reviewDraft(node, draft, planned), count = changes.length, bar = $("changes");
   if (!count) reviewing = false;
   if (!relearns) healthy = null;
-  const result = session.writing ? { level: "", title: "Writing to the node", text: "Keep the cable connected." } : outcome();
+  const result = session.writing ? { level: "", title: session.capturing ? "Waiting for the node" : "Writing to the node", text: "Keep the cable connected." } : outcome();
   bar.toggleAttribute("data-on", count > 0 || !!result);
   $("flow").inert = $("rest").inert = $("guide").inert = session.writing;
   const first = notes.find((n) => n.level === "bad") ?? notes.find((n) => n.level === "warn");
@@ -3259,6 +3362,34 @@ function saveFile(text, name) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   Object.assign(document.createElement("a"), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/* The node's own capture: started and stopped by one request, then judged by the next reading. */
+let captured = null;  // { record, note, state } of the last request. state: the capture it was judged on
+let stopping = false; // the person was asked whether to stop
+const mayCapture = () => session.state === "connected" && !session.writing && !session.error && answered(outcome());
+function judgeCapture() {
+  if (!captured) return;
+  const { node } = session, { record } = captured, state = node && `${node.status.acquisition.owner} ${node.status.acquisition.epoch}`;
+  if (captured.state) { if (state && state !== captured.state) captured = null; return; } // another capture by now
+  captured = { record, note: captureOutcome(record, node), state: node && node.at >= record.answeredAt ? state : "" };
+}
+async function runCapture(steps) {
+  if (!mayCapture()) return;
+  captured = null; stopping = false;
+  const record = await session.control(steps);
+  if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
+  captured = { record, note: null, state: "" };
+  judgeCapture();
+  if (session.node) renderNode(session.node);
+}
+const captureNote = () => (captured?.note ? `<p class="profile-note" data-level="${captured.note.level}"><b>${esc(captured.note.title)}.</b> ${esc(captured.note.text)}</p>` : "");
+function captureHtml(node) {
+  const { action, text } = captureControl(node), off = mayCapture() ? "" : " disabled";
+  const button = (act, label) => `<button type="button" class="btn" data-key="${act}" data-act="${act}"${off}>${label}</button>`;
+  const body = action === "start" ? `<div class="profile" data-key="start">${button("captureStart", "Start capture")}</div>`
+    : action === "stop" && stopping ? `<p class="quiet-note" data-key="ask">The node then watches nothing until the next start.</p><div class="profile" data-key="stop">${button("captureStopNow", "Stop now")}${button("captureKeep", "Keep running")}</div>`
+      : action === "stop" ? `<div class="profile" data-key="start">${button("captureStop", "Stop capture")}</div>` : text ? `<p class="quiet-note" data-key="why">${esc(text)}</p>` : "";
+  return `<div class="capture" data-key="capture">${body}<div role="status" data-key="captureNote">${captureNote()}</div></div>`;
 }
 /* Support file. It is made once and shown, so that the saved file is exactly what the person saw. */
 let support = null; // { device, text, name }
@@ -3387,6 +3518,8 @@ function renderGuide(node) {
     + `${step.progress == null ? "" : `<span class="progress" data-key="bar"><i style="transform: scaleX(${step.progress})"></i></span>`}`
     + `${step.confirm ? confirmHtml("guide", guide.choices.healthy) : ""}`
     + `${step.plan ? `<button type="button" class="btn primary" data-key="plan" data-act="guidePlan"${mayPlan() ? "" : " disabled"}>Review the change</button><p class="hint" data-key="planHint">The review opens at the lower edge. Nothing is written before you confirm it there.</p>` : ""}`
+    + `${step.capture ? `<button type="button" class="btn primary" data-key="capture" data-act="guideCapture"${mayCapture() && !(step.confirm && !guide.choices.healthy) ? "" : " disabled"}>${step.capture.length > 1 ? "Start a new capture" : "Start capture"}</button>` : ""}`
+    + `<div role="status" data-key="captureNote">${step.capture || step.id === "signal" ? captureNote() : ""}</div>`
     + `${step.summary ? `<dl class="record" data-key="record" id="record">${step.summary.map(([name, value]) => `<div data-key="${name}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}`
     + `${commands.length ? `${again}<pre id="guideCommands" data-key="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-key="copy" data-act="copyGuide"${waits ? " disabled" : ""}>Copy commands</button><p class="hint" data-key="hint">${waits ? "Confirm the healthy run first." : lead}</p>` : ""}`
     + `${step.summary ? `<button type="button" class="btn" data-key="copyRecord" data-act="copyRecord">Copy summary</button>` : ""}</div></div>`);

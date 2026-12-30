@@ -69,7 +69,7 @@ Every reply starts with the same members:
 | --- | --- |
 | `protocol` | `1`. Changes when old programs would misread a reply. New members do not change it |
 | `requestId`, `op` | From the request, `null` after `badRequest` |
-| `ok` | `false` adds `error`. After the two IDs nothing else follows, except for [errors of one setting](#errors-of-one-setting) and refused [preview requests](#previewstart-and-previewstop) |
+| `ok` | `false` adds `error`. After the two IDs nothing else follows, except for [errors of one setting](#errors-of-one-setting) and refused [preview](#previewstart-and-previewstop) and [acquisition requests](#acquisitionstart-and-acquisitionstop) |
 | `deviceId` | `esp-` and the base MAC address of the ESP32. It stays with the module, also when the sensor is replaced |
 | `bootId` | Random, changes with every restart |
 
@@ -78,8 +78,8 @@ Every reply starts with the same members:
 | `badRequest` | No valid JSON object, or a member of the request is missing, duplicated or malformed |
 | `wrongDevice` | `deviceId` belongs to another node |
 | `unknownOperation` | The firmware does not know `op` |
-| `notSupported` | The operation exists in the protocol, but not in this firmware. `describe` lists it as `false`. Firmware before F4 answers `preview.start` and `preview.stop` with it |
-| `busy`, `unavailable`, `notOwner` | See [preview](#previewstart-and-previewstop). `busy` is also an [error of one setting](#errors-of-one-setting) for `validate` and `apply` |
+| `notSupported` | The operation exists in the protocol, but not in this firmware. `describe` lists it as `false`. Firmware before F4 answers `preview.start` and `preview.stop` with it. Firmware that does not know an operation at all, such as `acquisition.start` before 2026-12-30, does not list it and answers `unknownOperation` |
+| `busy`, `unavailable`, `notOwner` | See [preview](#previewstart-and-previewstop) and [acquisition](#acquisitionstart-and-acquisitionstop). `busy` is also an [error of one setting](#errors-of-one-setting) for `validate` and `apply` |
 | `replyTooLong` | The reply does not fit the 8 KB buffer |
 | `staleRevision`, `requestIdReused`, `notSaved` | See [`apply`](#apply) |
 | `incomplete`, `tooLong`, `badChecksum` | See [frames](#long-requests-in-a-frame) |
@@ -276,11 +276,41 @@ A taken request answers with:
 
 **Stream start.** The stream of a preview, and of a classic program that joins the autonomous capture, begins with INFO and then a non-final STATUS with flags `32` that tells the owner, the boot and the capture epoch. See the [frame format](usb-schnittstellen.md#stream-start). Older programs skip it. A classic program on a free capture gets exactly the frames of older firmware.
 
+### acquisition.start and acquisition.stop
+
+They start and stop the capture of the node itself (owner `autonomous`), like `acquisition start` and `acquisition stop` in the shell. That capture always uses the monitoring profile and runs without a connected client.
+
+```json
+{"op":"acquisition.start","requestId":"a1","deviceId":"esp-0123456789ab"}
+{"op":"acquisition.stop","requestId":"a2","deviceId":"esp-0123456789ab"}
+```
+
+`deviceId` is required, because the request changes what a node does after the client has gone. There are no other members.
+
+| Situation | `acquisition.start` | `acquisition.stop` |
+| --- | --- | --- |
+| No capture | Starts one | Nothing to stop, `ok`. Also ends the waiting for a restart after a capture error |
+| The node's own capture runs | Goes on, `ok` with the same `epoch` | Ends |
+| A program or the preview shares the node's capture | Goes on, `ok` | Handed to that client, which now ends it. The capture itself goes on |
+| A monitoring capture of a program or the preview runs | The node takes it over without a break. The client keeps its stream | Not touched, `ok` |
+| A full-rate capture or a GSVmulti stream runs | `busy` | Not touched, `ok` |
+
+A taken request answers with `acquisition`: `owner` and `epoch`, as in `status`. After a stop the node waits up to 1 s for the end of the capture. `owner` `null` then means that nothing measures. Another owner still has the capture; `autonomous` means that it has not ended yet, and `status` tells when it has.
+
+Neither request changes a setting: `acquisition.autostart` decides about the next boot. Starting begins a new `epoch`. Settings that waited for the next capture come into use with it.
+
+Both may be repeated. After a lost reply, read `status` first: it names the owner, and a person can then decide whether to ask again. The page does not repeat a request by itself, because a program may have joined or started a capture in the meantime.
+
+| `error` | Reason and added members |
+| --- | --- |
+| `busy` | `acquisition.start` only: `owner` holds a capture that the node cannot take over, or the one before still ends. `next`: `wait`. `owner` `null` with `reason` `queueFull` as for the preview, for both requests |
+| `unavailable` | `reason`: `restoring` for both requests; a `sensor.state` such as `sensorNotDetected`, `sensorNotReady` or `gsvmulti` for `acquisition.start` |
+
 ### Autonomous start after boot
 
 `acquisition.autostart` is a boolean, off by default. Use `describe` to discover it, `read` to see the saved preference, and `validate` and `apply` to check and save it. The shell commands `acquisition autostart on` and `acquisition autostart off` save the same setting.
 
-The new preference is visible immediately in `read` (effect `now`). It is used once per boot, after settings and any compatible learned band have been restored. With a usable sensor and a data mode other than GSVmulti, the node starts a monitoring capture owned by `autonomous`, independently of any connected client. While the sensor is still initialising, the start waits. Otherwise it is skipped for this boot and UART0 logs the reason. `acquisition start` and `acquisition stop` still control this boot's capture. The preference is specific to the node and is excluded from transferred profiles.
+The new preference is visible immediately in `read` (effect `now`). It is used once per boot, after settings and any compatible learned band have been restored. With a usable sensor and a data mode other than GSVmulti, the node starts a monitoring capture owned by `autonomous`, independently of any connected client. While the sensor is still initialising, the start waits. Otherwise it is skipped for this boot and UART0 logs the reason. `acquisition start` and `acquisition stop`, or the [requests of the same name](#acquisitionstart-and-acquisitionstop), still control this boot's capture. The preference is specific to the node and is excluded from transferred profiles.
 
 ## The same rules everywhere
 

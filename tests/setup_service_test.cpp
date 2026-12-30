@@ -159,6 +159,15 @@ const std::vector<Example> EXAMPLES{
      R"({"op":"preview.start","requestId":"q10"})"},
     {"preview-stop-not-owner", fresh, R"({"op":"preview.stop","requestId":"q35","previewId":"q9"})",
      R"({"op":"preview.start","requestId":"q10"})"},
+    {"acquisition-start", fresh,
+     R"({"op":"acquisition.start","requestId":"q36","deviceId":"esp-0123456789ab"})"},
+    {"acquisition-start-unavailable", no_sensor,
+     R"({"op":"acquisition.start","requestId":"q37","deviceId":"esp-ba9876543210"})"},
+    {"acquisition-start-busy", fresh,
+     R"({"op":"acquisition.start","requestId":"q38","deviceId":"esp-0123456789ab"})",
+     R"({"op":"preview.start","requestId":"q10","profile":"full"})"},
+    {"acquisition-stop", monitoring,
+     R"({"op":"acquisition.stop","requestId":"q39","deviceId":"esp-0123456789ab"})"},
     {"unknown-operation", fresh, R"({"op":"format","requestId":"q11"})"},
     {"missing-request-id", fresh, R"({"op":"read"})"},
 };
@@ -502,13 +511,70 @@ void repeated_validation_has_no_side_effects()
 
 void reading_changes_nothing()
 {
-    for (const char *operation : {"describe", "read", "status", "validate", "apply",
-                                  "preview.start", "preview.stop", "format"}) {
+    for (const char *operation :
+         {"describe", "read", "status", "validate", "apply", "preview.start", "preview.stop",
+          "acquisition.start", "acquisition.stop", "format"}) {
         node = monitoring();
         ask("{\"op\":\"" + std::string(operation) +
             "\",\"requestId\":\"a\",\"baseRev\":1,\"changes\":{\"range_g\":16}}");
         service.text(operation);
     }
+    assert(mutations == 0);
+}
+
+// acquisition.start and acquisition.stop do what the shell commands do, and name the owner.
+void the_autonomous_capture_starts_and_stops()
+{
+    const auto request = [](const char *operation) {
+        return ask("{\"op\":\"acquisition." + std::string(operation) +
+                   "\",\"requestId\":\"a\",\"deviceId\":\"esp-0123456789ab\"}");
+    };
+    use(fresh());
+    // They change what the node does without a client, so they name the node.
+    for (const char *operation : {"start", "stop"}) {
+        assert(
+            has(ask("{\"op\":\"acquisition." + std::string(operation) + "\",\"requestId\":\"a\"}"),
+                R"("error":"badRequest")"));
+        assert(has(ask("{\"op\":\"acquisition." + std::string(operation) +
+                       "\",\"requestId\":\"a\",\"deviceId\":\"esp-ffffffffffff\"}"),
+                   R"("error":"wrongDevice")"));
+    }
+    assert(node.arbiter.snapshot().epoch == 0);
+    const std::string started = request("start");
+    assert(has(started, R"("ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d",)"
+                        R"("acquisition":{"owner":"autonomous","epoch":1}})"));
+    // Repeated after a lost reply: the same capture goes on.
+    assert(request("start") == started);
+    // The reply comes after the end of the capture. Repeated, it stops nothing else.
+    for (int i = 0; i < 2; ++i) {
+        assert(has(request("stop"), R"("acquisition":{"owner":null,"epoch":1}})"));
+    }
+
+    // A program keeps the capture it joined, and a full-rate capture of a program is left alone.
+    use(fresh());
+    request("start");
+    node.arbiter.port_opened(0);
+    node.arbiter.classic_session(capture::Profile::monitoring);
+    assert(has(request("stop"), R"("acquisition":{"owner":"classic","epoch":1}})"));
+    assert(node.arbiter.snapshot().running);
+    use(fresh());
+    node.arbiter.port_opened(0);
+    node.arbiter.classic_session(capture::Profile::full);
+    node.arbiter.started(true);
+    assert(has(request("start"), R"("error":"busy","deviceId":"esp-0123456789ab",)"
+                                 R"("bootId":"0a1b2c3d","owner":"classic","next":"wait"})"));
+    assert(has(request("stop"), R"("acquisition":{"owner":"classic","epoch":1}})"));
+    assert(node.arbiter.snapshot().running);
+
+    Node gsvmulti = fresh();
+    gsvmulti.mode = "gsvmulti";
+    use(gsvmulti);
+    assert(has(request("start"), R"("error":"unavailable","deviceId":"esp-0123456789ab",)"
+                                 R"("bootId":"0a1b2c3d","reason":"gsvmulti"})"));
+    Node crowded = fresh();
+    crowded.queue_full = true;
+    use(crowded);
+    assert(has(request("stop"), R"("owner":null,"next":"wait","reason":"queueFull"})"));
     assert(mutations == 0);
 }
 
@@ -730,6 +796,7 @@ int main(int argc, char **argv)
     repeated_validation_has_no_side_effects();
     reading_changes_nothing();
     previews_name_owner_and_next_action();
+    the_autonomous_capture_starts_and_stops();
     every_problem_is_listed();
     presets_show_their_values();
     the_largest_replies_fit();

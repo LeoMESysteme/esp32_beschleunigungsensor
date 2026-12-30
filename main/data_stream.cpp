@@ -284,6 +284,16 @@ acquisition::Snapshot acquisition_state()
     return copy;
 }
 
+acquisition::Snapshot autonomous_ended()
+{
+    acquisition::Snapshot state = acquisition_state();
+    for (int i = 0; i < 100 && state.owner == acquisition::Owner::autonomous; ++i) {
+        vTaskDelay(pdMS_TO_TICKS(10));
+        state = acquisition_state();
+    }
+    return state;
+}
+
 void run(void *arg)
 {
     auto &usb = *static_cast<transport::Port *>(arg);

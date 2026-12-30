@@ -510,6 +510,89 @@ test("the first start guide plans the chosen preset and adds a single setting to
   assert.deepEqual(sent(node.applies[1]).changes, { "acquisition.autostart": true, range_g: 8 });
 });
 
+/* The node's own capture */
+test("the page starts a capture, and stops it only after a second click", { skip }, async () => {
+  const node = new FakeNode(FIRST_START);
+  await page.connect(node);
+  await page.click('[data-act="captureStart"]');
+  await page.shows("The node measures.", "#rest");
+  await page.shows("Recording", "#summary");
+  assert.deepEqual(node.captures, ["start"]);
+  await page.click('[data-act="captureStop"]');
+  await page.shows("The node then watches nothing until the next start.", "#rest");
+  await page.click('[data-act="captureKeep"]');
+  await page.until(`!document.querySelector('[data-act="captureStopNow"]')`);
+  assert.deepEqual(node.captures, ["start"]);
+  await page.click('[data-act="captureStop"]');
+  await page.click('[data-act="captureStopNow"]');
+  await page.shows("The capture has ended.", "#rest");
+  await page.until(`document.querySelector('[data-act="captureStart"]')`);
+  assert.deepEqual(node.captures, ["start", "stop"]);
+  // The note goes when another client changes the capture.
+  node.simulated.control("acquisition.start");
+  await page.refresh();
+  await page.until(`document.querySelector('[data-act="captureStop"]')`);
+  assert.equal(await page.text('#rest [data-key="captureNote"]'), "");
+  // The question belongs to this capture.
+  await page.click('[data-act="captureStop"]');
+  node.simulated.control("acquisition.stop");
+  await page.refresh();
+  node.simulated.control("acquisition.start");
+  await page.refresh();
+  assert.equal(await page.has('[data-act="captureStopNow"]'), false);
+});
+
+test("a lost answer to a capture request is not repeated", { skip }, async () => {
+  const node = new FakeNode(FIRST_START);
+  node.garbled = "acquisition.start";
+  await page.connect(node);
+  await page.click('[data-act="captureStart"]');
+  await page.shows("The request is not repeated. The node measures now.", "#rest");
+  assert.deepEqual(node.captures, ["start"]);
+  // While the node cannot be read, nothing can be started or stopped.
+  node.readable = false;
+  await page.click("#btnRefresh");
+  await page.until(`document.querySelector("#sheet").classList.contains("stale")`);
+  assert.equal(await page.enabled('[data-act="captureStop"]'), false);
+  await page.disconnect();
+  const other = new FakeNode(FIRST_START, OTHER_NODE);
+  other.simulated.control("acquisition.start"); // the same state as the first node
+  await page.connect(other);
+  assert.equal(await page.text('#rest [data-key="captureNote"]'), "");
+});
+
+test("the guide starts a capture, and a new one for a range that waits", { skip }, async () => {
+  const node = new FakeNode(FIRST_START);
+  await page.connect(node);
+  await page.click('[data-act="guideCapture"]');
+  await page.shows("The node measures.", "#guide");
+  await page.click('[data-step="preset"]');
+  await page.click('[data-pick="rail-carbody"]');
+  await page.click('[data-act="guidePlan"]');
+  await write({ confirm: true });
+  await page.shows("written and read back", "#changes");
+  assert.deepEqual(node.read.pending.includes("range_g"), true);
+  await page.click('[data-step="preset"]');
+  await page.click("Start a new capture");
+  await page.until(`document.querySelector('[data-step="preset"]').closest("li") && !document.querySelector('[data-act="guideCapture"]')`);
+  assert.deepEqual([node.captures, node.read.pending, node.status.acquisition.epoch], [["start", "stop", "start"], [], 2]);
+});
+
+test("the page leaves the capture of another program alone, and old firmware gets commands", { skip }, async () => {
+  const foreign = structuredClone(MONITORING);
+  foreign.status.acquisition.owner = "classic";
+  await page.connect(new FakeNode(foreign));
+  await page.shows("Another program runs this capture.", "#rest");
+  assert.equal(await page.has('[data-act^="capture"]'), false);
+  await page.disconnect();
+  const old = structuredClone(FIRST_START);
+  for (const step of ["start", "stop"]) delete old.describe.operations[`acquisition.${step}`];
+  await page.connect(new FakeNode(old));
+  assert.equal(await page.has('[data-act^="capture"], [data-act="guideCapture"]'), false);
+  await page.click("#btnGuide");
+  assert.equal(await page.text("#guideCommands"), "acquisition start");
+});
+
 /* Simulated node */
 test("a plan for a simulated node never reaches a real one", { skip }, async () => {
   const node = new FakeNode(FIRST_START);

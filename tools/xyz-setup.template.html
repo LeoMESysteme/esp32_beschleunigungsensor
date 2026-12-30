@@ -588,6 +588,7 @@ $("previewStop").addEventListener("click", () => { if (preview) void stopPreview
 function simulate(name) {
   simulated = name;
   dropDraft();
+  captured = null;
   guide = newGuide(); // the examples share one node name
   const [describe, read, status] = SCENARIOS[name].slice(0, 3).map((key) => structuredClone(examples[key]));
   SCENARIOS[name][3]?.(status);
@@ -597,7 +598,7 @@ function simulate(name) {
 }
 
 function connectUsb() {
-  if (simulated) dropDraft();
+  if (simulated) { dropDraft(); captured = null; }
   simulated = null;
   session.connect(async () => {
     if (!("serial" in navigator)) {
@@ -631,7 +632,7 @@ function notice() {
 const clock = (time) => new Date(time).toLocaleTimeString("en-GB");
 const capital = (value) => value.replace(/^./, (c) => c.toUpperCase());
 
-let shown = null, shownState = "";
+let shown = null, shownState = "", shownError = false;
 
 function render() {
   paintPreview();
@@ -663,13 +664,15 @@ function render() {
   if (!node) { closeCard(); glide.clear(); drawPorts(); }
   if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
   if (planNote && node && planNote.device !== node.describe.deviceId) planNote = null;
+  if (captured && node && captured.record.deviceId !== node.describe.deviceId) captured = null;
   if (support && support.device !== node?.describe.deviceId) support = null;
   if (node && guide.node !== node.describe.deviceId) guide = { ...newGuide(), node: node.describe.deviceId, open: isFirstStart(node) };
   if (node && node !== shown) renderNode(node);
-  else if (node && state !== shownState) { renderGuide(node); renderSettings(node); } // buttons that need the connection
+  else if (node && (state !== shownState || !!session.error !== shownError)) { renderGuide(node); renderSettings(node); } // buttons that need the connection
   else if (node) renderChanges(node); // a write began or ended
   if (node && reviewing && state === "connected" && shownState !== "connected") { check = null; renderChanges(node); askNode(); } // an earlier check may have missed the node
   shownState = state;
+  shownError = !!session.error;
   if (!node) $("guide").hidden = true;
   shown = node;
 }
@@ -730,6 +733,8 @@ function renderNode(node) {
   morph($("findings"), `<ul>${list.map(({ level, title, text, topic }) => `<li data-key="${esc(title)}" data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}`
     + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
 
+  judgeCapture();
+  if (captureControl(node).action !== "stop") stopping = false;
   const own = pruneDraft(node, draft);
   if (Object.keys(own).length !== Object.keys(draft).length) setDraft(node, own);
   // The review and the confirmation belong to the revision they were made for. The review closes,
@@ -763,7 +768,7 @@ function renderSettings(node) {
     + `<div data-key="window">${heading("Last 1 s window", "wave", "m/s², kurtosis has no unit")}${rows ? `<table class="mini"><thead><tr><th></th>${["x", "y", "z"].map((a) => `<th scope="col"><span class="sw ${a}"></span>${a.toUpperCase()}</th>`).join("")}</tr></thead>`
       + `<tbody>${rows.map(([label, ...values]) => `<tr data-key="${label}"><th scope="row">${icon(WINDOW_ICONS[label])}${label}${infoButton(label, label)}</th>${values.map((value, i) => `<td class="${cause === `${label.toLowerCase()} ${"xyz"[i]}` ? "bad" : ""}">${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`
       : '<p class="quiet-note">No complete window since the node started.</p>'}</div>`
-    + `<div data-key="facts">${heading("Capture and memory", "store")}<div class="pair">${[...captureRows(node), ...storedRows(node).map(([name, value]) => [name === "Settings" ? "Saving" : name, value])].map(fact).join("")}</div>${supportHtml()}</div>`
+    + `<div data-key="facts">${heading("Capture and memory", "store")}<div class="pair">${[...captureRows(node), ...storedRows(node).map(([name, value]) => [name === "Settings" ? "Saving" : name, value])].map(fact).join("")}</div>${captureHtml(node)}${supportHtml()}</div>`
     + `<div class="wide" data-key="expert" data-topic="Sensor bus and processing">${heading("For experts", "chip", "rarely changed")}${details("expert", "Sensor bus and processing", `<div class="vals">${cells("Sensor bus and processing")}</div>`)}`
     + `${other ? details("other", "Other settings", `<div class="vals">${cells("Other settings")}</div>`) : ""}</div>`);
 
@@ -890,6 +895,17 @@ document.addEventListener("click", (e) => {
   if (act === "review") { reviewing = !reviewing; moved = false; if (answered(outcome())) written = null; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
   if (act === "write") writeDraft();
+  if (act === "captureStart") runCapture(["start"]);
+  if (act === "captureStopNow") runCapture(["stop"]);
+  if (act === "captureStop" || act === "captureKeep") {
+    stopping = act === "captureStop";
+    renderSettings(session.node);
+    $("rest").querySelector(`[data-act="${stopping ? "captureKeep" : "captureStop"}"]`)?.focus({ preventScroll: true });
+  }
+  if (act === "guideCapture") {
+    const { capture } = guideSteps(session.node, guide.choices).find((s) => s.id === guide.shown) ?? {};
+    if (capture) runCapture(capture);
+  }
   if (button.dataset.preset) planPreset(button.dataset.preset);
   if (act === "guidePlan") planStep();
   if (act === "support") { support = support ? null : takeSupport(); renderSettings(session.node); }
@@ -953,7 +969,7 @@ function renderChanges(node) {
   const { changes, notes, commands, relearns } = reviewDraft(node, draft, planned), count = changes.length, bar = $("changes");
   if (!count) reviewing = false;
   if (!relearns) healthy = null;
-  const result = session.writing ? { level: "", title: "Writing to the node", text: "Keep the cable connected." } : outcome();
+  const result = session.writing ? { level: "", title: session.capturing ? "Waiting for the node" : "Writing to the node", text: "Keep the cable connected." } : outcome();
   bar.toggleAttribute("data-on", count > 0 || !!result);
   $("flow").inert = $("rest").inert = $("guide").inert = session.writing;
   const first = notes.find((n) => n.level === "bad") ?? notes.find((n) => n.level === "warn");
@@ -980,6 +996,34 @@ function saveFile(text, name) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   Object.assign(document.createElement("a"), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/* The node's own capture: started and stopped by one request, then judged by the next reading. */
+let captured = null;  // { record, note, state } of the last request. state: the capture it was judged on
+let stopping = false; // the person was asked whether to stop
+const mayCapture = () => session.state === "connected" && !session.writing && !session.error && answered(outcome());
+function judgeCapture() {
+  if (!captured) return;
+  const { node } = session, { record } = captured, state = node && `${node.status.acquisition.owner} ${node.status.acquisition.epoch}`;
+  if (captured.state) { if (state && state !== captured.state) captured = null; return; } // another capture by now
+  captured = { record, note: captureOutcome(record, node), state: node && node.at >= record.answeredAt ? state : "" };
+}
+async function runCapture(steps) {
+  if (!mayCapture()) return;
+  captured = null; stopping = false;
+  const record = await session.control(steps);
+  if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
+  captured = { record, note: null, state: "" };
+  judgeCapture();
+  if (session.node) renderNode(session.node);
+}
+const captureNote = () => (captured?.note ? `<p class="profile-note" data-level="${captured.note.level}"><b>${esc(captured.note.title)}.</b> ${esc(captured.note.text)}</p>` : "");
+function captureHtml(node) {
+  const { action, text } = captureControl(node), off = mayCapture() ? "" : " disabled";
+  const button = (act, label) => `<button type="button" class="btn" data-key="${act}" data-act="${act}"${off}>${label}</button>`;
+  const body = action === "start" ? `<div class="profile" data-key="start">${button("captureStart", "Start capture")}</div>`
+    : action === "stop" && stopping ? `<p class="quiet-note" data-key="ask">The node then watches nothing until the next start.</p><div class="profile" data-key="stop">${button("captureStopNow", "Stop now")}${button("captureKeep", "Keep running")}</div>`
+      : action === "stop" ? `<div class="profile" data-key="start">${button("captureStop", "Stop capture")}</div>` : text ? `<p class="quiet-note" data-key="why">${esc(text)}</p>` : "";
+  return `<div class="capture" data-key="capture">${body}<div role="status" data-key="captureNote">${captureNote()}</div></div>`;
 }
 /* Support file. It is made once and shown, so that the saved file is exactly what the person saw. */
 let support = null; // { device, text, name }
@@ -1108,6 +1152,8 @@ function renderGuide(node) {
     + `${step.progress == null ? "" : `<span class="progress" data-key="bar"><i style="transform: scaleX(${step.progress})"></i></span>`}`
     + `${step.confirm ? confirmHtml("guide", guide.choices.healthy) : ""}`
     + `${step.plan ? `<button type="button" class="btn primary" data-key="plan" data-act="guidePlan"${mayPlan() ? "" : " disabled"}>Review the change</button><p class="hint" data-key="planHint">The review opens at the lower edge. Nothing is written before you confirm it there.</p>` : ""}`
+    + `${step.capture ? `<button type="button" class="btn primary" data-key="capture" data-act="guideCapture"${mayCapture() && !(step.confirm && !guide.choices.healthy) ? "" : " disabled"}>${step.capture.length > 1 ? "Start a new capture" : "Start capture"}</button>` : ""}`
+    + `<div role="status" data-key="captureNote">${step.capture || step.id === "signal" ? captureNote() : ""}</div>`
     + `${step.summary ? `<dl class="record" data-key="record" id="record">${step.summary.map(([name, value]) => `<div data-key="${name}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}`
     + `${commands.length ? `${again}<pre id="guideCommands" data-key="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-key="copy" data-act="copyGuide"${waits ? " disabled" : ""}>Copy commands</button><p class="hint" data-key="hint">${waits ? "Confirm the healthy run first." : lead}</p>` : ""}`
     + `${step.summary ? `<button type="button" class="btn" data-key="copyRecord" data-act="copyRecord">Copy summary</button>` : ""}</div></div>`);

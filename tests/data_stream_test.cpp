@@ -184,6 +184,13 @@ Step autonomous(bool on, Result expected, std::string_view reason = {})
         });
 }
 
+Step ended(Owner owner)
+{
+    return ask<acquisition::Snapshot>(
+        data_stream::autonomous_ended,
+        [owner](const acquisition::Snapshot &state) { assert(state.owner == owner); });
+}
+
 // The capture ends by itself, as after a FIFO overrun.
 void capture_error()
 {
@@ -351,7 +358,11 @@ void a_running_capture_keeps_mode_and_output()
         control(Command::raw, "busy capture active"),
         control(Command::tcp, "busy close data connection and wait for capture to stop"),
         autonomous(false, Result::ok),
+        // The reply comes before the end of the capture. The time stands still during a request,
+        // so the capture does not end here, and the wait for it gives up.
+        ended(Owner::autonomous),
         wait(500'000),
+        ended(Owner::none),
         control(Command::tcp, "ok output tcp"),
         control(Command::gsvmulti, "error conflict data.mode, select USB for GSVmulti"),
         control(Command::usb, "ok output usb"),

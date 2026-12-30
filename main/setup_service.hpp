@@ -19,7 +19,8 @@
 // example per message.
 //
 // `apply` is the only request that changes settings. It goes through setup_changes.hpp like every
-// other change and waits until the new revision is saved. The other requests read and check.
+// other change and waits until the new revision is saved. The preview and acquisition requests
+// start and stop captures through the data stream task. The other requests read and check.
 namespace setup {
 
 inline constexpr int protocol_version = 1;
@@ -89,6 +90,7 @@ private:
     size_t validate(std::span<const Field> fields);
     const char *apply();
     const char *preview();
+    const char *autonomous();
     State state_{};
     Request request_{};
     Values candidate_{};
@@ -97,7 +99,7 @@ private:
     std::array<Problem, 72> problems_{};
     size_t problem_count_ = 0;
     ApplyResult applied_{};
-    acquisition::Reply previewed_{};
+    acquisition::Reply capture_reply_{};  // of a preview or acquisition request
     const char *save_problem_ = nullptr;
     std::array<char, reply_bytes> reply_{};
 

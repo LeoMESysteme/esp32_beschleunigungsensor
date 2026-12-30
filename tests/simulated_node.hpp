@@ -318,15 +318,20 @@ const char *control(Command command)
     ++mutations;
     return "ok";
 }
+// As data_stream::ask() answers.
+acquisition::Reply queue_full()
+{
+    acquisition::Reply busy;
+    busy.result = acquisition::Result::busy;
+    busy.next = "wait";
+    busy.reason = "queueFull";
+    return busy;
+}
 acquisition::Reply preview(Command command, std::string_view id,
                            std::optional<capture::Profile> wish)
 {
-    if (node.queue_full) {  // as data_stream::ask() answers
-        acquisition::Reply busy;
-        busy.result = acquisition::Result::busy;
-        busy.next = "wait";
-        busy.reason = "queueFull";
-        return busy;
+    if (node.queue_full) {
+        return queue_full();
     }
     acquisition::Decision decision;
     acquisition::Token token{};
@@ -341,6 +346,9 @@ acquisition::Reply preview(Command command, std::string_view id,
 }
 acquisition::Reply autonomous(bool on)
 {
+    if (node.queue_full) {
+        return queue_full();
+    }
     acquisition::Decision decision;
     const acquisition::Reply reply = on ? node.arbiter.autonomous_start(conditions(), decision)
                                         : node.arbiter.autonomous_stop(decision);
@@ -350,5 +358,12 @@ acquisition::Reply autonomous(bool on)
 acquisition::Snapshot acquisition_state()
 {
     return node.arbiter.snapshot();
+}
+acquisition::Snapshot autonomous_ended()
+{
+    if (node.arbiter.snapshot().owner == acquisition::Owner::autonomous) {
+        node.arbiter.finished();  // the stop that was taken before this call
+    }
+    return acquisition_state();
 }
 }  // namespace data_stream

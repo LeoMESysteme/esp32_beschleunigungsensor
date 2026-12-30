@@ -38,7 +38,17 @@ The guide opens by itself on a node that has never measured and has nothing save
 
 A step that needs other settings, such as the preset or the start after a power cut, has the button **Review the change**. It fills the plan and opens the review, and you [write it there](#plan-and-write-a-change). The guide itself writes nothing.
 
-Starting and stopping a capture needs shell commands: copy them, disconnect, paste them into a terminal on the shell port and connect again. After a preset with another measuring range the guide shows the two commands for a new capture. Firmware that takes no changes from the page gets commands for everything. The guide continues with the same node until you close the page. A restart of the node and a new learning run ask for the confirmation and the knock again.
+A step that needs a measurement has the button **Start capture**, or **Start a new capture** after a preset with another measuring range. Older firmware without these [requests](xyz-setup-protocol.md#acquisitionstart-and-acquisitionstop) gets shell commands instead: copy them, disconnect, paste them into a terminal on the shell port and connect again. Firmware that takes no changes from the page gets commands for everything. The guide continues with the same node until you close the page. A restart of the node and a new learning run ask for the confirmation and the knock again.
+
+## Start and stop the capture
+
+**Start capture** and **Stop capture** stand in the lower row under **Capture and memory**. They control the capture of the node itself, which uses the monitoring profile and goes on when you disconnect.
+
+- **Stop capture** asks once more, because the node then watches nothing until the next start.
+- A capture of another program or of the USB preview has no button. Close that program or stop the preview.
+- A program that shares the capture of the node keeps it after a stop. The page says so, and a new capture does not start then.
+- If the answer of the node gets lost, the page does not repeat the request. It reads the node and says whether it measures.
+- The buttons change no setting. Whether the node starts by itself after a power cut is the setting *Start monitoring after boot*.
 
 ## Preview over USB
 

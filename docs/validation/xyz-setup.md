@@ -414,7 +414,7 @@ An independent review found four faults, all fixed: the name of a preset was sen
 **Status 2026-12-30: passed**, without the board. `tests/test_xyz_setup_page.mjs` operates the built page in a browser without a window. Only the port chooser is replaced; USB code, frames and checks are those of the page, and the simulated node follows the main rules of the firmware.
 
 - Covered: presets, undo and discard, own values on top of a preset, an unconfirmed, a refused and a repeated write, a change by another program, single settings, a lost cable, another node, the support file, profile files and the first start guide.
-- `tests/mutate_xyz_setup_page.mjs` builds 57 deliberate faults into the page code, one at a time. The tests notice all of them. 40 were chosen with the tests; an independent review added 28 of its own, of which the tests first missed 18 real ones. The most important of these are now in the list.
+- `tests/mutate_xyz_setup_page.mjs` builds 64 deliberate faults into the page code, one at a time. The tests notice all of them. 40 were chosen with the tests; an independent review added 28 of its own, of which the tests first missed 18 real ones. The most important of these are now in the list.
 - The tests found a fault in the page. After a lost cable the open review kept saying that the plan was not checked, and the write button stayed locked until the review was opened again. A check that came due while the page was still connecting ended with a script error. The page now asks the node again after a reconnect, and also with the next reading when the node gave no answer or was busy. Until then an earlier check no longer unlocks the write button.
 
 Not covered: the port chooser and the file dialogs, which need a person, the USB preview, the look of the page, and Firefox. The simulated example nodes are only touched once. Among the faults of the review that no test covers are a check of an older revision that arrives late, and the name of the support file.
@@ -461,7 +461,6 @@ Record the browser, its version and the counters from `status` here.
 
 - F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
-- Starting and stopping a capture from the page. The protocol has no operation for it, so the first start guide still shows shell commands there.
 - Carry a profile file from one real node to another, with the file dialogs of the browser.
 - F4/P1: an autonomous event during an interrupted Wi-Fi link and the preview claim in the browser over Web Serial ([browser check](#browser-check-open-manual)).
 - Go through the [first start guide](../xyz-setup.md#first-start) with a board and a person who knocks: copied commands, the time left while learning, the knock test and the state after a reconnect. Only the simulated node was used so far. One point is settled on the board (2026-12-25, firmware `c2df11f`): `acquisition stop` and `acquisition start` pasted together, 10 times 0.2 to 2 s after the last start, were accepted every time and never answered `busy`.
