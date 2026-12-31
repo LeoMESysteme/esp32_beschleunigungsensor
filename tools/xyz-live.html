@@ -2343,8 +2343,8 @@ function parseShellReply(cmd, lines, v) {
         if (/not taken over/.test(line)) v.storeBoot = "settings changed by an older firmware, not taken over";
       } else unknown.push(line);
     } else if (cmd === "wifi status") {
-      // Counters follow on indented lines: only the first line is the state.
-      if (/^wifi\s/.test(line)) v.wifi = line.trim().replace(/^wifi\s+/, "");
+      // Counters follow on indented lines: only the first line is the state, or an error.
+      if (/^(wifi|error)\s/.test(line)) v.wifi = line.trim().replace(/^wifi\s+/, "");
     } else if (cmd === "preset") {
       if ((r = /^\s*(\S+)\s.*\(active\)$/.exec(line))) v.preset = r[1]; // name, summary, marker
       else if ((r = /last applied: (\S+)/.exec(line))) v.presetLast = r[1];

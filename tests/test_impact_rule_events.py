@@ -207,6 +207,17 @@ class ImpactModelTest(unittest.TestCase):
                 self.assertEqual(float(getattr(model, name)[c]), sent[name])
             self.assertEqual(int(model.longest[c]), sent["longest"])
 
+    def test_a_run_is_only_shortened_when_all_its_values_are_known(self):
+        model = events.Band(events.Settings(impact_z=4.0), hybrid=True)
+        for ring in model.rings:
+            for _ in range(70):
+                ring.append(np.float32(1))
+        model.body_on[:] = 2  # no value is above it any more
+        for basis, longest in ((70, 0), (71, 9)):  # 71: one window was not a finite value
+            model.basis, model.longest[:] = basis, 9
+            model.rescan_runs()
+            self.assertEqual(model.longest.tolist(), [longest] * events.CHANNELS)
+
     def test_the_header_bit_selects_the_rule(self):
         header = {"k": 3.0, "floor": (0.1, 0.5, 6.0), "learn_windows": 60, "drop": True,
                   "fixed": False, "horizon_windows": 3600, "quantile": 0.99}

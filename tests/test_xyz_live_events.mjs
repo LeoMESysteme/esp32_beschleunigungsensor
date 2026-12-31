@@ -37,6 +37,9 @@ test("the shell panel knows every line of the firmware's status, trigger and sto
   const fine = {};
   parse("trigger", ["  Rule B   off, stage A, z 0.0"], fine);
   parse("store", ["  NVS      40 of 504 entries used, 0 errors"], fine);
+  const wifi = (...lines) => { const values = {}; parse("wifi status", lines, values); return values.wifi; };
+  assert.equal(wifi("wifi connecting", "  retries 3"), "connecting");
+  assert.match(wifi("error Wi-Fi station setup failed"), /fail/); // shown in red
   assert.deepEqual([fine.impactRule, fine.storeErrors, v.storeBoot], ["off", undefined, undefined]);
   parse("store", ["  At boot  slots, older firmware changed its settings since, not taken over"], fine);
   assert.match(fine.storeBoot, /older firmware/);

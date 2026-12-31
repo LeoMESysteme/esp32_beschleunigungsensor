@@ -142,9 +142,12 @@ BAND_CHANNEL = [
     ("Reference center", "f32", "unit of the channel", "always NaN, reserved for stage C"),
     ("Health ratio", "f32", "", "always NaN, reserved for stage C"),
     ("Pending windows", "u32", "", "always 0, reserved for stage B"),
-    ("Reserved 1", "u32", "", "always 0"),
-    ("Reserved 2", "u32", "", "always 0"),
-    ("Reserved 3", "u32", "", "always 0"),
+    # Impact rule B, all 0 while it is off
+    ("Body trigger", "f32", "unit of the channel", "rule B: a window above it counts as a run"),
+    ("Body end", "f32", "unit of the channel", "rule B: a sustained rise ends at or below it"),
+    ("Cluster size", "u16", "windows", "rule B: impact windows in the learned set, 0 = no cluster"),
+    ("Run", "u8", "windows", "rule B: in a row above the body trigger, at most 255"),
+    ("Longest run", "u8", "windows", "rule B: longest learned run, at most 255"),
 ]
 EVENT = [
     ("Kind", "u8", "", "1 = start, 2 = end"),
@@ -328,7 +331,7 @@ def session():
             wire.add(done, 3, cx.STATUS, BAND_CHANNEL, first, [
                 8, c, int(model.verdicts[c]), 255, model.on[c], model.off[c], model.drop_off[c],
                 model.drop_on[c], model.center[c], model.spread[c], model.lo[c], model.hi[c],
-                math.nan, math.nan, 0, 0, 0, 0])
+                math.nan, math.nan, 0, 0, 0, 0, 0, 0])
         for axis, signal in enumerate(resampled):
             amplitude, segments = ws.welch_amplitude(signal, first, 10000)
             for start in range(0, len(amplitude), 1000):

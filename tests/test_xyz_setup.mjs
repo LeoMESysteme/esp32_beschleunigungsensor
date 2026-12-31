@@ -546,11 +546,16 @@ test("typed values accept units, a decimal comma and nothing else", () => {
     ["monitor.k", "abc", null], ["monitor.k", "3 g", null], ["monitor.learn_s", "2 weeks", null], ["monitor.k", "off", null], ["monitor.k", "-3", null]]) {
     assert.equal(read(key, text), value, `${key} ${text}`);
   }
+  // The page writes thousands with a comma. Read as a decimal comma, 2,000 s became 2 s.
+  for (const [key, text, value] of [["spectrum.interval_s", "2,000 s", 2000], ["monitor.learn_s", "604,800", 604800], ["monitor.k", "0,125", 0.125], ["monitor.k", "3,50", 3.5],
+    ["monitor.impact_z", "5 \u03c3", 5], ["monitor.impact_z", "5 sigma", 5]]) assert.equal(read(key, text), value, `${key} ${text}`);
   // Every value the page shows can be typed again.
   for (const row of settingGroups(MONITORING).flatMap((g) => g.rows).filter((r) => r.editable && r.stops)) assert.equal(read(row.key, row.shown), row.value, row.key);
   const error = (key, value) => valueError(key, MONITORING.describe.fields[key], value);
   assert.deepEqual([error("monitor.pre_s", 11), error("monitor.pre_s", 2.5), error("monitor.k", null), error("range_g", 3), error("monitor.k", 5)],
     ["Allowed: 0 to 10 s", "Use a whole number", "Allowed: 0.5 to 20 spreads", "Allowed: \u00b12 g, \u00b14 g, \u00b18 g, \u00b116 g", ""]);
+  // The node takes 0 or 2 to 8 here (impact::z_min) but describes only 0 to 8.
+  assert.deepEqual([0, 1, 2, 8, 9].map((v) => error("monitor.impact_z", v)), ["", "Allowed: Off, or 2 to 8 \u03c3", "", "", "Allowed: Off, or 2 to 8 \u03c3"]);
 });
 
 test("the review names consequences and the shell commands", () => {
@@ -754,8 +759,11 @@ test("a change that the flash refused is in use but not a success", async () => 
 test("a refused save counts by itself, from the reply or from the reading", async () => {
   const device = writableNode(), session = await connected(device), record = await session.write(CHANGES, 7);
   const reply = { ...record.reply, ok: false, error: "notSaved", reason: "timeout" };
-  assert.equal(writeOutcome({ ...record, reply }, session.node).title, "In use, but not saved");
   const unsaved = copy(session.node, ({ read }) => { read.stored.unsavedChanges = true; });
+  const older = copy(session.node, ({ read }) => { read.stored.savedRev = 7; });
+  for (const node of [unsaved, older]) assert.equal(writeOutcome({ ...record, reply }, node).title, "In use, but not saved");
+  // The save was only late: the reading shows this revision in flash.
+  assert.equal(writeOutcome({ ...record, reply }, session.node).level, "ok");
   assert.equal(writeOutcome({ ...record, reply: null }, unsaved).title, "In use, but not saved");
   await session.disconnect();
 });

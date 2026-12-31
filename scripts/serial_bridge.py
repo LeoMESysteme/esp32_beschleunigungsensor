@@ -236,8 +236,13 @@ def handler(wires, tools=TOOLS):
             """Not a foreign name that resolves to 127.0.0.1."""
             return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
 
+        def foreign(self):
+            """Loaded by another page, for example as a picture. The browser says so. Opening a
+            page here frees the ports, which no other page may cause."""
+            return self.headers.get("Sec-Fetch-Site") in ("cross-site", "same-site")
+
         def do_GET(self):
-            if not self.local():
+            if not self.local() or self.foreign():
                 self.reply(403)
                 return
             # Compared with names from the folder: a path of the request never reaches the file

@@ -149,6 +149,17 @@ class SerialBridgeTest(unittest.TestCase):
         self.assertEqual(self.request("OPTIONS", "/bridge/data/open").status, 501)
         self.assertFalse(self.fake.is_open)
 
+    def test_another_page_cannot_free_the_ports(self):
+        self.request("POST", "/bridge/data/open")
+        for site in ("cross-site", "same-site"):
+            reply = self.request("GET", "/xyz-live.html", headers={"Sec-Fetch-Site": site})
+            self.assertEqual(reply.status, 403)
+        self.assertTrue(self.fake.is_open)
+        for site in ("none", "same-origin"):
+            reply = self.request("GET", "/xyz-live.html", headers={"Sec-Fetch-Site": site})
+            self.assertEqual(reply.status, 200)
+            reply.read()
+
     def test_a_page_is_the_original_with_one_script(self):
         for name in ("xyz-live.html", "xyz-setup.html"):
             page = self.request("GET", f"/{name}").read()

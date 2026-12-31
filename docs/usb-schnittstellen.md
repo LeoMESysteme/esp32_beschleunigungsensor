@@ -620,21 +620,15 @@ In fixed mode the horizon field holds the learning time, at most 24 h.
 | 64 | 4 | Reference center | `f32` | unit of the channel | always NaN, reserved for stage C | NaN |
 | 68 | 4 | Health ratio | `f32` |  | always NaN, reserved for stage C | NaN |
 | 72 | 4 | Pending windows | `u32` |  | always 0, reserved for stage B | 0 |
-| 76 | 4 | Reserved 1 | `u32` |  | always 0 | 0 |
-| 80 | 4 | Reserved 2 | `u32` |  | always 0 | 0 |
-| 84 | 4 | Reserved 3 | `u32` |  | always 0 | 0 |
+| 76 | 4 | Body trigger | `f32` | unit of the channel | rule B: a window above it counts as a run | 0 |
+| 80 | 4 | Body end | `f32` | unit of the channel | rule B: a sustained rise ends at or below it | 0 |
+| 84 | 2 | Cluster size | `u16` | windows | rule B: impact windows in the learned set, 0 = no cluster | 0 |
+| 86 | 1 | Run | `u8` | windows | rule B: in a row above the body trigger, at most 255 | 0 |
+| 87 | 1 | Longest run | `u8` | windows | rule B: longest learned run, at most 255 | 0 |
 
 The unit of the channel is m/s² for RMS and peak; kurtosis has none.
 
-**With impact rule B on** (state bit 7), the three reserved fields carry its values. With the rule off they stay 0:
-
-| Offset | Size | Field | Type | Meaning |
-| ---: | ---: | --- | --- | --- |
-| 76 | 4 | Body trigger | `f32` | level that counts a run between the impacts |
-| 80 | 4 | Body end | `f32` | a sustained-rise event ends at this line; the end line at offset 36 stays the ordinary one |
-| 84 | 2 | Cluster size | `u16` | impact windows in the learned set, 0 without a cluster |
-| 86 | 1 | Run | `u8` | windows in a row above the body trigger, at most 255 |
-| 87 | 1 | Longest run | `u8` | longest learned run, at most 255 |
+The last five fields belong to [impact rule B](firmware/impact-rule-firmware.md) (state bit 7). With the rule off, as in the example, they are 0. The end line at offset 36 stays the ordinary one.
 
 | Verdict bit | Value | Meaning for this window |
 | ---: | ---: | --- |
@@ -658,7 +652,8 @@ The unit of the channel is m/s² for RMS and peak; kurtosis has none.
 | Message | Cause |
 | --- | --- |
 | `sensor unavailable` | The sensor did not answer or its setup failed. There is no session |
-| `sensor not ready` | A start command came before the sensor was set up |
+| `node starting` | A start command came before the saved settings were restored after a restart |
+| `sensor not ready` | A start command came while the sensor was still being set up or the last capture was still ending |
 | `error setting out of range: …`, for example `outOfRange monitor.learn_s` | A [setting command](#42-control-commands-on-the-data-port) with an invalid value. The session goes on. The frame is left out while another one is still being sent |
 
 An ERROR can be the first frame on a connection, without an INFO before it.
@@ -776,7 +771,7 @@ The band settings can be changed at any time, with the same ranges as on the she
 
 | Command | Same as on the shell | Works in the present firmware |
 | --- | --- | --- |
-| `K <x>` | `trigger k` | Yes, up to 6 characters for the number, 5 with CR LF |
+| `K <x>` | `trigger k` | Yes |
 | `RESET` | `baseline reset` | Yes |
 | `LEARN <seconds>` | `trigger learn`, starts learning anew | Yes |
 | `MODE FIXED`, `MODE CONTINUOUS` | `trigger mode` | Yes |
@@ -827,7 +822,7 @@ If the filter design changes, run `window_stats.py taps`. It regenerates [`main/
 
 [Event detection](firmware/ereigniserkennung.md) explains the band, the thresholds, the phases and the optional impact rhythm mode. On the data port this means:
 
-- **Order on the wire.** When several frames wait, the node sends in this order: INFO, the rest of a started band group, STATS, EVENT, the next band group, the optional shadow frequency-band values, SPECTRUM, RAW stream 0, RAW stream 1. The final STATUS comes last.
+- **Order on the wire.** When several frames wait, the node sends in this order: INFO, the stream start, the rest of a started band group, STATS, EVENT, the next band group, the optional shadow frequency-band values, the cycle result, SPECTRUM, RAW stream 0, RAW stream 1. The final STATUS comes last.
 - **EVENT frames** follow the STATS frame of the window that caused them. An event found by the 100 ms path arrives before that STATS frame.
 - **RAW stream 1** uses the bandwidth that is left. It reaches from `pre` seconds before the trigger to the end of the event, or less when the previous event or the start of the session is closer.
 - **Check a recording** with `events.py check`. It replays the STATS frames through the reference model and compares every event and band ([how](firmware/ereigniserkennung.md#7-check-a-recording-against-the-reference-model)).
@@ -875,7 +870,7 @@ Decode a frame with the reference parser, from the root of the repository:
 {'version': 1, 'sensor_id': 123, 'full_scale_g': 2, 'frequency_trim': 3, 'sensor_rate_hz': 26667, 'output_rate_hz': 10000, 'window_samples': 10000, 'fft_size': 4096, 'fft_hop': 2048, 'spectrum_interval_s': 1, 'm_s2_per_count': 0.0005982056609354913, 'config': 1, 'from_sample': 0}
 ```
 
-**Reference code.** [`scripts/capture_xyz.py`](../scripts/capture_xyz.py) is a complete parser in Python. In the firmware, [`main/frames.hpp`](../main/frames.hpp) defines the envelope and the CRC, [`main/frame_builder.cpp`](../main/frame_builder.cpp) the payload of every type and [`main/data_stream.cpp`](../main/data_stream.cpp) the order. An `.xyz` file is the byte stream as it arrived, without any extra header.
+**Reference code.** [`scripts/capture_xyz.py`](../scripts/capture_xyz.py) is a complete parser in Python. In the firmware, [`main/frames.hpp`](../main/frames.hpp) defines the envelope and the CRC, [`main/frame_builder.cpp`](../main/frame_builder.cpp) the payload of every type and [`main/raw_stream.cpp`](../main/raw_stream.cpp) the order. An `.xyz` file is the byte stream as it arrived, without any extra header.
 
 **Versioning.** The protocol version is in INFO: 1 for full rate, 2 for monitoring. New content came as new STATUS flags and new types so far, without a new version. The band header carries its own layout number, 1.
 

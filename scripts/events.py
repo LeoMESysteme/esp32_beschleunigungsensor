@@ -400,7 +400,8 @@ class Band:
 
     def rescan_runs(self):
         """While learning, the longest run comes from the learned values of the last hour. With
-        more values than that, a run found earlier is not shortened."""
+        more values than that, or fewer than the band is based on, a run found earlier is not
+        shortened."""
         for c, ring in enumerate(self.rings):
             if self.hybrid:
                 seen, recent = ring.seen, ring.values(min(ring.seen, HOUR_WINDOWS))
@@ -410,7 +411,8 @@ class Band:
             for above in recent > self.body_on[c]:
                 run = min(run + 1, RUN_LIMIT) if above else 0
                 longest = max(longest, run)
-            self.longest[c] = max(longest, self.longest[c]) if seen > HOUR_WINDOWS else longest
+            partial = seen > HOUR_WINDOWS or seen < self.basis
+            self.longest[c] = max(longest, self.longest[c]) if partial else longest
 
     def advance_runs(self, values, device_runs):
         """Counts the window in the runs above the body trigger, armed or not. Returns the

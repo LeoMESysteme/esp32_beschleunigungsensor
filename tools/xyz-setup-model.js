@@ -186,7 +186,8 @@ const age = (seconds) => (seconds < 120 ? `${n(Math.round(seconds))} s`
 /* Presentation of the settings, by topic. Type, limits, unit and effect come from the node. A
    setting that is missing here appears with its key in the last topic.
    help, more: what it is, for the info card. up, down: what a larger or smaller value does.
-   steps: stops of the slider inside the limits. shell: the command that sets the value. */
+   steps: stops of the slider inside the limits. least: smallest value besides 0, which the node
+   checks but does not describe. shell: the command that sets the value. */
 const percent = (v) => `${n(v * 100)} %`;
 const zeroIsOff = (text) => (v) => (v === 0 ? "Off" : text(v));
 const onOff = (v) => (v ? "on" : "off");
@@ -246,7 +247,7 @@ const GROUPS = {
       steps: [0.9, 0.95, 0.97, 0.98, 0.985, 0.99, 0.995, 0.998, 0.999], shell: (v) => `trigger quantile ${Number((v * 100).toFixed(4))}`,
     },
     "monitor.impact_z": {
-      label: "Recurring impacts", text: zeroIsOff((v) => `${n(v)} σ`), help: "Rule B: lets impacts that recur in normal operation stay below the trigger.",
+      label: "Recurring impacts", least: 2, text: zeroIsOff((v) => `${n(v)} σ`), help: "Rule B: lets impacts that recur in normal operation stay below the trigger.",
       more: "For machines that knock or clatter in normal operation. The node learns how strong these impacts usually are and triggers only on a clearly harder one, or when the level between the impacts rises for longer than it did while learning. A single impact must then be several times the learned impact level. Off uses the plain normal range. A change starts the learning anew.",
       up: "only much harder impacts count", down: "weaker extra impacts count too", steps: [0, 2, 3, 4, 5, 6, 8], shell: (v) => (v > 0 ? `trigger impact ${v}` : "trigger impact off"),
     },
@@ -346,8 +347,8 @@ function allowedText(field, look) {
   if (field.type === "boolean") return "On, off";
   if (field.options) return field.options.map(text).join(", ");
   if (field.max === null || field.max === undefined) return field.min === null || field.min === undefined ? "No limit" : `From ${text(field.min)}`;
-  const [from, to] = [text(field.min), text(field.max)].map((t) => t.split(" "));
-  return `${from[1] === to[1] ? from[0] : from.join(" ")} to ${to.join(" ")}`;
+  const [from, to] = [text(look.least ?? field.min), text(field.max)].map((t) => t.split(" "));
+  return `${look.least ? `${text(0)}, or ` : ""}${from[1] === to[1] ? from[0] : from.join(" ")} to ${to.join(" ")}`;
 }
 
 // Stops of the slider: the steps inside the limits, the limits and the value that is set.
@@ -696,16 +697,18 @@ export function windowRows({ status: { window } }) {
 const lookOf = (key) => Object.values(GROUPS).find((looks) => looks[key])?.[key] ?? { label: key };
 const FACTORS = { s: 1, sec: 1, m: 60, min: 60, h: 3600, d: 86400 };
 
-// The value of a typed text, or null: "2 h", "90", "99.5 %", "3,5 spreads", "off".
+// The value of a typed text, or null: "2 h", "90", "99.5 %", "3,5 spreads", "off". A comma is a
+// decimal separator, except where the page itself writes one: "3,690 s" is 3690 s.
 export function parseValue(key, field, typed) {
-  const match = /^±?\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*(.*)$/.exec(typed.trim().toLowerCase());
+  const plain = typed.trim().toLowerCase().replace(/^±?\s*[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/, (grouped) => grouped.replaceAll(",", ""));
+  const match = /^±?\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*(.*)$/.exec(plain);
   if (!match) return /^off$/i.test(typed.trim()) && field.min === 0 && lookOf(key).text?.(0) === "Off" ? 0 : null;
   const unit = match[2], own = (field.unit ?? "").toLowerCase();
   let factor = 1;
   if (own === "s") factor = unit ? FACTORS[unit] : 1;
   else if (own === "hz") factor = unit === "hz" ? 1 : unit === "khz" ? 1e3 : 1e6; // shown in MHz
   else if (lookOf(key).text === percent) factor = unit && unit !== "%" ? undefined : 0.01;
-  else if (unit && ![own, own.replace("2", "²"), own.replace(/s$/, "")].includes(unit)) return null;
+  else if (unit && ![own, own.replace("2", "²"), own.replace(/s$/, ""), own.replace("sigma", "σ")].includes(unit)) return null;
   return factor === undefined ? null : Number((Number(match[1].replace(",", ".")) * factor).toPrecision(9));
 }
 
@@ -715,7 +718,7 @@ export function valueError(key, field, value) {
   if (field.options) return field.options.includes(value) ? "" : allowed();
   if (field.type === "boolean") return typeof value === "boolean" ? "" : allowed();
   if (typeof value !== "number" || !Number.isFinite(value)) return allowed();
-  if (value < (field.min ?? -Infinity) || value > (field.max ?? Infinity)) return allowed();
+  if (value < (field.min ?? -Infinity) || value > (field.max ?? Infinity) || (value !== 0 && value < lookOf(key).least)) return allowed();
   return field.type === "integer" && !Number.isInteger(value) ? "Use a whole number" : "";
 }
 
@@ -907,7 +910,9 @@ export function writeOutcome(record, node) {
     return { level: "bad", title: "The node has other values", text: `Different from your changes: ${[...missing.map((key) => lookOf(key).label), ...(renamed ? ["name of the preset"] : [])].join("; ")}. ${rebooted ? "The node has restarted since. " : ""}Check the values and review the changes again.`, settled: true };
   }
   const count = `${keys.length} setting${keys.length === 1 ? "" : "s"}`;
-  if ((reply && !reply.ok) || read.stored.unsavedChanges) {
+  // The node may finish a save after it answered that it could not wait for it any longer.
+  const savedLater = read.stored.savedRev >= (reply?.configRev ?? Infinity);
+  if ((reply && !reply.ok && !savedLater) || read.stored.unsavedChanges) {
     const why = reply?.reason ?? read.stored.problem;
     return { level: "bad", title: "In use, but not saved", text: `The node could not save ${count}${why ? `: ${SAVE_PROBLEMS[why] ?? why}` : ""}. A restart brings the earlier values back.`, settled: true };
   }

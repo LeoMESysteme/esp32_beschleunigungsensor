@@ -118,6 +118,8 @@ def problems(captures, before, after, pauses_left):
     found = []
     if not captures:
         found.append("no capture")
+    elif not any(capture.get("samples") for capture in captures):
+        found.append("no samples arrived")
     for number, capture in enumerate(captures, 1):
         if capture["ended_by"] != "client":
             found.append(f"capture {number} ended early: {capture['ended_by']}")
