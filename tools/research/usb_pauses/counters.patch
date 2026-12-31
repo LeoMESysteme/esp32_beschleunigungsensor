@@ -1,0 +1,78 @@
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+index 4a2bca7..37e80c0 100644
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -20,3 +20,5 @@ set_source_files_properties(processing.cpp spectrum.cpp band_values.cpp envelope
+ 
+ # Match the replay's interpolation and float32 operations.
+ set_source_files_properties(monitor_learned_set.cpp impact_rule.cpp health_trend.cpp PROPERTIES COMPILE_OPTIONS "-O2;-ffp-contract=off")
++
++target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=cdcd_xfer_cb")
+diff --git a/main/shell_commands.cpp b/main/shell_commands.cpp
+index f34bef7..11babc9 100644
+--- a/main/shell_commands.cpp
++++ b/main/shell_commands.cpp
+@@ -32,6 +32,10 @@
+ #include "wifi_station.hpp"
+ #include "xyz_capture.hpp"
+ 
++#include <atomic>
++extern std::atomic<uint32_t> usb_taken[2];
++extern std::atomic<uint32_t> usb_acked[8];
++
+ namespace shell {
+ namespace {
+ 
+@@ -391,6 +395,13 @@ std::string_view Session::execute(std::string_view line)
+     if (input.starts_with("spi ")) {
+         return spi(trim(input.substr(4)));
+     }
++    if (input == "usbcount") {
++        return reply("taken %" PRIu32 " acked %" PRIu32 " %" PRIu32 " %" PRIu32 " %" PRIu32
++                     " %" PRIu32 " waiting %u\r\n",
++                     usb_taken[0].load(), usb_acked[1].load(), usb_acked[2].load(),
++                     usb_acked[3].load(), usb_acked[4].load(), usb_acked[5].load(),
++                     static_cast<unsigned>(CFG_TUD_CDC_TX_BUFSIZE - tud_cdc_n_write_available(0)));
++    }
+     if (input == "sample") {
+         const auto stats = capture::snapshot();
+         if (!stats.has_sample) {
+diff --git a/main/usb_cdc.cpp b/main/usb_cdc.cpp
+index 1791e07..7f209ee 100644
+--- a/main/usb_cdc.cpp
++++ b/main/usb_cdc.cpp
+@@ -1,11 +1,26 @@
+ #include "usb_cdc.hpp"
+ 
++#include <atomic>
++
+ #include "esp_check.h"
+ #include "tinyusb.h"
+ #include "tinyusb_cdc_acm.h"
+ #include "tinyusb_default_config.h"
+ #include "tusb.h"
+ 
++// Local test build only: bytes TinyUSB took and bytes the host acknowledged, per IN endpoint.
++std::atomic<uint32_t> usb_taken[2];
++std::atomic<uint32_t> usb_acked[8];
++extern "C" bool __real_cdcd_xfer_cb(uint8_t rhport, uint8_t ep, xfer_result_t result, uint32_t n);
++extern "C" bool __wrap_cdcd_xfer_cb(uint8_t rhport, uint8_t ep, xfer_result_t result, uint32_t n);
++extern "C" bool __wrap_cdcd_xfer_cb(uint8_t rhport, uint8_t ep, xfer_result_t result, uint32_t n)
++{
++    if (ep & 0x80) {
++        usb_acked[ep & 7] += n;
++    }
++    return __real_cdcd_xfer_cb(rhport, ep, result, n);
++}
++
+ namespace usb_cdc {
+ namespace {
+ 
+@@ -21,6 +36,7 @@ public:
+     size_t write(const uint8_t *data, size_t size) override
+     {
+         const size_t count = tinyusb_cdcacm_write_queue(interface_, data, size);
++        usb_taken[interface_] += count;
+         tinyusb_cdcacm_write_flush(interface_, 0);
+         return count;
+     }

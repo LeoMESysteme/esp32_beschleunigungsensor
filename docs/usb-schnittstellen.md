@@ -836,6 +836,20 @@ If the filter design changes, run `window_stats.py taps`. It regenerates [`main/
 5. **Dispatch by type**, and for STATUS by the flags byte. Skip types and flags you do not know, using the length. This keeps a decoder working when frames are added.
 6. **Keep the two sample clocks apart** (table of the common header). Expect NaN and infinity in band frames and NaN in the kurtosis. JSON has no notation for them.
 7. **End** at the final STATUS. Over TCP the stream simply stops, possibly inside a frame.
+8. **Never stop reading the USB port.** Read it in a thread of its own that does nothing else, and pass the bytes on through a queue. The next paragraph shows why.
+
+<a id="pauses-of-the-reader"></a>
+
+**When the program pauses, the PC can lose bytes.** Windows queues about 12 to 16 KB for the port, less than 0.1 s at full rate. Once the queue is full, the node waits and loses nothing. Yet 64 or 128 bytes, one or two USB packets, often went missing on the PC at that point, and Windows reported no overrun. A test build that counted bytes on the node showed this on 2026-12-31:
+
+| Pauses of the program | Runs | Bytes lost by the node | Runs with bytes lost on the PC |
+| --- | ---: | ---: | ---: |
+| Full rate, 4 pauses of 3 s each | 13 | 0 | 8, with 64 or 128 bytes |
+| Full rate, 40 pauses of 50 ms | 1 | 0 | 1, with 384 bytes in 3 places |
+| Monitoring, 1 pause of 55 s | 2 | 0 | 2, with 64 and 128 bytes |
+| Full rate, no pause, 46 s | 1 | 0 | 0 |
+
+The node counted the bytes that its USB controller reported as sent, which it does only after the PC has acknowledged the packets. The loss therefore lies between the USB controller of the PC and the program ([script, test build and data](../tools/research/usb_pauses/pause.py)). Which part of Windows causes it was not examined, and only one PC was tested. A larger read buffer (`SetupComm` with 4 KB, 32 KB or 1 MB) changed nothing.
 
 **Test it with known frames.** [example-frames.json](assets/interfaces/example-frames.json) holds one frame of every kind: 12 frames with their bytes in hexadecimal and, for each field, offset, size, type, unit and value. The bytes come from a simulated session of 44 s that `capture_xyz.py verify`, `window_stats.py check` and `events.py check` accept. They are not a measurement.
 

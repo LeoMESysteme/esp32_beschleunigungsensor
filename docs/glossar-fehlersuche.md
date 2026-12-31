@@ -144,7 +144,7 @@ The text behind `SPI errors`:
 
 | Message | Likely cause | Fix |
 | --- | --- | --- |
-| `CRC error`, `Missing frame suffix 0x85`, `Lost frame sync: byte 0x…`, `Invalid frame header: type 0x…, length …` | Bytes were lost or changed on the way, or the port sends text (shell port, `mode gsvmulti`) | Check port and mode, then cable and hub |
+| `CRC error`, `Missing frame suffix 0x85`, `Lost frame sync: byte 0x…`, `Invalid frame header: type 0x…, length …` | Bytes were lost or changed on the way, or the port sends text (shell port, `mode gsvmulti`) | Check port and mode, then cable and hub. A program of your own must [never stop reading](usb-schnittstellen.md#pauses-of-the-reader) |
 | `Sequence …, expected …`, `Sample index …, expected …` | A frame is missing. The PC lost data | Close other programs, use a port directly at the PC |
 | `STATUS sample count …, file contains …`, `STATUS block times differ from the RAW frame times`, `Unexpected bytes after the final STATUS` | The end of the file does not fit its content | Record again. Do not join or cut files |
 | `Missing INFO before the first data frame`, `Configuration … without INFO`, `Repeated INFO without a configuration change` | The start or a change of settings is missing | Record again |
