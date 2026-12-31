@@ -547,8 +547,12 @@ test("typed values accept units, a decimal comma and nothing else", () => {
     assert.equal(read(key, text), value, `${key} ${text}`);
   }
   // The page writes thousands with a comma. Read as a decimal comma, 2,000 s became 2 s.
-  for (const [key, text, value] of [["spectrum.interval_s", "2,000 s", 2000], ["monitor.learn_s", "604,800", 604800], ["monitor.k", "0,125", 0.125], ["monitor.k", "3,50", 3.5],
+  for (const [key, text, value] of [["spectrum.interval_s", "2,000 s", 2000], ["monitor.learn_s", "604,800", 604800], ["monitor.k", "0,125", 0.125], ["monitor.k", "3,50", 3.5], ["monitor.floor_rms", "1,125 m/s\u00b2", 1.125],
     ["monitor.impact_z", "5 \u03c3", 5], ["monitor.impact_z", "5 sigma", 5]]) assert.equal(read(key, text), value, `${key} ${text}`);
+  // A decimal value above 999 is therefore shown without the comma.
+  const loud = copy(MONITORING, ({ read }) => { read.fields["monitor.floor_peak"].set = read.fields["monitor.floor_peak"].active = 1500; });
+  const { shown } = settingGroups(loud).flatMap((g) => g.rows).find((r) => r.key === "monitor.floor_peak");
+  assert.deepEqual([shown, read("monitor.floor_peak", shown)], ["1500 m/s\u00b2", 1500]);
   // Every value the page shows can be typed again.
   for (const row of settingGroups(MONITORING).flatMap((g) => g.rows).filter((r) => r.editable && r.stops)) assert.equal(read(row.key, row.shown), row.value, row.key);
   const error = (key, value) => valueError(key, MONITORING.describe.fields[key], value);

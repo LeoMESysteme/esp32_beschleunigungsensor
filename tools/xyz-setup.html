@@ -1717,7 +1717,9 @@ function valueText(field, look, value) {
   if (typeof value === "boolean") return value ? "On" : "Off";
   if (typeof value === "string") return look.names?.[value] ?? value;
   if (field.unit === "s") return duration(value);
-  return field.unit ? `${n(value)} ${unitText(field.unit)}` : n(value);
+  // No thousands comma in an editable decimal value: typed back, 1,125 is a decimal comma there.
+  const text = field.type === "integer" || field.effect === "fixed" ? n(value) : n(value).replaceAll(",", "");
+  return field.unit ? `${text} ${unitText(field.unit)}` : text;
 }
 
 function allowedText(field, look) {
@@ -2077,9 +2079,10 @@ const lookOf = (key) => Object.values(GROUPS).find((looks) => looks[key])?.[key]
 const FACTORS = { s: 1, sec: 1, m: 60, min: 60, h: 3600, d: 86400 };
 
 // The value of a typed text, or null: "2 h", "90", "99.5 %", "3,5 spreads", "off". A comma is a
-// decimal separator, except where the page itself writes one: "3,690 s" is 3690 s.
+// decimal separator, except in whole numbers, where the page itself writes thousands: "3,690 s" is 3690 s.
 export function parseValue(key, field, typed) {
-  const plain = typed.trim().toLowerCase().replace(/^±?\s*[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/, (grouped) => grouped.replaceAll(",", ""));
+  const text = typed.trim().toLowerCase();
+  const plain = field.type === "integer" ? text.replace(/^[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/, (grouped) => grouped.replaceAll(",", "")) : text;
   const match = /^±?\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*(.*)$/.exec(plain);
   if (!match) return /^off$/i.test(typed.trim()) && field.min === 0 && lookOf(key).text?.(0) === "Off" ? 0 : null;
   const unit = match[2], own = (field.unit ?? "").toLowerCase();

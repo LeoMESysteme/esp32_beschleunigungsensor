@@ -51,7 +51,7 @@ How to read it:
 - **The 32 s wait** for CAN Edge to open the connection, with the radio fully on, adds 0.91 mAh. That is three times everything else together. Waiting in Wi-Fi power save brings it down to 0.02 mAh (tuned bar).
 - **Tuned firmware** cuts recording from 0.159 to 0.029 mAh. Computing then becomes the largest item: 59 % of the tuned LoRa SF7 cycle (0.054 of 0.092 mAh).
 - **LoRa SF7 against SF12:** SF12 sends the same 50 bytes in 2.3 s instead of 0.1 s, so its radio share is 20 times larger. It only pays off when SF7 cannot reach the gateway.
-- **Sleep** is not in the bars. At 10 min it adds 0.005 mAh per cycle: less than 2 % with today's firmware, about 3 % (Wi-Fi) to 6 % (LoRa SF7) with the tuned firmware, whose cycles cost less. At 1 h it is six times that, still small against the battery's own self-discharge (section 3).
+- **Sleep** is not in the bars. At 10 min it adds 0.005 mAh per cycle: about 2 % with today's firmware, about 3 % (Wi-Fi) to 6 % (LoRa SF7) with the tuned firmware, whose cycles cost less. At 1 h it is six times that, still small against the battery's own self-discharge (section 3).
 
 ## 3. Battery life against the measurement interval
 
