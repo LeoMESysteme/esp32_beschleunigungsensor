@@ -9,7 +9,7 @@ The prototype is [`scripts/research/stage_c.py`](../../scripts/research/stage_c.
 ## In short
 
 - **What it is.** At the end of the first learning, each channel freezes a health reference: `center`, `spread`, `lo` and `hi` of the learned set, the same numbers as stage A's first band. Every window then feeds a normalised, clipped deviation from that reference into an **EWMA** and **two one-sided CUSUMs**. They raise **drift notices** (time, channel, rise or fall, size). They never trigger raw data.
-- **Quiet data: 0 false notices in 51 h** (24 h quiet test, a 25 h block bootstrap of the bench recordings, the 70 and 120 min recordings). With zero notices in 51 h, the 95 % upper bound of the rate is about 0.06 per hour. A knock every 3 s for 30 min gave no notice either, while stage A raised 608 events.
+- **Quiet data: 0 false notices in 50 h** (24 h quiet test, a 25 h block bootstrap of the bench recordings, the 70 and 120 min recordings). With zero notices in 50 h, the 95 % upper bound of the rate is about 0.06 per hour. A knock every 3 s for 30 min gave no notice either, while stage A raised 608 events.
 - **The 24 h quiet test drifts by itself.** The quiet RMS rose by about **+9 % (X) and +12 % (Y)** over the day with the sensor at rest. That is 13 to 17 stage A spreads. A detector scaled by the spread alone would report it. The prototype therefore measures deviations in steps of at least 5 % of the reference level and needs **+20 %** before it reports. This natural drift used up 63 % of the limit.
 - **Detection on injected drifts (recommended parameters):**
 
@@ -164,7 +164,7 @@ One blob `health_ref` per operating state (one for now), written only when the r
 
 ### Gateway and CAN Edge
 
-- The node sends the trend fields every window and the drift notices as events. A gateway that only forwards a few values per second can forward the header, the ratio and EWMA per channel, and every notice frame. Notices are rare (zero in 51 quiet hours), so they cost nothing on the CAN Edge budget.
+- The node sends the trend fields every window and the drift notices as events. A gateway that only forwards a few values per second can forward the header, the ratio and EWMA per channel, and every notice frame. Notices are rare (zero in 50 quiet hours), so they cost nothing on the CAN Edge budget.
 - The gateway stores the EWMA and the ratio for the long trends in Grafana (days and weeks, [design section 6](../firmware/baseline-v2-design.md#6-reference-and-health)), joins notices with the operating state and decides whether a notice becomes a maintenance message.
 - The gateway can own the reference ([architecture, section 3.2](../firmware/detection-architecture.md#32-where-state-lives)): it keeps versions and approvals and, later, pushes a versioned reference per operating state to the node through the settings frame. The node keeps its local copy, so the notices still work when the link is down.
 - A notice should open a short clip request on the gateway side if a technician wants raw data. The node itself never records raw data for a drift notice.

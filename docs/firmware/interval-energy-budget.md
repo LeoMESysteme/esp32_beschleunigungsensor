@@ -86,7 +86,7 @@ Self-discharge at 7 Ah adds 0.080 mA on average over the runtime to the load of 
 
 One axis loses more than three, because the features cost more than assumed and the order analysis less.
 
-**Measurement duration** is a parameter (`measure_s`). The model uses **10.65 s**, the cycle window of 106,496 samples that the [order analysis study](order-analysis-design.md#4-required-measurement-time-per-cycle) recommends: it detects 0.02 g faults that 5 s finds only in part and allows speeds down to 96 rpm. 5 s is the study's lower limit. The impact threshold study works on 1 s window statistics and sets no duration. Runtime with 7 Ah and Wi-Fi at 10 min falls from 262 days at 2 s to 190 at 5 s, 125 at 10.65 s and 58 at 30 s; the full grid is in `scenarios.csv`. The compute factor is kept constant over the duration, because the order analysis scales with the window like the features (the larger FFT of a longer window is ignored).
+**Measurement duration** is a parameter (`measure_s`). The model uses **10.65 s**, the cycle window of 106,496 samples that the [order analysis study](order-analysis-design.md#4-required-measurement-time-per-cycle) recommends: it detects 0.02 g faults that 5 s finds only in part and allows speeds down to 96 rpm. 5 s is the study's lower limit. The impact threshold study works on 1 s window statistics and sets no duration. Runtime with 7 Ah and Wi-Fi at 10 min falls from 261 days at 2 s to 189 at 5 s, 125 at 10.65 s and 58 at 30 s; the full grid is in `scenarios.csv`. The compute factor is kept constant over the duration, because the order analysis scales with the window like the features (the larger FFT of a longer window is ignored).
 
 ## 3. Runtime per battery, interval and radio
 
@@ -289,7 +289,7 @@ The [PC benchmark](../../tools/research/interval_energy/bench.md) was repeated o
 
 | Assumption | Value | Effect if wrong | Settled by |
 | --- | --- | --- | --- |
-| Wi-Fi connect time | 3 s | 1 s adds 21 %, a 32 s wait at full power costs 74 % of the runtime at 10 min | protocol step 6 |
+| Wi-Fi connect time | 3 s | 1 s adds 21 %, a 32 s wait at full power costs 73 % of the runtime at 10 min | protocol step 6 |
 | Awake share while recording with light sleep | 15 % | 30 % costs 15 % runtime (tuned LoRa, 10 min) | protocol step 4 |
 | Current while computing | 65.9 mA at 3.3 V, one core with 32-bit access | 87.9 mA (128-bit access) → −14 % runtime (tuned LoRa, 10 min) | protocol step 5 |
 | Order analysis axes (computing time measured: 0.435 s per axis) | one axis (factor 1.19) | none → +8 %, three axes (1.56) → −13 % runtime (tuned LoRa, 10 min) | decision on the number of axes |

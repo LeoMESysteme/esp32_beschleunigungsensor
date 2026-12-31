@@ -158,7 +158,7 @@ One measurement window lasts 10.65 s. The method is explained step by step in [b
 - **Work without setup.** It needs the speed pulse and the bearing geometry of the measuring point.
 - **Say where or how large.** It names a part, not the place on the race, which ball, or the size of the damage.
 - **Every bearing type equally well.** If a bearing's rate lies close to a whole multiple of the shaft speed, looseness can look like a bearing fault. Package R cut wrong names on nine simulated geometries from 1,127 to 166 of 5,670 windows and flags the risky types ([other geometries](bearing-diagnosis.md#33-other-bearing-geometries-in-simulation-package-r)).
-- **Stay quiet on every healthy bearing yet.** On the public lab data healthy bearings raised suspects (up to 19 of 20 on one data set). An alarm on a rise over a healthy level learned on the machine is the planned fix, to be tried on machine data ([improvements](bearing-diagnosis.md#35-what-the-improvements-change)).
+- **Stay quiet on every healthy bearing yet.** On the public lab data healthy bearings raised suspects (up to 20 of 20 on one data set). An alarm on a rise over a healthy level learned on the machine is the planned fix, to be tried on machine data ([improvements](bearing-diagnosis.md#35-what-the-improvements-change)).
 - **Hear very early faults.** The sensor is useful up to about 6 kHz, so faults that ring at 10–30 kHz are out of reach.
 
 A simpler step in the same direction: **frequency band energies**, the vibration energy in a few fixed bands per axis. On a public bearing rig one such band flagged 56 of 56 fault windows where stage A with the time features of layer 1 flagged 6 ([research](firmware/fehlererkennung-verbessern.md#1-can-a-bearing-fault-hide-from-rms-peak-and-kurtosis)). The firmware sends such band values only in a build with `CONFIG_XYZ_SHADOW_BANDS`; they are not used for detection.
@@ -173,7 +173,7 @@ A simpler step in the same direction: **frequency band energies**, the vibration
 
 **What it looks at:** the same nine values, but against a **reference that never learns by itself**. It is frozen at the end of the first learning, or when an operator confirms a healthy state, for example after maintenance. Two slow detectors compare every window with it: an **EWMA**, a slowly forgetting average, and a **CUSUM**, which adds up small lasting deviations. Think of a walker on a gentle slope: comparing each step with the previous one, they never notice the climb; comparing with the starting point, they do.
 
-**What it catches:** slow wear that layer 2 learns as normal. In the prototype's replays a step of +30 % gave a notice after 56–60 s, and a linear doubling within 24 h after 2.9–4.8 h. Quiet recordings gave 0 notices in 51 h.
+**What it catches:** slow wear that layer 2 learns as normal. In the prototype's replays a step of +30 % gave a notice after 56–60 s, and a linear doubling within 24 h after 2.9–4.8 h. Quiet recordings gave 0 notices in 50 h.
 
 **What it cannot do:**
 
@@ -229,7 +229,7 @@ There are no results from a real machine yet. Each table says how its numbers we
 | Question | Result | Obtained by |
 | --- | --- | --- |
 | Is a fault of 0.02 g found? | Outer race, inner race and ball in 17 of 17 valid windows each. The cage needs 0.08 g | Simulation ([accuracy](bearing-diagnosis.md#32-bearing-diagnosis-in-simulation-found-wrong-part-healthy)) |
-| Is the wrong part named? | Default bearing 0 of 1,064 windows. Nine other geometries 166 of 5,670 | Simulation |
+| Is the wrong part named? | Default bearing 0 of 1,064 windows. Eight other geometries 166 of 5,256 | Simulation |
 | Are real inner race faults found? | CWRU 2 of 2, Ottawa 12 of 12, Paderborn 74 of 80. **UORED only 1 of 10**: the 10 of 10 reported first came from wrong speeds in its files | Public data, Paderborn is CC BY-NC ([test](research/real-bearing-data.md)) |
 | Are real outer race faults found? | CWRU 3 of 3, **Ottawa 0 of 12**, Paderborn 79 of 80, UORED 8 of 10 | The same data |
 | Are healthy bearings left alone? | **Not yet.** False calls on CWRU 1 of 1, Ottawa 1 of 12, Paderborn 40 of 80, UORED 20 of 20 | The same data. UORED with the speed read from the signal |
@@ -242,7 +242,7 @@ There are no results from a real machine yet. Each table says how its numbers we
 | --- | --- | --- |
 | How fast does it report a fast rise (+10 to +100 % per hour)? | 39 to 89 s | Replay, 70 min recording with an added rise |
 | How fast does it report a doubling within 24 h? | 2.9 to 4.8 h | Replay, Python prototype |
-| Does it stay quiet? | 0 notices in 51 h | Replay of quiet recordings |
+| Does it stay quiet? | 0 notices in 50 h | Replay of quiet recordings |
 
 **In plain words:** the node learns its machine and reports sudden changes with evidence. The parts that matter most for an early warning, layers 4 and 5, are prototypes. Who is notified of an event is still open. [How sure can we be](bearing-diagnosis.md#38-how-sure-can-we-be) rates each statement about the bearing diagnosis.
 

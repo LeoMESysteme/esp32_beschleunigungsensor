@@ -110,14 +110,15 @@ The recorder prints one line and leaves the file as `<name>.partial`. A message 
 | <a id="dropped-blocks"></a>`dropped blocks: 1` | The PC or the Wi-Fi took no data for more than about 4.9 s (0.3 s in firmware before 2026-12-24) | USB: no hub, close heavy programs. Wi-Fi: closer to the access point, or `mode monitor` |
 | `No FIFO reads: the device reported no FIFO wake-ups` | The recording ended before the first block | Check `status`, record again |
 | `Device: sensor unavailable` | The sensor did not answer at start | [Sensor ID](#sensor-and-wiring) |
-| `Device: sensor not ready` | A recording was requested while the last one was still ending | Wait a second and start again |
-| `Device: error setting out of range, see the shell trigger command` | A program sent a setting on the data port that is not allowed | Set it on the shell, which shows the ranges |
+| `Device: sensor not ready` | A recording was requested while the sensor was still being set up or the last recording was still ending | Wait a second and start again |
+| `Device: node starting` | A recording was requested right after a restart, before the saved settings were restored | Wait a second and start again |
+| `Device: error setting out of range: …` | A program sent a setting on the data port that is not allowed. The text names the setting, for example `outOfRange monitor.learn_s` | Set it on the shell, which shows the ranges |
 
 The text behind `SPI errors`:
 
 | Message | Meaning |
 | --- | --- |
-| `FIFO stalled at … : id=7B xl=A0 bdr=0A fifo=06` | No new block for 100 ms. The four registers follow. With `id` not `7B` the connection is lost. With `xl=00` the sensor has lost its settings, usually by a gap in the supply. Healthy values: `xl` is `A0` at ±2 g, `A8` at ±4 g, `AC` at ±8 g, `A4` at ±16 g, `bdr=0A`, `fifo=06` |
+| `FIFO stalled at … : id=7B xl=A0 c4=04 bdr=0A fifo=06` | No new block for 100 ms. Five registers follow. With `id` not `7B` the connection is lost. With `xl=00` the sensor has lost its settings, usually by a gap in the supply. Healthy values: `xl` is `A0` at ±2 g, `A8` at ±4 g, `AC` at ±8 g, `A4` at ±16 g, `c4=04`, `bdr=0A`, `fifo=06` |
 | `FIFO status error=0x… entries=…` | The fill level could not be read or was impossible (above 512) |
 | `FIFO burst error=0x…` | The transfer of a block failed or did not end within about 10 ms |
 | `SPI range/clock check error=0x… mismatches=…` | Before the start the firmware reads six known registers 256 times. Some reads were wrong: the clock is too fast for the wires. A sensor that had only lost its registers is configured again and does not show this |
@@ -222,11 +223,14 @@ A reply starts with `ok`, `busy` or `error`.
 | `error use spectrum 0..3600` | Other value | Whole seconds, 0 switches spectra off |
 | `error use resampler plain\|dsp` | Other value | One of the two |
 | `error use setup describe, read or status` | Other word after `setup` | One of the three. Programs send `setup {…}` ([protocol](xyz-setup-protocol.md)) |
-| `error name the bearing first: …`, `error use bearing …`, `error the test needs a whole number of 5 to 2000 pulses per second` | A `bearing` command without geometry, or a value outside its range. The reply shows the form | [Bearing commands](usb-schnittstellen.md#bearing-diagnosis-on-trial) |
-| `error the last window is still being computed, try again` | `bearing off` or a change waits for the running computation, up to 15 s | Repeat it |
+| `error name the bearing first: …`, `error use bearing …`, `error the test needs a whole number of 5 to 1500 pulses per second` | A `bearing` command without geometry, or a value outside its range. The reply shows the form | [Bearing commands](usb-schnittstellen.md#bearing-diagnosis-on-trial) |
+| `error the diagnosis is still switching off, try again` | `bearing off` or a change waits for the running computation, up to 15 s | Repeat it |
+| `error off: not enough free memory, choose fewer axes` | `bearing on` found too little free PSRAM for its buffers | `bearing axes x` with one or two axes, then `bearing on` |
+| `error off: test refused, something drives the speed pin` | `bearing test` makes its own pulses, but a sensor is connected to the speed input | Disconnect it, or `bearing test off` |
+| `error off: pulse capture failed` | The pulse counter could not start | Restart the node. The cause is in the log on UART0 |
 | `error not enough internal memory for the task` | `bearing on` found too little free internal memory | `status` shows it. Restart the node |
 | `error use spi clock 1..10 (MHz) or spi poll\|dma` | Other value | For example `spi clock 5` |
-| `error unknown preset, type preset for the list`, `error the preset was refused` | Misspelt name, or values outside the limits | `preset` |
+| `error unknown preset, type preset for the list` | Misspelt name | `preset` |
 | `error outOfRange …`, `error notAllowed …`, `error wrongType …` | The value is not allowed, nothing was changed. The text names the setting and its limits | A value inside the limits |
 | `error use trigger on\|off, drop on\|off, k 0.5..20, floor rms\|peak\|kurt <v>, …` | An argument is missing or out of range. The reply shows all ranges | [Shell commands](usb-schnittstellen.md#shell-commands) |
 | `error enable trigger rhythm first`, `error rhythm already armed. Reset the baseline before relearning`, `error at least 10 training impacts are needed` | `trigger accept` too early or twice | [Impact rhythm mode](firmware/ereigniserkennung.md#8-optional-impact-rhythm-mode) |
@@ -326,7 +330,7 @@ Each entry says what the word means in this project. "More" leads to the page th
 | **Partition** | Named area of the 8 MB flash | [Settings](config.md#the-settings-in-sdkconfigdefaults) |
 | **NVS** | Non-volatile storage: the partition for settings, learned band and Wi-Fi credentials | [Saved settings](firmware/einsatzprofile.md#3-saved-settings-and-band) |
 | **OTA** | Update over the air into a second firmware slot. The slots exist, the function is planned | [Firmware size](firmware/ressourcen-und-optimierung.md#firmware-size) |
-| **FreeRTOS, task** | Operating system of the firmware, and one of its parallel jobs. There are five: capture, data_stream, shell, store and band | [Overview](firmware/datenpfad-und-verarbeitung.md#1-overview) |
+| **FreeRTOS, task** | Operating system of the firmware, and one of its parallel jobs. There are five: capture, data_stream, shell, store and band. The bearing diagnosis on trial adds a sixth, bearing, while it is on | [Overview](firmware/datenpfad-und-verarbeitung.md#1-overview) |
 | **Core 0, core 1** | The two processors of the chip. Core 1 measures and computes, core 0 sends and serves the shell | [CPU time](firmware/ressourcen-und-optimierung.md#2-cpu-time-on-core-1) |
 | **DMA** | Direct memory access: hardware moves the SPI data while the processor computes | [CPU time](firmware/ressourcen-und-optimierung.md#2-cpu-time-on-core-1) |
 | **Polling** | Asking again and again instead of waiting for a signal | [Why INT1 is off](firmware/datenpfad-und-verarbeitung.md#24-why-int1-is-off) |

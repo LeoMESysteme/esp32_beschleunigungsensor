@@ -274,7 +274,7 @@ Sources: [explainer, section 5.5](firmware/order-analysis-explained.md#55-speed-
 - **[Real damaged bearings](research/real-bearing-data.md):** the test on CWRU, Ottawa, UORED and Paderborn (CC BY-NC) recordings. On the website every recording is a dot, and the limit can be moved.
 - **[Factory machines](research/factory-bearing-data.md):** nine pulp mill machines and two more test rigs, false alarms, lead times and the reasons for missed ball faults.
 - **[Detection improvements](research/bearing-detection-improvements.md):** fixes tested on held-out records, what was adopted, dropped and left for machine data.
-- **[Design note](firmware/order-analysis-design.md):** method, limits, speed sensor requirements, ESP32-S3 estimate (about 0.9 s and 0.6 MiB per axis and window) and work packages.
+- **[Design note](firmware/order-analysis-design.md):** method, limits, speed sensor requirements, ESP32-S3 cost (estimated 0.9 s and 0.6 MiB per axis and window, measured since: 0.44 s) and work packages.
 - **[Prototype and result format](../tools/research/order_analysis/):** Python code, CSV results and the `bearing/1` [contract](../tools/research/order_analysis/contract.md).
 - **[Impact threshold, explained](firmware/impact-threshold-explained.md):** event detection with recurring impacts and the options A to D.
 - **[Interval mode](firmware/intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle):** where the diagnosis runs in the measurement cycle.

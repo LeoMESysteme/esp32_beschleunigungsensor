@@ -170,7 +170,7 @@ The data length must be exactly H + axes × (A + lines × L).
 | **Not measured:** sensor or recording failed | sent | 0, quality bit 2 | not available | missing | unknown |
 
 - **An invalid axis keeps its orders** and has no result: score NaN, confidence 255, status 0, owner 255. Never read it as healthy.
-- **A cycle without a measurement is still sent.** It shows that the node is alive and keeps the cycle numbers without gaps. Its window start is the time at which the cycle began.
+- **A cycle without a measurement is still sent** in interval mode. The shadow cycle, the only sender so far, does not do this yet: when its window breaks off, it sends no frame, neither a window with a gap nor one marked as not measured. The frame shows that the node is alive and keeps the cycle numbers without gaps. Its window start is the time at which the cycle began.
 - **NaN decides.** When a value is NaN it is not available, whatever a flag says. Whole numbers that depend on it (strongest bin, carrier edges, segments) are then 0 and have no meaning.
 - **Many rejected cycles in a row** are a finding for the operator: a loose sensor or a machine that works in strokes. CAN Edge should show the share of rejected cycles per day.
 

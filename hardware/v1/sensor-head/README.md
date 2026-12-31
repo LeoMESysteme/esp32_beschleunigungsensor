@@ -79,7 +79,7 @@ The same notes are in the board file on the layer `Cmts.User`.
 
 - **Set the SPI clock to 4 MHz with the head** (`spi clock 4` in the shell). The firmware default is 5 MHz.
 - **Switch the head and the SD NAND together.** Both share SCK, MOSI and MISO, but the carrier switches their supplies separately. SD traffic with an unpowered head pushes current through the sensor inputs, which may exceed VDD_IO by 0.3 V at most ([page 9](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=9)). See the [circuit review](../verification/README.md#circuit-review-of-2026-12-22).
-- **Turn off I²C in the sensor first.** With CS high its I²C port listens on the shared lines, and SD traffic can look like an address ([page 4](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=4)). Set `I2C_disable` in `CTRL4_C` (`0x13`) as the first write after power-up. The firmware does not do this yet.
+- **Turn off I²C in the sensor first.** With CS high its I²C port listens on the shared lines, and SD traffic can look like an address ([page 4](../../../docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=4)). Set `I2C_disable` in `CTRL4_C` (`0x13`) as the first write after power-up. The firmware sets it at every start and reads it back ([iis3dwb.cpp](../../../main/iis3dwb.cpp)).
 
 ## Head and cable
 

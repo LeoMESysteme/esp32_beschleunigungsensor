@@ -69,7 +69,7 @@ The body has a fixed part of 236 bytes, then the bands, then optional sections. 
 | 52 | u16 | Lost blocks | FIFO overruns plus dropped blocks, saturating |
 | 54 | u16 | Bus errors | SPI and tag errors, saturating |
 
-The code that drives the cycle (the shadow cycle and the replay today, the interval mode later) closes a window with lost blocks as short and sets the gap bit. Its values are kept, so the gateway decides.
+The PC replay closes a window with lost blocks as short and sets the gap bit. Its values are kept, so the gateway decides. The interval mode is to do the same. The shadow cycle on the node sends nothing in this case: lost data ends the capture, the window is dropped and counted as broken off.
 
 **B. Operating state**
 

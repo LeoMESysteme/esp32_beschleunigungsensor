@@ -5,7 +5,7 @@
 Carrier Rev A is the circuit board of the sensor node. It carries a **Seeed XIAO ESP32S3 Standard**, connects one external sensor through an M8 cable, reads a speed encoder, stores recordings on a soldered SD NAND (flash memory that behaves like an SD card) and has a battery input. This page explains what the board does, how it is wired, what has been checked and what is still open before boards are ordered.
 
 > [!NOTE] Engineering draft, state of 2026-12-22
-> No board has been manufactured, so nothing about it has been measured. The design passed its automatic checks. The [list before ordering](#before-boards-are-ordered) is open. The firmware in this repository does not yet drive the parts that Rev A adds (I/O expander, SD NAND, bridge converter, speed inputs).
+> No board has been manufactured, so nothing about it has been measured. The design passed its automatic checks. The [list before ordering](#before-boards-are-ordered) is open. The firmware in this repository does not yet drive the parts that Rev A adds (I/O expander, SD NAND, bridge converter, speed track B). It reads speed track A on GPIO1 only for the [bearing diagnosis on trial](../../docs/firmware/bearing-core.md#on-the-node-the-diagnosis-in-the-background).
 
 ![Render of carrier Rev A in the open enclosure: the metal M8 socket in the front wall feeds six coloured leads into the board, battery and speed cables enter through the long wall, the XIAO with its USB-C receptacle sits at the far end](renders/photo-enclosure-open.jpg)
 

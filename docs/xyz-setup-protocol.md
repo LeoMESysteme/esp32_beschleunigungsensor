@@ -90,7 +90,7 @@ Every reply starts with the same members:
 
 ### describe
 
-- `firmware`: `version` (git describe of the build), `idf` and `settingsFormat`, the layout number of the saved settings. Protocol, settings format and firmware have separate versions. Format 4 adds `acquisition.autostart` to the two-slot settings record. A format 3 slot is read with the same revision and the setting off. The next save writes format 4. See [how settings are saved](firmware/einsatzprofile.md#3-saved-settings-and-band).
+- `firmware`: `version` (git describe of the build), `idf` and `settingsFormat`, the layout number of the saved settings. Protocol, settings format and firmware have separate versions. Format 4 added `acquisition.autostart` to the two-slot settings record, format 5 `monitor.impact_z`. A slot of format 3 or 4 is read with the same revision and the missing settings off. The next save writes format 5. See [how settings are saved](firmware/einsatzprofile.md#3-saved-settings-and-band).
 - `sensor`: `state`, `type` and the WHO_AM_I value `id`. The sensor has no serial number, so `deviceId` identifies the node.
 
 | `sensor.state` | Meaning |

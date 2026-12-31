@@ -94,7 +94,7 @@ Representative replay points for the visualization:
 | +30% step in RMS and peak | First notice in 56–60 s | Offline replay, CUSUM |
 | Linear increase to 2× in 24 h | First notice in 2.9–4.8 h | Offline replay |
 | Growing resonance on Y, RMS reaches 2× in 12 h | First notice in 5.5–6.8 h | Offline replay |
-| Quiet data and block bootstrap | 0 notices in about 51 h of combined exposure | Includes resampled historical blocks and bench traces. A field false-alarm rate remains unmeasured. |
+| Quiet data and block bootstrap | 0 notices in about 50 h of combined exposure | Includes resampled historical blocks and bench traces. A field false-alarm rate remains unmeasured. |
 
 The 20% prototype threshold is a bench starting point for the time channels. Quiet RMS itself moved by about +9% on X and +12% on Y in one day. Gate comparison by operating state and test natural variation before exposing notices to operators. See branch `research/stage-c-prototype` at `5d3e0c3`, `docs/research/stage-c-prototype.md` and `scripts/research/stage_c.py`.
 

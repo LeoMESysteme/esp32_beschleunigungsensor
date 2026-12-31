@@ -146,7 +146,7 @@ Both match the 1,013 B/s computed in the [data budget](firmware/detection-archit
 <details>
 <summary>Why an earlier run on 2026-12-11 showed 14.1 KiB/s</summary>
 
-The 14.1 KiB/s under [memory](#memory) are not a property of TCP. In the monitoring profile the firmware sends no SPECTRUM and no sensor RAW frames ([data_stream.cpp](../main/data_stream.cpp), `next_frame`), and INFO only at the start and after a configuration change; the firmware of 2026-12-11 had the same rule. 14.1 KiB/s over 60 s is about 850 KiB, so about 790 KiB came on top of the 61 KiB of STATS and band groups. Only two sources can produce that much:
+The 14.1 KiB/s under [memory](#memory) are not a property of TCP. In the monitoring profile the firmware sends no SPECTRUM and no sensor RAW frames ([raw_stream.cpp](../main/raw_stream.cpp), `next_frame`), and INFO only at the start and after a configuration change; the firmware of 2026-12-11 had the same rule. 14.1 KiB/s over 60 s is about 850 KiB, so about 790 KiB came on top of the 61 KiB of STATS and band groups. Only two sources can produce that much:
 
 - **Event raw data** (RAW stream 1, 60.7 kB/s at 10 kHz XYZ in full frames): about 13 s of raw data, for example one event of about 9 s with the default 2 s before and 2 s after. A bench run with a person handling the board can trigger that easily.
 - **Part of the run in the full profile** (193 KiB/s): about 4 s, for example when the session started under `mode raw` and the mode changed during the run.

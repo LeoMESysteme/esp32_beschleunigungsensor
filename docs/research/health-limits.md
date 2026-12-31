@@ -51,7 +51,7 @@ At 1.5 the RMS shows 8 damaged bearings here and 7 in the [study before](level-r
 ### Kurtosis: quiet, but it adds nothing
 
 - **It shows no bearing that RMS and peak together miss.** Where it warned on the rigs, one of the other two had warned before or at the same time, with one exception of 0.1 % of the life. Compared with the RMS alone it came 14 and 11 % of the life earlier on the same two IMS bearings.
-- **Silent on 9 of 19 damaged rig bearings,** although their RMS rose up to 15 times. All nine belong to the XJTU-SY rig; the four damaged IMS bearings were shown. Overlapping impacts that look like noise again may be the reason, but the cause was not examined.
+- **Silent on 9 of 19 damaged rig bearings,** although their RMS rose up to 16 times. All nine belong to the XJTU-SY rig; the four damaged IMS bearings were shown. Overlapping impacts that look like noise again may be the reason, but the cause was not examined.
 - **It falls back.** On 5 of the 11 damaged bearings with a notice it was below the limit again at the end. A level that follows it would return to "ok" on a damaged bearing.
 - **A damaged start stays hidden.** Case 1 of the mill is damaged from its first record and has a kurtosis of about 6, against 2.6 to 3.3 on most others. Its ratio stays at 1.0. A fixed limit on the kurtosis itself would show it, but four rig bearings also start at 3.8 to 5.6, two of them without a documented fault.
 - **No notice on new bearings** or in the first third of the life of a rig bearing. The two mill bearings labelled healthy with a notice had RMS ratios of 6 and 24 as well.

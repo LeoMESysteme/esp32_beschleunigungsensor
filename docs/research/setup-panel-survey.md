@@ -100,7 +100,7 @@ The page, its description `docs/xyz-setup.md` and its validation page `docs/vali
 | --- | --- | --- | --- |
 | S1 | **Guided setup next to the full view** | Emerson Guided/Manual Setup [B9], Monitron wizard [W12], ifm assistant [B2] | A short first-time flow over the stations: connect → check signal → choose preset → learn → test knock → hand over. The stations stay as the expert view |
 | S2 | **Presets by machine class and speed** | ifm variants by speed [B1], Treon speed groups [W8], SKF Axios and Monitron asset classes [W1][W12] | Keep our presets per application, and name for each preset the machines and speed range it suits. No new firmware |
-| S3 | **Fixed standard limit as a floor under the learned band** | SICK ISO mode [B5], SKF Axios [W1], Monitron [W13], ifm [B3] | Needs velocity RMS in the firmware, which does not exist today (no velocity value in `main/`). Proposal for the owner, not part of the page work. It would give an alarm during learning and on a machine learned with a fault |
+| S3 | **Fixed standard limit as a floor under the learned band** | SICK ISO mode [B5], SKF Axios [W1], Monitron [W13], ifm [B3] | Needs velocity RMS in the monitoring. Since this survey the cycle result has it (10 to 1000 Hz, [cycle.cpp](../../main/cycle.cpp)), the 1 s windows and the learned band do not. Proposal for the owner, not part of the page work. It would give an alarm during learning and on a machine learned with a fault |
 | S4 | **Run gate for learning** | Banner ON threshold [B7], SKF Axios 0.5 mm/s [W1], ifm operating states [B3] | A standstill would not dilute the band. Firmware change; proposal for the owner. Related to the load-cycle notes in `TODO.md` |
 | S5 | **Trade-off shown at the setting** | Treon and Siemens battery [W8][W7], Emerson interval [B9], Banner FMax vs time [B7] | Our info cards already say what higher and lower values do. Once interval mode exists, add battery days and data volume per year from the energy model |
 | S6 | **Identify the node** | ClipX LED [A4] | A shell command that blinks an LED on the node, so the right node is picked when several are connected. Whether the carrier has a usable LED is not checked. Small firmware change; proposal |
@@ -142,7 +142,7 @@ The order keeps each step useful on its own and puts page-only work before firmw
 
 ## 6. Open questions for the owner
 
-1. Should the node get a fixed ISO 10816/20816 velocity limit under the learned band (S3)? It needs velocity RMS in the firmware and a machine class per node.
+1. Should the node get a fixed ISO 10816/20816 velocity limit under the learned band (S3)? It needs velocity RMS in the monitoring, not only in the cycle result, and a machine class per node.
 2. Should learning ignore standstill (S4 run gate), and which signal decides "running": RMS above a threshold, or the speed input of the V1 carrier?
 3. Is commissioning from a phone a goal for the product (S7)? If yes: Web Bluetooth with the same page, or an app?
 4. Which colour and words should mark "writes to the node", in line with GSVmulti's yellow?

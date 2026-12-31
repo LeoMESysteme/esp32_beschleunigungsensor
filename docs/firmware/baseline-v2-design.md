@@ -157,7 +157,7 @@ The rows with `adopt`, `baseline accept`, `baseline reset all` and `health` are 
 
 The same settings can also be changed from the data port (section 8.4), so the live view can offer them for a real sensor as it does for the simulator.
 
-`events` and `baseline` print the new fields: mode, learning progress, horizon fill, holding, pending windows, adoptions, reference age, ratios and health levels. Note in the changelog that `k` changed its meaning.
+`events` and `baseline` print the new fields. Today these are mode, learning progress, set fill and holding. Pending windows and adoptions come with stage B, reference age, ratios and health levels with stage C. Note in the changelog that `k` changed its meaning.
 
 ## 8. Data for the live view
 
@@ -285,10 +285,10 @@ The live view writes text lines to the data port today (`MONITOR`, `FULL`, `STAR
 | `HORIZON <seconds>` | `trigger horizon` |
 | `K <x>` | `trigger k` (takes effect at the next window, the learned data stays) |
 | `RESET` | `baseline reset` |
-| `ACCEPT` | `baseline accept` |
+| `ACCEPT` | `baseline accept` (planned with stage C) |
 
 - **Allowed at any time**, also during a session. The next band header shows the new values. Planned with stage B: the device also answers with a notice (reason 5, settings changed, or 4, baseline reset).
-- **Invalid values** give the ERROR frame `error setting out of range, see the shell trigger command`.
+- **Invalid values** give an ERROR frame that names the setting, for example `error setting out of range: outOfRange monitor.learn_s`.
 - The viewer shows the settings controls only after it has seen a v2 header, so it never offers them to firmware that cannot apply them.
 
 ### 8.5 Checks in the tools

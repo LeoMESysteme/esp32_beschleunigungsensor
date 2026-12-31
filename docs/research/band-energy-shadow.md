@@ -108,7 +108,7 @@ A 2700 Hz tone like the one in the [research report](detection-improvements.md),
 | 3800 Hz | 0.12 m/s² | 26 | 12 | 5 | 8 | – |
 
 - At 0.005 and 0.012 m/s² nothing reacted. Without a tone nothing reacted either, over 28 s.
-- **Part of the gain comes from the floors.** Compare the bands with the time features without floors as well: the lead is then 7 to 19 s instead of 18 to 22 s.
+- **Part of the gain comes from the floors.** Compare the bands with the time features without floors as well: at 0.12 m/s² the lead is then 4 to 9 s instead of 18 to 22 s.
 - **A wide band dilutes a narrow fault.** At 2700 Hz and r = 0.25, the matched 800 Hz band reacts earlier than the 2100 Hz wide band 4. In exchange it is blind at the other frequencies.
 - The CITEF result of the research report (56 of 56 fault windows) used one band of 1.8–4.0 kHz chosen for that rig. The data is not stored locally, so it was **not repeated** with these bands.
 

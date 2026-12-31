@@ -17,7 +17,7 @@ The node shall name the suspected bearing component from one vibration axis and 
 | Speed range | 96 to 2000 rpm with the present envelope module | computed |
 | Speed sensor | one pulse per revolution | simulated |
 | Speed error allowed with the shaft lines taken out | ±0.5 % at about 100 revolutions, about ±0.2 % at 266 | measured, computed |
-| Computing time per axis and window | about 0.9 s | estimated |
+| Computing time per axis and window | 0.44 s at 1500 rpm | measured on 2026-12-23, the estimate was 0.9 s |
 
 **In short:**
 
@@ -30,7 +30,7 @@ The node shall name the suspected bearing component from one vibration axis and 
 - **False alarms.** None in 464 valid healthy windows of 10.65 s. The largest healthy score was 12.3 dB against the threshold of 16 dB. This holds for the bench noise only, which has no shaft-related content in the envelope band, and the windows are not independent.
 - **Speed sensor.** One pulse per revolution is enough. More pulses did not improve the result. Edge timing must stay within 1.5 % of the pulse interval (standard deviation), and at most 0.3 % of the pulses may be missing.
 - **Limits.** 17 revolutions per window: 96 rpm for 10.65 s. The highest speed depends on the envelope path: 2000 rpm with the present envelope module, about 5600 rpm with a 2.5 kHz envelope. Speed may change by a factor of 2.4 within the window. The sensor sample rate must be known to 0.3 %.
-- **Cost on the ESP32-S3.** About 0.9 s of computing per axis and window and 0.6 MiB of PSRAM beside the raw capture, for a streaming implementation (*estimate*).
+- **Cost on the ESP32-S3.** 0.44 s of computing per axis and window at 1500 rpm, [measured](bearing-core.md#measured-on-the-board) (the estimate was 0.9 s), and about 0.6 MiB of PSRAM beside the raw capture for a streaming implementation (*estimate*).
 - **Speed accuracy for the firmware port.** For shaft-locked envelope removal, keep the mean speed error within ±0.5 % and the drift of that error below 0.5 % within the window. That was tested at about 100 revolutions; at 266 (10.65 s at 1500 rpm) about ±0.2 % is needed. Use measured pulses on the node. The sensorless fallback remains a research option.
 
 ## 1. Recommendation

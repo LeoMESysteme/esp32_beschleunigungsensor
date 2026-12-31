@@ -70,7 +70,8 @@ A higher number means a higher priority. The task with the highest priority that
 | `data_stream` | 0 | 4 | 4096 bytes | every 1 ms while idle | Builds frames and sends them on the data port, reads `START`, `STOP` and settings |
 | `shell` | 0 | 3 | 4096 bytes | every 5 ms while idle | Answers commands such as `status`, `stats` and `events` |
 | `store` | 0 | 2 | 4096 bytes | in the background | Saves changed settings and the learned band in flash ([node_store.cpp](../../main/node_store.cpp)) |
-| `band` | 0 | 1 | 3072 bytes | every 10 learned windows | Recomputes the band from the learned set ([monitor.cpp](../../main/monitor.cpp)) |
+| `band` | 0 | 1 | 4096 bytes | every 10 learned windows | Recomputes the band from the learned set ([monitor.cpp](../../main/monitor.cpp)) |
+| `bearing` | 1 | 1 | 7168 bytes | only while `bearing on` | Collects a window and runs the [bearing diagnosis on trial](bearing-core.md#on-the-node-the-diagnosis-in-the-background) ([shadow_cycle.cpp](../../main/shadow_cycle.cpp)) |
 
 [main.cpp](../../main/main.cpp) starts `capture`, `data_stream`, `shell` and `store`. The monitor starts `band` at its first window. The TinyUSB task comes from the driver's default configuration, which places it on core 1 (`TINYUSB_DEFAULT_CONFIG()` in esp_tinyusb 3.0.1). It has a lower priority than `capture`, so it runs in the gaps while `capture` waits.
 
@@ -93,7 +94,7 @@ Open the function in the last column to read the code of a step.
 | 6 | Collect segments, run one FFT or close one axis per block | `capture` | `welch::push()`, `welch::step()`, `close_axis()` in [spectrum.cpp](../../main/spectrum.cpp) |
 | 7 | Learn, judge, record event data | `capture` | `monitor::push()`, `monitor::window()` in [monitor.cpp](../../main/monitor.cpp) |
 | 8 | Publish the block | `capture` | end of `store()`: `write_block` + 1 |
-| 9 | Choose the next frame | `data_stream` | `RawStream::next_frame()` in [data_stream.cpp](../../main/data_stream.cpp) |
+| 9 | Choose the next frame | `data_stream` | `RawStream::next_frame()` in [raw_stream.cpp](../../main/raw_stream.cpp) |
 | 10 | Build the frame with sequence number and CRC | `data_stream` | `frames::Builder` in [frame_builder.cpp](../../main/frame_builder.cpp), `Writer::finish()` in [frames.hpp](../../main/frames.hpp) |
 | 11 | Hand the bytes to USB or TCP | `data_stream` | `CdcPort::write()` in [usb_cdc.cpp](../../main/usb_cdc.cpp), `TcpPort::write()` in [tcp_port.cpp](../../main/tcp_port.cpp) |
 
@@ -141,7 +142,7 @@ One pass of the loop in `acquire()`:
 6. **Processing.** `processing::feed()` runs the resampler, the statistics, a part of the FFT and the monitor (sections 4 to 8).
 7. **Publish.** Only now does the task advance `write_block`. From this moment `data_stream` may read the block.
 
-Before a session starts, `set_clock()` reads five registers with known values 256 times at the chosen clock. Any mismatch ends the session with an SPI error.
+Before a session starts, `set_clock()` reads six registers with known values 256 times at the chosen clock. Any mismatch ends the session with an SPI error.
 
 **The time budget of the loop:**
 
