@@ -1293,6 +1293,11 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      {
       "file": "iis3dwb.cpp",
       "anchor": "// Keep the INT1 output idle.",
+      "until": "\"enable 26.667 kHz\""
+     },
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "read_inline(REG_INTERNAL_FREQ_FINE",
       "until": "frequency_trim = static_cast<int8_t>"
      }
     ],
@@ -1519,7 +1524,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "fifo-on",
     "title": "Switch the FIFO to continuous mode",
-    "body": "The task applies the requested range and SPI clock. `set_clock` reads five known registers 256 times, so a marginal clock shows up before the recording, not in it. Then FIFO_CTRL4 = 0x06: from now on the sensor stores every sample in its 512-entry FIFO. The state becomes `recording`, and `acquire()` loops until the session ends.",
+    "body": "The task applies the requested range and SPI clock. `set_clock` reads six known registers 256 times, so a marginal clock shows up before the recording, not in it. If the sensor has lost its registers, for example after a short loss of power, `prepare` writes them again. Then FIFO_CTRL4 = 0x06: from now on the sensor stores every sample in its 512-entry FIFO. The state becomes `recording`, and `acquire()` loops until the session ends.",
     "code": [
      {
       "file": "xyz_capture.cpp",
@@ -1528,8 +1533,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      },
      {
       "file": "xyz_capture.cpp",
-      "anchor": "esp_err_t clock = iis3dwb::set_range(range);",
-      "until": "clock = iis3dwb::set_clock(clock_hz"
+      "anchor": "esp_err_t clock = iis3dwb::prepare(range"
      },
      {
       "file": "iis3dwb.cpp",
