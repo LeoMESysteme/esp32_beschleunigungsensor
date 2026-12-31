@@ -38,6 +38,7 @@ $tests = [ordered]@{
     'echo_test.cpp'              = @()
     'envelope_test.cpp'          = @('envelope.cpp')
     'health_trend_test.cpp'      = @('health_trend.cpp')
+    'iis3dwb_test.cpp'           = @('iis3dwb.cpp')
     'impact_rhythm_test.cpp'     = @('impact_rhythm.cpp')
     'impact_rule_test.cpp'       = @('impact_rule.cpp', 'monitor_learned_set.cpp')
     'interval_mode_test.cpp'     = @('interval_mode.cpp', 'settings_slots.cpp')

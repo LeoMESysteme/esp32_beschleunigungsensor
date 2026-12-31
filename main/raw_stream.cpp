@@ -230,6 +230,7 @@ void RawStream::next_frame()
     } else if (const processing::WindowStats *window = processing::front()) {
         count_losses(*window);
         output_.next().stats(*window);
+        stats_next_ = window->first_index + processing::window_samples;
         processing::pop();
     } else if (const monitor::Event *event = monitor::event_front()) {
         output_.next().event(*event);
@@ -281,8 +282,15 @@ bool RawStream::take_band()
     if (band_.window_count != count) {
         return false;
     }
+    // A program finds the window of a band by the STATS frame before it. The band can be ahead of
+    // that frame, and after a stall the full queue has dropped the frame: then it waits, and the
+    // band of a later window goes out instead.
+    const uint64_t after = band_.window_first + processing::window_samples;
+    if (after > stats_next_) {
+        return false;
+    }
     band_window_ = count;
-    return true;
+    return after == stats_next_;
 }
 
 // Windows and event frames a preview did not get because it fell behind.
@@ -350,6 +358,7 @@ void RawStream::open(capture::Profile profile, bool start_frame, bool joined)
     profile_ = profile;
     session_ = true;
     info_sent_ = false;
+    stats_next_ = 0;
     stop_joined_ = false;
     start_pending_ = start_frame;
     if (start_frame) {

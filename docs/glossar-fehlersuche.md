@@ -120,7 +120,7 @@ The text behind `SPI errors`:
 | `FIFO stalled at … : id=7B xl=A0 bdr=0A fifo=06` | No new block for 100 ms. The four registers follow. With `id` not `7B` the connection is lost. With `xl=00` the sensor has lost its settings, usually by a gap in the supply. Healthy values: `xl` is `A0` at ±2 g, `A8` at ±4 g, `AC` at ±8 g, `A4` at ±16 g, `bdr=0A`, `fifo=06` |
 | `FIFO status error=0x… entries=…` | The fill level could not be read or was impossible (above 512) |
 | `FIFO burst error=0x…` | The transfer of a block failed or did not end within about 10 ms |
-| `SPI range/clock check error=0x… mismatches=…` | Before the start the firmware reads five known registers 256 times. Some reads were wrong: the clock is too fast for the wires |
+| `SPI range/clock check error=0x… mismatches=…` | Before the start the firmware reads six known registers 256 times. Some reads were wrong: the clock is too fast for the wires. A sensor that had only lost its registers is configured again and does not show this |
 
 **The connection or the program**
 
@@ -245,6 +245,7 @@ The log goes to the UART0 pads, not to USB. For normal work you do not need it. 
 | `App version: …`, `Compile time: …` | Printed by ESP-IDF at start-up. The version is the Git commit of the build, with `-dirty` if files were changed. (Read in the ESP-IDF source, not tried on the board) |
 | `WHO_AM_I = 0x7B` | The sensor answered at start |
 | `Sensor setup failed: …` | The line before it names the step, for example `unexpected sensor ID` or `sensor ID at capture clock` |
+| `the sensor had lost its registers and was configured again` | At a capture start the registers of the sensor had their reset values, for example after a short loss of power. The capture goes on. If it happens again, check the 3.3 V supply and the plugs |
 | `SPI clock … kHz`, `range +/-… g` | A new clock or range took effect |
 | `settings store unavailable: …`, `open NVS: …` | NVS did not open. The node runs with its defaults and saves nothing |
 | `NVS unusable (…), running on defaults without saving: …` | The NVS partition has no free page or a newer format. Nothing is erased and nothing saved. Erasing it is a deliberate step with a flash tool |

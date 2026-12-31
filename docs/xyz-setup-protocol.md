@@ -180,12 +180,12 @@ When the change would be accepted:
 | --- | --- |
 | `configRev` | Revision the check was made against |
 | `changed` | Keys whose set value would become a different one |
-| `effect` | When the last of these changes applies: `now`, `nextWindow` or `nextCapture`. `null` when nothing changes |
+| `effect` | When all of these changes apply: `now`, `nextWindow` or `nextCapture`. `null` when nothing changes. Also `nextCapture` for a window setting while an earlier change waits for the next capture, because that holds it back. Back to the values in use: `now` |
 | `invalidates` | `baseline`: `monitor.learn_s`, `monitor.mode` or `monitor.impact_z` starts learning anew at the next window. After a change of `range_g` the node goes on with its band, but does not load a band saved at the old range after a restart. `rhythm`: the impact rhythm must be trained again |
 
 #### Errors of one setting
 
-The reply names the first problem in `error`, `field` (the key from the request), `reason` (the sensor problem when `blocked`, otherwise `null`) and `allowed`. `problems` lists every problem with these four members, the first one included. A change that failed is left out of the further checks, so a conflict with it is not reported twice.
+The reply names the first problem in `error`, `field` (the key from the request), `reason` (the sensor problem when `blocked`, `restoring` when `apply` is `busy` because the saved settings are not loaded yet, otherwise `null`) and `allowed`. `problems` lists every problem with these four members, the first one included. A change that failed is left out of the further checks, so a conflict with it is not reported twice.
 
 | `error` | Reason | `allowed` |
 | --- | --- | --- |
@@ -238,7 +238,7 @@ The node takes the complete set of values at once, never part of them:
 | --- | --- |
 | `staleRevision` | `baseRev` is not the current revision. The reply adds `configRev` |
 | `requestIdReused` | The last applied request had this `requestId` with other content |
-| `notSaved` | The change is in use, but flash refused it. The reply adds `configRev` and `reason`: a `stored.problem` value, `unavailable` or `timeout`. A restart brings back the last saved revision |
+| `notSaved` | The change is in use, but flash refused it. The reply adds `configRev` and `reason`: a `stored.problem` value, `unavailable`, `timeout`, or `notSaved` when `store forget` erased the settings and this request changed nothing that would save them again. A restart brings back the last saved revision, or the defaults after `store forget` |
 
 ### preview.start and preview.stop
 

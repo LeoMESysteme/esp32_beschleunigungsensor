@@ -445,6 +445,10 @@ void wrong_fields_and_types_are_refused()
     assert(setting_commands::data_port("MODE SLOW", ignored) == Data::invalid);
     assert(setting_commands::data_port("LEARN", ignored) == Data::invalid);
     assert(setting_commands::data_port("LEARN 1h", ignored) == Data::invalid);
+    // The ERROR frame names the setting also when its value is no number.
+    ignored = {};
+    assert(setting_commands::data_port("K abc", ignored) == Data::invalid);
+    assert(ignored.key == "monitor.k");
 }
 
 void commands_convert_units_and_names()

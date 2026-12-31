@@ -59,6 +59,11 @@ bool boot_autonomous();
 // The boundary the set values still wait for in the capture task, fixed when nothing waits there.
 Effect waiting();
 
+// When a change of the set values to `candidate` becomes active, fixed when nothing changes. The
+// candidate waits as a whole, so a window setting also waits for the next capture when a value
+// from an earlier change does: `held` is what the subsystems hold, see requested().
+Effect change_effect(const Values &set, const Values &held, const Values &candidate);
+
 // Requests the preset and the changes on top of it. Not for data.mode and data.output: the data
 // stream task owns them, see change_connection().
 Problem change(const Proposal &proposal);

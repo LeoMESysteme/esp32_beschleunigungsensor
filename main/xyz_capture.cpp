@@ -337,10 +337,7 @@ void run(void *)
         portEXIT_CRITICAL(&snapshot_lock);
         publish(nullptr);
         uint32_t mismatches = 0;
-        esp_err_t clock = iis3dwb::set_range(range);
-        if (clock == ESP_OK) {
-            clock = iis3dwb::set_clock(clock_hz, mismatches);
-        }
+        const esp_err_t clock = iis3dwb::prepare(range, clock_hz, mismatches);
         portENTER_CRITICAL(&snapshot_lock);
         current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
         current_status.spi_dma = dma;

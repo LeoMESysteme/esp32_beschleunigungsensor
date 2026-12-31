@@ -180,6 +180,29 @@ void an_apply_is_one_saved_revision()
     assert(setup::revision() == 1 && flash.writes == 2);
 }
 
+// A range that waits for the next capture holds back every later change, so also a window setting
+// becomes active only then. Back to the range in use, nothing holds it any more.
+void a_waiting_range_holds_back_a_window_setting()
+{
+    new_node();
+    node.state = capture::State::recording;
+    const auto validate = [](uint32_t base, const std::string &changes) {
+        return ask(R"({"op":"validate","requestId":"v","baseRev":)" + std::to_string(base) +
+                   R"(,"changes":)" + changes + "}");
+    };
+    const std::string k5 = R"({"monitor.k":5})", k6 = R"({"monitor.k":6,"range_g":2})";
+    assert(has(validate(0, k5), R"("effect":"nextWindow")"));
+    assert(has(apply("w1", 0, R"({"range_g":8})"), R"("effect":"nextCapture")"));
+    assert(has(validate(1, k5), R"("effect":"nextCapture")"));
+    assert(has(apply("w2", 1, k5), R"("configRev":2,"activeRev":null,"effect":"nextCapture")"));
+    setup::window_boundary();
+    assert(node.settings.k != 5.0f && setup::waiting() == setup::Effect::next_capture);
+    assert(has(validate(2, k6), R"("effect":"nextWindow")"));
+    assert(has(apply("w3", 2, k6), R"("effect":"nextWindow")"));
+    setup::window_boundary();
+    assert(node.settings.k == 6.0f && setup::waiting() == setup::Effect::fixed);
+}
+
 // The reply got lost: the same request gets the same answer and changes nothing more.
 void a_lost_reply_gets_the_same_answer()
 {
@@ -442,6 +465,7 @@ int main()
 {
     results_name_the_revision_in_use();
     an_apply_is_one_saved_revision();
+    a_waiting_range_holds_back_a_window_setting();
     a_lost_reply_gets_the_same_answer();
     a_restart_between_saving_and_replying();
     parallel_changes_on_one_revision();

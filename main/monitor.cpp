@@ -54,6 +54,8 @@ uint32_t band_size;   // smallest learned set of the applied band
 uint32_t late_bands;
 uint32_t resets_applied;  // value of reset_count at the last window
 bool band_dirty;          // a band or the settings changed while the thresholds were held
+bool runs_stale;          // a setting changed since the learned runs were last measured
+bool runs_switched;       // one of those changes switched the monitoring
 bool restored;            // the band in use came from node_store and no new band has replaced it
 
 // Channels whose longest learned run is still to be searched in the whole hour, see
@@ -929,6 +931,10 @@ void reset_session(uint64_t now_us)
     if (phase == Phase::event) {
         phase = Phase::armed;
     }
+    // Runs are windows in a row. The windows before a stop or an error do not count on.
+    for (auto &entry : baseline) {
+        entry.run.run = 0;
+    }
     mean_valid = false;
     clear_rhythm();
     publish_status();
@@ -1062,10 +1068,16 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         update_thresholds();
     }
     // The body lines moved: the learned runs are measured again against them. While armed, or
-    // after a change of k, a floor or the quantile, without shortening a learned run.
-    if (baseline_valid && active.impact_z > 0 && phase != Phase::event &&
-        ((new_band && !armed_before) || changed)) {
-        rescan_runs(armed_before, new_band, switched, body_before);
+    // after a change of k, a floor or the quantile, without shortening a learned run. During an
+    // event the lines stay, so a change waits for its end as they do.
+    runs_stale = runs_stale || changed;
+    runs_switched = runs_switched || switched;
+    if (phase != Phase::event) {
+        if (baseline_valid && active.impact_z > 0 && ((new_band && !armed_before) || runs_stale)) {
+            rescan_runs(armed_before, new_band, runs_switched, body_before);
+        }
+        runs_stale = false;
+        runs_switched = false;
     }
     if (recompute && !(active.fixed && ready())) {
         request_band(window_number);

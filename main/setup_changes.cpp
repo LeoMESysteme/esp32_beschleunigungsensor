@@ -230,6 +230,13 @@ Effect waiting()
     return stage_effect.load(std::memory_order_acquire);
 }
 
+Effect change_effect(const Values &set, const Values &held, const Values &candidate)
+{
+    const Effect own = latest(set, candidate);
+    // Back to the values in use waits for nothing.
+    return own <= Effect::now ? own : std::max(Effect::now, latest(held, candidate));
+}
+
 Problem change(const Proposal &proposal)
 {
     const std::lock_guard guard(change_lock);
@@ -294,7 +301,7 @@ ApplyResult apply(const ApplyRequest &request, std::span<Problem> problems, Valu
     if (result.problem_count != 0) {
         return result;
     }
-    result.effect = latest(current, candidate);
+    result.effect = change_effect(current, requested(), candidate);
     const bool changes = !same(current, candidate) || new_preset(request.proposal);
     if (changes && !hand_over(candidate, capturing)) {
         const Field *field = find_field("sensor.spi_clock_hz");

@@ -232,6 +232,11 @@ Step Machine::cycle_now(uint32_t now)
     if (state_.action != Action::sleep && state_.action != Action::wait) {
         return {state_.action, 0};
     }
+    if (state_.paused != 0 && now < state_.due) {
+        // An empty battery allows no cycle. The attempts for a waiting alarm belong to the looks
+        // at the battery, so the pause goes on unchanged.
+        return {Action::sleep, state_.due - now};
+    }
     if (state_.action == Action::wait) {
         state_.due = now;
     }

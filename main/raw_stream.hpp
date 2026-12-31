@@ -129,7 +129,8 @@ private:
     monitor::RawChunk event_chunk_{};
     monitor::Status band_{};  // a member: too large for the task stack
     uint32_t band_window_ = 0;
-    size_t band_part_ = 0;  // 1 to 9: next channel frame of the started group
+    uint64_t stats_next_ = 0;  // sample after the window of the last STATS frame, 0 for none
+    size_t band_part_ = 0;     // 1 to 9: next channel frame of the started group
     bool auto_started_ = false;
     int64_t connected_us_ = -1;
     int64_t stalled_since_us_ = -1;  // see drop_stalled()

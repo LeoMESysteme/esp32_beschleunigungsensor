@@ -724,8 +724,31 @@ void a_cycle_result_goes_out_once_with_the_numbers_of_the_session()
     assert(cycle->index == 4711 && cycle->body.at(0) == 1 && cycle->body.at(1) == 1);
 }
 
+// Longer than the queue of the windows: their STATS frames are lost, and the band of a window
+// without its STATS frame must not go out, because a program cannot tell which window it judges.
+void a_long_stall_sends_no_band_without_its_window()
+{
+    auto bench = fresh();
+    bench->port.open = true;
+    bench->run(2'000'000);
+    bench->port.room = 100;
+    bench->run(15'000'000);
+    bench->port.room = std::numeric_limits<size_t>::max();
+    bench->run(4'000'000);
+    const std::vector<Frame> frames = bench->frames();
+    assert(sim::node.lost_windows > 0);
+    check_order(frames);
+    // The windows after the stall have their band again.
+    size_t last = frames.size() - 1;
+    while (frames[last].type != frames::Type::stats) {
+        --last;
+    }
+    assert(frames.at(last + 1).flags() == BAND_HEADER);
+}
+
 int main()
 {
+    a_long_stall_sends_no_band_without_its_window();
     a_reset_wakes_the_store_task_to_erase_the_saved_band();
     a_cycle_result_goes_out_once_with_the_numbers_of_the_session();
     a_ready_change_mid_iteration_cannot_start_a_classic_capture();

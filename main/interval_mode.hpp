@@ -103,7 +103,7 @@ public:
     // After the step before was carried out.
     Step next(const Report &report, uint32_t now);
     // Command "cycle now": starts a cycle at once from wait or sleep, otherwise nothing changes.
-    // The regular starts stay as they are.
+    // The regular starts stay as they are. A pause at a critical battery goes on.
     Step cycle_now(uint32_t now);
 
     const State &state() const

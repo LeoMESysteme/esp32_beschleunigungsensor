@@ -566,7 +566,7 @@ After every 1 s window, in both profiles, the node sends one **band group** of t
 
 - All ten frames carry the first 10 kHz sample of the window as their index. Match the group to its STATS frame by this index.
 - The thresholds are those that judged **that** window. A viewer draws them over the window and never recomputes them.
-- A started group is finished before the next STATS frame. If the PC falls behind, whole groups are skipped, never single frames.
+- A started group is finished before the next STATS frame. If the PC falls behind, whole groups are skipped, never single frames. A window whose STATS frame was lost sends no group either.
 
 **Band header, flags 4:**
 

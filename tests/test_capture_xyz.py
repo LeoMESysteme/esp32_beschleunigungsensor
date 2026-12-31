@@ -143,6 +143,18 @@ class CaptureTest(unittest.TestCase):
         with self.assertRaisesRegex(cx.CaptureError, "index"):
             cx.verify(io.BytesIO(stream.info() + stream.raw(64, 100)))
 
+    def test_the_sequence_goes_on_at_zero_after_32_bits(self):
+        stream = Stream()
+        session = cx.Session()
+        session.feed(stream.info())
+        session.sequence = 0xFFFFFFFE
+        stream.sequence = 0xFFFFFFFF
+        session.feed(stream.raw(0, 100))
+        self.assertEqual(session.sequence, 0xFFFFFFFF)
+        stream.sequence = 0
+        session.feed(stream.raw(64, 2500))
+        self.assertEqual(session.sequence, 0)
+
     def test_missing_and_truncated_status(self):
         stream = Stream()
         prefix = stream.info() + stream.raw(0, 100)
@@ -390,6 +402,27 @@ class CaptureTest(unittest.TestCase):
         recording += stream.frame(cx.STATUS, acquired, final)
         with self.assertRaisesRegex(cx.CaptureError, "Event raw missing"):
             cx.verify(io.BytesIO(recording))
+
+    def test_an_event_may_begin_in_the_window_that_ran_at_the_join(self):
+        # Without samples before the trigger its raw data begins after the window of the join.
+        window = 330_000
+        for first, accepted in ((window + 9_000, True), (window + 10_000, False)):
+            with self.subTest(first=first):
+                stream = Stream()
+                body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
+                body += struct.pack(">IIQQ", 0x0A1B2C3D, 8, window, 888_576) + bytes(14)
+                recording = stream.monitor_info() + stream.frame(cx.STATUS, window, body)
+                recording += stream.stats(window) + stream.stats(window + 10_000)
+                recording += stream.event(cx.EVENT_END, 3, window + 15_000, first, window + 15_000)
+                acquired = 888_576 + 2 * 26_688
+                last_us = 100 + round((acquired - 64) / 26587.0 * 1e6)
+                final = cx.STATUS_BODY.pack(1, 100, last_us, 0, 0, 0, 0, 0, 900)
+                recording += stream.frame(cx.STATUS, acquired, final)
+                if accepted:
+                    self.assertEqual(cx.verify(io.BytesIO(recording))["events_open_at_join"], 1)
+                else:
+                    with self.assertRaisesRegex(cx.CaptureError, "Invalid monitoring EVENT end"):
+                        cx.verify(io.BytesIO(recording))
 
     def test_only_a_joined_stream_may_begin_with_an_event_end(self):
         stream = Stream()

@@ -602,16 +602,15 @@ public:
     // After a request that would be accepted.
     void validated(const Values &candidate)
     {
-        Effect effect = Effect::fixed;
         out_.put("configRev", double(state_.revision));
         out_.begin_array("changed");
         for (const Field &field : fields_) {
             if (!(field.get(candidate) == field.get(state_.set))) {
                 out_.item(field.key);
-                effect = std::max(effect, field.effect);
             }
         }
         out_.end_array();
+        const Effect effect = change_effect(state_.set, requested(), candidate);
         out_.put("effect", effect == Effect::fixed ? Value() : Value(name(effect)));
 
         const monitor::Settings &from = state_.set.monitor;

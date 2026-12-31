@@ -351,8 +351,10 @@ std::string_view Session::execute(std::string_view line)
             return reply("%sok preset %s; warning: %s" RESET "\r\n", result_colour("busy"),
                          preset->name, preset->warning);
         }
-        return reply("%sok preset %s, range and spectrum at the next capture" RESET "\r\n",
-                     result_colour("ok"), preset->name);
+        return reply("%sok preset %s, %s at the next capture" RESET "\r\n", result_colour("ok"),
+                     preset->name,
+                     setup::waiting() == setup::Effect::next_capture ? "all settings"
+                                                                     : "range and spectrum");
     }
     if (input == "setup" || input.starts_with("setup ")) {
         return setup_command(trim(input.substr(5)));
@@ -657,11 +659,18 @@ std::string_view Session::autonomous(bool on)
 // Every setting changes here, so the shell follows the same rules as a setup request. `scale` and
 // `unit` state the limits in the unit of the command.
 std::string_view Session::change(const setup::Change &wanted, const char *done, double scale,
-                                 const char *unit)
+                                 const char *unit, const char *held)
 {
+    const setup::Values before = setup::set_point().values;
     if (const setup::Problem problem = setup::change({nullptr, {&wanted, 1}})) {
         setup::explain(problem, text_, scale, unit);
         return result(text_.data());
+    }
+    // A value of an earlier change can hold a window setting back.
+    if (held != nullptr &&
+        setup::change_effect(before, setup::requested(), setup::set_point().values) ==
+            setup::Effect::next_capture) {
+        done = held;
     }
     return saved(done);
 }
@@ -958,8 +967,10 @@ std::string_view Session::trigger(std::string_view arguments)
             "impact 2..8|off, pre, post, max <s>, rhythm <0..100>, accept");
     }
     const bool percent = wanted.key == "monitor.quantile";
-    return change(wanted, "ok trigger, takes effect at the next window", percent ? 100 : 1,
-                  percent ? "%" : nullptr);
+    return change(
+        wanted, "ok trigger, takes effect at the next window", percent ? 100 : 1,
+        percent ? "%" : nullptr,
+        "ok trigger, takes effect at the next capture, with the settings that wait for it");
 }
 
 }  // namespace shell

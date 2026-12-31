@@ -203,7 +203,7 @@ class Session:
     def _accept(self, frame):
         if frame.kind == ERROR:
             raise CaptureError(f"Device: {frame.body.decode('ascii', errors='replace')}")
-        expected = 0 if self.sequence is None else self.sequence + 1
+        expected = 0 if self.sequence is None else (self.sequence + 1) & 0xFFFFFFFF
         if frame.sequence != expected:
             raise CaptureError(f"Sequence {frame.sequence}, expected {expected}")
         self.sequence = frame.sequence
@@ -349,7 +349,9 @@ class Session:
     def _ended_after_join(self):
         """True when a joined stream begins with the end of an event that began before it."""
         return (self.joined() and bool(self.events) and self.events[0]["kind"] == EVENT_END
-                and self.events[0]["raw_first"] < self.stream_start["window_index"])
+                # Up to one window later: it can begin in the window that ran at the join.
+                and self.events[0]["raw_first"]
+                < self.stream_start["window_index"] + self.info["window_samples"])
 
     def _shadow_values(self, frame):
         if len(frame.body) != SHADOW_VALUES_BODY.size:

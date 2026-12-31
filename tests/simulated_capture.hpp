@@ -26,6 +26,7 @@ namespace sim {
 
 constexpr int64_t TICK_US = 100'000;      // the capture publishes ten times per second
 constexpr uint32_t BLOCKS_PER_TICK = 42;  // about 26.7 kHz
+constexpr size_t STATS_QUEUE = 8;
 
 struct Node {
     capture::State state = capture::State::idle;
@@ -48,6 +49,7 @@ struct Node {
     processing::WindowStats latest{};
     bool has_window = false;
     uint32_t window_count = 0;
+    uint32_t lost_windows = 0;
     std::deque<monitor::Event> events;
     monitor::Status status{};
     capture::Block block{};
@@ -92,7 +94,13 @@ void tick()
         processing::WindowStats window{};
         window.first_index = (node.ticks / 10 - 1) * uint64_t{processing::window_samples};
         window.done_us = now;
-        node.windows.push_back(window);
+        window.dropped = node.lost_windows;
+        // As the queue of processing.cpp: a full one drops the newest window.
+        if (node.windows.size() < STATS_QUEUE) {
+            node.windows.push_back(window);
+        } else {
+            ++node.lost_windows;
+        }
         node.latest = window;
         node.has_window = true;
         ++node.window_count;

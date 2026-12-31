@@ -135,6 +135,74 @@ esp_err_t check_registers(uint32_t &mismatches)
     return mismatches == 0 ? ESP_OK : ESP_ERR_INVALID_RESPONSE;
 }
 
+// Writes every register the capture relies on. The FIFO stays off.
+esp_err_t configure()
+{
+    spi_transaction_t response{};
+    // Turn the sensor's I2C interface off. With CS high it otherwise watches SCK and MOSI as SCL
+    // and SDA and could acknowledge traffic meant for another device on the shared bus. This also
+    // disables the sensor's internal pull-up on CS: the ESP32 drives CS while the firmware runs,
+    // and carrier Rev A pulls it up externally (R31). The bit is lost when the sensor loses
+    // power, so it is set at every boot before another device uses the bus, and again when a
+    // capture finds the sensor reset. See hardware/v1/verification/README.md, finding 5.
+    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL4_C, CTRL4_C_I2C_DISABLE), TAG, "I2C interface off");
+    ESP_RETURN_ON_ERROR(read_inline(REG_CTRL4_C, 1, response), TAG, "read CTRL4_C back");
+    ESP_RETURN_ON_FALSE(response.rx_data[0] == CTRL4_C_I2C_DISABLE, ESP_ERR_INVALID_RESPONSE, TAG,
+                        "CTRL4_C read back as 0x%02X", response.rx_data[0]);
+    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, 0), TAG, "power down before configuration");
+    ESP_RETURN_ON_ERROR(set_fifo(false), TAG, "FIFO bypass");
+    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL3_C, 0x44), TAG, "BDU and address increment");
+    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL6_C, 0), TAG, "enable XYZ");
+    ESP_RETURN_ON_ERROR(write_reg(REG_FIFO_CTRL1, capture::samples_per_block), TAG,
+                        "FIFO watermark");
+    ESP_RETURN_ON_ERROR(write_reg(REG_FIFO_CTRL2, 0), TAG, "FIFO level high bit");
+    ESP_RETURN_ON_ERROR(write_reg(REG_FIFO_CTRL3, 0x0A), TAG, "full FIFO sample rate");
+    // Keep the INT1 output idle. When it switched with the watermark during a FIFO burst, the
+    // burst returned corrupt FIFO tags. See docs/firmware/datenpfad-und-verarbeitung.md, "Why INT1
+    // is off".
+    ESP_RETURN_ON_ERROR(write_reg(REG_INT1_CTRL, 0x00), TAG, "INT1 output off");
+    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, ctrl1_xl(current_range_g)), TAG,
+                        "enable 26.667 kHz");
+    return ESP_OK;
+}
+
+esp_err_t select_clock(int clock_hz)
+{
+    if (clock_hz == current_clock_hz) {
+        return ESP_OK;
+    }
+    if (current_clock_hz != 0) {  // 0: the last add_device() failed, there is nothing to remove
+        ESP_RETURN_ON_ERROR(spi_bus_remove_device(spi), TAG, "remove device");
+        spi = nullptr;  // the driver refuses transfers without a device
+        current_clock_hz = 0;
+    }
+    ESP_RETURN_ON_ERROR(add_device(clock_hz), TAG, "add device at new clock");
+    ESP_LOGI(TAG, "SPI clock %d kHz", actual_clock_khz());
+    return ESP_OK;
+}
+
+// At the slow clock. Writes the registers again when they are not the ones of the capture.
+esp_err_t configure_if_reset(uint8_t range_g, bool &restored)
+{
+    spi_transaction_t response{};
+    ESP_RETURN_ON_ERROR(read_inline(REG_WHO_AM_I, 1, response), TAG, "WHO_AM_I after an error");
+    ESP_RETURN_ON_FALSE(response.rx_data[0] == who_am_i, ESP_ERR_NOT_FOUND, TAG,
+                        "no sensor, ID 0x%02X", response.rx_data[0]);
+    current_range_g = range_g;
+    uint32_t mismatches = 0;
+    const esp_err_t before = check_registers(mismatches);
+    if (before != ESP_ERR_INVALID_RESPONSE) {
+        return before;  // the registers are right: the clock of the capture is the problem
+    }
+    ESP_RETURN_ON_ERROR(configure(), TAG, "configuration after a sensor reset");
+    // The filter settles as after init().
+    vTaskDelay(pdMS_TO_TICKS(2) + 1);
+    ESP_RETURN_ON_ERROR(check_registers(mismatches), TAG, "registers after configuration");
+    restored = true;
+    ESP_LOGW(TAG, "the sensor had lost its registers and was configured again");
+    return ESP_OK;
+}
+
 }  // namespace
 
 esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id)
@@ -176,30 +244,7 @@ esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id)
     ESP_RETURN_ON_ERROR(read_inline(REG_WHO_AM_I, 1, response), TAG, "WHO_AM_I at capture clock");
     ESP_RETURN_ON_FALSE(response.rx_data[0] == who_am_i, ESP_ERR_INVALID_RESPONSE, TAG,
                         "sensor ID at capture clock");
-    // Turn the sensor's I2C interface off. With CS high it otherwise watches SCK and MOSI as SCL
-    // and SDA and could acknowledge traffic meant for another device on the shared bus. This also
-    // disables the sensor's internal pull-up on CS: the ESP32 drives CS while the firmware runs,
-    // and carrier Rev A pulls it up externally (R31). The bit is lost when the sensor loses
-    // power, so it is set at every boot before another device uses the bus. See
-    // hardware/v1/verification/README.md, finding 5.
-    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL4_C, CTRL4_C_I2C_DISABLE), TAG, "I2C interface off");
-    ESP_RETURN_ON_ERROR(read_inline(REG_CTRL4_C, 1, response), TAG, "read CTRL4_C back");
-    ESP_RETURN_ON_FALSE(response.rx_data[0] == CTRL4_C_I2C_DISABLE, ESP_ERR_INVALID_RESPONSE, TAG,
-                        "CTRL4_C read back as 0x%02X", response.rx_data[0]);
-    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, 0), TAG, "power down before configuration");
-    ESP_RETURN_ON_ERROR(set_fifo(false), TAG, "FIFO bypass");
-    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL3_C, 0x44), TAG, "BDU and address increment");
-    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL6_C, 0), TAG, "enable XYZ");
-    ESP_RETURN_ON_ERROR(write_reg(REG_FIFO_CTRL1, capture::samples_per_block), TAG,
-                        "FIFO watermark");
-    ESP_RETURN_ON_ERROR(write_reg(REG_FIFO_CTRL2, 0), TAG, "FIFO level high bit");
-    ESP_RETURN_ON_ERROR(write_reg(REG_FIFO_CTRL3, 0x0A), TAG, "full FIFO sample rate");
-    // Keep the INT1 output idle. When it switched with the watermark during a FIFO burst, the
-    // burst returned corrupt FIFO tags. See docs/firmware/datenpfad-und-verarbeitung.md, "Why INT1
-    // is off".
-    ESP_RETURN_ON_ERROR(write_reg(REG_INT1_CTRL, 0x00), TAG, "INT1 output off");
-    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, ctrl1_xl(current_range_g)), TAG,
-                        "enable 26.667 kHz");
+    ESP_RETURN_ON_ERROR(configure(), TAG, "configuration");
     ESP_RETURN_ON_ERROR(read_inline(REG_INTERNAL_FREQ_FINE, 1, response), TAG, "frequency trim");
     frequency_trim = static_cast<int8_t>(response.rx_data[0]);
 
@@ -233,11 +278,7 @@ esp_err_t set_clock(int clock_hz, uint32_t &mismatches)
     mismatches = 0;
     ESP_RETURN_ON_FALSE(clock_hz >= PROBE_CLOCK_HZ && clock_hz <= max_clock_hz, ESP_ERR_INVALID_ARG,
                         TAG, "clock out of range");
-    if (clock_hz != current_clock_hz) {
-        ESP_RETURN_ON_ERROR(spi_bus_remove_device(spi), TAG, "remove device");
-        ESP_RETURN_ON_ERROR(add_device(clock_hz), TAG, "add device at new clock");
-        ESP_LOGI(TAG, "SPI clock %d kHz", actual_clock_khz());
-    }
+    ESP_RETURN_ON_ERROR(select_clock(clock_hz), TAG, "select clock");
     return check_registers(mismatches);
 }
 
@@ -259,6 +300,25 @@ esp_err_t set_range(uint8_t range_g)
     return ESP_OK;
 }
 
+esp_err_t prepare(uint8_t range_g, int clock_hz, uint32_t &mismatches)
+{
+    mismatches = 0;
+    esp_err_t error = set_range(range_g);
+    if (error == ESP_OK) {
+        error = set_clock(clock_hz, mismatches);
+    }
+    if (error == ESP_OK || !valid_range(range_g)) {
+        return error;
+    }
+    // Look at the slow clock whether the sensor has lost its registers. When they are right, the
+    // error stays: the clock is too fast for the wires.
+    bool restored = false;
+    ESP_RETURN_ON_ERROR(select_clock(PROBE_CLOCK_HZ), TAG, "slow clock");
+    const esp_err_t slow = configure_if_reset(range_g, restored);
+    ESP_RETURN_ON_ERROR(select_clock(clock_hz), TAG, "clock of the capture");
+    return slow == ESP_OK && restored ? set_clock(clock_hz, mismatches) : error;
+}
+
 uint8_t range_g()
 {
     return current_range_g;
@@ -272,7 +332,7 @@ int clock_hz()
 int actual_clock_khz()
 {
     int khz = 0;
-    return spi_device_get_actual_freq(spi, &khz) == ESP_OK ? khz : 0;
+    return spi != nullptr && spi_device_get_actual_freq(spi, &khz) == ESP_OK ? khz : 0;
 }
 
 esp_err_t read_burst(const Burst *&out)

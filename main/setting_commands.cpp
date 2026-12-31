@@ -28,11 +28,10 @@ std::string_view word(std::string_view &text)
 bool scaled(std::string_view text, double factor, const char *key, setup::Change &change)
 {
     double value = 0;
-    if (!number(text, value)) {
-        return false;
-    }
+    const bool parsed = number(text, value);
+    // The key also without a number: the data port names it in its ERROR frame.
     change = {key, snap(value * factor)};
-    return true;
+    return parsed;
 }
 
 // Seconds with an optional s, m, h or d suffix.

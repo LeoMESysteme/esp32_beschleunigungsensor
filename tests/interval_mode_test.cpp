@@ -286,6 +286,17 @@ void test_critical_message()
     Node late = empty(Verdict::alarm);
     CHECK(look(late, 2, Radio::fails) == "xx" && look(late, 5, Radio::works) == "x....");
     CHECK(late.state.urgent == 0 && late.state.waiting == 0);
+    // "cycle now" during the pause starts nothing, uses up no attempt and does not move the look.
+    Node asked = empty(Verdict::alarm);
+    CHECK(look(asked, 1, Radio::fails) == "x");
+    asked.now -= 100;
+    interval::Machine machine(asked.config, asked.state);
+    for (int i = 0; i < 5; ++i) {
+        const interval::Step step = machine.cycle_now(asked.now);
+        CHECK(step.action == Action::sleep && step.seconds == 100);
+    }
+    asked.now += 100;
+    CHECK(look(asked, 5, Radio::fails) == "xxx..");
     // Without an alarm the message is tried once, as before.
     Node calm = empty(Verdict::normal);
     CHECK(look(calm, 5, Radio::fails) == "x....");

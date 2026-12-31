@@ -86,7 +86,7 @@ Open the function in the last column to read the code of a step.
 | # | Step | Task | Function |
 | ---: | --- | --- | --- |
 | 1 | Set up the sensor once at boot | `capture` | `iis3dwb::init()` in [iis3dwb.cpp](../../main/iis3dwb.cpp) |
-| 2 | Start a session: range, clock check, FIFO on | `capture` | `capture::run()` in [xyz_capture.cpp](../../main/xyz_capture.cpp) |
+| 2 | Start a session: range, clock check, FIFO on. If the check fails, look at 1 MHz whether the sensor has lost its registers, and write them again | `capture` | `capture::run()` in [xyz_capture.cpp](../../main/xyz_capture.cpp) |
 | 3 | Wait, read the FIFO level, start and collect bursts | `capture` | `acquire()` in [xyz_capture.cpp](../../main/xyz_capture.cpp), `start_burst()`, `finish_burst()` in [iis3dwb.cpp](../../main/iis3dwb.cpp) |
 | 4 | Check the tags, copy the samples into the ring | `capture` | `validate_and_unpack_fifo_block()`, `store()` in [xyz_capture.cpp](../../main/xyz_capture.cpp) |
 | 5 | Resample to 10 kHz, add up the statistics | `capture` | `feed()`, `push_input()`, `finish_window()` in [processing.cpp](../../main/processing.cpp) |
@@ -520,7 +520,7 @@ Only a full capture ring ends the recording. Everything else is counted, and the
 | Buffer full or late | Effect | Where it shows |
 | --- | --- | --- |
 | Capture ring, 4.9 s | The recording stops | `dropped_blocks` in the final STATUS |
-| Statistics queue, 8 windows | The new window is not sent | `dropped` in the next STATS frame |
+| Statistics queue, 8 windows | The new window is not sent, nor its band group | `dropped` in the next STATS frame |
 | Spectrum slot, 1 spectrum | The new spectrum is not sent | `dropped` in the next SPECTRUM frame |
 | Event queue, 16 events | The EVENT frame is lost | `frames dropped` in the shell command `events` |
 | Event raw ring, 26 s | Overwritten samples are skipped | gap in the sample index |

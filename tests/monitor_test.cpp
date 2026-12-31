@@ -117,7 +117,8 @@ void blocks(int count)
     }
 }
 
-// Learns 900 windows from new: every fourth window holds impacts, one run of six is longer.
+// Learns 900 windows from new: every fourth window holds impacts, one run of six is longer. Five
+// windows after that run lie between the body lines of k 3 and of the smallest k.
 std::vector<float> learn_impacts()
 {
     monitor::Settings settings = monitor::default_settings();
@@ -130,7 +131,10 @@ std::vector<float> learn_impacts()
     for (int i = 0; i < 900; ++i) {
         const float quiet = 1.0f + 0.002f * static_cast<float>(i % 7);
         const bool impact = i % 4 == 0 || (i >= 401 && i < 406);
-        values.push_back(impact ? 1.5f + 0.01f * static_cast<float>(i % 5) : quiet);
+        const bool plateau = i >= 406 && i < 411;
+        values.push_back(plateau  ? 1.022f
+                         : impact ? 1.5f + 0.01f * static_cast<float>(i % 5)
+                                  : quiet);
         window(values.back());
         blocks(monitor::channels + 1);
     }
@@ -236,6 +240,60 @@ void a_session_end_finishes_the_search()
     assert(longest() == before + 13);
 }
 
+// A new k during an event applies after it. The learned runs are then measured against the new
+// line, as without the event, so a pattern that was learned stays normal.
+void a_line_moved_during_an_event_is_searched_after_it()
+{
+    const auto quiet = [](std::vector<float> &values) {
+        window(1.0f);
+        values.push_back(1.0f);
+        blocks(monitor::channels + 1);
+    };
+    std::vector<float> values = learn_impacts();
+    for (int i = 0; i < 10; ++i) {
+        quiet(values);
+    }
+    const monitor::Status before = monitor::status();
+    assert(before.phase == monitor::Phase::armed);
+    window(20.0f);
+    blocks(monitor::channels + 1);
+    assert(monitor::status().phase == monitor::Phase::event);
+    monitor::Settings settings = monitor::settings();
+    settings.k = monitor::limits::k_min;
+    monitor::set_settings(settings);
+    quiet(values);
+    assert(monitor::status().phase == monitor::Phase::event);
+    assert(monitor::status().channel[0].body_on == before.channel[0].body_on);
+    for (int i = 0; i < 6; ++i) {
+        quiet(values);
+    }
+    const float line = monitor::status().channel[0].body_on;
+    assert(monitor::status().phase == monitor::Phase::armed && line < before.channel[0].body_on);
+    assert(longest_above(values, line) > before.channel[0].run.longest);
+    assert(longest() == longest_above(values, line));
+    const uint32_t events = monitor::status().events;
+    for (int i = 0; i < 11; ++i) {
+        window(i < 6 ? 1.5f : 1.022f);
+        blocks(monitor::channels + 1);
+    }
+    assert(monitor::status().events == events);
+}
+
+// Runs are windows in a row: the ones before a stop or an error do not count on.
+void a_run_does_not_continue_in_the_next_session()
+{
+    window(1.0f);
+    for (int i = 0; i < 5; ++i) {
+        window(1.5f);
+        blocks(monitor::channels + 1);
+    }
+    assert(monitor::status().channel[0].run.run == 5);
+    monitor::session_end(windows * processing::window_samples, windows * 1'000'000);
+    monitor::reset_session(windows * 1'000'000);
+    window(1.5f);
+    assert(monitor::status().channel[0].run.run == 1);
+}
+
 }  // namespace
 
 int main()
@@ -244,6 +302,8 @@ int main()
     a_moved_line_is_searched_block_by_block();
     a_rise_under_way_counts_as_learned_after_switching();
     a_session_end_finishes_the_search();
+    a_line_moved_during_an_event_is_searched_after_it();
+    a_run_does_not_continue_in_the_next_session();
     std::puts("monitor tests passed");
     return 0;
 }
