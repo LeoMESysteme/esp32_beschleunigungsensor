@@ -851,6 +851,8 @@ If the filter design changes, run `window_stats.py taps`. It regenerates [`main/
 
 The node counted the bytes that its USB controller reported as sent, which it does only after the PC has acknowledged the packets. The loss therefore lies between the USB controller of the PC and the program ([script, test build and data](../tools/research/usb_pauses/pause.py)). Which part of Windows causes it was not examined, and only one PC was tested. A larger read buffer (`SetupComm` with 4 KB, 32 KB or 1 MB) changed nothing.
 
+**`capture_xyz.py record` reads often enough.** It reads, stores and checks in one thread. At full rate on the same PC it left the port unread for at most 8 ms in 5 min, and for at most 15 ms in 5 min with 32 busy processes on 16 processor threads. Both recordings were complete ([script](../tools/research/usb_pauses/read_gaps.py), [data](../tools/research/usb_pauses/read_gaps.jsonl), 2027-01-01). So it has no reader thread. A slow disk was not tested. Nor was a stopped console window: selecting text in some Windows consoles holds the program at its next progress line, once a minute, and the port would then stay unread. Do not click into the window during a long recording.
+
 **Test it with known frames.** [example-frames.json](assets/interfaces/example-frames.json) holds one frame of every kind: 12 frames with their bytes in hexadecimal and, for each field, offset, size, type, unit and value. The bytes come from a simulated session of 44 s that `capture_xyz.py verify`, `window_stats.py check` and `events.py check` accept. They are not a measurement.
 
 The first frame, INFO, 59 bytes:
