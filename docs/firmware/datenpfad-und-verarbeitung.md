@@ -215,7 +215,27 @@ So the peak is lower than the 454 of the 2 h run before the change, but it does 
 
 The estimated overrun did not show: the search took about 2 ms more in one block, and the level stayed far from 512. With one channel per block the longest block is no longer than in a capture without a search.
 
-- The FIFO level here is computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
+<a id="band-task-and-fifo"></a>
+**The band task adds to the peaks** (2027-01-01). After every 10 learned windows the `band` task on core 0 copies the learned hour of each channel and sorts it. Both cores share the cache and the path to PSRAM. A local timing build computed a band after every window and drew at random where it sorts. The capture task noted its FIFO level and its blocks in the 45 ms after each start. Full rate over USB, 565 s, 3,600 values per channel (filled in at the start):
+
+| In the 45 ms after the start | Sorted in PSRAM | Sorted in internal RAM | No band computed |
+| --- | ---: | ---: | ---: |
+| Band computations | 178 | 195 | 192 |
+| Length of one, all nine channels | 41.8 ms | 38.2 ms | – |
+| FIFO level above 300 of 512 | 7.3 % | 1.0 % | 0 % |
+| Highest FIFO level | 352 | 339 | 286 |
+| Mean of the highest levels | 215 | 208 | 197 |
+| Mean time per block | 0.65 ms | 0.62 ms | 0.54 ms |
+
+- Computing a band raises the level whichever memory it uses (p below 0.001, permutation test).
+- Sorting in internal RAM makes levels above 300 rarer (p = 0.003). The time per block does not differ for certain between the two (p = 0.27).
+- So the firmware now sorts in 14.4 KB of internal RAM. The gain is small: the highest level fell only from 352 to 339. What remains comes from computing the band at all, which still reads the learned hour from PSRAM.
+- Not measured: a horizon of more than one hour. There the task also searches the hourly histograms, which stay in PSRAM.
+- Two shorter runs with 46 computations each and a fixed order had suggested a larger effect, from single peaks. They were too few to tell.
+
+Script, patch and job log: `tools/research/fifo_peaks/`.
+
+- The median FIFO levels in the first table of this section are computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
 
 The STATUS frame also carries a text of up to 63 characters, for example `tag=0x00 slot=0 expected=1 entry=5`. If the FIFO cannot be switched off at the end, the sensor counts as unavailable until the next restart.
 
@@ -281,13 +301,14 @@ Large buffers are static arrays, so their place and size are fixed at build time
 | Spectrum slot | 24 KiB, 1 spectrum | PSRAM | 3 × 2049 amplitudes | `capture` → `data_stream` |
 | Hann window | 16 KiB | PSRAM | 4096 weights | constant after start |
 | Learned set | 444 KiB, up to 24 h | PSRAM | Per channel one exact hour and hourly histograms | `capture` → `band` |
-| Band scratch | 44 KiB | PSRAM | One channel's copy for the quantiles | `band` |
+| Band scratch | 14 KiB | internal | One channel's learned hour, sorted for the quantiles | `band` |
+| Band scratch, older hours | 30 KiB | PSRAM | One channel's hourly histograms | `band` |
 | Event raw ring | 1.5 MiB, 26 s | PSRAM | 2^18 samples per axis at 10 kHz, in counts | `capture` → `data_stream` |
 | Event queue | 16 events | internal | Starts and ends of events | `capture` → `data_stream` |
 | Frame buffer | 4,053 bytes | internal | The frame being sent | `data_stream` |
 | TinyUSB buffers, both ports | 16.5 KiB | internal | 2 KiB per direction and port, plus endpoint buffers | `data_stream`, `shell` ↔ TinyUSB |
 
-The sizes are those of the linked firmware (`nm` on the build of `c264d27`, 2026-12-16).
+The sizes are those of the linked firmware (`nm` on the build of `c264d27`, 2026-12-16; the band scratch is that of `d2dd68a`, 2027-01-01).
 
 Every queue between the cores has exactly one reader. Sending the same data over USB and TCP at once would need a second set of read positions or a send buffer ([concept](sensorknoten-konzept.md#3-data-flow)).
 

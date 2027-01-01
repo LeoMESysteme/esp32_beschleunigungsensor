@@ -336,7 +336,7 @@ These settings were chosen after the fact on one recording with hand knocks, so 
 ## 10. Bandwidth and memory
 
 - Ten STATUS frames per window, about 7 + 24 + 60 bytes each: about 0.9 KB/s. Uncritical over USB. Check against the CAN Edge budget before the gateway forwards them. A gateway that only needs Grafana values may forward the header and the health fields only.
-- Learned set for 24 h and nine channels: about 488 KiB of PSRAM including scratch. The proposal planned an fp16 ring (1.6 MB), and the first version of stage A used float32 (3.3 MiB including scratch). Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
+- Learned set for 24 h and nine channels: about 488 KiB including scratch, of which 14 KiB are internal RAM since 2027-01-01 and the rest is PSRAM. The proposal planned an fp16 ring (1.6 MB), and the first version of stage A used float32 (3.3 MiB including scratch). Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
 
 ## 11. Open points
 

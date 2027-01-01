@@ -70,9 +70,9 @@ The Welch spectrum uses a 4096-point complex FFT for real input. A 4096-point re
 ### Measure the band task
 
 <details>
-<summary>The band recomputation on core 0 is not measured yet</summary>
+<summary>The band recomputation on core 0 takes about 40 ms with one hour, and is not measured with 24 h</summary>
 
-Every 10 learned windows the band task computes the band of 9 channels from up to one exact hour and 23 hourly histograms each. It runs at priority 1 on core 0, below Wi-Fi, the data port and the shell. The result must be ready two windows later; the counter `late` in the shell command `events` shows when it was not. Add its duration to the shell command `baseline` (last and longest job in ms) and measure it with a 24 h set. If it is long, compute one channel per call.
+Every 10 learned windows the band task computes the band of 9 channels from up to one exact hour and 23 hourly histograms each. It runs at priority 1 on core 0, below Wi-Fi, the data port and the shell. The result must be ready two windows later; the counter `late` in the shell command `events` shows when it was not. With one exact hour per channel it takes about 38 ms ([measurement](datenpfad-und-verarbeitung.md#band-task-and-fifo)). Add its duration to the shell command `baseline` (last and longest job in ms) and measure it with a 24 h set. If it is long, compute one channel per call.
 
 </details>
 
@@ -113,7 +113,7 @@ The numbers are those measured right after each step.
 | Large buffers to PSRAM | free heap 98 → 199 KiB | 2026-12-03 |
 | `-O2` | 1.3 points | 2026-12-04 |
 | ESP-DSP resampler | resampler 96 → 39 ms per window | 2026-12-04 |
-| **Hybrid learned set** ([why not fp16](#learned-set-as-fp16)) | about 485 KiB PSRAM for nine channels including scratch, down from about 3.3 MiB. The run time of the band task is not measured yet | 2026-12-11 |
+| **Hybrid learned set** ([why not fp16](#learned-set-as-fp16)) | about 485 KiB PSRAM for nine channels including scratch, down from about 3.3 MiB. The band task takes about 38 ms with one hour of values (2027-01-01) | 2026-12-11 |
 | **8 MB flash, two OTA slots** | room for Wi-Fi and updates. The app fills 29.5 % of its 3 MiB slot (2026-12-16, Wi-Fi included) | 2026-12-11 |
 | **Capture ring to PSRAM** (`EXT_RAM_BSS_ATTR`), Wi-Fi and lwIP buffers in PSRAM (`CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`) | free heap after a capture 135 → 183 KiB, largest block 92 → 136 KiB, ring peak 16 of 128 blocks over USB as before, no FIFO error. Core 1 19.2 → 19.6 %. With Wi-Fi connected and the full stream over TCP: 103 KiB free, ring peak 48 to 51 blocks, 193.4 KiB/s | 2026-12-11 |
 | **Smaller Wi-Fi and TinyUSB buffers**: static receive buffers and window 16 → 6, static transmit buffers 16 → 8, TinyUSB buffers 4 → 2 KB, Wi-Fi driver code out of IRAM | with Wi-Fi connected and the full stream over TCP: free heap 103 → 166 KiB, largest block 60 → 124 KiB. Core 1 22.1 → 22.8 %, about 64 KB more PSRAM. No FIFO, SPI or tag error. The one-hour TCP run did not pass because of link stalls, which also hit the old setting ([runs](../wifi-tcp.md#stability-at-full-rate)) | 2026-12-16 |

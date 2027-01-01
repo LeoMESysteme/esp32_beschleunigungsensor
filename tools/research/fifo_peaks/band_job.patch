@@ -1,0 +1,220 @@
+diff --git a/main/monitor.cpp b/main/monitor.cpp
+index 465a1f1..213a642 100644
+--- a/main/monitor.cpp
++++ b/main/monitor.cpp
+@@ -102,7 +102,14 @@ uint32_t generation;
+ BandResult taken_band;  // capture task: its copy of the result, too large for the stack
+ EXT_RAM_BSS_ATTR std::array<learned_set::Block, learned_set::max_blocks> band_blocks;
+ std::array<float, learned_set::hour_windows> band_values;  // sorted, so not in PSRAM
+-constinit learned_set::Snapshot band_scratch{band_values, band_blocks};
++EXT_RAM_BSS_ATTR std::array<float, learned_set::hour_windows> psram_values;
++constinit learned_set::Snapshot scratch_internal{band_values, band_blocks};
++constinit learned_set::Snapshot scratch_psram{psram_values, band_blocks};
++learned_set::Snapshot *scratch = &scratch_psram;
++}  // namespace
++EXT_RAM_BSS_ATTR JobLog job_log[job_slots];
++std::atomic<uint32_t> jobs_started;
++namespace {
+ 
+ Phase phase = Phase::learning;
+ uint32_t next_id = 1;
+@@ -179,25 +186,25 @@ bool copy_snapshot(size_t channel, const BandJob &job)
+ {
+     const auto &history = learned_history[channel];
+     const uint32_t seen = job.seen[channel];
+-    band_scratch.prepare(seen, job.count[channel]);
+-    for (uint32_t offset = 0; offset < band_scratch.raw_count; offset += learned_set::copy_chunk) {
++    scratch->prepare(seen, job.count[channel]);
++    for (uint32_t offset = 0; offset < scratch->raw_count; offset += learned_set::copy_chunk) {
+         const auto count =
+-            std::min<uint32_t>(band_scratch.raw_count - offset, learned_set::copy_chunk);
++            std::min<uint32_t>(scratch->raw_count - offset, learned_set::copy_chunk);
+         portENTER_CRITICAL(&band_lock);
+         const bool available = snapshot_available(seen, history, job);
+         if (available) {
+-            history.copy_raw(seen, offset, band_scratch.raw.data() + offset, count);
++            history.copy_raw(seen, offset, scratch->raw.data() + offset, count);
+         }
+         portEXIT_CRITICAL(&band_lock);
+         if (!available) {
+             return false;
+         }
+     }
+-    for (uint32_t i = 0; i < band_scratch.block_count; ++i) {
++    for (uint32_t i = 0; i < scratch->block_count; ++i) {
+         portENTER_CRITICAL(&band_lock);
+         const bool available = snapshot_available(seen, history, job);
+         if (available) {
+-            band_scratch.blocks[i] = history.block(band_scratch.next_block - 1 - i);
++            scratch->blocks[i] = history.block(scratch->next_block - 1 - i);
+         }
+         portEXIT_CRITICAL(&band_lock);
+         if (!available) {
+@@ -244,6 +251,25 @@ bool prepare_runs(size_t channel, const BandJob &job, const learned_set::Stats &
+ // Core 0, low priority. Copy the job's view and compute from that private snapshot.
+ void band_task_main(void *)
+ {
++    // A full learned hour at once: noise around a level.
++    uint32_t noise = 2463534242U;
++    const auto draw = [&noise] {
++        noise ^= noise << 13;
++        noise ^= noise >> 17;
++        noise ^= noise << 5;
++        return noise;
++    };
++    for (uint32_t i = 0; i < 3600; ++i) {
++        for (auto &history : learned_history) {
++            const float value = 0.02f + 1e-12f * static_cast<float>(draw() & 0x7FFFFFFF);
++            portENTER_CRITICAL(&band_lock);
++            history.append(value);
++            portEXIT_CRITICAL(&band_lock);
++        }
++        if (i % 8 == 0) {
++            vTaskDelay(1);
++        }
++    }
+     for (;;) {
+         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+         portENTER_CRITICAL(&band_lock);
+@@ -254,13 +280,23 @@ void band_task_main(void *)
+         if (!pending) {
+             continue;
+         }
++        const uint32_t variant = (draw() >> 8) % 3;
++        static BandResult previous;
++        scratch = variant == 1 ? &scratch_internal : &scratch_psram;
++        JobLog &entry = job_log[jobs_started.load() % job_slots];
++        entry = {esp_timer_get_time(), 0, variant, 0, 0, 0, 0};
++        jobs_started.fetch_add(1, std::memory_order_release);
+         BandResult result{job, {}, {}, ring_windows, true};
++        if (variant == 2) {
++            result = previous;
++            result.job = job;
++        } else
+         for (size_t channel = 0; channel < channels; ++channel) {
+             if (!copy_snapshot(channel, job)) {
+                 result.complete = false;
+                 break;
+             }
+-            result.stats[channel] = band_scratch.stats(job.quantile, job.cluster);
++            result.stats[channel] = scratch->stats(job.quantile, job.cluster);
+             if (job.cluster &&
+                 !prepare_runs(channel, job, result.stats[channel], result.runs[channel])) {
+                 result.complete = false;
+@@ -268,6 +304,8 @@ void band_task_main(void *)
+             }
+             result.size = std::min(result.size, job.count[channel]);
+         }
++        previous = result;
++        entry.us = static_cast<uint32_t>(esp_timer_get_time() - entry.start_us);
+         portENTER_CRITICAL(&band_lock);
+         if (generation == job.generation) {
+             band_result = result;
+diff --git a/main/monitor.hpp b/main/monitor.hpp
+index c72c211..fdb8de1 100644
+--- a/main/monitor.hpp
++++ b/main/monitor.hpp
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include <array>
++#include <atomic>
+ #include <cstddef>
+ #include <cstdint>
+ 
+@@ -40,8 +41,29 @@ inline constexpr size_t features = 3;  // rms, peak, kurtosis
+ inline constexpr size_t channels = axes * features;
+ inline constexpr uint32_t ring_windows = 86400;  // 24 h of 1 s windows per channel
+ inline constexpr uint32_t min_learned = 30;      // learned windows needed before arming
+-inline constexpr uint32_t recompute_every = 10;  // windows between band recomputations
+-inline constexpr uint32_t apply_delay = 2;       // windows from request to applied band
++// Timing build: one band per window, the variant drawn at random, and what the capture task
++// saw in the probe_us after the start of each job.
++struct JobLog {
++    int64_t start_us;
++    uint32_t us;
++    uint32_t variant;  // 0 sort in PSRAM, 1 in internal memory, 2 no work
++    uint32_t level;    // highest FIFO level read from the sensor
++    uint32_t longest;  // longest block, us
++    uint32_t sum;      // all blocks, us
++    uint32_t blocks;
++};
++inline constexpr int64_t probe_us = 45000;
++inline constexpr uint32_t job_slots = 1024;
++extern JobLog job_log[job_slots];
++extern std::atomic<uint32_t> jobs_started;
++inline JobLog *probe(int64_t now_us)
++{
++    const uint32_t n = jobs_started.load(std::memory_order_acquire);
++    JobLog *job = n ? &job_log[(n - 1) % job_slots] : nullptr;
++    return job && now_us - job->start_us < probe_us ? job : nullptr;
++}
++inline constexpr uint32_t recompute_every = 1;  // windows between band recomputations
++inline constexpr uint32_t apply_delay = 1;       // windows from request to applied band
+ inline constexpr uint32_t chunk_samples = 1000;  // 100 ms fast path at 10 kHz
+ inline constexpr size_t raw_chunk_samples = 500;
+ inline constexpr float sigma_per_mad = 1.4826f;
+diff --git a/main/shell_commands.cpp b/main/shell_commands.cpp
+index f34bef7..1302b24 100644
+--- a/main/shell_commands.cpp
++++ b/main/shell_commands.cpp
+@@ -524,6 +524,24 @@ std::string_view Session::status()
+ 
+ std::string_view Session::acquisition_status()
+ {
++    EXT_RAM_BSS_ATTR static std::array<char, 65536> log;
++    size_t used = 0;
++    const uint32_t jobs = std::min(monitor::jobs_started.load(), monitor::job_slots);
++    for (uint32_t i = 0; i < jobs && used < log.size() - 100; ++i) {
++        const auto &job = monitor::job_log[i];
++        used += std::snprintf(log.data() + used, log.size() - used,
++                              "job %lld %lu %lu %lu %lu %lu %lu\r\n",
++                              static_cast<long long>(job.start_us),
++                              static_cast<unsigned long>(job.us),
++                              static_cast<unsigned long>(job.variant),
++                              static_cast<unsigned long>(job.level),
++                              static_cast<unsigned long>(job.longest),
++                              static_cast<unsigned long>(job.sum),
++                              static_cast<unsigned long>(job.blocks));
++    }
++    if (used > 0) {
++        return {log.data(), used};
++    }
+     const acquisition::Snapshot state = data_stream::acquisition_state();
+     const char *owner = acquisition::name(state.owner);
+     const char *preview = acquisition::name(state.preview);
+diff --git a/main/xyz_capture.cpp b/main/xyz_capture.cpp
+index 6a9466c..2bec8bd 100644
+--- a/main/xyz_capture.cpp
++++ b/main/xyz_capture.cpp
+@@ -12,6 +12,7 @@
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+ #include "iis3dwb.hpp"
++#include "monitor.hpp"
+ #include "processing.hpp"
+ #include "setup_changes.hpp"
+ #include "shadow_cycle.hpp"
+@@ -161,6 +162,12 @@ bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot, bool re
+     shadow::feed(block, read_us, run_result.samples - samples_per_block);
+     run_result.longest_block_us = std::max(run_result.longest_block_us,
+                                            static_cast<uint32_t>(esp_timer_get_time() - start_us));
++    const int64_t end_us = esp_timer_get_time();
++    if (auto *job = monitor::probe(end_us)) {
++        job->longest = std::max(job->longest, static_cast<uint32_t>(end_us - start_us));
++        job->sum += static_cast<uint32_t>(end_us - start_us);
++        ++job->blocks;
++    }
+     publish(&block);
+     // Advancing the write index tells the data task it can read this slot. Do it last
+     // so the data task sees the complete block and its timestamp.
+@@ -205,6 +212,9 @@ void acquire(bool dma, bool retain_raw)
+             break;
+         }
+         run_result.fifo_high_water = std::max<uint32_t>(run_result.fifo_high_water, status.entries);
++        if (auto *job = monitor::probe(esp_timer_get_time())) {
++            job->level = std::max<uint32_t>(job->level, status.entries);
++        }
+         if (status.overrun) {
+             ++run_result.fifo_overruns;
+             break;

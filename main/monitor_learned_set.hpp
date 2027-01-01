@@ -86,8 +86,8 @@ struct Stats {
 };
 
 // The band task's copy of one channel, in buffers of the caller. It sorts `raw` in place, so that
-// one belongs in internal memory: sorting in PSRAM slows the capture task down. The hourly blocks
-// can lie in PSRAM.
+// one belongs in internal memory: sorting in PSRAM made high FIFO levels of the capture task more
+// frequent (measured 2027-01-01). The hourly blocks can lie in PSRAM.
 struct Snapshot {
     constexpr Snapshot(std::array<float, hour_windows> &values,
                        std::array<Block, max_blocks> &hours)

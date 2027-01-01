@@ -152,7 +152,7 @@ Over USB, 128 blocks were plenty. Over Wi-Fi they were not, so the ring has held
 | **Used of 334 KiB** | **300 KiB** | **204 KiB** | **200 KiB** | **167 KiB** |
 | **Free** | **34 KiB** | **130 KiB** | **133 KiB** | **167 KiB** |
 
-The values come from the link maps of the commits `d9787b9` (stage 2), `11e416f` (stage 3), `4fda08e` (2026-12-11) and `c264d27` (2026-12-16). What is free here becomes heap at run time.
+The values come from the link maps of the commits `d9787b9` (stage 2), `11e416f` (stage 3), `4fda08e` (2026-12-11) and `c264d27` (2026-12-16). What is free here becomes heap at run time. Since 2027-01-01 the band task sorts in 14 KiB of internal RAM ([why](datenpfad-und-verarbeitung.md#band-task-and-fifo)): idle after a restart, `status` shows 170 KB free.
 
 **PSRAM.** The 8 MB were used like this at full rate over TCP on 2026-12-16. Since 2026-12-24 the capture ring takes 736 KiB more (768 instead of 48 KiB, and 16 KiB for its time stamps), and 4,176 KiB are free:
 
