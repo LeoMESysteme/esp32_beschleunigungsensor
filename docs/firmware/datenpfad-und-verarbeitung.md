@@ -227,15 +227,24 @@ The estimated overrun did not show: the search took about 2 ms more in one block
 | Mean of the highest levels | 215 | 208 | 197 |
 | Mean time per block | 0.65 ms | 0.62 ms | 0.54 ms |
 
-- Computing a band raises the level whichever memory it uses (p below 0.001, permutation test).
-- Sorting in internal RAM makes levels above 300 rarer (p = 0.003). The time per block does not differ for certain between the two (p = 0.27).
-- So the firmware now sorts in 14.4 KB of internal RAM. The gain is small: the highest level fell only from 352 to 339. What remains comes from computing the band at all, which still reads the learned hour from PSRAM.
+- Computing a band raises the mean level whichever memory it uses (p below 0.001, permutation test).
+- High levels were rarer with the sort in internal RAM. How clear that is depends on the limit: 18 against 8 computations above 280 (p = 0.03), 13 against 2 above 300 (p = 0.003), 7 against 2 above 320 (p = 0.09). The script had the limit of 300 before the data were seen. The mean level (p = 0.04) and the time per block (p = 0.27) do not differ for certain.
+- So the firmware now sorts in 14.4 KB of internal RAM. The gain is probably real but small: the highest levels seen were 352 and 339. The rest of the rise probably comes from reading the learned hour, which stays in PSRAM. No variant tested that.
 - Not measured: a horizon of more than one hour. There the task also searches the hourly histograms, which stay in PSRAM.
-- Two shorter runs with 46 computations each and a fixed order had suggested a larger effect, from single peaks. They were too few to tell.
+- Two shorter runs with together 46 computations per variant and a fixed order had suggested a larger effect, from single peaks. They were too few to tell.
+
+With one hour of really learned values, 570 s at full rate over USB, no error in either run:
+
+| Firmware | Highest FIFO level | Longest block |
+| --- | ---: | ---: |
+| Before (`c0e1e6f`) | 324 of 512 | 4.50 ms |
+| Sort in internal RAM (`d2dd68a`) | 319 of 512 | 4.18 ms |
+
+One run each cannot show a difference this small. Both are below the 357 of 2026-12-24, and about 190 entries stay free, 7 ms. After the second run 142 KB of internal heap were free with Wi-Fi connected.
 
 Script, patch and job log: `tools/research/fifo_peaks/`.
 
-- The median FIFO levels in the first table of this section are computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
+- The median FIFO levels in the table of the runs of 2026-12-23 are computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
 
 The STATUS frame also carries a text of up to 63 characters, for example `tag=0x00 slot=0 expected=1 entry=5`. If the FIFO cannot be switched off at the end, the sensor counts as unavailable until the next restart.
 
