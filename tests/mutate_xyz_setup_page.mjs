@@ -16,7 +16,7 @@ const FAULTS = [ // what goes wrong, the code, the faulty code, part of the name
   ["preset button plans the values without the name", "takePlan(name, presetPlan(session.node, name), name);", "takePlan(name, presetPlan(session.node, name));", "a preset goes"],
   ["plan forgets the name of the preset", "  setDraft(node, values, preset);", "  setDraft(node, values, null);", "a preset goes"],
   ["check does not name the preset", "node, asked, planned);", "node, asked);", "a preset goes"],
-  ["write does not name the preset", "planRequest(node, write, planned));", "planRequest(node, write));", "a preset goes"],
+  ["write does not name the preset", "planRequest(node, write, planned), op);", "planRequest(node, write), op);", "a preset goes"],
   ["undo loses the name of the preset", "    setDraft(session.node, rest);", "    setDraft(session.node, rest, null);", "undo takes one"],
   ["undo does nothing", "    setDraft(session.node, rest);", "", "undo takes one"],
   ["own value loses the name of the preset", "setDraft(node, pruneDraft(node, { ...draft, [key]: value }));", "setDraft(node, pruneDraft(node, { ...draft, [key]: value }), null);", "a second press"],
@@ -25,6 +25,12 @@ const FAULTS = [ // what goes wrong, the code, the faulty code, part of the name
   ["discard keeps the values", "written = null; draft = {}; draftNode", "written = null; draftNode", "discard drops the"],
   ["second press on a preset drops own values", "if (planned === name) openReview(); else takePlan", "takePlan", "a second press"],
   ["a new preset does not say that it replaced a plan", "const replaced = Object.keys(draft).length > 0,", "const replaced = false,", "a second press"],
+  // Data format and output
+  ["data format goes with the wrong request", "planRequest(node, write, planned), op);", "planRequest(node, write, planned));", "data format and"],
+  ["data format is written with the settings", "return Object.keys(settings).length ? {", "return false ? {", "data format and"],
+  ["old firmware gets the new request", "  if (!canConnect(node)) return { op: \"apply\"", "  if (false) return { op: \"apply\"", "during a capture"],
+  ["no word about the second request", "    : later ? ", "    : false ? ", "data format and"],
+  ["open data port is called a capture", "(error === \"busy\" ? BUSY[reason] : null) ?? ", "", "data format and"],
   // Unconfirmed write
   ["new plan during an unconfirmed write", 'const mayPlan = () => session.state === "connected" && !session.writing && answered(outcome());', 'const mayPlan = () => session.state === "connected" && !session.writing;', "no new plan"],
   ["new plan without a connection", 'const mayPlan = () => session.state === "connected" &&', "const mayPlan = () =>", "a plan outlives"],

@@ -45,6 +45,7 @@ struct Node {
     const char *output = "usb";
     uint32_t revision = 0;             // configRev, see use()
     acquisition::Arbiter arbiter;      // the real one, as the data task holds it
+    bool data_port_open = false;       // a program holds the data connection
     bool queue_full = false;           // the request queue of the data task has no free slot
     uint32_t next_token = 0x5f3e9a01;  // claim tokens: random on the node, fixed here
 } node;
@@ -139,6 +140,14 @@ Node fresh()
     result.window.axis = {{{0.1f, -1, 1, 0.25f, 1.125f, 3.0f},
                            {0.2f, -1, 1, 0.5f, 1.5f, 3.5f},
                            {9.8f, 5, 15, 0.75f, 5.25f, 20.0f}}};
+    return result;
+}
+
+// A program holds the data connection, but no capture runs.
+[[maybe_unused]] Node program_on_the_data_port()
+{
+    Node result = fresh();
+    result.data_port_open = true;
     return result;
 }
 
@@ -317,6 +326,28 @@ const char *control(Command command)
     node.output = command == Command::usb ? "usb" : command == Command::tcp ? "tcp" : node.output;
     ++mutations;
     return "ok";
+}
+const char *connect(std::string_view mode, std::string_view output)
+{
+    if (node.queue_full) {
+        return "queueFull";
+    }
+    const char *const to_mode = mode == "raw" ? "raw" : mode == "monitor" ? "monitor" : "gsvmulti";
+    const char *const to_output = output == "tcp" ? "tcp" : "usb";
+    if (std::string_view(to_mode) == node.mode && std::string_view(to_output) == node.output) {
+        return nullptr;
+    }
+    const acquisition::Snapshot snapshot = node.arbiter.snapshot();
+    if (snapshot.running || snapshot.preview != acquisition::Phase::none) {
+        return "capture";
+    }
+    if (node.data_port_open) {
+        return "dataPortOpen";
+    }
+    node.mode = to_mode;
+    node.output = to_output;
+    ++mutations;
+    return nullptr;
 }
 // As data_stream::ask() answers.
 acquisition::Reply queue_full()

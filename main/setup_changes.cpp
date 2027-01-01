@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstring>
+#include <optional>
 
 #include "node_store.hpp"
 #include "processing.hpp"
@@ -11,6 +12,9 @@ namespace setup {
 namespace {
 
 std::mutex change_lock;
+// Taken before change_lock. One change of mode and output at a time, because change_lock is free
+// while the data stream task carries it out. Another setting may change meanwhile.
+std::mutex connection_lock;
 // Written under change_lock.
 std::atomic<uint32_t> config_revision{0};
 std::atomic<uint32_t> revision_in_use{0};
@@ -182,6 +186,39 @@ bool new_preset(const Proposal &proposal)
            std::strcmp(last_preset.data(), proposal.preset->name) != 0;
 }
 
+// Under change_lock. The answer to an apply request that needs no check of its settings: still
+// restoring, a repetition or an outdated revision. nullopt when the request goes on.
+std::optional<ApplyResult> answer(const ApplyRequest &request, std::span<Problem> problems)
+{
+    using Status = ApplyResult::Status;
+    const uint32_t current_revision = config_revision.load(std::memory_order_relaxed);
+    ApplyResult result{Status::refused, current_revision, Effect::fixed, true, 0};
+    if (!ready()) {
+        const Proposal &proposal = request.proposal;
+        const std::string_view key = proposal.changes.empty() ? "preset" : proposal.changes[0].key;
+        if (!problems.empty()) {
+            problems[0] = {Error::busy, key, find_field(key), "restoring"};
+            result.problem_count = 1;
+        }
+        return result;
+    }
+    // A repetition first: its baseRev is older than configRev once it was applied.
+    if (last_applied.id[0] != '\0' && std::string_view(last_applied.id.data()) == request.id) {
+        if (last_applied.crc != request.crc) {
+            result.status = Status::reused;
+            return result;
+        }
+        result = {Status::repeated, last_applied.revision, last_applied.effect,
+                  last_applied.effect_known, 0};
+        return result;
+    }
+    if (request.base_revision != current_revision) {
+        result.status = Status::stale;
+        return result;
+    }
+    return std::nullopt;
+}
+
 }  // namespace
 
 Values requested()
@@ -270,31 +307,11 @@ ApplyResult apply(const ApplyRequest &request, std::span<Problem> problems, Valu
 {
     using Status = ApplyResult::Status;
     const std::lock_guard guard(change_lock);
-    const uint32_t current_revision = config_revision.load(std::memory_order_relaxed);
-    ApplyResult result{Status::refused, current_revision, Effect::fixed, true, 0};
-    if (!ready()) {
-        const Proposal &proposal = request.proposal;
-        const std::string_view key = proposal.changes.empty() ? "preset" : proposal.changes[0].key;
-        if (!problems.empty()) {
-            problems[0] = {Error::busy, key, find_field(key), "restoring"};
-            result.problem_count = 1;
-        }
-        return result;
+    if (const auto answered = answer(request, problems)) {
+        return *answered;
     }
-    // A repetition first: its baseRev is older than configRev once it was applied.
-    if (last_applied.id[0] != '\0' && std::string_view(last_applied.id.data()) == request.id) {
-        if (last_applied.crc != request.crc) {
-            result.status = Status::reused;
-            return result;
-        }
-        result = {Status::repeated, last_applied.revision, last_applied.effect,
-                  last_applied.effect_known, 0};
-        return result;
-    }
-    if (request.base_revision != current_revision) {
-        result.status = Status::stale;
-        return result;
-    }
+    ApplyResult result{Status::refused, config_revision.load(std::memory_order_relaxed),
+                       Effect::fixed, true, 0};
     const Values current = set_values();
     bool capturing = false;
     result.problem_count = check(request.proposal, candidate, capturing, problems);
@@ -325,13 +342,66 @@ ApplyResult apply(const ApplyRequest &request, std::span<Problem> problems, Valu
     return result;
 }
 
+ApplyResult apply_connection(const ApplyRequest &request, std::span<Problem> problems,
+                             Values &candidate)
+{
+    using Status = ApplyResult::Status;
+    const std::lock_guard one_at_a_time(connection_lock);
+    std::unique_lock lock(change_lock);
+    if (const auto answered = answer(request, problems)) {
+        return *answered;
+    }
+    ApplyResult result{Status::refused, config_revision.load(std::memory_order_relaxed),
+                       Effect::fixed, true, 0};
+    const Values current = set_values();
+    result.problem_count =
+        propose(current, nullptr, request.proposal.changes,
+                conditions(capture::snapshot().sensor_id, capture::state()), candidate, problems);
+    for (const Change &change : request.proposal.changes) {
+        const Field *field = find_field(change.key);
+        if (field != nullptr && !change.key.starts_with("data.") &&
+            result.problem_count < problems.size()) {
+            problems[result.problem_count++] = {Error::read_only, change.key, field, nullptr};
+        }
+    }
+    if (result.problem_count != 0) {
+        return result;
+    }
+    // As in change_connection(): the data stream task may itself wait for change_lock.
+    lock.unlock();
+    const char *reason = data_stream::connect(candidate.mode, candidate.output);
+    lock.lock();
+    if (reason != nullptr) {
+        const Field *field = find_field(
+            std::string_view(candidate.mode) != current.mode ? "data.mode" : "data.output");
+        if (!problems.empty()) {
+            problems[0] = {Error::busy, field->key, field, reason};
+            result.problem_count = 1;
+        }
+        return result;
+    }
+    if (!same(current, candidate)) {
+        if (staged) {
+            stage.mode = candidate.mode;
+            stage.output = candidate.output;
+        }
+        result.effect = Effect::now;
+        next_revision(request.id, request.crc);
+    }
+    result.status = Status::applied;
+    result.revision = config_revision.load(std::memory_order_relaxed);
+    last_applied = {id_of(request.id), request.crc, result.revision, result.effect, true};
+    return result;
+}
+
 const char *change_connection(data_stream::Command command)
 {
     if (!ready()) {
         return "busy restoring the saved settings, try again";
     }
     // The data stream task may itself wait for change_lock, so the lock is not held while it
-    // runs the command. Only the shell changes the connection.
+    // runs the command.
+    const std::lock_guard one_at_a_time(connection_lock);
     const Values before = requested();
     const char *reply = data_stream::control(command);
     const std::lock_guard guard(change_lock);

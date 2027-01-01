@@ -18,9 +18,10 @@
 // docs/xyz-setup-protocol.md is the specification and tests/fixtures/xyz_setup_v1.json has one
 // example per message.
 //
-// `apply` is the only request that changes settings. It goes through setup_changes.hpp like every
-// other change and waits until the new revision is saved. The preview and acquisition requests
-// start and stop captures through the data stream task. The other requests read and check.
+// `apply` and `connection.apply` are the only requests that change settings. They go through
+// setup_changes.hpp like every other change and wait until the new revision is saved. The preview
+// and acquisition requests start and stop captures through the data stream task. The other
+// requests read and check.
 namespace setup {
 
 inline constexpr int protocol_version = 1;

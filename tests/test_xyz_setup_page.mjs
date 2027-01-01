@@ -507,7 +507,7 @@ test("a profile file carries the settings to another node, and a damaged one cha
   await page.chooseFile(large);
   await page.shows("The file is too large for a profile.", '[data-key="planNote"]');
   assert.deepEqual(await planned(), before);
-  // The data output needs a shell command, so it stays planned after the write. The note goes.
+  // The data output needs a request of its own, so it stays planned after the write. The note goes.
   await page.click('[data-key="data.output"] [data-set][aria-pressed="false"]');
   await page.until(`document.querySelector('#review [data-key="data.output"]')`);
   await write({ confirm: true });
@@ -518,6 +518,62 @@ test("a profile file carries the settings to another node, and a damaged one cha
   await page.click('[data-act="review"]'); // it closed with the write
   assert.deepEqual(await planned(), ["data.output"]);
   for (const key of before) assert.equal(node.read.fields[key].set, MONITORING.read.fields[key].set, key);
+});
+
+// The data format is a list. A list of the system cannot be clicked from outside.
+const chooseFormat = (name) => page.run(`(() => {
+  const list = document.querySelector('select[data-set="data.mode"]');
+  list.value = ${FIRST_START.describe.fields["data.mode"].options.indexOf(name)};
+  list.dispatchEvent(new Event("change", { bubbles: true }));
+})()`);
+test("data format and output are written in one request once the settings are in", { skip }, async () => {
+  const node = new FakeNode(FIRST_START), connects = () => node.requests.filter(({ op }) => op === "connection.apply");
+  await page.connect(node);
+  await chooseFormat("monitor");
+  await page.click('[data-key="data.output"] [data-set][aria-pressed="false"]');
+  await page.click('[data-key="range_g"] [data-set][data-i="2"]');
+  await page.click("Review changes");
+  await page.shows("They stay planned and can be written after these changes.", "#review");
+  await page.shows("Wi-Fi has to be set up", "#review");
+  await page.click("Write 1 change to the node");
+  await page.shows("written and read back", "#changes");
+  assert.deepEqual([node.applies.map(({ changes }) => changes), connects().length], [[{ range_g: 8 }], 0]);
+  // A program holds the data port: nothing is written, and it can be tried again.
+  node.simulated.dataPortOpen = true;
+  await page.click("Review changes");
+  assert.deepEqual(await planned(), ["data.mode", "data.output"]);
+  await page.click("Write 2 changes to the node");
+  await page.shows("Close that program, then write again.", "#changes");
+  assert.equal(node.read.fields["data.mode"].set, "raw");
+  node.simulated.dataPortOpen = false;
+  await page.click("Write 2 changes to the node");
+  await page.shows("2 settings written and read back", "#changes");
+  assert.deepEqual(connects().at(-1).changes, { "data.mode": "monitor", "data.output": "tcp" });
+  assert.deepEqual([connects().length, node.applies.length, node.status.data.output], [2, 1, "tcp"]);
+});
+
+test("during a capture the page names the way to change the data format", { skip }, async () => {
+  const node = new FakeNode(MONITORING);
+  await page.connect(node);
+  await chooseFormat("raw");
+  await page.click("Review changes");
+  await page.shows("Select Stop capture under Capture and memory, then write them here.", "#review");
+  assert.equal(await page.enabled("Write 1 change to the node"), false);
+  await page.click("Stop capture");
+  await page.click("Stop now");
+  await page.shows(CHECKED, "#review");
+  await page.click("Write 1 change to the node");
+  await page.shows("1 setting written and read back", "#changes");
+  assert.equal(node.read.fields["data.mode"].set, "raw");
+  // Firmware without the request gets commands.
+  const old = structuredClone(FIRST_START);
+  delete old.describe.operations["connection.apply"];
+  await page.disconnect();
+  await page.connect(new FakeNode(old, OTHER_NODE));
+  await page.click('[data-key="data.output"] [data-set][aria-pressed="false"]');
+  await page.click("Review changes");
+  await page.shows("this firmware takes them only as shell commands", "#review");
+  assert.equal(await page.text("#commands"), "output tcp");
 });
 
 /* First start */

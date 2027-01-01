@@ -103,14 +103,9 @@ struct Operation {
 };
 
 constexpr Operation OPERATIONS[] = {
-    {"describe", true},
-    {"read", true},
-    {"status", true},
-    {"validate", true},
-    {"apply", true},
-    {"preview.start", true},
-    {"preview.stop", true},
-    {"acquisition.start", true},
+    {"describe", true},         {"read", true},         {"status", true},
+    {"validate", true},         {"apply", true},        {"connection.apply", true},
+    {"preview.start", true},    {"preview.stop", true}, {"acquisition.start", true},
     {"acquisition.stop", true},
 };
 
@@ -1161,14 +1156,17 @@ const char *check(std::string_view json, Request &request)
     request.clear();
     const bool read = Parser(json).parse(request);
     const bool empty = request.preset.empty() && !request.has_changes;
-    const bool changing = request.operation == "validate" || request.operation == "apply";
+    const bool connecting = request.operation == "connection.apply";
+    const bool applying = request.operation == "apply" || connecting;
+    const bool changing = request.operation == "validate" || applying;
     const bool capturing = request.operation.starts_with("acquisition.");
     // apply names the node and the revision it was prepared for. The acquisition requests change
     // what a node does without a client, so they name it as well.
     // preview.stop names the preview it ends. A profile is full or monitoring.
     const bool incomplete =
-        (request.operation == "apply" && (request.device.empty() || request.base_revision < 0 ||
-                                          request.base_revision > UINT32_MAX)) ||
+        (applying && (request.device.empty() || request.base_revision < 0 ||
+                      request.base_revision > UINT32_MAX)) ||
+        (connecting && !request.preset.empty()) ||  // a preset holds no connection setting
         (capturing && request.device.empty()) ||
         (request.operation == "preview.stop" && request.preview.empty()) ||
         (!request.profile.empty() && request.profile != "full" && request.profile != "monitoring");
@@ -1269,7 +1267,9 @@ const char *Service::apply()
                          std::span(problems_).subspan(count));
         applied_ = {Status::refused, state_.revision, Effect::fixed, true, 0};
     } else {
-        applied_ = setup::apply(request, problems_, candidate_);
+        applied_ = request_.operation == "apply"
+                       ? setup::apply(request, problems_, candidate_)
+                       : setup::apply_connection(request, problems_, candidate_);
         count = applied_.problem_count;
     }
     problem_count_ = count;
@@ -1320,7 +1320,8 @@ std::string_view Service::request(std::string_view json, std::string_view end,
     problem_count_ = 0;
     save_problem_ = nullptr;
     const bool validating = error == nullptr && request_.operation == "validate";
-    const bool applying = error == nullptr && request_.operation == "apply";
+    const bool applying = error == nullptr && (request_.operation == "apply" ||
+                                               request_.operation == "connection.apply");
     const bool previewing = error == nullptr && request_.operation.starts_with("preview.");
     const bool capturing = error == nullptr && request_.operation.starts_with("acquisition.");
     if (applying) {

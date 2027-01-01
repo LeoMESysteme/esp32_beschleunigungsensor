@@ -45,6 +45,17 @@ def setting_error(entry):
     return entry["reply"].get("error") in FIELD_ERRORS and not is_capture(entry)
 
 
+# Why connection.apply is busy. Without a reason the capture itself stands in the way.
+CONNECTION_BUSY = {"capture", "dataPortOpen", "queueFull"}
+
+
+def reason_fits(request, error, reason):
+    """Only a blocked setting names a reason, and a connection that cannot change now."""
+    if error == "busy" and request["op"] == "connection.apply":
+        return reason is None or reason in CONNECTION_BUSY
+    return (reason is not None) == (error == "blocked")
+
+
 def replies(operation):
     return [entry for entry in EXAMPLES.values()
             if entry["reply"]["ok"] and entry["reply"]["op"] == operation]
@@ -67,7 +78,8 @@ class XyzSetupContract(unittest.TestCase):
     def test_every_operation_has_examples(self):
         for operation in ("describe", "read", "status", "validate", "preview.start"):
             self.assertGreaterEqual(len(replies(operation)), 2, operation)
-        for operation in ("preview.stop", "acquisition.start", "acquisition.stop"):
+        for operation in ("preview.stop", "acquisition.start", "acquisition.stop",
+                          "connection.apply"):
             self.assertGreaterEqual(len(replies(operation)), 1, operation)
         self.assertEqual({entry["reply"]["error"] for entry in EXAMPLES.values()
                           if not entry["reply"]["ok"]},
@@ -127,7 +139,7 @@ class XyzSetupContract(unittest.TestCase):
             if not setting_error(entry):
                 continue
             with self.subTest(name):
-                self.assertEqual(reply["reason"] is not None, reply["error"] == "blocked")
+                self.assertTrue(reason_fits(request, reply["error"], reply["reason"]))
                 self.assertEqual(reply["allowed"] is not None, reply["error"] in VALUE_ERRORS)
                 if reply["allowed"] is None:
                     continue
@@ -162,7 +174,7 @@ class XyzSetupContract(unittest.TestCase):
                 for problem in problems:
                     self.assertEqual(list(problem), ["field", "error", "reason", "allowed"])
                     self.assertIn(problem["error"], FIELD_ERRORS)
-                    self.assertEqual(problem["reason"] is not None, problem["error"] == "blocked")
+                    self.assertTrue(reason_fits(entry["request"], problem["error"], problem["reason"]))
                     self.assertEqual(problem["allowed"] is not None,
                                      problem["error"] in VALUE_ERRORS)
                     key = problem["field"]

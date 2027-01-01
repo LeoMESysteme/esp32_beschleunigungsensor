@@ -168,6 +168,12 @@ const std::vector<Example> EXAMPLES{
      R"({"op":"preview.start","requestId":"q10","profile":"full"})"},
     {"acquisition-stop", monitoring,
      R"({"op":"acquisition.stop","requestId":"q39","deviceId":"esp-0123456789ab"})"},
+    {"connection-apply", fresh,
+     R"({"op":"connection.apply","requestId":"q40","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"data.mode":"monitor","data.output":"tcp"}})"},
+    {"connection-apply-busy", monitoring,
+     R"({"op":"connection.apply","requestId":"q41","deviceId":"esp-0123456789ab","baseRev":7,"changes":{"data.output":"tcp"}})"},
+    {"connection-apply-port-open", program_on_the_data_port,
+     R"({"op":"connection.apply","requestId":"q42","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"data.mode":"monitor"}})"},
     {"unknown-operation", fresh, R"({"op":"format","requestId":"q11"})"},
     {"missing-request-id", fresh, R"({"op":"read"})"},
 };
@@ -513,7 +519,7 @@ void reading_changes_nothing()
 {
     for (const char *operation :
          {"describe", "read", "status", "validate", "apply", "preview.start", "preview.stop",
-          "acquisition.start", "acquisition.stop", "format"}) {
+          "acquisition.start", "acquisition.stop", "connection.apply", "format"}) {
         node = monitoring();
         ask("{\"op\":\"" + std::string(operation) +
             "\",\"requestId\":\"a\",\"baseRev\":1,\"changes\":{\"range_g\":16}}");

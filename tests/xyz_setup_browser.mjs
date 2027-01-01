@@ -65,7 +65,7 @@ export class FakeNode {
     if (deviceId !== undefined && deviceId !== describe.deviceId) reply.error = "wrongDevice";
     else if (known) reply = { ...this.simulated.scenario[op], requestId };
     else if (describe.operations[op] && op.startsWith("acquisition.")) reply = { ...head, ok: false, ...this.simulated.control(op) };
-    else if (describe.operations[op] && (op === "validate" || op === "apply")) reply = { ...head, ok: false, ...this.simulated.change(request) };
+    else if (describe.operations[op] && ["validate", "apply", "connection.apply"].includes(op)) reply = { ...head, ok: false, ...this.simulated.change(request) };
     if (op === this.slow) { this.held = `${JSON.stringify(reply)}\r\n`; return null; }
     return op === this.garbled ? "error damaged\r\n" : `${JSON.stringify(reply)}\r\n`;
   }

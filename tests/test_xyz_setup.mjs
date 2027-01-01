@@ -458,7 +458,8 @@ test("the guide names what stops it", () => {
   assert.deepEqual(stepOf(shellOnly(off), GUIDE_START, "learn").commands, ["trigger on"]);
   assert.deepEqual(stepOf(off, GUIDE_START, "learn").plan, { changes: { "monitor.enabled": true } });
   const text = copy(FIRST_START, (next) => { next.read.fields["data.mode"].set = "gsvmulti"; });
-  assert.deepEqual(signal(text).commands, ["mode monitor", "acquisition start"]);
+  assert.deepEqual(signal(noConnect(text)).commands, ["mode monitor", "acquisition start"]);
+  assert.deepEqual([signal(text).plan, signal(text).commands], [{ changes: { "data.mode": "monitor" } }, []]);
   assert.deepEqual(stepOf(shellOnly(text), { ...GUIDE_START, preset: "rail-bogie" }, "preset").commands, ["preset rail-bogie", "mode monitor", "acquisition start"]);
 });
 
@@ -622,6 +623,8 @@ test("the node checks a draft in lines that fit the shell", async () => {
 const CHANGES = { "monitor.k": 5, "monitor.pre_s": 3 };
 // A node behind a shell port that takes changes. before(message, node) may change the node or
 // return a reply of its own: text, or null for silence.
+// Firmware before connection.apply.
+function noConnect(node) { return copy(node, ({ describe }) => { delete describe.operations["connection.apply"]; }); }
 function writableNode({ before = () => undefined, start = MONITORING } = {}) {
   const simulator = new SimulatedTransport(start, { delayMs: 0 }), node = simulator.scenario, asked = [];
   const answer = (line) => {
@@ -630,11 +633,11 @@ function writableNode({ before = () => undefined, start = MONITORING } = {}) {
     const own = before(message, node, simulator);
     if (own !== undefined) return own;
     const { protocol, deviceId, bootId } = node.describe;
-    const reply = op === "validate" || op === "apply" ? { protocol, op, ok: false, deviceId, bootId, ...simulator.change(message) } : node[op];
+    const reply = ["validate", "apply", "connection.apply"].includes(op) ? { protocol, op, ok: false, deviceId, bootId, ...simulator.change(message) } : node[op];
     return `${JSON.stringify({ ...reply, requestId })}\r\n`;
   };
   const port = new FakePort({ answer });
-  return { node, asked, port, applies: () => asked.filter(({ op }) => op === "apply") };
+  return { node, asked, port, simulator, applies: () => asked.filter(({ op }) => op === "apply") };
 }
 // A failed assertion must not leave a session open, or the run would never end.
 const open = [];
@@ -820,7 +823,10 @@ test("the write button needs this check, this revision and a confirmed healthy r
   const idle = copy(MONITORING, ({ status }) => { Object.assign(status.acquisition, { owner: null, state: "idle" }); });
   assert.equal(mayWrite({ ...session, node: idle }, plan), false);
   const port = { "data.output": "tcp" };
-  assert.equal(mayWrite(session, { ...plan, draft: port, check: { ...plan.check, draft: port } }), false);
+  const portPlan = { ...plan, draft: port, check: { ...plan.check, draft: port } };
+  assert.equal(mayWrite({ ...session, node: noConnect(MONITORING) }, portPlan), false);
+  assert.equal(mayWrite(session, portPlan), true);
+  assert.equal(mayWrite(session, { ...portPlan, check: { ...portPlan.check, writable: undefined } }), false);
 });
 
 test("a change that waits says so until it is in use", async () => {
@@ -861,9 +867,14 @@ test("numbers in single precision count as the same value", () => {
   assert.deepEqual(pruneDraft(node, { "monitor.floor_rms": 0.12346 }), { "monitor.floor_rms": 0.12346 });
 });
 
-test("the check covers the whole write and leaves the data port to the shell", async () => {
+test("the check covers the whole write and keeps the data port apart", async () => {
   const draft = { range_g: 8, "monitor.pre_s": 3, "monitor.post_s": 10, "monitor.max_s": 120, "monitor.floor_rms": 0.75, "monitor.floor_kurtosis": 12, "monitor.learn_s": 604800, "monitor.horizon_s": 43200 };
-  assert.deepEqual(splitDraft({ ...draft, "data.output": "tcp" }), { write: draft, shell: { "data.output": "tcp" } });
+  const port = { "data.output": "tcp" }, mixed = { ...draft, ...port };
+  assert.deepEqual(splitDraft(mixed, noConnect(MONITORING)), { op: "apply", write: draft, next: {}, shell: port });
+  // Two requests: the settings first, because they do not need a free data port.
+  assert.deepEqual(splitDraft(mixed, MONITORING), { op: "apply", write: draft, next: port, shell: {} });
+  assert.deepEqual(splitDraft(port, MONITORING), { op: "connection.apply", write: port, next: {}, shell: {} });
+  assert.deepEqual(splitDraft(port, noConnect(MONITORING)), { op: "apply", write: {}, next: {}, shell: port });
   const device = writableNode(), session = await connected(device), ask = (message) => session.transport.request(message);
   assert.deepEqual(await checkDraft(ask, session.node, draft), { level: "ok", text: "The node accepts these values.", key: "", writable: true });
   const checks = () => device.asked.filter(({ op }) => op === "validate");
@@ -882,8 +893,38 @@ test("the check covers the whole write and leaves the data port to the shell", a
   await session.disconnect();
 });
 
+test("data format and output are written together by their own request", async () => {
+  const changes = { "data.mode": "monitor", "data.output": "tcp" };
+  const device = writableNode({ start: FIRST_START }), session = await connected(device), ask = (message) => session.transport.request(message);
+  assert.deepEqual(await checkDraft(ask, session.node, changes), { level: "ok", text: "The node accepts these values.", key: "", writable: true });
+  const { op, write } = splitDraft(changes, session.node), { configRev } = session.node.read;
+  const record = await session.write(write, configRev, planRequest(session.node, write), op);
+  const sent = device.asked.filter((message) => message.op === "connection.apply");
+  assert.deepEqual([sent.length, sent[0].changes, sent[0].baseRev, device.applies().length], [1, changes, configRev, 0]);
+  assert.deepEqual(outcomeOf(session, record), { level: "ok", title: "2 settings written and read back", settled: true });
+  assert.deepEqual([session.node.status.data.mode, session.node.status.data.output], ["monitor", "tcp"]);
+  // A program on the data port: nothing changes, and the text says what to do.
+  device.simulator.dataPortOpen = true;
+  const refused = await session.write({ "data.output": "usb" }, configRev + 1, { changes: { "data.output": "usb" } }, op);
+  const { title, text } = writeOutcome(refused, session.node);
+  assert.deepEqual([title, text], ["Nothing was written", "Data output cannot change while a program is connected to the data port. Close that program, then write again."]);
+  assert.equal(session.node.read.fields["data.output"].set, "tcp");
+  // During a capture the check refuses it already.
+  const busy = await connected(writableNode());
+  const check = await checkDraft((message) => busy.transport.request(message), busy.node, changes);
+  assert.deepEqual([check.level, check.writable, check.busy], ["warn", undefined, true]);
+  for (const own of [session, busy]) await own.disconnect();
+});
+
 test("the simulated node follows the refusals of the protocol examples", async () => {
-  for (const name of ["validate-out-of-range", "validate-not-allowed", "validate-wrong-type", "validate-unknown-field", "validate-read-only", "validate-busy", "apply-stale", "apply-during-capture"]) {
+  for (const name of ["connection-apply", "connection-apply-port-open"]) {
+    const { request, reply } = EXAMPLES[name], simulator = new SimulatedTransport(FIRST_START, { delayMs: 0 });
+    simulator.dataPortOpen = name.endsWith("open");
+    const got = await simulator.request(request);
+    assert.deepEqual([got.ok, got.error, got.field, got.reason, got.configRev, got.effect], [reply.ok, reply.error, reply.field, reply.reason, reply.configRev, reply.effect], name);
+  }
+
+  for (const name of ["validate-out-of-range", "validate-not-allowed", "validate-wrong-type", "validate-unknown-field", "validate-read-only", "validate-busy", "apply-stale", "apply-during-capture", "connection-apply-busy"]) {
     const { request, reply } = EXAMPLES[name], simulator = new SimulatedTransport(MONITORING, { delayMs: 0 });
     const got = await simulator.request(request);
     assert.deepEqual([got.ok, got.error, got.field, got.configRev, got.effect], [reply.ok, reply.error, reply.field, reply.configRev, reply.effect], name);
@@ -1140,7 +1181,7 @@ test("the page writes only from its button, for a change the node has checked", 
   assert.match(page, /const \{ node \} = session;\s+if \(!writable\(\)\) return;/);
   assert.doesNotMatch(page, /"apply"/);
   // What is checked and what is written come from the same function and the same plan.
-  assert.match(page, /session\.write\(write, node\.read\.configRev, planRequest\(node, write, planned\)\)/);
+  assert.match(page, /session\.write\(write, node\.read\.configRev, planRequest\(node, write, planned\), op\)/);
   assert.match(page, /checkDraft\(\(message\) => transport\.request\(message\), node, asked, planned\)/);
 });
 

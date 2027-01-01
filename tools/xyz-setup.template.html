@@ -964,8 +964,8 @@ async function writeDraft() {
   const { node } = session;
   if (!writable()) return;
   written = null;
-  const { write } = splitDraft(draft);
-  const record = await session.write(write, node.read.configRev, planRequest(node, write, planned));
+  const { op, write } = splitDraft(draft, node);
+  const record = await session.write(write, node.read.configRev, planRequest(node, write, planned), op);
   if (!record || (session.node && session.node.describe.deviceId !== record.deviceId)) return;
   written = record;
   check = healthy = planNote = null; moved = false;
@@ -1115,16 +1115,17 @@ $("profileFile").addEventListener("change", (e) => {
 
 // The second column of the review for a node that takes changes from the page.
 function writeHtml(node, { item, blocked, relearns, commands }) {
-  const { write, shell } = splitDraft(draft), count = Object.keys(write).length, own = Object.keys(shell).length > 0;
+  const { write, next, shell } = splitDraft(draft, node), count = Object.keys(write).length, own = Object.keys(shell).length > 0, later = Object.keys(next).length > 0;
   const stopped = count > 0 && !!check?.busy && !check.writable; // SPI settings during a capture
   const list = (text, lines) => `${text}<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(lines.join("\n"))}</pre><button type="button" class="btn" data-act="copy"${blocked || (relearns && !isHealthy()) ? " disabled" : ""}>Copy commands</button>`;
   const how = "Copy them, select <b>Disconnect</b>, paste them into a terminal on the shell port, then connect again.";
   const button = !count ? "" : `<div data-key="write"><h3>Write to the node</h3><p>${count === 1 ? "This change goes" : `These ${count} changes go`} to <b>${esc(node.describe.deviceId)}</b>${simulated ? ", a simulated node," : ""} ${count === 1 ? "and is saved there" : "together and are saved there"}. Nothing is written before you press the button.</p>`
     + `${relearns ? confirmHtml("plan", isHealthy()) : ""}<button type="button" class="btn write" data-act="write"${writable() ? "" : " disabled"}>Write ${count} change${count === 1 ? "" : "s"} to the node</button></div>`;
-  const rest = stopped ? list(`<p>The node takes these changes only without a capture. The shell commands do all steps in the right order. ${how}</p>`, commands)
-    : own ? list(`${count ? "" : "<h3>Bring it into the node</h3>"}<p>Data format and data output cannot be written from this page, because the program on the data port uses them. They need shell commands. ${how}</p>`, reviewDraft(node, shell).commands)
+  const rest = stopped ? list(`<p>The node takes these changes only without a capture. ${canConnect(node) && captureControl(node).action === "stop" ? "Select <b>Stop capture</b> under Capture and memory, then write them here. Or use the shell commands: they do" : "The shell commands do"} all steps in the right order. ${how}</p>`, commands)
+    : later ? "<p>Data format and data output need a free data port. They stay planned and can be written after these changes.</p>"
+      : own ? list(`${count ? "" : "<h3>Bring it into the node</h3>"}<p>Data format and data output cannot be written from this page, because this firmware takes them only as shell commands. ${how}</p>`, reviewDraft(node, shell).commands)
       : `<details data-more="commands"${openDetails.has("commands") ? " open" : ""}><summary>Use shell commands instead</summary>${list(`<p>${how} Each command works on its own.</p>`, commands)}</details>`;
-  return `<div>${button}<div data-key="rest"${count && (own || stopped) ? ' class="own"' : ""}>${rest}</div></div>`;
+  return `<div>${button}<div data-key="rest"${count && (own || later || stopped) ? ' class="own"' : ""}>${rest}</div></div>`;
 }
 async function copyCommands(button, source = $("commands"), text = source.textContent) {
   const label = button.dataset.label ??= button.textContent;

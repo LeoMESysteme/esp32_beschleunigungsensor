@@ -68,7 +68,8 @@ export class NodeSession {
   // never repeats the request: after a lost reply only the reading can tell what arrived.
   // Returns the record for writeOutcome(), or null when nothing was sent.
   // changes: every value the person reviewed. request: how they are sent, from planRequest().
-  async write(changes, baseRev, request = { changes }) {
+  // op: apply, or connection.apply for data format and output, from splitDraft().
+  async write(changes, baseRev, request = { changes }, op = "apply") {
     const { transport, node } = this;
     if (!transport || !node || this.writing) return null;
     const { deviceId, bootId } = node.describe;
@@ -79,7 +80,7 @@ export class NodeSession {
     this.writes++;
     this.change({ writing: true, capturing: false, busy: false });
     try {
-      record.reply = await transport.request({ op: "apply", requestId, deviceId, baseRev, ...request }, { timeoutMs: WRITE_TIMEOUT_MS });
+      record.reply = await transport.request({ op, requestId, deviceId, baseRev, ...request }, { timeoutMs: WRITE_TIMEOUT_MS });
     } catch (error) { record.error = error; }
     record.answeredAt = Date.now();
     await this.readBack(transport, deviceId);
@@ -597,8 +598,8 @@ const PREVIEW_REFUSED = {
   sensorFailed: "The sensor does not answer as expected. Check its wiring, then restart the node.",
   sensorUnknown: "The node finds a sensor that it does not support.",
   sensorNotReady: "The sensor is not ready. Read the node again and look at its sensor state.",
-  gsvmulti: "The data port sends text for GSVmulti. Close GSVmulti, then enter stream off and mode monitor on the shell.",
-  tcpOutput: "The data goes out by Wi-Fi. Disconnect the Wi-Fi receiver, then enter acquisition stop and output usb on the shell.", restoring: "The node is still loading its settings. Try again in a moment.",
+  gsvmulti: "The data port sends text for GSVmulti. Close GSVmulti, then change the data format to Monitoring.",
+  tcpOutput: "The data goes out by Wi-Fi. Disconnect the Wi-Fi receiver and stop the capture, then change the data output to USB.", restoring: "The node is still loading its settings. Try again in a moment.",
 };
 const PROFILE_NAMES = { monitoring: "Monitoring", full: "Full rate" };
 // Reply of preview.start or an acquisition request with ok false: what stands in the way and what to do.
@@ -783,6 +784,9 @@ export function reviewDraft(node, draft, preset = null) {
   if (want("data.mode") === "gsvmulti" && want("data.output") === "tcp" && (has("data.mode") || has("data.output"))) {
     note("data.output", "bad", "GSVmulti works over USB only. Choose USB or another data format.");
   }
+  if (has("data.output") && want("data.output") === "tcp") {
+    note("data.output", "", "Wi-Fi has to be set up with wifi set on the shell port. The USB preview of this page works only with USB.");
+  }
   if ((has("monitor.post_s") || has("monitor.max_s")) && want("monitor.post_s") > want("monitor.max_s")) {
     note("monitor.post_s", "warn", "The quiet time is longer than the longest event, so the time limit ends every event first.");
   }
@@ -802,7 +806,7 @@ export function reviewDraft(node, draft, preset = null) {
   const stops = changes.some(({ key }) => /^(data\.|sensor\.spi_)/.test(key)) && status.acquisition.state === "recording";
   const own = stops && status.acquisition.owner === "autonomous"; // the shell can stop only this one
   if (stops) {
-    note("", "warn", `Data format, data output and SPI change only without a capture. ${own ? "The commands stop the capture of the node first." : "Close the program that receives the measurement first."}`);
+    note("", "warn", `Data format, data output and SPI change only without a capture. ${own ? (canConnect(node) && canCapture(node) ? "Select Stop capture under Capture and memory first. The shell commands do it by themselves." : "The commands stop the capture of the node first.") : "Close the program that receives the measurement first."}`);
   }
   // GSVmulti needs USB at every moment, so the output changes first towards USB and last away from it.
   const first = want("data.output") === "usb" ? "data.output" : "data.mode", last = first === "data.mode" ? "data.output" : "data.mode";
@@ -820,13 +824,18 @@ export function reviewDraft(node, draft, preset = null) {
   return { changes, notes, commands, relearns, available: describe.operations?.validate === true };
 }
 
-// The program on the data port owns data format and output, so apply refuses them. The rest of a
-// draft can be written by the page.
-export function splitDraft(draft) {
-  const part = (own) => Object.fromEntries(Object.entries(draft).filter(([key]) => key.startsWith("data.") !== own));
-  return { write: part(true), shell: part(false) };
-}
 export const canWrite = ({ describe }) => describe.operations?.apply === true && describe.operations?.validate === true;
+// Data format and output have their own request, because they need a free data port.
+export const canConnect = (node) => canWrite(node) && node.describe.operations["connection.apply"] === true;
+// What the page writes now and with which operation, what it writes after that, and what older
+// firmware takes only from the shell.
+export function splitDraft(draft, node) {
+  const part = (connection) => Object.fromEntries(Object.entries(draft).filter(([key]) => key.startsWith("data.") === connection));
+  const settings = part(false), connection = part(true);
+  if (!canConnect(node)) return { op: "apply", write: settings, next: {}, shell: connection };
+  return Object.keys(settings).length ? { op: "apply", write: settings, next: connection, shell: {} }
+    : { op: "connection.apply", write: connection, next: {}, shell: {} };
+}
 
 // One request line holds 224 characters. Data format and output depend on each other and stay together.
 export function checkRequests(deviceId, draft, limit = 224) {
@@ -846,18 +855,22 @@ const CHECK_ERRORS = {
   readOnly: "cannot be changed", unknownField: "is unknown to this firmware", wrongType: "has the wrong form", outOfRange: "is outside the limits", notAllowed: "is not an allowed value",
   badChecksum: "did not arrive complete", incomplete: "did not arrive complete",
 };
-function refusal({ error, field }) {
-  return `${lookOf(field ?? "").label || "The change"} ${CHECK_ERRORS[error] ?? `was refused: ${error}`}.`;
+const BUSY = { // the reason of a refused connection.apply
+  dataPortOpen: "cannot change while a program is connected to the data port. Close that program, then write again",
+  capture: "cannot change while a capture runs or a preview is open", queueFull: "cannot change at the moment. Write again",
+};
+function refusal({ error, field, reason }) {
+  return `${lookOf(field ?? "").label || "The change"} ${(error === "busy" ? BUSY[reason] : null) ?? CHECK_ERRORS[error] ?? `was refused: ${error}`}.`;
 }
 // Asks the node whether it would take the draft. { level: ok, warn, bad or "", text, key, writable, busy }
 // writable: the node takes the part the page can write, in one piece and on the revision that was read.
 export async function checkDraft(request, node, draft, preset = null) {
-  const { deviceId } = node.describe, { configRev } = node.read, { write, shell } = splitDraft(draft);
+  const { deviceId } = node.describe, { configRev } = node.read, { write, next, shell } = splitDraft(draft, node);
   const single = canWrite(node) && Object.keys(write).length > 0;
   const messages = single ? [{ op: "validate", deviceId, baseRev: configRev, ...planRequest(node, write, preset) }] : [];
   let writable = false;
   try {
-    for (const message of [...messages, ...checkRequests(deviceId, single ? shell : draft)]) {
+    for (const message of [...messages, ...checkRequests(deviceId, single ? { ...next, ...shell } : draft)]) {
       const reply = await request(message);
       if (reply.ok && message === messages[0]) {
         if (reply.configRev !== configRev) return { level: "warn", text: "The settings of the node have changed. Read the node again.", key: "" };
@@ -882,7 +895,7 @@ export const answered = (outcome) => !outcome || outcome.settled || outcome.leve
 // the basis for which the person confirmed that the machine runs normally.
 export function mayWrite({ state, writing, error, node }, { draft, check, healthy, outcome }) {
   if (state !== "connected" || writing || error || !node || !answered(outcome)) return false;
-  const basis = reviewBasis(node), { write } = splitDraft(draft);
+  const basis = reviewBasis(node), { write } = splitDraft(draft, node);
   if (!Object.keys(write).length || !check?.writable || check.draft !== draft || check.basis !== checkBasis(node)) return false;
   return healthy === basis || !reviewDraft(node, write).relearns;
 }
@@ -1029,7 +1042,8 @@ export function guideSteps(node, choices) {
 
   // Commands that only start or renew the capture. The page has buttons for the same.
   const capture = (step, commands) => {
-    if (!canCapture(node) || commands[0] === "mode monitor" || !commands.length) step.commands = commands;
+    if (commands[0] === "mode monitor" && canConnect(node)) Object.assign(step, { plan: { changes: { "data.mode": "monitor" } }, text: "The data port is set to text for GSVmulti, so the node cannot monitor. Change the data format first." });
+    else if (!canCapture(node) || commands[0] === "mode monitor" || !commands.length) step.commands = commands;
     else if (!preview) step.capture = running ? ["stop", "start"] : ["start"];
   };
 

@@ -24,6 +24,7 @@ enum class Command : uint8_t {
     preview_stop,
     autonomous_start,
     autonomous_stop,
+    connection,
 };
 
 const char *mode_name();
@@ -31,6 +32,11 @@ const char *output_name();
 // Runs `command` in the data stream task and returns its reply. Any task, several at once: the
 // requests wait in a bounded queue and every caller gets its own reply.
 const char *control(Command command);
+// Selects mode ("raw", "monitor", "gsvmulti") and output ("usb", "tcp") together, both or none.
+// nullptr when the node has them, otherwise why not: "capture" (one runs or a preview is open or
+// reserved), "dataPortOpen" (a program holds the data connection) or "queueFull". The caller has
+// checked the pair with setup::connection_allowed() and waited for the restore.
+const char *connect(std::string_view mode, std::string_view output);
 // preview.start or preview.stop of the setup protocol. `id` names the preview.
 acquisition::Reply preview(Command command, std::string_view id,
                            std::optional<capture::Profile> wish = std::nullopt);

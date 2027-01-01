@@ -65,7 +65,7 @@ Effect waiting();
 Effect change_effect(const Values &set, const Values &held, const Values &candidate);
 
 // Requests the preset and the changes on top of it. Not for data.mode and data.output: the data
-// stream task owns them, see change_connection().
+// stream task owns them, see change_connection() and apply_connection().
 Problem change(const Proposal &proposal);
 // data.mode or data.output, run by the data stream task. Returns its reply.
 const char *change_connection(data_stream::Command command);
@@ -96,6 +96,11 @@ struct ApplyResult {
 // before it compares baseRev with configRev. Problems go to `problems`, and `candidate` holds
 // the values the request asked for, for the reply.
 ApplyResult apply(const ApplyRequest &request, std::span<Problem> problems, Values &candidate);
+
+// The same for data.mode and data.output alone, which apply() refuses. The data stream task
+// selects both at once or none. Refused as busy while a capture runs or the data port is open.
+ApplyResult apply_connection(const ApplyRequest &request, std::span<Problem> problems,
+                             Values &candidate);
 
 // For the capture task when a session starts: activates a waiting candidate and keeps the
 // settings from changing until the returned lock is released, so the session starts with one

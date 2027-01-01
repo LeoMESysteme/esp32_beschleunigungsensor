@@ -425,7 +425,7 @@ export class SimulatedTransport extends Transport {
       return { ...structuredClone(this.scenario.status), ...this.previewStream, requestId };
     }
     if (node.operations[op] && op.startsWith("acquisition.")) return { ...refuse(null), ...this.control(op) };
-    if (node.operations[op] && (op === "validate" || op === "apply")) return { ...refuse(null), ...this.change(message) };
+    if (node.operations[op] && ["validate", "apply", "connection.apply"].includes(op)) return { ...refuse(null), ...this.change(message) };
     if (Object.hasOwn(this.scenario, op)) return { ...structuredClone(this.scenario[op]), requestId };
     return refuse(Object.hasOwn(node.operations, op) ? "notSupported" : "unknownOperation");
   }
@@ -452,15 +452,16 @@ export class SimulatedTransport extends Transport {
     return { error: undefined, ok: true, acquisition: { owner: acquisition.owner, epoch: acquisition.epoch } };
   }
 
-  // The members of the reply to validate or apply.
+  // The members of the reply to validate, apply or connection.apply.
   change({ op, baseRev, preset, changes: own = {} }) {
     const { describe, read, status } = this.scenario, recording = status.acquisition.state === "recording";
-    if (op === "apply" && baseRev !== read.configRev) return { error: "staleRevision", configRev: read.configRev };
+    const connecting = op === "connection.apply";
+    if (op !== "validate" && baseRev !== read.configRev) return { error: "staleRevision", configRev: read.configRev };
     const problem = (key, value) => {
       const field = describe.fields[key];
       if (!field) return "unknownField";
       if (field.blocked) return "blocked";
-      if (!field.writable || (op === "apply" && key.startsWith("data."))) return "readOnly";
+      if (!field.writable || (op === "apply" && key.startsWith("data.")) || (connecting && !key.startsWith("data."))) return "readOnly";
       if (recording && /^(data\.|sensor\.spi_)/.test(key)) return "busy";
       if (field.options) return field.options.includes(value) ? "" : "notAllowed";
       if (field.type === "boolean" ? typeof value !== "boolean" : typeof value !== "number") return "wrongType";
@@ -473,6 +474,11 @@ export class SimulatedTransport extends Transport {
     const asked = Object.entries(changes).filter(([key, value]) => Object.hasOwn(own, key) || read.fields[key].set !== value);
     const problems = asked.map(([field, value]) => ({ field, error: problem(field, value), reason: null, allowed: null }))
       .filter(({ error }) => error);
+    const want = (key) => changes[key] ?? read.fields[key]?.set;
+    if (!problems.length && want("data.mode") === "gsvmulti" && want("data.output") === "tcp") {
+      problems.push({ field: Object.hasOwn(own, "data.output") ? "data.output" : "data.mode", error: "conflict", reason: null, allowed: null });
+    }
+    if (!problems.length && connecting && this.dataPortOpen) problems.push({ field: asked[0][0], error: "busy", reason: "dataPortOpen", allowed: null });
     if (problems.length) return { ...problems[0], problems };
     const changed = Object.keys(changes).filter((key) => read.fields[key].set !== changes[key]);
     const effects = ["now", "nextWindow", "nextCapture"], at = changed.map((key) => effects.indexOf(describe.fields[key].effect));
@@ -484,6 +490,7 @@ export class SimulatedTransport extends Transport {
     }
     if (changed.length || (preset !== undefined && preset !== read.preset.lastApplied)) {
       const waits = effect === "nextCapture";
+      if (connecting) Object.assign(status.data, { mode: want("data.mode"), output: want("data.output") });
       read.configRev++;
       for (const key of changed) {
         Object.assign(read.fields[key], { set: changes[key], origin: "custom" });

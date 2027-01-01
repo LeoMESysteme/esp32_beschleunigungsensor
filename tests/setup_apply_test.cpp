@@ -107,6 +107,8 @@ void restart()
     if (boot.source == stored_settings::Source::slots) {
         values = boot.settings.values;
         setup::restore(values);
+        node.mode = values.mode;  // as node_store does through the data stream
+        node.output = values.output;
     }
     stored = {};
     stored.settings_saved = boot.source == stored_settings::Source::slots;
@@ -358,6 +360,81 @@ void refused_requests_have_no_side_effect()
     assert(setup::revision() == 2 && node.settings.k == 4.0f);
 }
 
+// connection.apply: both values or none, as one saved revision, and nothing but these two.
+void mode_and_output_change_together()
+{
+    new_node();
+    const auto connect = [](const std::string &id, uint32_t base, const std::string &changes) {
+        return ask("{\"op\":\"connection.apply\",\"requestId\":\"" + id +
+                   "\",\"deviceId\":\"esp-0123456789ab\",\"baseRev\":" + std::to_string(base) +
+                   ",\"changes\":" + changes + "}");
+    };
+    const auto connected = [](std::string_view mode, std::string_view output) {
+        return mode == node.mode && output == node.output;
+    };
+    const std::string both = R"({"data.mode":"monitor","data.output":"tcp"})";
+    const std::string first = connect("c1", 0, both);
+    assert(has(first, R"("configRev":1,"activeRev":null,"effect":"now"})"));
+    assert(connected("monitor", "tcp") && setup::revision() == 1);
+    // Repeated after a lost reply, and the same values again: no further revision.
+    const int writes = flash.writes;
+    assert(connect("c1", 0, both) == first);
+    assert(has(connect("c1", 1, R"({"data.mode":"raw"})"), R"("error":"requestIdReused")"));
+    assert(has(connect("c2", 1, both), R"("configRev":1,"activeRev":null,"effect":null})"));
+    assert(flash.writes == writes && setup::revision() == 1);
+
+    // Each of the two steps alone would be a conflict in one of the orders.
+    assert(
+        has(connect("c3", 1, R"({"data.mode":"gsvmulti","data.output":"usb"})"), R"("ok":true)"));
+    assert(connected("gsvmulti", "usb"));
+    assert(has(connect("c4", 2, both), R"("ok":true)"));
+    assert(connected("monitor", "tcp") && setup::revision() == 3);
+    restart();
+    assert(connected("monitor", "tcp"));
+    assert(setup::revision() == 3);
+
+    // Refused: nothing changes.
+    new_node();
+    const int changed = mutations;
+    const auto refused = [&](const std::string &changes, const char *error) {
+        return has(connect("r1", 0, changes), error) && connected("raw", "usb") &&
+               mutations == changed && setup::revision() == 0;
+    };
+    assert(refused(R"({"data.mode":"gsvmulti","data.output":"tcp"})", R"("error":"conflict")"));
+    assert(refused(R"({"data.mode":"monitor","monitor.k":4})", R"("error":"readOnly")"));
+    assert(refused(R"({"data.mode":"fast","data.output":"tcp"})", R"("error":"notAllowed")"));
+    assert(has(connect("r1", 9, both), R"("error":"staleRevision")"));
+    assert(has(
+        ask(R"({"op":"connection.apply","requestId":"r1","baseRev":0,"changes":{"data.mode":"monitor"}})"),
+        R"("error":"badRequest")"));
+    assert(has(ask(R"({"op":"connection.apply","requestId":"r1","deviceId":"esp-0123456789ab",)"
+                   R"("baseRev":0,"preset":"machine","changes":{"data.mode":"monitor"}})"),
+               R"("error":"badRequest")"));
+    node.data_port_open = true;
+    assert(refused(both, R"("field":"data.mode","reason":"dataPortOpen")"));
+    assert(refused(R"({"data.output":"tcp"})", R"("field":"data.output","reason":"dataPortOpen")"));
+    node.data_port_open = false;
+    node.queue_full = true;
+    assert(refused(both, R"("reason":"queueFull")"));
+    node.queue_full = false;
+    ask(R"({"op":"preview.start","requestId":"p1"})");
+    assert(refused(both, R"("reason":"capture")"));
+}
+
+// A range that waited for the next capture keeps waiting, with the new connection beside it.
+void a_waiting_change_keeps_the_new_connection()
+{
+    new_node();
+    node.state = capture::State::recording;
+    assert(has(apply("s1", 0, R"({"range_g":8})"), R"("effect":"nextCapture")"));
+    node.state = capture::State::idle;
+    assert(has(
+        ask(R"({"op":"connection.apply","requestId":"s2","deviceId":"esp-0123456789ab","baseRev":1,"changes":{"data.mode":"monitor"}})"),
+        R"("configRev":2,"activeRev":null,"effect":"now"})"));
+    assert(setup::set_point().values.mode == std::string_view("monitor"));
+    assert(setup::set_point().values.range_g == 8 && node.range_g == 2);
+}
+
 // A change that is active but not in flash says so, with its revision.
 void a_failed_save_is_reported()
 {
@@ -470,6 +547,8 @@ int main()
     a_restart_between_saving_and_replying();
     parallel_changes_on_one_revision();
     refused_requests_have_no_side_effect();
+    mode_and_output_change_together();
+    a_waiting_change_keeps_the_new_connection();
     a_failed_save_is_reported();
     autonomous_boot_is_opt_in_and_takes_effect_only_after_restore();
     std::cout << "apply tests passed\n";

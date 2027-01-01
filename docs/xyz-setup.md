@@ -105,7 +105,9 @@ The page reads the values again every 5 s. Names and units of the settings are e
 
 If something else changes the node while you review, the review closes and has to be opened again. A write always names the revision it was reviewed on, so the node refuses an outdated one. If a capture begins or ends during the review, the page asks the node again, because *SPI clock* and *SPI transfer* depend on it.
 
-**What needs shell commands.** The program on the data port owns *data format* and *data output*. *SPI clock* and *SPI transfer* change only without a capture. The review shows the commands for these cases: copy them, select **Disconnect**, paste them into a terminal on the shell port ([shell commands](usb-schnittstellen.md#shell-commands)) and connect again. They work one by one: if one is refused, the others still apply. Firmware that cannot take changes from the page gets commands for everything.
+**Data format and data output.** They need a free data port, so they are written by a [request of their own](xyz-setup-protocol.md#connectionapply), both at once. If the plan also holds other changes, those go first and these two stay planned: review and write once more. Close every program on the data port before. Wi-Fi has to be set up beforehand with `wifi set` on the shell port, and the USB preview works only with the data output USB.
+
+**What needs no capture.** *Data format*, *data output*, *SPI clock* and *SPI transfer* change only without a capture. Select [**Stop capture**](#start-and-stop-the-capture), write the changes, then start the capture again. The review also shows shell commands that do all steps: copy them, select **Disconnect**, paste them into a terminal on the shell port ([shell commands](usb-schnittstellen.md#shell-commands)) and connect again. They work one by one: if one is refused, the others still apply. Firmware that cannot take changes from the page gets commands for everything.
 
 The plan stays on the page until you write it, discard it, close the page or connect another node.
 

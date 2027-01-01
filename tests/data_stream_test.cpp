@@ -174,6 +174,22 @@ Step control(Command command, std::string_view expected)
                              });
 }
 
+// Mode and output together. `expected`: why it is refused, "" when it is taken.
+Step connect(std::string_view mode, std::string_view output, std::string_view expected = {})
+{
+    return ask<const char *>([mode, output] { return data_stream::connect(mode, output); },
+                             [expected](const char *const &reason) {
+                                 assert(expected == (reason != nullptr ? reason : ""));
+                             });
+}
+
+Step connected(std::string_view mode, std::string_view output)
+{
+    return check([mode, output] {
+        assert(mode == data_stream::mode_name() && output == data_stream::output_name());
+    });
+}
+
 Step autonomous(bool on, Result expected, std::string_view reason = {})
 {
     return ask<acquisition::Reply>(
@@ -377,6 +393,35 @@ void a_running_capture_keeps_mode_and_output()
     });
 }
 
+// data_stream::connect() selects both or none and disturbs neither a capture nor a program.
+void mode_and_output_change_together()
+{
+    restored = true;
+    run({
+        connect("monitor", "tcp"),
+        connected("monitor", "tcp"),
+        connect("gsvmulti", "usb"),
+        connected("gsvmulti", "usb"),
+        connect("raw", "tcp"),
+        connected("raw", "tcp"),
+        check([] { tcp.open = true; }),
+        connect("raw", "tcp"),  // nothing to change
+        connect("raw", "usb", "dataPortOpen"),
+        connect("monitor", "tcp", "dataPortOpen"),
+        check([] { tcp.open = false; }),
+        connect("monitor", "usb"),
+        autonomous(true, Result::ok),
+        connect("monitor", "usb"),
+        connect("raw", "tcp", "capture"),
+        connected("monitor", "usb"),
+        check([] { assert(data_stream::acquisition_state().owner == Owner::autonomous); }),
+        autonomous(false, Result::ok),
+        wait(500'000),
+        connect("raw", "usb"),
+        connected("raw", "usb"),
+    });
+}
+
 // The text stream owns its capture, and the arbiter hears of its start and its end.
 void the_text_stream_owns_its_capture()
 {
@@ -446,6 +491,7 @@ constexpr scenarios::Scenario ALL[] = {
     {"the_detection_starts_again_after_an_error", the_detection_starts_again_after_an_error},
     {"a_stalled_program_does_not_stop_the_restart", a_stalled_program_does_not_stop_the_restart},
     {"a_running_capture_keeps_mode_and_output", a_running_capture_keeps_mode_and_output},
+    {"mode_and_output_change_together", mode_and_output_change_together},
     {"the_text_stream_owns_its_capture", the_text_stream_owns_its_capture},
     {"parallel_requests_get_their_own_replies", parallel_requests_get_their_own_replies},
 };

@@ -219,7 +219,7 @@ The node handles one request after the other:
 
 1. **Repetition.** It keeps the `requestId` of the last applied request with a CRC-32 of its `baseRev`, `preset` and `changes`. The same request again gets the same reply and changes nothing. After a restart it still gets its `configRev`, as flash keeps the `requestId` with the revision it made, until another change follows. Other content under this `requestId` gets `requestIdReused`. Use a new `requestId` for every new change.
 2. **Revision.** `baseRev` other than `configRev`: `staleRevision` with the current `configRev`. Something else changed the settings; read them again and prepare the change anew. Of two programs that send a change on the same revision exactly one succeeds.
-3. **Check.** As for `validate`, with every problem in `problems`. `data.mode` and `data.output` are `readOnly` here: the program on the data port owns them (`mode`, `output`).
+3. **Check.** As for `validate`, with every problem in `problems`. `data.mode` and `data.output` are `readOnly` here. They need a free data port and have their own request, [`connection.apply`](#connectionapply).
 4. **Save.** The new values become one revision, and the node replies once it is saved. A refused request changes nothing and is not remembered.
 
 | Reply member | Meaning |
@@ -310,6 +310,28 @@ Both may be repeated. After a lost reply, read `status` first: it names the owne
 | `busy` | `acquisition.start` only: `owner` holds a capture that the node cannot take over, or `preview` has reserved one at full rate, or the capture before still ends. `next`: `wait`. `owner` `null` with `reason` `queueFull` as for the preview, for both requests |
 | `unavailable` | `reason`: `restoring` for both requests; a `sensor.state` such as `sensorNotDetected`, `sensorNotReady` or `gsvmulti` for `acquisition.start` |
 
+### connection.apply
+
+Selects `data.mode` and `data.output`, like `mode` and `output` in the shell. Request, checks, revision, repetition and reply are those of [`apply`](#apply), with these differences:
+
+```json
+{"op":"connection.apply","requestId":"c1","deviceId":"esp-0123456789ab","baseRev":7,"changes":{"data.mode":"monitor","data.output":"tcp"}}
+```
+
+- `changes` holds one or both of the two settings. Any other setting is `readOnly`, and a `preset` makes the request a `badRequest`.
+- The node takes both values at once or none. So a change from `gsvmulti` over `usb` to `monitor` over `tcp` needs no order. The pair `gsvmulti` and `tcp` is a `conflict`.
+- Nothing that runs is disturbed. The request is `busy` while a capture runs, while a preview is open or reserved, and while a program is connected to the data port.
+- `effect` is `now`, or `null` when the node had the values already.
+
+| `reason` of `busy` | Meaning |
+| --- | --- |
+| `null` or `capture` | A capture runs, or a preview is open or reserved. End it, for example with [`acquisition.stop`](#acquisitionstart-and-acquisitionstop) |
+| `dataPortOpen` | A program is connected to the data port of the present output. Close it |
+| `queueFull` | Too many requests at once. Try again |
+| `restoring` | The node has not loaded its saved settings yet |
+
+`validate` checks the values and the running capture, but not the data port. Older firmware answers `unknownOperation` and lists no such operation in `describe`. Wi-Fi itself is set up in the shell with `wifi set`; no request carries a network name or a password.
+
 ### Autonomous start after boot
 
 `acquisition.autostart` is a boolean, off by default. Use `describe` to discover it, `read` to see the saved preference, and `validate` and `apply` to check and save it. The shell commands `acquisition autostart on` and `acquisition autostart off` save the same setting.
@@ -325,7 +347,7 @@ The table in `main/setup_validation.cpp` describes the settings and checks every
 | Shell: `range`, `spectrum`, `spi`, `resampler`, `trigger`, `preset` | Reply starts with `error` and the error name, or with `busy` |
 | Data port: `LEARN`, `MODE`, `HORIZON`, `K` | ERROR frame `error setting out of range: <error> <key>` |
 | Settings saved in flash, at the start | An invalid value falls back to its default, the others stay. The corrected values are the next revision |
-| `mode` and `output` in the shell | Only the rule that `gsvmulti` needs `usb` is shared. The data stream also needs a closed port |
+| `mode` and `output` in the shell, `connection.apply` | The rule that `gsvmulti` needs `usb`. The data stream also needs a closed port and no capture |
 
 A refused change leaves all settings, the learned band and the flash as they were. This also holds for a preset of which only one value is refused.
 

@@ -42,6 +42,8 @@ struct Request {
     Command command;
     std::array<char, acquisition::id_bytes + 1> id;
     std::optional<capture::Profile> wish;
+    Mode mode = Mode::raw;  // connection: what to select
+    bool tcp = false;
 };
 struct Reply {
     const char *text;
@@ -123,6 +125,24 @@ Reply apply_command(const Request &request, RawStream &raw, transport::Port &por
             }
             reply.result = arbiter.autonomous_stop(decision);
             raw.carry_out(decision, port);
+            return reply;
+        case Command::connection:
+            if (request.mode == current && request.tcp == tcp) {
+                return reply;
+            }
+            if (capture_busy(raw)) {
+                reply.text = "capture";
+            } else if (port.connected()) {
+                reply.text = "dataPortOpen";
+            } else {
+                port.clear_input();
+                port.clear_output();
+                mode.store(request.mode, std::memory_order_relaxed);
+                if (request.tcp != tcp) {
+                    use_tcp.store(request.tcp, std::memory_order_relaxed);
+                    transport::tcp::poll(request.tcp);
+                }
+            }
             return reply;
         default:
             break;
@@ -260,6 +280,15 @@ const char *output_name()
 const char *control(Command command)
 {
     return ask({command, {}, std::nullopt}).text;
+}
+
+const char *connect(std::string_view mode, std::string_view output)
+{
+    Request request{Command::connection, {}, std::nullopt};
+    request.mode = mode == "raw" ? Mode::raw : mode == "monitor" ? Mode::monitor : Mode::gsvmulti;
+    request.tcp = output == "tcp";
+    const Reply reply = ask(request);
+    return reply.result.result == acquisition::Result::busy ? reply.result.reason : reply.text;
 }
 
 acquisition::Reply preview(Command command, std::string_view id,

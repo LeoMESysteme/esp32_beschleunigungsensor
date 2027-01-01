@@ -126,6 +126,10 @@ const char *output_name()
 {
     return node.values.output;
 }
+const char *connect(std::string_view, std::string_view)
+{
+    return "capture";  // connection.apply is tested in setup_apply_test.cpp
+}
 // As the data stream task: refused during a capture.
 const char *control(Command command)
 {
