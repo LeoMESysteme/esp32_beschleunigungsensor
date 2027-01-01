@@ -1042,7 +1042,7 @@ export function guideSteps(node, choices) {
 
   // Commands that only start or renew the capture. The page has buttons for the same.
   const capture = (step, commands) => {
-    if (commands[0] === "mode monitor" && canConnect(node)) Object.assign(step, { plan: { changes: { "data.mode": "monitor" } }, text: "The data port is set to text for GSVmulti, so the node cannot monitor. Change the data format first." });
+    if (commands[0] === "mode monitor" && canConnect(node)) Object.assign(step, { plan: { changes: { "data.mode": "monitor" } }, commands: [], confirm: false, text: "The data port is set to text for GSVmulti, so the node cannot monitor. Change the data format first." });
     else if (!canCapture(node) || commands[0] === "mode monitor" || !commands.length) step.commands = commands;
     else if (!preview) step.capture = running ? ["stop", "start"] : ["start"];
   };

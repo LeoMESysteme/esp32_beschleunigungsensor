@@ -460,6 +460,9 @@ test("the guide names what stops it", () => {
   const text = copy(FIRST_START, (next) => { next.read.fields["data.mode"].set = "gsvmulti"; });
   assert.deepEqual(signal(noConnect(text)).commands, ["mode monitor", "acquisition start"]);
   assert.deepEqual([signal(text).plan, signal(text).commands], [{ changes: { "data.mode": "monitor" } }, []]);
+  // Another data format starts no learning, so it needs no healthy run.
+  const learn = stepOf(text, GUIDE_START, "learn");
+  assert.deepEqual([learn.plan, learn.confirm], [{ changes: { "data.mode": "monitor" } }, false]);
   assert.deepEqual(stepOf(shellOnly(text), { ...GUIDE_START, preset: "rail-bogie" }, "preset").commands, ["preset rail-bogie", "mode monitor", "acquisition start"]);
 });
 
@@ -909,6 +912,9 @@ test("data format and output are written together by their own request", async (
   const { title, text } = writeOutcome(refused, session.node);
   assert.deepEqual([title, text], ["Nothing was written", "Data output cannot change while a program is connected to the data port. Close that program, then write again."]);
   assert.equal(session.node.read.fields["data.output"].set, "tcp");
+  // The values it has already are no change, so nothing stands in the way.
+  const same = await session.write(changes, configRev + 1, { changes }, op);
+  assert.deepEqual([same.reply.ok, same.reply.effect, session.node.read.configRev], [true, null, configRev + 1]);
   // During a capture the check refuses it already.
   const busy = await connected(writableNode());
   const check = await checkDraft((message) => busy.transport.request(message), busy.node, changes);

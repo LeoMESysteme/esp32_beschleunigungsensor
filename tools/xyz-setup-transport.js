@@ -462,7 +462,7 @@ export class SimulatedTransport extends Transport {
       if (!field) return "unknownField";
       if (field.blocked) return "blocked";
       if (!field.writable || (op === "apply" && key.startsWith("data.")) || (connecting && !key.startsWith("data."))) return "readOnly";
-      if (recording && /^(data\.|sensor\.spi_)/.test(key)) return "busy";
+      if (recording && /^(data\.|sensor\.spi_)/.test(key) && read.fields[key].set !== value) return "busy";
       if (field.options) return field.options.includes(value) ? "" : "notAllowed";
       if (field.type === "boolean" ? typeof value !== "boolean" : typeof value !== "number") return "wrongType";
       return value < (field.min ?? -Infinity) || value > (field.max ?? Infinity) ? "outOfRange" : "";
@@ -478,7 +478,8 @@ export class SimulatedTransport extends Transport {
     if (!problems.length && want("data.mode") === "gsvmulti" && want("data.output") === "tcp") {
       problems.push({ field: Object.hasOwn(own, "data.output") ? "data.output" : "data.mode", error: "conflict", reason: null, allowed: null });
     }
-    if (!problems.length && connecting && this.dataPortOpen) problems.push({ field: asked[0][0], error: "busy", reason: "dataPortOpen", allowed: null });
+    const moved = asked.find(([key, value]) => read.fields[key]?.set !== value);
+    if (!problems.length && connecting && moved && this.dataPortOpen) problems.push({ field: moved[0], error: "busy", reason: "dataPortOpen", allowed: null });
     if (problems.length) return { ...problems[0], problems };
     const changed = Object.keys(changes).filter((key) => read.fields[key].set !== changes[key]);
     const effects = ["now", "nextWindow", "nextCapture"], at = changed.map((key) => effects.indexOf(describe.fields[key].effect));

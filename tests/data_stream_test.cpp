@@ -419,6 +419,19 @@ void mode_and_output_change_together()
         wait(500'000),
         connect("raw", "usb"),
         connected("raw", "usb"),
+        check([] { usb.open = true; }),
+        connect("monitor", "usb", "dataPortOpen"),
+        check([] { usb.open = false; }),
+        // A preview that is only reserved keeps them as well.
+        ask<acquisition::Reply>(
+            [] { return data_stream::preview(Command::preview_start, "p1"); },
+            [](const acquisition::Reply &reply) { assert(reply.result == Result::ok); }),
+        connect("raw", "tcp", "capture"),
+        ask<acquisition::Reply>(
+            [] { return data_stream::preview(Command::preview_stop, "p1"); },
+            [](const acquisition::Reply &reply) { assert(reply.result == Result::ok); }),
+        connect("raw", "tcp"),
+        connected("raw", "tcp"),
     });
 }
 

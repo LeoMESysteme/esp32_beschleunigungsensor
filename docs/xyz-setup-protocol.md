@@ -320,7 +320,8 @@ Selects `data.mode` and `data.output`, like `mode` and `output` in the shell. Re
 
 - `changes` holds one or both of the two settings. Any other setting is `readOnly`, and a `preset` makes the request a `badRequest`.
 - The node takes both values at once or none. So a change from `gsvmulti` over `usb` to `monitor` over `tcp` needs no order. The pair `gsvmulti` and `tcp` is a `conflict`.
-- Nothing that runs is disturbed. The request is `busy` while a capture runs, while a preview is open or reserved, and while a program is connected to the data port.
+- Nothing that runs is disturbed. A change is `busy` while a capture runs, while a preview is open or reserved, and while a program is connected to the data port. Values that the node has already are always accepted.
+- A node that waits to start its capture again after an error (`restarting` in `status`) takes the change. With `gsvmulti` it then waits for as long as that format is set, as with `mode gsvmulti` in the shell.
 - `effect` is `now`, or `null` when the node had the values already.
 
 | `reason` of `busy` | Meaning |
