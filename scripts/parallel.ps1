@@ -6,7 +6,7 @@
 # half of the processors work at the same time. A command is a hashtable with Name, File,
 # Arguments and, if wanted, Environment. A command that takes longer than the timeout is
 # stopped with all its child processes and counts as failed.
-function Invoke-Parallel([object[]]$Commands, [string]$Directory, [int]$TimeoutSeconds = 600) {
+function Invoke-Parallel([object[]]$Commands, [string]$Directory, [int]$TimeoutSeconds = 600, [int]$GraceSeconds = 10) {
     $limit = [Math]::Max(1, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2)))
     $results = @{}
     $running = @()
@@ -47,13 +47,17 @@ function Invoke-Parallel([object[]]$Commands, [string]$Directory, [int]$TimeoutS
                 }
             }
             # The output ends when the last process that inherited it ends. One that a finished
-            # command left behind gets 10 s, then the command counts as failed. Without this the
-            # script would wait for that process, however long it runs.
+            # command left behind gets 10 s, then it is stopped and the command counts as failed.
+            # It also holds the output of this script, so a caller that reads it would wait, too.
+            # The ID of the command stays its own while $job.Process is open.
             foreach ($job in $running) {
                 if (-not $job.Process.HasExited -or ($job.Out.IsCompleted -and $job.Err.IsCompleted)) { continue }
-                if (-not $job.Grace) { $job.Grace = (Get-Date).AddSeconds(10) }
+                if (-not $job.Grace) { $job.Grace = (Get-Date).AddSeconds($GraceSeconds) }
                 if ((Get-Date) -lt $job.Grace) { continue }
                 $job.Orphan = $true
+                Get-CimInstance Win32_Process -Filter "ParentProcessId = $($job.Process.Id)" -ErrorAction SilentlyContinue |
+                    Where-Object { $_.CreationDate -ge $job.Process.StartTime } |
+                    ForEach-Object { & taskkill.exe /T /F /PID $_.ProcessId *> $null }
             }
             $done = @($running | Where-Object { $_.Process.HasExited -and ($_.Orphan -or ($_.Out.IsCompleted -and $_.Err.IsCompleted)) })
             foreach ($job in $done) {
