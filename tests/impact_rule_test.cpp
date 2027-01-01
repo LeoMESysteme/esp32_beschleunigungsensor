@@ -35,7 +35,9 @@ constexpr uint32_t apply_delay = 2;
 constexpr uint32_t post_s = 2;
 constexpr uint32_t max_s = 30;
 
-learned_set::Snapshot scratch;
+std::array<learned_set::Block, learned_set::max_blocks> scratch_blocks;
+std::array<float, learned_set::hour_windows> scratch_values;
+learned_set::Snapshot scratch{scratch_values, scratch_blocks};
 int failures = 0;
 
 float parse(const std::string &text)

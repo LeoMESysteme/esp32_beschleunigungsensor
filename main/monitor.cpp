@@ -100,7 +100,9 @@ bool band_result_done;  // the band task finished band_job
 bool band_job_pending;  // the band task has not taken the request
 uint32_t generation;
 BandResult taken_band;  // capture task: its copy of the result, too large for the stack
-EXT_RAM_BSS_ATTR learned_set::Snapshot band_scratch;
+EXT_RAM_BSS_ATTR std::array<learned_set::Block, learned_set::max_blocks> band_blocks;
+std::array<float, learned_set::hour_windows> band_values;  // sorted, so not in PSRAM
+constinit learned_set::Snapshot band_scratch{band_values, band_blocks};
 
 Phase phase = Phase::learning;
 uint32_t next_id = 1;

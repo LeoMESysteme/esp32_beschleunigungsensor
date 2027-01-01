@@ -85,20 +85,27 @@ struct Stats {
     impact::Cluster cluster;  // members 0 unless requested and active
 };
 
+// The band task's copy of one channel, in buffers of the caller. It sorts `raw` in place, so that
+// one belongs in internal memory: sorting in PSRAM slows the capture task down. The hourly blocks
+// can lie in PSRAM.
 struct Snapshot {
+    constexpr Snapshot(std::array<float, hour_windows> &values,
+                       std::array<Block, max_blocks> &hours)
+        : raw(values), blocks(hours)
+    {}
     void prepare(uint32_t seen, uint32_t count);
     // With `cluster`, also the impact cluster statistics of impact_rule.hpp. The exact part is
     // sorted in place.
     Stats stats(float q, bool cluster = false);
 
-    std::array<float, hour_windows> raw;
-    std::array<Block, max_blocks> blocks;  // newest first
-    uint32_t raw_count;
-    uint32_t block_count;
-    uint32_t next_block;  // completed blocks before the exact part
+    std::array<float, hour_windows> &raw;
+    std::array<Block, max_blocks> &blocks;  // newest first
+    uint32_t raw_count = 0;
+    uint32_t block_count = 0;
+    uint32_t next_block = 0;  // completed blocks before the exact part
 
 private:
-    uint32_t count_;
+    uint32_t count_ = 0;
 };
 
 }  // namespace monitor::learned_set
