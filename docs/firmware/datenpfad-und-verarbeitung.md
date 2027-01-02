@@ -256,9 +256,25 @@ One run each cannot show a difference this small. Both are below the 357 of 2026
 
 - A band from 24 h takes 15 times as long as one from an hour. It has two seconds until the monitoring wants it, and it comes every 10 learned windows, so it keeps core 0 busy for about 6 % of the time.
 - The peak of the FIFO level in the 900 ms is about 30 entries higher on average (p below 0.001, permutation test). The highest one seen was 355, so 157 entries stayed free, 5.9 ms.
-- Nothing was changed. The limits set before the run were 400 entries and 1 s per band. 191 computations are as many as a node with this horizon does in 32 minutes, so rarer peaks are possible.
+- Over USB nothing had to be changed: the limits set before the run were 400 entries and 1 s per band. 191 computations are as many as a node with this horizon does in 32 minutes, so rarer peaks are possible.
 - The levels do not compare with the table above, which looks at 45 ms after each start instead of 900 ms.
-- Not measured: 24 h over Wi-Fi, where tasks of higher priority interrupt the band task more often. The shell command `baseline` shows how long the last and the longest computation took, and how many came late.
+- The shell command `baseline` shows how long the last and the longest computation took, and how many came late.
+
+<a id="band-from-24-h-wifi"></a>
+**The same over Wi-Fi was too slow, so the search was changed** (2027-01-02). At full rate over TCP the Wi-Fi tasks run on the same core with a higher priority. A band from 24 h then took 3.2 s, more than the two seconds it has. It would have applied too late every time, which `late` counts, but no data were lost.
+
+The search for a quantile asks about 25 times how many of the learned values lie below some level. Each time it searched all hourly histograms anew. Now each answer limits where the next one can be, so most histograms are soon not read any more. The results are the same to the last bit: 210 learned sets in `tests/impact_rule_test.cpp` against the sorted values, and 140,000 random ones against the old code. This costs 0.9 KB of internal RAM.
+
+| Full rate, band computed | 24 h before | 24 h now | 1 h |
+| --- | ---: | ---: | ---: |
+| Over USB, median / longest | 573 / 626 ms | 189 / 194 ms | 38.5 / 40.3 ms |
+| Over Wi-Fi, median / longest | 3.24 / 3.58 s | 1.15 / 1.21 s | 0.25 / 0.28 s |
+| Computations with 24 h, USB / Wi-Fi | 191 / 98 | 11 / 146 | |
+| Highest FIFO level of the run over Wi-Fi | 373 | 367 | |
+
+- Both Wi-Fi runs took 565 s on a good link (RSSI -62 dBm) and lost nothing. The USB run after the change is a short one of 45 s, enough for the time but not for rare peaks.
+- Over Wi-Fi a band adds little to the FIFO level: the mean of the peaks was 6 entries higher with 24 h than with no band (p = 0.02 in both runs), and with no band computed the highest peaks were 354 and 352. So most of the rise over Wi-Fi comes from the Wi-Fi itself.
+- The monitoring profile sends far less than the full rate, so its bands should take about as long as over USB. That was not measured.
 
 Scripts, patches and job logs of both builds: `tools/research/fifo_peaks/`.
 

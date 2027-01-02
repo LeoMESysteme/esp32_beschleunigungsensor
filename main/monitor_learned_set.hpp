@@ -85,6 +85,22 @@ struct Stats {
     impact::Cluster cluster;  // members 0 unless requested and active
 };
 
+// A place between two values of a snapshot block: `rank` values of `bin` and all earlier bins are
+// before it, `full` values together. For the exact part only `full` counts.
+struct Place {
+    uint16_t bin;
+    uint16_t rank;
+    uint16_t full;
+};
+
+// Limits of the places a search can still find, and those it found last. One per block, the last
+// one for the exact part.
+struct Places {
+    std::array<Place, max_blocks + 1> low;
+    std::array<Place, max_blocks + 1> high;
+    std::array<Place, max_blocks + 1> found;
+};
+
 // The band task's copy of one channel, in buffers of the caller. It sorts `raw` in place, so that
 // one belongs in internal memory: high FIFO levels were more frequent with the sort in PSRAM
 // (measured 2027-01-01). The hourly blocks can lie in PSRAM.
@@ -106,6 +122,7 @@ struct Snapshot {
 
 private:
     uint32_t count_ = 0;
+    std::array<Places, 2> places_{};  // in internal memory with the snapshot
 };
 
 }  // namespace monitor::learned_set

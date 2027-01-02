@@ -5,6 +5,7 @@
 // rules.replay without probes, gap gate and recurrence, not monitor.cpp, which needs FreeRTOS.
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -475,6 +476,132 @@ void check_hybrid()
     }
 }
 
+// The values that the quantiles of a snapshot stand for, one by one. Read before stats(), which
+// changes the blocks.
+std::vector<float> values_of(const learned_set::Snapshot &set, uint32_t count)
+{
+    std::vector<float> all(set.raw.begin(), set.raw.begin() + set.raw_count);
+    for (uint32_t i = 0; i < set.block_count; ++i) {
+        const auto &block = set.blocks[i];
+        std::vector<float> hour;
+        for (uint16_t b = 0; b < block.size; ++b) {
+            const auto edge = [&](uint32_t index) {
+                return std::bit_cast<float>(index << (15 + block.shift));
+            };
+            const uint32_t index = block.bins[b].index;
+            const float low = edge(index);
+            const float high = std::min(edge(index + 1), std::numeric_limits<float>::max());
+            for (uint32_t j = 0; j < block.bins[b].count; ++j) {
+                const float part = static_cast<float>(2 * j + 1) /
+                                   static_cast<float>(2 * uint32_t{block.bins[b].count});
+                hour.push_back(low < std::numeric_limits<float>::min() ? 0.0f
+                                                                       : low + (high - low) * part);
+            }
+        }
+        assert(hour.size() == learned_set::hour_windows);
+        // Of the oldest hour only as many values count as the horizon still needs, evenly picked.
+        const uint32_t needed = std::min<uint32_t>(count - static_cast<uint32_t>(all.size()),
+                                                   learned_set::hour_windows);
+        for (uint32_t j = 0; j < needed; ++j) {
+            all.push_back(hour[(2 * j + 1) * learned_set::hour_windows / (2 * needed)]);
+        }
+    }
+    assert(all.size() == count);
+    std::sort(all.begin(), all.end());
+    return all;
+}
+
+// The search over the hourly histograms gives exactly the quantiles of their values, for many
+// kinds of learned sets, horizons and places within the running hour.
+void check_hybrid_search()
+{
+    std::mt19937 rng(11);
+    std::normal_distribution<float> noise(0.0f, 1.0f);
+    std::uniform_real_distribution<float> flat(0.0f, 1.0f);
+    static learned_set::History history;
+    const auto exact = [](const std::vector<float> &sorted, double q) {
+        return static_cast<float>(exact_quantile(sorted, q));
+    };
+    size_t sets = 0, clusters = 0;
+    for (int kind = 0; kind < 6; ++kind) {
+        history.seen = 0;
+        float level = 0.03f;
+        const uint32_t total = 25 * learned_set::hour_windows + 1800;
+        for (uint32_t i = 0; i < total; ++i) {
+            float value = 0.0f;
+            switch (kind) {
+                case 0:  // a quiet machine
+                    value = 0.05f * (1.0f + 0.01f * noise(rng));
+                    break;
+                case 1:  // wide, with impacts
+                    value = (0.02f + 0.0236f * flat(rng)) * (rng() % 20 == 0 ? 12.0f : 1.0f);
+                    break;
+                case 2:  // the level wanders, as far as the blocks are coarsened
+                    level *= std::exp(0.02f * noise(rng));
+                    level = std::clamp(level, 1e-4f, 1e3f);
+                    value = level;
+                    break;
+                case 3:  // the same value again and again
+                    value = 1.5f;
+                    break;
+                case 4:  // few different values, among them zero
+                    value = 0.25f * static_cast<float>(rng() % 5);
+                    break;
+                default:  // two levels
+                    value = (i / 5000 % 2 ? 0.4f : 0.1f) * (1.0f + 0.02f * noise(rng));
+                    break;
+            }
+            history.append(value);
+            const bool look = i + 1 == learned_set::hour_windows + 1 ||
+                              i + 1 == 2 * learned_set::hour_windows || i + 1 == total ||
+                              (i > learned_set::hour_windows && rng() % 20000 == 0);
+            if (!look) {
+                continue;
+            }
+            for (const uint32_t horizon : {3601U, 5000U, 7200U, 40000U, 86400U}) {
+                const uint32_t count = std::min(history.seen, horizon);
+                if (count <= learned_set::hour_windows) {
+                    continue;
+                }
+                scratch.prepare(history.seen, count);
+                history.copy_raw(history.seen, 0, scratch.raw.data(), scratch.raw_count);
+                for (uint32_t b = 0; b < scratch.block_count; ++b) {
+                    scratch.blocks[b] = history.block(scratch.next_block - 1 - b);
+                }
+                const auto all = values_of(scratch, count);
+                const float q = sets % 2 ? 0.99f : 0.995f;
+                const auto stats = scratch.stats(q, true);
+                const float center = exact(all, 0.5);
+                std::vector<float> distance;
+                for (const float value : all) {
+                    distance.push_back(value < center ? center - value : value - center);
+                }
+                std::sort(distance.begin(), distance.end());
+                const float split = impact::split(stats.center, stats.spread);
+                const auto members = static_cast<uint32_t>(
+                    all.end() - std::upper_bound(all.begin(), all.end(), split));
+                assert(stats.center == center);
+                assert(stats.spread == 1.4826f * exact(distance, 0.5));
+                assert(stats.lo == exact(all, 1.0f - q));
+                assert(stats.hi == exact(all, q));
+                assert((stats.cluster.members > 0) == impact::active(members, count, q, split));
+                if (stats.cluster.members > 0) {
+                    const auto levels = impact::levels(members, count, q);
+                    assert(stats.cluster.members == members);
+                    assert(stats.cluster.a == exact(all, levels.a));
+                    assert(stats.cluster.b == exact(all, levels.b));
+                    assert(stats.cluster.c == exact(all, levels.c));
+                    assert(stats.cluster.body_hi == exact(all, levels.body));
+                    ++clusters;
+                }
+                ++sets;
+            }
+        }
+    }
+    assert(sets > 100 && clusters > 10);
+    std::printf("ok hybrid search: %zu sets, %zu with a cluster\n", sets, clusters);
+}
+
 void check_run()
 {
     Run run{0, 0};
@@ -505,6 +632,7 @@ int main(int argc, char **argv)
     check_longest_run();
     check_run_borders();
     check_hybrid();
+    check_hybrid_search();
     if (argc < 2) {
         std::printf("usage: impact_rule_test <tests/fixtures/impact_rule.txt>\n");
         return 2;

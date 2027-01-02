@@ -44,61 +44,178 @@ float bin_value(const Bin &bin, uint8_t shift, uint32_t rank, uint32_t count)
     return lower + (upper - lower) * fraction;
 }
 
+// The place in a snapshot block where `before` turns false. `low` and `high` enclose it. The
+// counts in a snapshot are cumulative.
 template <typename Predicate>
-uint32_t count_before(const Block &block, Predicate before)
+Place find(const Block &block, const Place &low, const Place &high, Predicate before)
 {
-    // In a snapshot, counts are cumulative. Find the first bin whose last value fails
-    // the predicate, then look only within that bin.
-    const auto *const bins = block.bins.data();
-    const auto *const end = bins + block.size;
-    const auto *const bin = std::partition_point(bins, end, [&](const Bin &entry) {
-        const auto previous = &entry == bins ? 0 : (&entry - 1)->count;
-        const uint32_t count = entry.count - previous;
-        return before(bin_value(entry, block.shift, count - 1, count));
-    });
-    const uint32_t previous = bin == bins ? 0 : (bin - 1)->count;
-    if (bin == end) {
-        return previous;
+    if (low.full == high.full) {
+        return low;
     }
-    const uint32_t count = bin->count - previous;
-    uint32_t first = 0;
-    uint32_t last = count;
-    while (first < last) {
-        const uint32_t mid = first + (last - first) / 2;
-        if (before(bin_value(*bin, block.shift, mid, count))) {
-            first = mid + 1;
+    const auto *const bins = block.bins.data();
+    const auto previous = [bins](uint32_t bin) {
+        return bin == 0 ? 0U : uint32_t{bins[bin - 1].count};
+    };
+    // First the bin whose last value fails the predicate, then the value within that bin.
+    uint32_t bin = low.bin;
+    for (uint32_t end = high.bin; bin < end;) {
+        const uint32_t mid = bin + (end - bin) / 2;
+        const uint32_t count = bins[mid].count - previous(mid);
+        if (before(bin_value(bins[mid], block.shift, count - 1, count))) {
+            bin = mid + 1;
         } else {
-            last = mid;
+            end = mid;
         }
     }
-    return previous + first;
-}
-
-template <typename Predicate>
-uint32_t count_before(const Snapshot &set, uint32_t oldest_size, Predicate before)
-{
-    const auto start = set.raw.begin();
-    uint32_t count = std::partition_point(start, start + set.raw_count, before) - start;
-    for (uint32_t i = 0; i < set.block_count; ++i) {
-        const uint32_t full = count_before(set.blocks[i], before);
-        // How many of the picked ranks (2j + 1) * hour_windows / (2 * needed)
-        // are below 'full'? Only the oldest block can be partial.
-        count += i + 1 < set.block_count
-                     ? full
-                     : (2 * oldest_size * full + hour_windows - 1) / (2 * hour_windows);
+    const uint32_t start = previous(bin);
+    uint32_t first = bin == low.bin ? low.rank : 0;
+    if (bin < block.size) {
+        const uint32_t count = bins[bin].count - start;
+        for (uint32_t last = bin == high.bin ? high.rank : count; first < last;) {
+            const uint32_t mid = first + (last - first) / 2;
+            if (before(bin_value(bins[bin], block.shift, mid, count))) {
+                first = mid + 1;
+            } else {
+                last = mid;
+            }
+        }
     }
-    return count;
+    return {static_cast<uint16_t>(bin), static_cast<uint16_t>(first),
+            static_cast<uint16_t>(start + first)};
 }
 
+// Counts the values of a snapshot for which a predicate holds, which must be true for all values
+// up to some place and false after it. A bisection asks for many predicates in a row. Each answer
+// limits the places that later ones can have, so most blocks are soon not read any more. They are
+// in PSRAM, and with a busy Wi-Fi reading them all every time took 3 s for a band from 24 h.
+class Counter {
+public:
+    Counter(const Snapshot &set, uint32_t oldest_size, Places &places)
+        : set_(set), oldest_size_(oldest_size), places_(places)
+    {
+        from_start();
+        unlimit();
+    }
+
+    template <typename Predicate>
+    uint32_t count(Predicate before)
+    {
+        const auto start = set_.raw.begin();
+        auto &raw = places_.found[max_blocks];
+        raw.full = static_cast<uint16_t>(std::partition_point(start + places_.low[max_blocks].full,
+                                                              start + places_.high[max_blocks].full,
+                                                              before) -
+                                         start);
+        uint32_t count = raw.full;
+        for (uint32_t i = 0; i < set_.block_count; ++i) {
+            places_.found[i] = find(set_.blocks[i], places_.low[i], places_.high[i], before);
+            const uint32_t full = places_.found[i].full;
+            // How many of the picked ranks (2j + 1) * hour_windows / (2 * needed)
+            // are below 'full'? Only the oldest block can be partial.
+            count += i + 1 < set_.block_count
+                         ? full
+                         : (2 * oldest_size_ * full + hour_windows - 1) / (2 * hour_windows);
+        }
+        return count;
+    }
+
+    // No later place is before, or after, the ones found last.
+    void not_before()
+    {
+        places_.low = places_.found;
+    }
+    void not_after()
+    {
+        places_.high = places_.found;
+    }
+    void from_start()
+    {
+        places_.low.fill({});
+    }
+    void unlimit()
+    {
+        for (uint32_t i = 0; i < set_.block_count; ++i) {
+            places_.high[i] = {set_.blocks[i].size, 0, hour_windows};
+        }
+        places_.high[max_blocks].full = static_cast<uint16_t>(set_.raw_count);
+    }
+
+private:
+    const Snapshot &set_;
+    uint32_t oldest_size_;
+    Places &places_;
+};
+
+// Values up to a level.
+struct Below {
+    Counter counter;
+
+    uint32_t operator()(float level)
+    {
+        return counter.count([level](float x) { return x <= level; });
+    }
+    void only_higher()
+    {
+        counter.not_before();
+    }
+    void only_lower()
+    {
+        counter.not_after();
+    }
+    void any_higher()
+    {
+        counter.unlimit();
+    }
+};
+
+// Values up to a distance from the center. Counts on each side using the actual float32
+// subtraction, including when several distances round to the same value.
+struct Near {
+    float center;
+    Counter above;
+    Counter below;
+
+    uint32_t operator()(float radius)
+    {
+        const auto after = above.count([&](float x) { return x - center <= radius; });
+        return after - below.count([&](float x) { return center - x > radius; });
+    }
+    void only_higher()
+    {
+        above.not_before();
+        below.not_after();
+    }
+    void only_lower()
+    {
+        above.not_after();
+        below.not_before();
+    }
+    // On the lower side a wider radius moves the place towards the start.
+    void any_higher()
+    {
+        above.unlimit();
+        below.from_start();
+    }
+};
+
+// The first key from `first` on with more than `rank` values up to it, or `last`. `beyond` becomes
+// the lowest key seen with more than `rank` + 1 values.
 template <typename CountAtMost>
-uint32_t select(uint32_t first, uint32_t last, uint32_t rank, CountAtMost at_most)
+uint32_t select(uint32_t first, uint32_t last, uint32_t rank, CountAtMost &at_most,
+                uint32_t &beyond)
 {
     while (first < last) {
         const uint32_t mid = first + (last - first) / 2;
-        if (at_most(ordered_float(mid)) > rank) {
+        const uint32_t count = at_most(ordered_float(mid));
+        if (count > rank) {
             last = mid;
+            at_most.only_lower();
+            if (count > rank + 1) {
+                beyond = mid;
+            }
         } else {
             first = mid + 1;
+            at_most.only_higher();
         }
     }
     return first;
@@ -157,12 +274,16 @@ float quantile_of(uint32_t count, double q, float min, float max, CountAtMost at
 {
     return quantile(count, q, [&](uint32_t rank, bool next) {
         const uint32_t last = ordered_bits(max);
-        const uint32_t key = select(ordered_bits(min), last, rank, at_most);
+        uint32_t beyond = last;
+        const uint32_t key = select(ordered_bits(min), last, rank, at_most, beyond);
         const float below = ordered_float(key);
-        const float above = next && key < last && at_most(below) <= rank + 1
-                                ? ordered_float(select(key + 1, last, rank + 1, at_most))
-                                : below;
-        return std::pair{below, above};
+        if (!next || key >= beyond || at_most(below) > rank + 1) {
+            return std::pair{below, below};
+        }
+        at_most.only_higher();
+        at_most.any_higher();
+        uint32_t unused;
+        return std::pair{below, ordered_float(select(key + 1, beyond, rank + 1, at_most, unused))};
     });
 }
 
@@ -348,33 +469,24 @@ Stats Snapshot::stats(float q, bool cluster)
         }
     }
     const uint32_t oldest = count_ - raw_count - (block_count - 1) * hour_windows;
-    const auto at_most = [&](float value) {
-        return count_before(*this, oldest, [value](float x) { return x <= value; });
-    };
-    const float center = quantile_of(count_, 0.5, min, max, at_most);
-    const float lo = quantile_of(count_, 1.0f - q, min, max, at_most);
-    const float hi = quantile_of(count_, q, min, max, at_most);
-    const auto deviations_at_most = [&](float radius) {
-        // Count on each side using the actual float32 subtraction, including when several
-        // distances round to the same value.
-        const auto after =
-            count_before(*this, oldest, [&](float x) { return x - center <= radius; });
-        const auto before =
-            count_before(*this, oldest, [&](float x) { return center - x > radius; });
-        return after - before;
-    };
+    const auto below = [&] { return Below{{*this, oldest, places_[0]}}; };
+    const float center = quantile_of(count_, 0.5, min, max, below());
+    const float lo = quantile_of(count_, 1.0f - q, min, max, below());
+    const float hi = quantile_of(count_, q, min, max, below());
     const float farthest = std::max(center - min, max - center);
-    const float mad = quantile_of(count_, 0.5, 0.0f, farthest, deviations_at_most);
+    const float mad =
+        quantile_of(count_, 0.5, 0.0f, farthest,
+                    Near{center, {*this, oldest, places_[0]}, {*this, oldest, places_[1]}});
     Stats out{center, sigma_per_mad * mad, lo, hi, {}};
     if (cluster) {
         const float split = impact::split(out.center, out.spread);
-        const uint32_t members = count_ - at_most(split);
+        const uint32_t members = count_ - below()(split);
         if (impact::active(members, count_, q, split)) {
             const auto level = impact::levels(members, count_, q);
-            out.cluster = {members, quantile_of(count_, level.a, min, max, at_most),
-                           quantile_of(count_, level.b, min, max, at_most),
-                           quantile_of(count_, level.c, min, max, at_most),
-                           quantile_of(count_, level.body, min, max, at_most)};
+            out.cluster = {members, quantile_of(count_, level.a, min, max, below()),
+                           quantile_of(count_, level.b, min, max, below()),
+                           quantile_of(count_, level.c, min, max, below()),
+                           quantile_of(count_, level.body, min, max, below())};
         }
     }
     return out;

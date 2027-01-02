@@ -5,6 +5,8 @@
 
 jobs.txt comes from band_job.patch (base d2dd68a): where the band task sorts one hour of values.
 day_jobs.txt comes from day_job.patch (base 4525720): a band from 24 h or from one hour.
+The logs of the same build over Wi-Fi are day_jobs_wifi_before.txt and, with the faster search of
+main/monitor_learned_set.cpp, day_jobs_wifi_after.txt and day_jobs_usb_after.txt.
 
 One line per band computation: "job <start us> <length us> <variant> <FIFO level> <longest block
 us> <all blocks us> <blocks>". The last four are what the capture task saw after the start: in the

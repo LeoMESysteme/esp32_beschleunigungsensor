@@ -22,7 +22,7 @@ Benefit means benefit for a field node on Wi-Fi, by judgement, not by measuremen
 | [Larger capture ring](#larger-capture-ring) | bridges longer Wi-Fi pauses | small | high | built, one-hour run passed on a good link |
 | [Recover from a FIFO overrun](#recover-from-a-fifo-overrun) | robustness | large | high | open |
 | [Half-size real FFT](#half-size-real-fft) | about 24 KiB of internal RAM, about 1 point of core 1 | medium | medium | open |
-| [Measure the band task](#measure-the-band-task) | knowledge of core 0 load | small | medium | done, no change needed |
+| [Measure the band task](#measure-the-band-task) | knowledge of core 0 load | small | medium | done, search three times as fast |
 | [Spectrum as fp16](#spectrum-as-fp16) | half the spectrum bandwidth and buffer | medium | medium | open, needs the gateway |
 | [INT1 back](#int1-back) | about 3.6 ms for the oldest sample of a block, 4 ms more room in the FIFO (model) | large | medium | blocked by the SPI fault |
 | [USB task notification](#usb-task-notification) | up to 1 ms latency, idle wake-ups | small | low | open |
@@ -70,9 +70,9 @@ The Welch spectrum uses a 4096-point complex FFT for real input. A 4096-point re
 ### Measure the band task
 
 <details>
-<summary>Done on 2027-01-02: about 40 ms with one hour of values, about 0.6 s with 24 h</summary>
+<summary>Done on 2027-01-02: about 40 ms with one hour of values, 0.2 s with 24 h after a faster search</summary>
 
-Every 10 learned windows the band task computes the band of 9 channels from up to one exact hour and 24 hourly histograms each. It runs at priority 1 on core 0, below Wi-Fi, the data port and the shell. The result must be ready two windows later; the counter `late` in the shell command `events` shows when it was not. With one exact hour per channel it takes about 38 ms ([measurement](datenpfad-und-verarbeitung.md#band-task-and-fifo)), with 24 h and impacts in the learned set about 570 ms, the longest of 191 took 626 ms ([measurement](datenpfad-und-verarbeitung.md#band-from-24-h)). That fits into the two windows, and the highest FIFO level seen was 355 of 512, so the channels are not spread over several calls. The shell command `baseline` shows the duration of the last and the longest job.
+Every 10 learned windows the band task computes the band of 9 channels from up to one exact hour and 24 hourly histograms each. It runs at priority 1 on core 0, below Wi-Fi, the data port and the shell. The result must be ready two windows later; the counter `late` in the shell command `events` shows when it was not. With one exact hour per channel it takes about 38 ms ([measurement](datenpfad-und-verarbeitung.md#band-task-and-fifo)), with 24 h and impacts in the learned set it took about 570 ms over USB ([measurement](datenpfad-und-verarbeitung.md#band-from-24-h)), but 3.2 s at full rate over Wi-Fi. Since the search reuses what it already knows, these are about 190 ms and 1.15 s ([change](datenpfad-und-verarbeitung.md#band-from-24-h-wifi)). That fits into the two windows, and the highest FIFO level seen was 373 of 512, so the channels are not spread over several calls. The shell command `baseline` shows the duration of the last and the longest job.
 
 </details>
 
