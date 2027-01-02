@@ -336,7 +336,7 @@ Recordings of 30 s, 15 s with the shell test and 20 s with an interval switch, a
 | Static RAM | 307 KB of 342 KB DIRAM. Largest buffers: spectrum ring 52 KB, capture ring 48 KB, FFT work 32 KB, spectrum slot and power sums 24.6 KB each, Hann window 16 KB |
 | Free heap | 98 KB, largest block 52 KB (stage 1: 274 KB and 224 KB) |
 
-Wi-Fi in stage 4 needs more internal RAM. Moving the spectrum ring and the pre-trigger ring to PSRAM in stage 3 frees most of it. A real FFT of half size with a quarter-wave cosine table would save another 40 KB by the estimate of that time; the [catalogue](optimierungen.md) now expects about 24 KB.
+Wi-Fi in stage 4 needs more internal RAM. Moving the spectrum ring and the pre-trigger ring to PSRAM in stage 3 frees most of it. A real FFT of half size with a quarter-wave cosine table would save another 40 KB by the estimate of that time; built on 2027-01-02 it [saved 28 KB](optimierungen.md#half-size-real-fft).
 
 The XIAO ESP32S3 has 8 MB PSRAM. Stage 3 enables it in `sdkconfig.defaults` (octal, 80 MHz, `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY`).
 - With PSRAM, ESP-IDF 6.0.2 compiles for the ESP32-S3 with `-mdisable-hardware-atomics` (`STDATOMIC_S32C1I_SPIRAM_WORKAROUND`). `std::atomic<uint32_t>` is then no longer lock-free at compile time. The atomics in the SPSC queues of `xyz_capture.cpp` and `monitor.cpp` live in internal RAM, where the runtime helpers still use the `S32C1I` instruction and are safe in interrupts. The `static_assert` now checks only the size.
@@ -412,7 +412,7 @@ The projected gains and a suggested order of the optimisations are shown in [Res
 
 **Open:**
 
-- **To do: further optimisations.** Internal RAM is still tighter than CPU. The [optimisation catalogue](optimierungen.md) lists every open step with effort and benefit: recovery from a FIFO overrun, half-size real FFT, a task notification for the USB data task and spectra as fp16. Measure the heap again with a real gateway connection over one hour and before adding an HTTP server.
+- **To do: further optimisations.** Internal RAM is still tighter than CPU. The [optimisation catalogue](optimierungen.md) lists every open step with effort and benefit: recovery from a FIFO overrun, a task notification for the USB data task and spectra as fp16. Measure the heap again with a real gateway connection over one hour and before adding an HTTP server.
 - **Idea for stage 6: web dashboard on the ESP.** A variant of `tools/xyz-live.html` served by the ESP itself. Details in [Resources, section 6](ressourcen-und-optimierung.md#idea-web-dashboard-on-the-esp).
 - Frame type numbers and the GSV-32 type table
 - Loss protection option A or B, to be decided with the CAN Edge maintainer

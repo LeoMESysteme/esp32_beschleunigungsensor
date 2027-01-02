@@ -81,10 +81,14 @@ RAM_FORECAST_VS_ACTUAL = (  # (label, forecast, actual, actual label)
     ("Aligned taps for ESP-DSP", 0, -0x1A40 / KIB, "costs 6.6"),
 )
 
-# Planned optimisations, projected internal RAM freed in KiB.
-PLANNED_RAM = (  # (label, KiB, class, shown)
-    ("Half-size real FFT", 24, "s5", "≈ 24"),
-)
+# Half-size FFT, measured on 2027-01-02 in full-rate recordings of 9.5 min over USB, before (1eabf75)
+# and after (ee7b7d5): `Split` line in ms per 1 s window, core 1 busy % and SPI %, free internal
+# heap and largest block in KiB while recording.
+FFT_BEFORE_MS = 59.1
+SPLIT_NOW_MS = {"resampler": 44.3, "statistics": 9.1, "spectrum": 43.0, "monitor": 29.3}
+LOAD_NOW = (19.3, 3.0)
+HEAP_FULL_FFT = (141, 96)
+HEAP_HALF_FFT = (169, 124)
 
 # Measured on 2026-12-11 with baseline v2 stage A, full profile (`status`, `stats`).
 STAGE_A = (22.4, 3.2)  # core 1 busy %, SPI %, firmware executing from flash
@@ -113,7 +117,7 @@ RAM_FORECAST_VS_ACTUAL += (
 # docs/firmware/optimierungen.md explains every entry. Done entries are not drawn.
 CATALOGUE = (
     ("Capture ring to PSRAM", 0, 2, "s7", True),
-    ("Half-size real FFT", 1, 1, "s7", False),
+    ("Half-size real FFT", 1, 1, "s7", True),
     ("TinyUSB buffers 2 KB", 0, 1, "s7", True),
     ("USB task notification", 0, 0, "s2", False),
     ("Hybrid learned set", 1, 2, "s5", True),
@@ -509,7 +513,7 @@ def static_ram():
         ("Stage 2", "d9787b9", DIRAM_STAGE2, 2),
         ("Stage 3", "PSRAM, DMA, -O2, DSP", DIRAM_STAGE3, 3),
         ("2026-12-11", "ring in PSRAM, with Wi-Fi", DIRAM_DEC11, 4),
-        ("2026-12-16", "smaller buffers, current", DIRAM_DEC16, 5),
+        ("2026-12-16", "smaller buffers", DIRAM_DEC16, 5),
     )
     chart = Chart(
         880,
@@ -544,7 +548,7 @@ def static_ram():
     chart.text(24, legend_y - 22, "Buffer", size=12, cls="ink2")
     for offset in (0, 430):
         chart.text(24 + offset + 300, legend_y - 22, "Stage 2", size=12, cls="ink2", anchor="end")
-        chart.text(24 + offset + 390, legend_y - 22, "Now", size=12, cls="ink2", anchor="end")
+        chart.text(24 + offset + 390, legend_y - 22, "Dec 16", size=12, cls="ink2", anchor="end")
     for index, (label, cls, stage2, _, _, now) in enumerate(BUFFERS):
         column, row = divmod(index, 4)
         lx = 24 + column * 430
@@ -559,7 +563,7 @@ def static_ram():
         24,
         478,
         "Other (grey): code in IRAM, driver data, stacks and small buffers. "
-        "PSRAM also holds the learned set and event raw ring.",
+        "Since 2027-01-02 the FFT work buffer takes 16 KiB.",
         size=12,
         cls="ink2",
     )
@@ -575,7 +579,6 @@ def static_ram():
 
 
 def heap_vs_wifi():
-    planned = sum(kib for _, kib, _, _ in PLANNED_RAM)
     psram_forecast = HEAP_STAGE2[0] + PSRAM_FORECAST_KIB + HANN_FORECAST_KIB
     rows = (
         ("Stage 1", "measured", HEAP_STAGE1[0], HEAP_STAGE1[1], False),
@@ -591,9 +594,10 @@ def heap_vs_wifi():
          False),
         ("Wi-Fi on, TCP stream", "measured, 2026-12-11", HEAP_WIFI_TCP[0], HEAP_WIFI_TCP[1],
          False),
-        ("Now: small buffers", "Wi-Fi on, TCP, 2026-12-16", HEAP_WIFI_SMALL[0],
+        ("Small buffers", "Wi-Fi on, TCP, 2026-12-16", HEAP_WIFI_SMALL[0],
          HEAP_WIFI_SMALL[1], False),
-        ("Planned RAM steps", "projection, Wi-Fi on", HEAP_WIFI_SMALL[0] + planned, None, True),
+        ("Before the smaller FFT", "USB, 2027-01-02", *HEAP_FULL_FFT, False),
+        ("Now: half-size FFT", "USB, 2027-01-02", *HEAP_HALF_FFT, False),
     )
     height = 124 + len(rows) * 50 + 70
     chart = Chart(
@@ -610,12 +614,13 @@ def heap_vs_wifi():
         f"and TinyUSB buffers raised that to {HEAP_WIFI_SMALL[0]} KiB, largest block "
         f"{HEAP_WIFI_SMALL[1]} KiB. The default "
         f"Wi-Fi buffers were estimated at about {WIFI_PEAK_KIB:.0f} KiB, the station measured "
-        f"about {WIFI_STATION_KIB} KiB.",
+        f"about {WIFI_STATION_KIB} KiB. On 2027-01-02 a half-size FFT raised the free heap while "
+        f"recording over USB from {HEAP_FULL_FFT[0]} to {HEAP_HALF_FFT[0]} KiB.",
     )
     chart.heading(
         "Free internal heap against the Wi-Fi demand",
-        f"With Wi-Fi connected and TCP streaming, {HEAP_WIFI_SMALL[0]} KiB stay free, up from "
-        f"{HEAP_WIFI_TCP[0]} KiB.",
+        f"The half-size FFT freed {HEAP_HALF_FFT[0] - HEAP_FULL_FFT[0]} KiB more: {HEAP_HALF_FFT[0]} KiB "
+        "while recording at full rate over USB.",
     )
     x = 24
     x = chart.swatch(x, 88, "s1", "Free heap")
@@ -651,7 +656,7 @@ def heap_vs_wifi():
         24,
         height - 14,
         "Estimate: 10 static RX + 32 dynamic RX + 32 dynamic TX buffers of 1600 bytes (IDF "
-        "defaults). Planned: real FFT.",
+        "defaults).",
         size=12,
         cls="ink2",
     )
@@ -723,50 +728,48 @@ def forecast_vs_actual():
 
 
 def gains():
-    parts = (  # (label, % of core 1, class)
-        ("SPI and status reads", O2_DSP[1], "s3"),
-        ("Spectrum", O2_DSP_SPLIT_MS["spectrum"] / 10, "s2"),
-        ("Monitor", O2_DSP_SPLIT_MS["monitor"] / 10, "s4"),
-        ("Resampler", O2_DSP_SPLIT_MS["resampler"] / 10, "deep"),
-        ("Statistics", O2_DSP_SPLIT_MS["statistics"] / 10, "s6"),
-        (
-            "Per-block rest",
-            O2_DSP[0] - O2_DSP[1] - sum(O2_DSP_SPLIT_MS.values()) / 10,
-            "other",
-        ),
+    split = {name: ms / 10 for name, ms in SPLIT_NOW_MS.items()}
+    rest = LOAD_NOW[0] - LOAD_NOW[1] - sum(split.values())
+    parts = (
+        ("SPI", LOAD_NOW[1], "s1"),
+        ("Spectrum", split["spectrum"], "s2"),
+        ("Monitor", split["monitor"], "s4"),
+        ("Resampler", split["resampler"], "deep"),
+        ("Statistics", split["statistics"], "s6"),
+        ("Per-block rest", rest, "other"),
     )
     chart = Chart(
         880,
         400,
-        "Planned optimisations and where core 1 spends its time",
-        "Planned internal RAM gain: half-size real FFT about 24 KiB. The capture ring moved to "
-        "PSRAM on 2026-12-11, the TinyUSB buffers shrank on 2026-12-16. Core 1 at 23 percent: SPI 4.5, spectrum 5.8, "
-        "monitor 2.5, resampler 3.9, statistics 1.1 percent and per-block rest.",
+        "Half-size FFT and where core 1 spends its time",
+        f"The spectrum took {FFT_BEFORE_MS} ms of every second with the full-size FFT and takes "
+        f"{SPLIT_NOW_MS['spectrum']} ms with the half-size FFT. Core 1 at {LOAD_NOW[0]} percent: "
+        + ", ".join(f"{label} {value:.1f}" for label, value, _ in parts) + ".",
     )
     chart.heading(
-        "What is left to optimise",
-        "RAM: projection for the planned step. CPU: measured split of the 23 % of 2026-12-04, the last split on record.",
+        "Half-size FFT, and where core 1 spends its time now",
+        f"Measured on 2027-01-02 at full rate over USB. Core 1 is {LOAD_NOW[0]} % busy.",
     )
-    chart.swatch(24, 88, "s5", "Medium change")
 
-    # Left: planned RAM gains.
+    # Left: time of the spectrum before and after.
     left, top = 24, 142
-    x0, x1 = left + 180, left + 380
-    maximum = 60
-    chart.text(left, top - 16, "Internal RAM freed (KiB, projected)", size=14, weight=600)
-    chart.axis(x0, x1, top, top + len(PLANNED_RAM) * 44, maximum, (0, 20, 40, 60), "")
+    x0, x1 = left + 130, left + 360
+    maximum = 80
+    rows = (("Full-size FFT", FFT_BEFORE_MS, "other"), ("Half-size FFT", SPLIT_NOW_MS["spectrum"], "s2"))
+    chart.text(left, top - 16, "Spectrum, ms of every second", size=14, weight=600)
+    chart.axis(x0, x1, top, top + len(rows) * 44, maximum, (0, 20, 40, 60, 80), "")
     scale = (x1 - x0) / maximum
-    for index, (label, kib, cls, shown) in enumerate(PLANNED_RAM):
+    for index, (label, value, cls) in enumerate(rows):
         y = top + 10 + index * 44
         chart.text(left, y + 14, label, size=13)
-        chart.rect(x0, y, kib * scale - 2, 20, cls, hatch=True, rounded_end=True)
-        chart.text(x0 + kib * scale + 6, y + 14, shown, size=12, weight=600)
+        chart.rect(x0, y, value * scale - 2, 20, cls, rounded_end=True)
+        chart.text(x0 + value * scale + 6, y + 14, f"{value:.1f}", size=12, weight=600)
 
     # Right: measured split of core 1.
     left = 454
     x0, x1 = left + 180, left + 380
     maximum = 8
-    chart.text(left, top - 16, "Core 1 on 2026-12-04 (% of 1 s, measured)", size=14, weight=600)
+    chart.text(left, top - 16, "Core 1 now (% of 1 s)", size=14, weight=600)
     chart.axis(x0, x1, top, top + len(parts) * 30, maximum, (0, 2, 4, 6, 8), "")
     scale = (x1 - x0) / maximum
     for index, (label, value, cls) in enumerate(parts):
@@ -776,17 +779,8 @@ def gains():
         chart.text(x0 + value * scale + 6, y + 13, f"{value:.1f}", size=12, weight=600)
     chart.text(
         24,
-        362,
-        "Real FFT: half the work buffer and twiddle table. Per-block rest: unpacking, ring "
-        "bookkeeping and the split counters themselves.",
-        size=12,
-        cls="ink2",
-    )
-    chart.text(
-        24,
         380,
-        "The spectrum is the largest processing part. A real FFT would also roughly halve "
-        "the FFT share of it (projection: about 1 point).",
+        "Per-block rest: unpacking, ring bookkeeping and the split counters themselves.",
         size=12,
         cls="ink2",
     )
@@ -799,7 +793,7 @@ def catalogue():
         470,
         "Open optimisations by effort and benefit",
         "Matrix of the open optimisations. Large effort, high benefit: recover from "
-        "a FIFO overrun. Medium effort, medium benefit: half-size real FFT and spectrum as fp16. "
+        "a FIFO overrun. Medium effort, medium benefit: spectrum as fp16. "
         "The page optimierungen.md explains each one.",
     )
     chart.heading(
@@ -835,7 +829,7 @@ def catalogue():
         chart.add(f'<circle class="{cls}" cx="{x + 6:.1f}" cy="{y - 4:.1f}" r="6"/>')
         chart.text(x + 18, y, label, size=13)
     chart.text(24, top + 3 * cell_h + 52, "Projections, not measurements. Done: DMA SPI, PSRAM "
-               "buffers, -O2, ESP-DSP, 8 MB flash, code in PSRAM, hybrid learned set, small buffers.",
+               "buffers, -O2, ESP-DSP, 8 MB flash, code in PSRAM, hybrid learned set, small buffers, half-size FFT.",
                size=12, cls="ink2")
     chart.save("opt-catalogue.svg")
 

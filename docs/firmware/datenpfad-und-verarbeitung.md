@@ -153,10 +153,10 @@ Before a session starts, `set_clock()` reads six registers with known values 256
 | CPU time in SPI driver calls | 0.07 ms per block | measured 2026-12-09, status reads included |
 | Tag check, copy and bookkeeping | about 0.09 ms per block | computed: what remains of the measured busy time |
 | Resampler, statistics and monitor | about 0.24 ms per block | measured 2026-12-04, average |
-| One FFT axis | at most 4.0 ms, in 3 of about 85 blocks | upper limit from the measured spectrum time (58.3 ms per second for 14.6 transforms) |
+| One FFT axis | at most 4.0 ms, in 3 of about 85 blocks | upper limit from the spectrum time of 2026-12-04 (58.3 ms per second for 14.6 transforms). Since 2027-01-02 at most 2.9 ms ([half-size FFT](#half-size-fft)) |
 | Whole cycle from wake to wake | 7.4 ms, 3.1 blocks | measured 2026-12-09 over 1 h |
 | Entries waiting at a wake | about 165 of 512 on average. A whole cycle reads 197, because more arrive during the reading | model; 197 from the measured cycle |
-| Highest FIFO level in normal operation | about 350 of 512, 6 ms left | model, with the upper limit for the FFT |
+| Highest FIFO level in normal operation | about 350 of 512, 6 ms left | model, with the upper limit for the FFT of 2026-12-04, so on the safe side. Measured with the [half-size FFT](#half-size-fft): 247 in 9.5 min |
 
 A polling burst would keep the CPU busy during the transfer. `spi poll|dma` and `spi clock <MHz>` switch the variant for the next capture. DMA at 5 MHz is the default ([measurements](sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04)).
 
@@ -379,17 +379,17 @@ flowchart LR
     MO --> EV["EVENT frames<br/>and event raw data"]
 ```
 
-The shell command `stats` shows the time per 1 s window and splits it with the CPU cycle counter. The last split on record is from 2026-12-04, with `-O2` and ESP-DSP:
+The shell command `stats` shows the time per 1 s window and splits it with the CPU cycle counter. Measured on 2027-01-02 at full rate over USB, with the half-size FFT:
 
 | Part | Time per 1 s window | Share of core 1 |
 | --- | --- | --- |
-| Resampler | 39.1 ms | 3.9 % |
-| Statistics | 10.5 ms | 1.1 % |
-| Welch spectrum | 58.3 ms | 5.8 % |
-| Monitor | 25.2 ms | 2.5 % |
-| `DSP` total, including per-block overhead | 156.7 ms | 15.7 % |
+| Resampler | 44.3 ms | 4.4 % |
+| Statistics | 9.1 ms | 0.9 % |
+| Welch spectrum | 43.0 ms | 4.3 % |
+| Monitor | 29.3 ms | 2.9 % |
+| `DSP` total, including per-block overhead | 139.0 ms | 13.9 % |
 
-Two things have changed since then: baseline v2 raised the monitor to 29.0 ms, and executing the code from PSRAM lowered the load of core 1 (both 2026-12-11). [All load figures](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)
+[All load figures, also the earlier ones](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)
 
 `scripts/window_stats.py` is the reference model in Python. `window_stats.py check` recomputes statistics and spectra from a recording with numpy and compares them with the values from the ESP.
 
@@ -492,6 +492,19 @@ The **FFT** (fast Fourier transform) takes N time samples and returns how strong
 
 The firmware uses the radix-2 complex FFT of esp-dsp (`dsps_fft2r_fc32`, then `dsps_bit_rev_fc32`). The signal has no imaginary part, so half of a complex 4096-point FFT would be wasted. Instead the even samples go into the real parts and the odd samples into the imaginary parts of a **2048-point** FFT. A last step separates the two and joins them to the 2049 bins ([real_fft.hpp](../../main/real_fft.hpp)). The factors it needs are read from the Hann window, which contains the same cosine.
 
+<a id="half-size-fft"></a>Until 2027-01-02 the imaginary parts were zero and the FFT had 4096 points. One full-rate recording of 9.5 min over USB with each firmware, still sensor, no error in either:
+
+| | Full size (`1eabf75`) | Half size (`ee7b7d5`) |
+| --- | ---: | ---: |
+| Spectrum per 1 s window | 59.1 ms | 43.0 ms |
+| Core 1 busy | 20.7 % | 19.3 % |
+| Longest block | 4.21 ms | 3.15 ms |
+| Highest FIFO level | 302 of 512 | 247 of 512 |
+| Free internal heap while recording, largest block | 141 KiB, 96 KiB | 169 KiB, 124 KiB |
+| Largest deviation of a spectrum from numpy, share of the tolerance | 0.3 % | 0.9 % |
+
+The longest block and the highest FIFO level are single extremes of one run each. The level computed for every block ([fifo_levels.py](../../tools/research/fifo_peaks/fifo_levels.py)) fell as a whole: 99 % of the blocks start below about 270 entries before and 210 after the change. The time per window and the free memory were the same in every reading of a run. `real_fft_test.cpp` compares the split with a transform in double precision: both sizes stay within 3·10⁻⁷ of the largest bin. Next to a strong constant share such as gravity, the largest error of the smallest lines is about twice as large as before, still below 1.5 % of the tolerance (computed).
+
 ### 7.2 Why a window
 
 The FFT assumes that the 4096 samples repeat endlessly. A real signal does not fit an integer number of periods into the segment, so the ends do not match. That jump spreads the energy of a single frequency over many bins, which is called **leakage**. The **Hann window** fades every segment in and out with a raised cosine, so the ends meet at zero. A sine then shows as a narrow peak of a few bins.
@@ -528,7 +541,7 @@ The shell command `spectrum` shows the strongest bin of each axis. It skips bins
 
 ### 7.5 Spreading the work
 
-Window, FFT and power sums of one axis take up to 4.0 ms (upper limit from the measured spectrum time). Three axes at once would hold the capture task up for 12 ms, about the whole room in the sensor FIFO. The work is therefore spread:
+Window, FFT and power sums of one axis take up to 2.9 ms (upper limit from the measured spectrum time). Three axes at once would hold the capture task up for about 9 ms, most of the room in the sensor FIFO. The work is therefore spread:
 
 1. `welch::push()` writes every 10 kHz output into the spectrum ring. It has 256 spare samples beyond the 4096 of a segment.
 2. When a segment is complete, `push()` only notes where it starts.

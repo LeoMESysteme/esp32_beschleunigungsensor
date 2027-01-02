@@ -161,6 +161,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- The spectrum is computed with an FFT of [half the size](docs/firmware/datenpfad-und-verarbeitung.md#half-size-fft), with the same bins and the same accuracy for the recording check. That frees 28 KiB of internal memory while recording and lowers the spectrum from 59.1 to 43.0 ms of every second.
 - A band from 24 h of learned values, the horizon of the rail presets, is computed about three times as fast: 0.19 instead of 0.57 s at full rate over USB and 1.15 instead of 3.24 s over Wi-Fi, where it came [later than the monitoring needs it](docs/firmware/datenpfad-und-verarbeitung.md#band-from-24-h-wifi). The bands are the same to the last bit.
 - A change of `k`, a floor or `trigger on`/`off` no longer reads up to an hour of learned values in one block: impact rule B searches them one channel per block. With one hour of learned values and full rate the longest block after such a change fell from 5.79 to 4.26 ms, as long as without a change; the FIFO level had reached 307 of 512 entries at most ([measurement](docs/firmware/datenpfad-und-verarbeitung.md#23-when-a-recording-stops-by-itself)). The band group of that window follows about 25 ms later, with final values.
 - The data task and the store task (`main/data_stream.cpp`, `main/node_store.cpp`) have host tests: restore at boot with an open data port, saved autonomous start, restart after a capture error, saving and forgetting the band, flash errors. Every restart of the node is a process of its own.

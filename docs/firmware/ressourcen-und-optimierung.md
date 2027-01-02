@@ -66,7 +66,9 @@ Stages 1 to 3 are the [build steps of the concept](sensorknoten-konzept.md#11-st
 | Baseline v2 stage A, code in flash | 22.4 % | 3.2 % | – (monitor 29.0 ms) | measured 2026-12-11 |
 | + code executing from PSRAM | 18.9 % | 2.6 % | – | measured 2026-12-11, during a flash erase test |
 | + capture ring in PSRAM, over USB | 19.6 % | – | – | measured 2026-12-11 |
-| **Now**, Wi-Fi on, full rate over TCP | **22.8 %** | – | – | measured 2026-12-16 |
+| Wi-Fi on, full rate over TCP | 22.8 % | – | – | measured 2026-12-16 |
+| Before the half-size FFT, full rate over USB | 20.7 % | 2.8 % | 155.7 ms | measured 2027-01-02 |
+| **Now**, half-size FFT, full rate over USB | **19.3 %** | 3.0 % | 139.0 ms | measured 2027-01-02 |
 
 "Busy" is the time in which the capture task does not wait. The TinyUSB task also runs on core 1, at a lower priority and only in those waits, so its work is not included.
 
@@ -74,18 +76,18 @@ Stages 1 to 3 are the [build steps of the concept](sensorknoten-konzept.md#11-st
 
 Stage 3 added the baseline, the trigger and the event raw ring (the *monitor*), so processing grew from 164 to about 207 ms per window before the optimisations.
 
-**Where the time goes.** The last split was measured on 2026-12-04, before baseline v2 and before the code moved to PSRAM. The `stats` command splits the processing time with the CPU cycle counter into four parts ([details](sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04)):
+**Where the time goes.** The `stats` command splits the processing time with the CPU cycle counter into four parts ([details](sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04)):
 
-| Part | Plain loop | ESP-DSP |
-| --- | --- | --- |
-| Resampler | 96.1 ms | **39.1 ms** |
-| Statistics | 10.4 ms | 10.5 ms |
-| Spectrum | 57.9 ms | 58.3 ms |
-| Monitor | 25.7 ms | 25.2 ms |
-| `DSP` total, including per-block overhead | 213.5 ms | 156.7 ms |
-| Core 1 busy | 28.7 % | 23.0 % |
+| Part | Plain loop, 2026-12-04 | ESP-DSP, 2026-12-04 | Now, 2027-01-02 |
+| --- | --- | --- | --- |
+| Resampler | 96.1 ms | **39.1 ms** | 44.3 ms |
+| Statistics | 10.4 ms | 10.5 ms | 9.1 ms |
+| Spectrum | 57.9 ms | 58.3 ms | **43.0 ms** |
+| Monitor | 25.7 ms | 25.2 ms | 29.3 ms |
+| `DSP` total, including per-block overhead | 213.5 ms | 156.7 ms | 139.0 ms |
+| Core 1 busy | 28.7 % | 23.0 % | 19.3 % |
 
-Both columns ran on the same `-O2` firmware, switched with `resampler plain|dsp`. The split counters themselves cost about 8 ms per window (213.5 ms plain with counters against 205.0 ms without). The spectrum is the largest part.
+The last column has baseline v2, code in PSRAM and the [half-size FFT](datenpfad-und-verarbeitung.md#half-size-fft). The first two columns ran on the same `-O2` firmware, switched with `resampler plain|dsp`. The split counters themselves cost about 8 ms per window (213.5 ms plain with counters against 205.0 ms without). The resampler and the spectrum are now about equally large.
 
 **What helped, step by step.**
 
@@ -114,7 +116,7 @@ The figure comes from a model of the capture loop, [`scripts/capture_cycle.py`](
 
 Statistics come once per second and carry the filter delay of 2.5 ms on top.
 
-**How long may the capture task be held up?** The sensor FIFO holds 512 samples, about 19 ms. An average wake finds 165 entries, so about 13 ms are left. When a spectrum is due, three FFTs follow each other and the level can rise to about 350 entries: 6 ms are left. In the monitoring profile, without a spectrum, at least 12 ms are left (model). Plan any new work on core 1 against those **6 ms**, not against the average load. A longer delay stops the recording with `fifo_overruns`.
+**How long may the capture task be held up?** The sensor FIFO holds 512 samples, about 19 ms. An average wake finds 165 entries, so about 13 ms are left. When a spectrum is due, three FFTs follow each other and the level can rise to about 350 entries: 6 ms are left. In the monitoring profile, without a spectrum, at least 12 ms are left (model). The model still uses the longer FFT of 2026-12-04; with the half-size FFT the highest level in 9.5 min was 247. Plan any new work on core 1 against those **6 ms**, not against the average load. A longer delay stops the recording with `fifo_overruns`.
 
 **Throughput.** At full rate the node sends 196.6 KiB/s, computed from the frame sizes and measured over TCP ([per frame type](datenpfad-und-verarbeitung.md#91-which-frame-goes-next)). Short pauses of the receiver land in the capture ring:
 
@@ -138,7 +140,7 @@ Over USB, 128 blocks were plenty. Over Wi-Fi they were not, so the ring has held
 
 ![Static internal RAM: 300 KiB after stage 2, 204 KiB after stage 3, 200 KiB on 2026-12-11 and 167 KiB since 2026-12-16.](../assets/perf-static-ram.svg)
 
-| Buffer | Stage 2 | Stage 3 | 2026-12-11 | 2026-12-16 (now) |
+| Buffer | Stage 2 | Stage 3 | 2026-12-11 | 2026-12-16 |
 | --- | ---: | ---: | ---: | ---: |
 | Spectrum ring | 51.0 KiB | PSRAM | PSRAM | PSRAM |
 | Capture ring | 48.0 KiB | 48.0 KiB | PSRAM | PSRAM |
@@ -152,7 +154,7 @@ Over USB, 128 blocks were plenty. Over Wi-Fi they were not, so the ring has held
 | **Used of 334 KiB** | **300 KiB** | **204 KiB** | **200 KiB** | **167 KiB** |
 | **Free** | **34 KiB** | **130 KiB** | **133 KiB** | **167 KiB** |
 
-The values come from the link maps of the commits `d9787b9` (stage 2), `11e416f` (stage 3), `4fda08e` (2026-12-11) and `c264d27` (2026-12-16). What is free here becomes heap at run time. Since 2027-01-01 the band task sorts in 14 KiB of internal RAM ([why](datenpfad-und-verarbeitung.md#band-task-and-fifo)): idle after a restart, `status` shows 170 KB free.
+The values come from the link maps of the commits `d9787b9` (stage 2), `11e416f` (stage 3), `4fda08e` (2026-12-11) and `c264d27` (2026-12-16). What is free here becomes heap at run time. Since 2027-01-01 the band task sorts in 14 KiB of internal RAM ([why](datenpfad-und-verarbeitung.md#band-task-and-fifo)): idle after a restart, `status` shows 170 KB free. The half-size FFT of 2027-01-02 halved the FFT work buffer to 16 KiB and saves another 12 KiB of tables on the heap: 185 KB free, also idle after a restart but without the tables.
 
 **PSRAM.** The 8 MB were used like this at full rate over TCP on 2026-12-16. Since 2026-12-24 the capture ring takes 736 KiB more (768 instead of 48 KiB, and 16 KiB for its time stamps), and 4,176 KiB are free:
 
@@ -165,7 +167,7 @@ The values come from the link maps of the commits `d9787b9` (stage 2), `11e416f`
 
 ### 4.2 Free heap and Wi-Fi
 
-![Free internal heap over time: 98 KiB in stage 2, 199 KiB after buffers moved to PSRAM, 135 KiB with the Wi-Fi code, 183 KiB with the capture ring in PSRAM. With Wi-Fi connected and TCP streaming 103 KiB, and 166 KiB since the buffers shrank on 2026-12-16.](../assets/perf-heap-vs-wifi.svg)
+![Free internal heap over time: 98 KiB in stage 2, 199 KiB after buffers moved to PSRAM, 135 KiB with the Wi-Fi code, 183 KiB with the capture ring in PSRAM. With Wi-Fi connected and TCP streaming 103 KiB, and 166 KiB since the buffers shrank on 2026-12-16. Over USB 141 KiB before and 169 KiB after the half-size FFT of 2027-01-02.](../assets/perf-heap-vs-wifi.svg)
 
 | State | Free heap | Largest block | Source |
 | --- | --- | --- | --- |
@@ -206,11 +208,11 @@ The lesson for the next forecasts: CPU forecasts based on transfer time were acc
 
 This section shows what the open steps would bring. The [optimisation catalogue](optimierungen.md) explains every step, with effort, benefit and what is already done.
 
-![What is left to optimise. Projected internal RAM gain: half-size real FFT about 24 KiB. Core 1 split measured on 2026-12-04: SPI 4.5, spectrum 5.8, monitor 2.5, resampler 3.9, statistics 1.1 percent and a per-block rest of 5.2 percent.](../assets/perf-gains.svg)
+![Spectrum time 59.1 ms with the full-size and 43.0 ms with the half-size FFT. Core 1 split measured on 2027-01-02: SPI 3.0, spectrum 4.3, monitor 2.9, resampler 4.4, statistics 0.9 percent and a per-block rest.](../assets/perf-gains.svg)
 
 | Optimisation | Projected effect | Change | How to check |
 | --- | --- | --- | --- |
-| Half-size real FFT (4096 real points through a 2048-point complex FFT) | about 24 KiB: 16 KiB work buffer and 8 KiB twiddle table. About 1 point of core 1, because the FFT share of the 58 ms spectrum roughly halves | medium | `window_stats.py check`, `stats` split |
+| Half-size real FFT, built on 2027-01-02 | measured: 28 KiB more free internal RAM, 1.4 points of core 1 | medium | [table](datenpfad-und-verarbeitung.md#half-size-fft) |
 | USB data task woken by notification | up to 1 ms less latency, fewer idle wakeups on core 0 | small | – |
 | SPECTRUM as fp16 or dB in `uint16` | half the spectrum size on the wire and in PSRAM | medium, frame format | agree with the gateway first |
 | Larger capture ring in PSRAM, built on 2026-12-24 | bridges Wi-Fi pauses of up to about 4 s with 768 KiB of PSRAM | small | a run on a link that loses packets |
