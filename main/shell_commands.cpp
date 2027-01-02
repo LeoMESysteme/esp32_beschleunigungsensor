@@ -939,6 +939,12 @@ std::string_view Session::baseline()
                               c.body_off, unsigned{c.run.run}, unsigned{c.run.longest});
         }
     }
+    if (state.longest_band_us > 0 && length > 0 && static_cast<size_t>(length) < text_.size()) {
+        std::snprintf(text_.data() + length, text_.size() - length,
+                      DIM "  Computed in" RESET
+                          " %.1f ms, longest %.1f ms since boot, late %" PRIu32 "\r\n",
+                      state.band_us / 1e3, state.longest_band_us / 1e3, state.late_bands);
+    }
     return reply("%s", text_.data());
 }
 

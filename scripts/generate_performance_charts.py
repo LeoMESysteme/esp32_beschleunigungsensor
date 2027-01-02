@@ -120,7 +120,7 @@ CATALOGUE = (
     ("Larger capture ring", 0, 2, "s6", True),
     ("Spectrum as fp16", 1, 1, "s3", False),
     ("INT1 back (after SPI fix)", 2, 1, "s2", False),
-    ("Band task cost measured", 0, 1, "s2", False),
+    ("Band task cost measured", 0, 1, "s2", True),
     ("Recover from FIFO overrun", 2, 2, "s6", False),
 )
 
@@ -798,9 +798,9 @@ def catalogue():
         880,
         470,
         "Open optimisations by effort and benefit",
-        "Matrix of the open optimisations. Small effort, high benefit: larger capture ring. "
-        "Large effort, high benefit: recover from a FIFO overrun. Small effort, medium benefit: "
-        "measuring the band task. The page optimierungen.md explains each one.",
+        "Matrix of the open optimisations. Large effort, high benefit: recover from "
+        "a FIFO overrun. Medium effort, medium benefit: half-size real FFT and spectrum as fp16. "
+        "The page optimierungen.md explains each one.",
     )
     chart.heading(
         "Open optimisations: effort against benefit",

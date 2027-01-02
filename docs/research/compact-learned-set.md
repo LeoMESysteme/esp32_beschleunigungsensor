@@ -169,6 +169,6 @@ Two details differ from the prototype:
 - **The horizon edge beyond 1 h** is approximate. The oldest hour is thinned evenly, not by arrival time. A distribution that changes within that hour moves the band slightly. The effect is included in the numbers above.
 - **Uneven bins.** The bin layout assumes the values are evenly spread within a bin. A channel with very few distinct values, such as a quantised or saturated value, would make the MAD differ from stage A by up to one bin width.
 - **Coarsening never happened** in the data here (maximum 306 of 320 entries). A machine with a very wide value range in one hour would lose one sub-bin bit for that hour, doubling its error to 0.78 %.
-- **The CPU numbers are estimates.** Measure the band task as planned in the [optimisation catalogue](../firmware/optimierungen.md#measure-the-band-task), before and after.
+- **The CPU numbers are estimates.** The firmware with the compact set was [measured on 2027-01-02](../firmware/datenpfad-und-verarbeitung.md#band-from-24-h): about 0.6 s for a band from 24 h. The old one was not measured.
 - **q = 0.999 with impacts in the learned set** puts `hi` in a sparse tail. There a 0.2 % bin error is several spreads of the quiet body, which is acceptable relative to the threshold. Revisit this if the impact rhythm mode or stage B adoption learns impacts deliberately.
 - **Pending buffers (stage B)** are short (10 min) and can stay as float32.

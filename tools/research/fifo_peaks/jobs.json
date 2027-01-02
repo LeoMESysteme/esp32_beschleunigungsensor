@@ -9,6 +9,11 @@
   "internal": 38.18,
   "no work": 0.012
  },
+ "longest_job_ms": {
+  "PSRAM": 44.089,
+  "internal": 40.673,
+  "no work": 0.817
+ },
  "highest": {
   "PSRAM": 352.0,
   "internal": 339.0,

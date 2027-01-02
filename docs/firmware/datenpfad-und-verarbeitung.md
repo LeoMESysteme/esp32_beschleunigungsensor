@@ -230,7 +230,7 @@ The estimated overrun did not show: the search took about 2 ms more in one block
 - Computing a band raises the mean level whichever memory it uses (p below 0.001, permutation test).
 - High levels were rarer with the sort in internal RAM. How clear that is depends on the limit: 18 against 8 computations above 280 (p = 0.03), 13 against 2 above 300 (p = 0.003), 7 against 2 above 320 (p = 0.09). The script had the limit of 300 before the data were seen. The mean level (p = 0.04) and the time per block (p = 0.27) do not differ for certain.
 - So the firmware now sorts in 14.4 KB of internal RAM. The gain is probably real but small: the highest levels seen were 352 and 339. The rest of the rise probably comes from reading the learned hour, which stays in PSRAM. No variant tested that.
-- Not measured: a horizon of more than one hour. There the task also searches the hourly histograms, which stay in PSRAM.
+- A horizon of more than one hour was measured a day later, [see below](#band-from-24-h).
 - Two shorter runs with together 46 computations per variant and a fixed order had suggested a larger effect, from single peaks. They were too few to tell.
 
 With one hour of really learned values, 570 s at full rate over USB, no error in either run:
@@ -242,7 +242,25 @@ With one hour of really learned values, 570 s at full rate over USB, no error in
 
 One run each cannot show a difference this small. Both are below the 357 of 2026-12-24, and about 190 entries stay free, 7 ms. After the second run 142 KB of internal heap were free with Wi-Fi connected.
 
-Script, patch and job log: `tools/research/fifo_peaks/`.
+<a id="band-from-24-h"></a>
+**A band from 24 hours** (2027-01-02). The rail presets learn from up to 24 h. Then the band task sorts the exact hour and also searches up to 24 hourly histograms, which stay in PSRAM. A second timing build filled in a whole day of computed values at the start and drew at random, for each band, whether it uses 24 h, one hour or nothing. The case is an expensive one: the values spread over most of the histogram bins, and one window in twenty is an impact, so that impact rule B computes its extra quantiles. Full rate over USB, 565 s, no error:
+
+| In the 900 ms after the start | 24 h | 1 h | No band computed |
+| --- | ---: | ---: | ---: |
+| Band computations | 191 | 175 | 200 |
+| Length of one, median / longest | 573 / 626 ms | 38.5 / 40.3 ms | – |
+| Highest FIFO level | 355 | 336 | 310 |
+| FIFO level above 300 of 512 | 54 % | 2.3 % | 0.5 % |
+| Mean of the highest levels | 301 | 269 | 269 |
+| Longest block | 4.62 ms | 4.18 ms | 4.18 ms |
+
+- A band from 24 h takes 15 times as long as one from an hour. It has two seconds until the monitoring wants it, and it comes every 10 learned windows, so it keeps core 0 busy for about 6 % of the time.
+- While it runs, the FIFO level rises by about 30 entries on average (p below 0.001, permutation test). The highest level was 355, so 157 entries stayed free, 5.9 ms.
+- Nothing was changed. The limits set before the run were 400 entries and 1 s per band. 191 computations are as many as a node with this horizon does in 32 minutes, so rarer peaks are possible.
+- The levels do not compare with the table above, which looks at 45 ms after each start instead of 900 ms.
+- Not measured: 24 h over Wi-Fi, where tasks of higher priority interrupt the band task more often. The shell command `baseline` shows how long the last and the longest band took, and how many came late.
+
+Scripts, patches and job logs of both builds: `tools/research/fifo_peaks/`.
 
 - The median FIFO levels in the table of the runs of 2026-12-23 are computed from the time stamps and sample counts of the RAW frames, not read from the sensor.
 

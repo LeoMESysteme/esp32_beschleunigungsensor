@@ -122,7 +122,7 @@ Commands are lower case. The column **Saved** says whether the setting is saved 
 | `stats` | The last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis, and the processing time by part |
 | `spectrum` | Spectrum interval, configuration number and the strongest frequency per axis. Ignores the two lowest bins, which hold gravity. In monitoring the interval in use is 0 and the set one follows: `0 s (1 s set, used at full rate)` |
 | `events` or `trigger` | Phase, learning progress, event count and all trigger settings |
-| `baseline` | Center, spread, normal range and thresholds of all nine channels, with the last value |
+| `baseline` | Center, spread, normal range and thresholds of all nine channels, with the last value, and how long the last and the longest band computation took |
 | `range`, `spi`, `mode`, `output`, `preset`, `store`, `wifi status` | The current value of the settings below |
 
 `stats`, `spectrum` and `baseline` need a running or finished capture.

@@ -52,6 +52,8 @@ bool baseline_valid;  // a band has been applied since the last reset
 uint32_t band_basis;  // learned windows the applied band was computed from
 uint32_t band_size;   // smallest learned set of the applied band
 uint32_t late_bands;
+uint32_t band_us;         // computing time of the last band taken
+uint32_t longest_band;    // longest one since boot, in us
 uint32_t resets_applied;  // value of reset_count at the last window
 bool band_dirty;          // a band or the settings changed while the thresholds were held
 bool runs_stale;          // a setting changed since the learned runs were last measured
@@ -88,6 +90,7 @@ struct BandResult {
     std::array<learned_set::Stats, channels> stats;
     std::array<learned_set::RunScan, channels> runs;  // with job.cluster
     uint32_t size;
+    uint32_t us;  // time the band task took, with interruptions by other tasks
     bool complete;
 };
 
@@ -254,7 +257,8 @@ void band_task_main(void *)
         if (!pending) {
             continue;
         }
-        BandResult result{job, {}, {}, ring_windows, true};
+        const int64_t start_us = esp_timer_get_time();
+        BandResult result{job, {}, {}, ring_windows, 0, true};
         for (size_t channel = 0; channel < channels; ++channel) {
             if (!copy_snapshot(channel, job)) {
                 result.complete = false;
@@ -268,6 +272,7 @@ void band_task_main(void *)
             }
             result.size = std::min(result.size, job.count[channel]);
         }
+        result.us = static_cast<uint32_t>(esp_timer_get_time() - start_us);
         portENTER_CRITICAL(&band_lock);
         if (generation == job.generation) {
             band_result = result;
@@ -288,6 +293,8 @@ void publish_status()
     copy.learned_windows = learned;
     copy.set_size = band_size;
     copy.late_bands = late_bands;
+    copy.band_us = band_us;
+    copy.longest_band_us = longest_band;
     copy.events = event_count;
     copy.active_id = phase == Phase::event ? event_id : 0;
     copy.dropped_frames = dropped_frames;
@@ -397,6 +404,8 @@ bool take_band(uint32_t window_number)
     taken_band = band_result;
     portEXIT_CRITICAL(&band_lock);
     const BandResult &result = taken_band;
+    band_us = result.us;
+    longest_band = std::max(longest_band, band_us);
     if (!result.complete) {
         since_request = std::max(since_request, recompute_every);
         return false;

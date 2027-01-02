@@ -120,6 +120,8 @@ struct Status {
     uint32_t learned_windows;  // windows with at least one learned value since reset
     uint32_t set_size;         // values in the smallest learned set of the band in use
     uint32_t late_bands;       // band recomputations that missed their window
+    uint32_t band_us;          // time the band task took for the last band, 0 before the first
+    uint32_t longest_band_us;  // longest of these since boot
     uint32_t events;           // events started since boot
     uint32_t active_id;        // 0 when no event is active
     uint32_t dropped_frames;   // event frames lost because the queue was full
