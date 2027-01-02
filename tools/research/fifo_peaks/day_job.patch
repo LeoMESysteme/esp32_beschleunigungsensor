@@ -31,8 +31,8 @@ index 465a1f1..b0c2897 100644
  // Core 0, low priority. Copy the job's view and compute from that private snapshot.
  void band_task_main(void *)
  {
-+    // A full learned day and most of the next hour at once. The values spread over about 280 of
-+    // the 320 bins of an hourly block, and one in twenty is an impact, so that the cluster
++    // A full learned day and most of the next hour at once. The values need more than the
++    // 320 bins of an hourly block, so it coarsens once to about 240, and one in twenty is an impact, so that the cluster
 +    // quantiles of rule B are computed too.
 +    uint32_t noise = 2463534242U;
 +    const auto draw = [&noise] {

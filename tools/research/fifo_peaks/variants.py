@@ -1,7 +1,7 @@
 """Compare the variants of a timing build from its job log.
 
     python tools/research/fifo_peaks/variants.py jobs.txt [--json result.json]
-    python tools/research/fifo_peaks/variants.py day_jobs.txt --names "24 h,1 h,no work" --skip 30
+    python tools/research/fifo_peaks/variants.py day_jobs.txt --names "24 h,1 h,no work" --skip 29
 
 jobs.txt comes from band_job.patch (base d2dd68a): where the band task sorts one hour of values.
 day_jobs.txt comes from day_job.patch (base 4525720): a band from 24 h or from one hour.
