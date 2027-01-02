@@ -328,7 +328,7 @@ The reasons for the size are in the [catalogue](optimierungen.md#larger-capture-
 
 ### 3.2 All buffers at a glance
 
-Large buffers are static arrays, so their place and size are fixed at build time. Two tables of the FFT library, 16 KiB of twiddle factors and 8 KiB for the bit reversal, come from the internal heap at the first full-rate session. Buffers that only the CPU touches, mostly in order, live in PSRAM ([section 10](#10-understanding-psram)).
+Large buffers are static arrays, so their place and size are fixed at build time. Two tables of the FFT library, 8 KiB of twiddle factors and 4 KiB for the bit reversal, come from the internal heap at the first full-rate session. Buffers that only the CPU touches, mostly in order, live in PSRAM ([section 10](#10-understanding-psram)).
 
 | Buffer | Size | Where | Holds | Writer → reader |
 | --- | ---: | --- | --- | --- |
@@ -339,7 +339,7 @@ Large buffers are static arrays, so their place and size are fixed at build time
 | Resampler taps, aligned | 6.6 KiB | internal | Every filter phase four times, shifted | constant |
 | Statistics queue | 8 windows, 8 s | internal | `WindowStats` per second | `capture` → `data_stream` |
 | Spectrum ring | 51 KiB, 435 ms | PSRAM | 4352 samples per axis at 10 kHz | `capture` |
-| FFT work buffer | 32 KiB | internal | One complex 4096-point FFT | `capture` |
+| FFT work buffer | 16 KiB | internal | 4096 real samples as one complex 2048-point FFT | `capture` |
 | Power sums | 24 KiB | PSRAM | Sum of \|X\|² per bin and axis | `capture` |
 | Spectrum slot | 24 KiB, 1 spectrum | PSRAM | 3 × 2049 amplitudes | `capture` → `data_stream` |
 | Hann window | 16 KiB | PSRAM | 4096 weights | constant after start |
@@ -490,7 +490,7 @@ The **FFT** (fast Fourier transform) takes N time samples and returns how strong
 - The result has N / 2 + 1 = **2049 bins** from 0 Hz to 5 kHz.
 - The bins are 10 000 / 4096 = **2.44 Hz** apart. Bin `b` is at `b × 2.44 Hz`.
 
-The firmware uses the radix-2 complex FFT of esp-dsp (`dsps_fft2r_fc32`, then `dsps_bit_rev_fc32`). The real signal goes into the real parts, the imaginary parts are zero. The upper half of the result mirrors the lower half and is ignored.
+The firmware uses the radix-2 complex FFT of esp-dsp (`dsps_fft2r_fc32`, then `dsps_bit_rev_fc32`). The signal has no imaginary part, so half of a complex 4096-point FFT would be wasted. Instead the even samples go into the real parts and the odd samples into the imaginary parts of a **2048-point** FFT. A last step separates the two and joins them to the 2049 bins ([real_fft.hpp](../../main/real_fft.hpp)). The factors it needs are read from the Hann window, which contains the same cosine.
 
 ### 7.2 Why a window
 
@@ -626,7 +626,7 @@ After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and th
 | Spectrum ring | 51 KiB | yes | Written in order, read once per segment |
 | Power sums | 24 KiB | yes | Touched once per segment and axis |
 | Spectrum slot | 24 KiB | yes | Written once per period, then sent |
-| FFT work buffer | 32 KiB | no | The FFT jumps through it many times. It needs fast internal RAM. |
+| FFT work buffer | 16 KiB | no | The FFT jumps through it many times. It needs fast internal RAM. |
 | SPI burst buffers | 2 × 448 bytes | no | DMA targets |
 | TinyUSB buffers | 16.5 KiB (32.5 KiB before 2026-12-16) | no | DMA target |
 

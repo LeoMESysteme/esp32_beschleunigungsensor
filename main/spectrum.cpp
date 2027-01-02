@@ -10,6 +10,7 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "processing.hpp"
+#include "real_fft.hpp"
 #include "sdkconfig.h"
 
 // Welch amplitude spectrum per averaging period of whole 1 s windows. Segments of fft_size
@@ -36,7 +37,9 @@ static_assert(max_spectrum_interval_s < (1U << INTERVAL_BITS));
 // Large buffers live in PSRAM. Only the FFT work buffer stays internal for speed.
 EXT_RAM_BSS_ATTR std::array<std::array<float, RING>, AXES> ring;
 size_t ring_pos;
-alignas(16) std::array<float, 2 * fft_size> work;
+// fft_size real values as fft_points complex ones, see real_fft.hpp.
+constexpr size_t fft_points = fft_size / 2;
+alignas(16) std::array<float, 2 * fft_points> work;
 EXT_RAM_BSS_ATTR std::array<float, fft_size> hann;
 float hann_sum;
 bool fft_ok;
@@ -110,15 +113,6 @@ void start_period(uint64_t first)
     period_end = first + static_cast<uint64_t>(active_interval) * window_samples;
 }
 
-void accumulate_power(bands::PowerSums &sum)
-{
-    for (size_t bin = 0; bin < spectrum_bins; ++bin) {
-        const float re = work[2 * bin];
-        const float im = work[2 * bin + 1];
-        sum[bin] += re * re + im * im;
-    }
-}
-
 float peak_amplitude(float power_sum, uint16_t bin, float inverse_segments, float scale)
 {
     const float edge = (bin == 0 || bin == spectrum_bins - 1) ? 1.0f : 2.0f;
@@ -154,17 +148,26 @@ void transform(size_t axis)
     const auto &source = ring[axis];
     size_t pos = segment_start;
     for (size_t i = 0; i < fft_size; ++i) {
-        work[2 * i] = source[pos] * hann[i];
-        work[2 * i + 1] = 0.0f;
+        work[i] = source[pos] * hann[i];
         pos = pos + 1 == RING ? 0 : pos + 1;
     }
-    dsps_fft2r_fc32(work.data(), fft_size);
-    dsps_bit_rev_fc32(work.data(), fft_size);
-    if (!shadow_enabled || segment_for_spectrum) {
-        accumulate_power(power[axis]);
-    }
+    dsps_fft2r_fc32(work.data(), fft_points);
+    dsps_bit_rev_fc32(work.data(), fft_points);
     if constexpr (shadow_enabled) {
-        accumulate_power(band_power[axis]);
+        auto &band = band_power[axis];
+        if (segment_for_spectrum) {
+            auto &sum = power[axis];
+            real_fft::for_each_power(work, hann, [&](size_t bin, float value) {
+                sum[bin] += value;
+                band[bin] += value;
+            });
+        } else {
+            real_fft::for_each_power(work, hann,
+                                     [&](size_t bin, float value) { band[bin] += value; });
+        }
+    } else {
+        auto &sum = power[axis];
+        real_fft::for_each_power(work, hann, [&](size_t bin, float value) { sum[bin] += value; });
     }
 }
 
@@ -233,7 +236,7 @@ void reset(bool enable_spectrum)
     session_enabled = spectrum_enabled || shadow_enabled;
     if (session_enabled && !initialised) {
         initialised = true;
-        const esp_err_t init = dsps_fft2r_init_fc32(nullptr, fft_size);
+        const esp_err_t init = dsps_fft2r_init_fc32(nullptr, fft_points);
         fft_ok = init == ESP_OK;
         if (!fft_ok) {
             ESP_LOGE(TAG, "FFT setup failed: 0x%X", static_cast<unsigned>(init));

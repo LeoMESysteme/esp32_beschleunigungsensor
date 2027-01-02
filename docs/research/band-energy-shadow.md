@@ -54,7 +54,7 @@ Three recordings contain the device's own 1 s spectra. The table shows the large
 | `stage3-tap` | 300 | 8.9·10⁻⁶ | 9.9·10⁻⁶ | 7.3·10⁻⁷ |
 | `prov-noise-150s` | 150 | 2.5·10⁻⁶ | 4.7·10⁻⁶ | 8.4·10⁻⁷ |
 
-The model follows the FFT assembly of ESP-DSP, including its fused multiply-adds. The remaining difference has at least one known source: the model rounds a float64 resampler to float32, while the device filters in float32. A replay in `events.py` must therefore **take the band values from the frames**, as it does with STATS, and can then check the learned set and thresholds exactly.
+The model follows the FFT assembly of ESP-DSP, including its fused multiply-adds, with the full-size FFT that the firmware used until 2027-01-02. The [half-size FFT](../firmware/datenpfad-und-verarbeitung.md#71-what-the-fft-computes) since then rounds differently. The remaining difference has at least one known source: the model rounds a float64 resampler to float32, while the device filters in float32. A replay in `events.py` must therefore **take the band values from the frames**, as it does with STATS, and can then check the learned set and thresholds exactly.
 
 ## How the channels feed stages A and C
 

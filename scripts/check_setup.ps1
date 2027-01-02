@@ -47,6 +47,7 @@ $tests = [ordered]@{
     'node_store_test.cpp'        = @('node_store.cpp', 'stored_settings.cpp', 'settings_slots.cpp', 'setup_changes.cpp', 'setup_validation.cpp', 'presets.cpp', 'acquisition.cpp')
     'preview_session_test.cpp'   = @('acquisition.cpp')
     'raw_stream_test.cpp'        = @('raw_stream.cpp', 'acquisition.cpp', 'frame_builder.cpp', 'cycle_record.cpp')
+    'real_fft_test.cpp'          = @()
     'recording_store_test.cpp'   = @('recording_store.cpp')
     'setup_apply_test.cpp'       = @('acquisition.cpp', 'setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp', 'settings_slots.cpp', 'stored_settings.cpp')
     'setup_service_test.cpp'     = @('acquisition.cpp', 'setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp', 'settings_slots.cpp')

@@ -12,7 +12,8 @@ channels, but they never start an event, hold one open or change what the time c
 The factor 2 / (N x sum(hann^2)) = 16 / (3 N^2) turns the one-sided power sum into a mean square,
 so the squares of adjacent bands add up and a sine of amplitude a inside a band gives a / sqrt(2).
 
-The FFT follows dsps_fft2r_fc32_aes3_.S step by step, including its fused multiply-adds. The
+The FFT follows dsps_fft2r_fc32_aes3_.S step by step, including its fused multiply-adds, in the
+full size that the firmware used until 2027-01-02. Today's half-size FFT rounds differently. The
 resampler input is the float64 reference of window_stats.py rounded to float32, so the values
 agree with the device to float32 noise, not bit for bit. `device_comparison` measures this on
 recordings that contain the device's own spectra.
